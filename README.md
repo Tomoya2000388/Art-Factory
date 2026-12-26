@@ -9,7 +9,7 @@ ChatGPT・Claude・Geminiで制作するジェネラティブアート、映像�
 |---|---|---|---|
 | 0000 | [Home](No.0000_Home/) | 作品選択・共通制作UI | Web |
 | 0001 | [ParticleTrail](No.0001_ParticleTrail/) | 粒子が流れに乗って漂い、マウスを押すと渦を巻く | Web / Processing 4（制作ツール型） |
-| 0002 | [GazeSwirl](No.0002_GazeSwirl/) | 視線・マウスで粒子の渦を作る（試作中） | Google Chrome推奨（体験型） |
+| 0002 | [GazeSwirl](No.0002_GazeSwirl/) | 視線・マウスで粒子の渦を作る（試作中） | Google Chrome推奨（体験型 / 録画版） |
 
 ```text
 Art-Factory/
@@ -66,7 +66,12 @@ Web版はCanvas 2Dで実行でき、マウスまたはタッチで渦を作り�
 - `F`：全画面
 
 視線の検出には [MediaPipe Face Landmarker](https://ai.google.dev/edge/mediapipe/solutions/vision/face_landmarker) を使います。
-標準の `index.html` はオリジナルの全画面型作品です。常設サイドバーおよび共通録画コンソールはありません。トップ画面へはブラウザの「戻る」で戻れます。必要な場合のみ [制作コンソール版（studio.html）](https://tomoya2000388.github.io/Art-Factory/No.0002_GazeSwirl/studio.html) を利用できます。
+選択画面から用途に合わせて2種類の版を開けます。
+
+- [インタラクティブ版を開く（index.html）](https://tomoya2000388.github.io/Art-Factory/No.0002_GazeSwirl/)：オリジナルの全画面体験版。常設サイドバーおよび共通録画コンソールはありません。ホームへはブラウザの「戻る」で戻れます。
+- [録画版を開く（studio.html）](https://tomoya2000388.github.io/Art-Factory/No.0002_GazeSwirl/studio.html)：No.0000の共通制作UIを利用する独立した録画版。1920×1080・30fps・H.264 MP4対応ブラウザ向け。
+
+2つのHTMLは別々に管理し、一方の作品固有のコード変更をもう一方へ自動反映しません。
 
 ## 作品の独立性
 
