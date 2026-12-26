@@ -9,11 +9,24 @@
 </main>
 <aside id="af-console" class="af-console" aria-label="制作コンソール">
 <section class="af-rec"><div class="af-rec-heading">RECORDING CONSOLE <span id="af-state" class="af-badge" role="status">CHECKING</span></div><div class="af-clock"><div><small>ELAPSED TIME (SEC)</small><output id="af-time" class="af-time">00.00</output></div><div class="af-spec"><span>1920 × 1080</span><span>30 FPS / MP4</span></div></div><button id="af-record" class="af-record" type="button" disabled>● 録画開始 (SPACE)</button><p class="af-note">作品canvasのみ録画。UI・カーソルは映り込みません。</p><p id="af-status" class="af-status" role="status"></p></section>
-<div class="af-settings"><section class="af-section"><h2 class="af-section-title">粒子シミュレーション設定</h2><div class="af-control"><label for="count">粒子の数 (Count)<output id="count-value">50</output></label><input id="count" type="range" min="10" max="300" step="10" value="50"></div><div class="af-control"><label for="speed">最高速度 (Speed)<output id="speed-value">3</output></label><input id="speed" type="range" min="0.5" max="8" step="0.1" value="3"></div><div class="af-control"><label for="swirl">渦の大きさ (Swirl)<output id="swirl-value">350</output></label><input id="swirl" type="range" min="50" max="600" step="10" value="350"></div><div id="palette" class="af-control"></div><div class="af-control af-buttons"><button id="color" type="button">プリセット切替 <span class="af-key">C</span></button><button id="reset" type="button">リセット <span class="af-key">R</span></button></div></section><section class="af-section"><h2 class="af-section-title">背景・マウス操作</h2><div id="background" class="af-control"></div><p class="af-note">マウス／タッチを押した場所に渦を作ります。</p></section><section class="af-section"><h2 class="af-section-title">Processing版</h2><p class="af-note">連番PNG書き出しは元のProcessing版のRキーを使ってください。</p><a class="af-link" href="./ParticleTrail/ParticleTrail.pde" download="ParticleTrail.pde">Processing 4版（.pde）を取得</a><br><a class="af-link" href="./legacy.html">従来のWeb版を開く</a></section>
+<div class="af-settings"><section class="af-section"><h2 class="af-section-title">粒子シミュレーション設定</h2><div class="af-control"><label for="count">粒子の数 (Count)<output id="count-value">50</output></label><input id="count" type="range" min="10" max="2000" step="10" value="50"></div><div class="af-control"><label for="speed">最高速度 (Speed)<output id="speed-value">3</output></label><input id="speed" type="range" min="0.5" max="8" step="0.1" value="3"></div><div class="af-control"><label for="swirl">渦の大きさ (Swirl)<output id="swirl-value">350</output></label><input id="swirl" type="range" min="50" max="600" step="10" value="350"></div><div id="palette" class="af-control"></div><div class="af-control af-buttons"><button id="color" type="button">プリセット切替 <span class="af-key">C</span></button><button id="reset" type="button">リセット <span class="af-key">R</span></button></div></section><section class="af-section"><h2 class="af-section-title">背景・マウス操作</h2><div id="background" class="af-control"></div><p class="af-note">マウス／タッチを押した場所に渦を作ります。</p></section><section class="af-section"><h2 class="af-section-title">Processing版</h2><p class="af-note">連番PNG書き出しは元のProcessing版のRキーを使ってください。</p><a class="af-link" href="./ParticleTrail/ParticleTrail.pde" download="ParticleTrail.pde">Processing 4版（.pde）を取得</a><br><a class="af-link" href="./legacy.html">従来のWeb版を開く</a></section>
 <section class="af-section"><h2 class="af-section-title">表示・書き出し</h2><div class="af-control af-buttons"><button type="button" id="af-full">全画面 <span class="af-key">F</span></button><button type="button" id="af-png">PNG保存</button></div></section>
 </div></aside></div>
+<script>
+(function(){
+  var timeout=setTimeout(function(){window.afInitError('読み込みが完了しませんでした。ページを再読み込みしてください。')},15000);
+  window.afInitError=function(message){
+    clearTimeout(timeout);
+    document.getElementById('af-state').textContent='ERROR';
+    document.getElementById('af-codec').textContent='読み込みエラー';
+    document.getElementById('af-status').textContent=message;
+  };
+  window.afInitDone=function(){clearTimeout(timeout)};
+})();
+</script>
 <script type="module">
-import {createStudio,bindRange,isShortcut,bindPalette,bindColor,hexToRgb,samplePalette} from '../No.0000_Home/studio/studio.js';
+async function init(){
+const {createStudio,bindRange,isShortcut,bindPalette,bindColor,applyGradient}=await import('../No.0000_Home/studio/studio.js?v=20261227-2');
 
 // Processing版の設定と運動方程式を独立したCanvas 2D実装に移植。
 // Processing独自のnoise()・描画処理とはピクセル単位では一致しない。
@@ -25,18 +38,18 @@ g.setTransform(canvas.width/W,0,0,canvas.height/H,0,0);
 const LEN=Math.max(2,Math.floor(TRAIL_SEC*60)), TAU=2*Math.PI;
 const rand=(a,b)=>a+Math.random()*(b-a);
 const mix=(a,b,t)=>a+(b-a)*t;
-const clamp=(v,a,b)=>Math.max(a,Math.min(v,b));
 const PALETTES=[['#1478FF','#7832FF'],['#FF3C1E','#FFAA1E'],['#C8DCFF']];
-let paletteIndex=0,paletteRgb=PALETTES[0].map(hexToRgb),frameCount=0,pointer=null;
+let paletteIndex=0,paletteColors=PALETTES[0].slice(),frameCount=0,pointer=null;
 // 3次元の滑らかな値ノイズ。Processing noise()の0〜1の範囲に合わせる。
 const table=Float32Array.from({length:4096},()=>Math.random());
+const fade=t=>t*t*(3-2*t);
 function value(x,y,z) {
   const ix=Math.floor(x), iy=Math.floor(y), iz=Math.floor(z);
-  const fade=t=>t*t*(3-2*t);
   const a=fade(x-ix), b=fade(y-iy), c=fade(z-iz);
-  const h=(dx,dy,dz)=>table[((ix+dx)+((iy+dy)<<4)+((iz+dz)<<8))&4095];
-  const layer=dz=>mix(mix(h(0,0,dz),h(1,0,dz),a),mix(h(0,1,dz),h(1,1,dz),a),b);
-  return mix(layer(0),layer(1),c);
+  const n=ix+(iy<<4)+(iz<<8);
+  const low=mix(mix(table[n&4095],table[(n+1)&4095],a),mix(table[(n+16)&4095],table[(n+17)&4095],a),b);
+  const high=mix(mix(table[(n+256)&4095],table[(n+257)&4095],a),mix(table[(n+272)&4095],table[(n+273)&4095],a),b);
+  return mix(low,high,c);
 }
 function noise(x,y,z){
   let v=0,amp=.5,weight=0;
@@ -60,22 +73,29 @@ class Particle {
     this.x+=this.vx;this.y+=this.vy;
     this.hx[this.count%LEN]=this.x;this.hy[this.count%LEN]=this.y;this.count++;
   }
-  draw(){
-    for(let k=0;k<LEN-1-this.dead;k++){
-      const a=this.count-1-k;if(a<1)break;
-      const i=a%LEN,j=(a-1)%LEN,t=clamp(this.hx[i]/W,0,1);
-      const rgb=samplePalette(paletteRgb,t);
-      g.strokeStyle='rgba('+rgb.join(',')+','+(220/255*(1-(k+this.dead)/(LEN-1)))+')';
-      g.beginPath();g.moveTo(this.hx[i],this.hy[i]);g.lineTo(this.hx[j],this.hy[j]);g.stroke();
-    }
-  }
 }
 let particles=Array.from({length:COUNT},()=>new Particle());
+// Group segments by trail age, reducing up to 118,000 individual strokes to 20.
+// Continuous color gradient and stepped trail alpha preserve the original look approximately.
+const BUCKETS=20;
 function redraw(){
-  g.globalCompositeOperation='source-over';g.fillStyle=background;g.fillRect(0,0,W,H);
-  g.globalCompositeOperation=background==='#000000'?'lighter':'source-over';g.lineWidth=1.5;g.lineCap='square';
-  for(const p of particles)p.draw();
-  g.globalCompositeOperation='source-over';
+  g.globalCompositeOperation='source-over';g.globalAlpha=1;g.fillStyle=background;g.fillRect(0,0,W,H);
+  g.globalCompositeOperation=background==='#000000'?'lighter':'source-over';g.lineWidth=1.5;g.lineCap='square';g.lineJoin='round';
+  g.strokeStyle=applyGradient(g.createLinearGradient(0,0,W,0),paletteColors);
+  for(let b=BUCKETS-1;b>=0;b--){
+    const age0=Math.floor(b*(LEN-1)/BUCKETS);
+    const age1=Math.floor((b+1)*(LEN-1)/BUCKETS)-1;
+    g.globalAlpha=(220/255)*(1-(age0+age1)/2/(LEN-1));
+    g.beginPath();
+    for(const p of particles){
+      const first=Math.max(0,age0-p.dead), last=Math.min(age1-p.dead,p.count-2);
+      if(first>last)continue;
+      let j=(p.count-1-first)%LEN;g.moveTo(p.hx[j],p.hy[j]);
+      for(let k=first;k<=last;k++){j=(p.count-2-k)%LEN;g.lineTo(p.hx[j],p.hy[j]);}
+    }
+    g.stroke();
+  }
+  g.globalAlpha=1;g.globalCompositeOperation='source-over';
 }
 let last=performance.now(),rest=0;
 function tick(now){
@@ -89,22 +109,24 @@ function coords(e){
   const r=canvas.getBoundingClientRect();
   return {x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height,id:e.pointerId};
 }
-canvas.addEventListener('pointerdown',e=>{if(e.button!==0||pointer)return;pointer=coords(e);canvas.setPointerCapture(e.pointerId)});
+canvas.addEventListener('pointerdown',e=>{if(e.button!==0||pointer)return;pointer=coords(e);if(canvas.setPointerCapture)canvas.setPointerCapture(e.pointerId)});
 canvas.addEventListener('pointermove',e=>{if(pointer?.id===e.pointerId)pointer=coords(e)});
 function release(e){if(pointer?.id===e.pointerId)pointer=null}
 for(const event of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(event,release);
 window.addEventListener('blur',()=>{pointer=null});
 const el=id=>document.getElementById(id);
 const studio=createStudio({canvas,filename:'ParticleTrail'});
-const paletteControl=bindPalette('palette',{colors:PALETTES[0],onChange:colors=>{paletteRgb=colors.map(hexToRgb);redraw()}});
+const paletteControl=bindPalette('palette',{colors:PALETTES[0],onChange:colors=>{paletteColors=colors.slice();redraw()}});
 function color(){paletteIndex=(paletteIndex+1)%PALETTES.length;paletteControl.set(PALETTES[paletteIndex])}
 function reset(){particles.forEach(p=>p.reset());redraw()}
 el('color').addEventListener('click',color);
 el('reset').addEventListener('click',reset);
 bindColor('background',{value:'#000000',label:'背景色 (Background)',presets:[{label:'黒',value:'#000000'},{label:'グリーン',value:'#00FF00'},{label:'ブルー',value:'#0000FF'}],onChange:value=>{background=value;redraw()}});
-bindRange('count',v=>{COUNT=v;while(particles.length<COUNT)particles.push(new Particle());particles.length=COUNT});
+bindRange('count',v=>{COUNT=Math.max(10,Math.min(2000,Math.round(v)));while(particles.length<COUNT)particles.push(new Particle());particles.length=COUNT;redraw()});
 bindRange('speed',v=>MAX_SPEED=v,v=>v.toFixed(1));
 bindRange('swirl',v=>SWIRL_SIZE=v,v=>v+' px');
 window.addEventListener('keydown',e=>{if(!isShortcut(e))return;if(e.code==='KeyC')color();if(e.code==='KeyR')reset()});
-redraw();requestAnimationFrame(tick);
+redraw();requestAnimationFrame(tick);window.afInitDone();
+}
+init().catch(e=>{console.error(e);window.afInitError('初期化に失敗しました。ページを再読み込みしてください。詳細：'+(e.message||e))});
 </script></body></html>

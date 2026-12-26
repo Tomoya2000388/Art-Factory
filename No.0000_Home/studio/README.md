@@ -16,7 +16,7 @@ Geminiで作成した鯉の制作画面を参考に、制作ツール型（Studi
 
 ## 新しい制作ツール型作品に適用する
 1. `template.html` のマークアップを次の作品番号の `index.html` にコピーする。
-2. CSSを `../No.0000_Home/studio/studio.css`、モジュールを `../No.0000_Home/studio/studio.js` から読み込む。ホームへのリンクは `../No.0000_Home/`。
+2. CSSを `../No.0000_Home/studio/studio.css`、モジュールを `../No.0000_Home/studio/studio.js?v=20261227-2` から読み込む。共通モジュールの更新時はimportのバージョンを揃えて更新し、ブラウザの旧キャッシュとの混在を防ぐ。ホームへのリンクは `../No.0000_Home/`。
 3. 作品名・No.を変更し、プレビュー内のcanvasを作品のエンジン（Canvas 2D、three.jsなど）にする。実際のdrawing bufferを1920×1080に固定する。表示サイズはCSSで変え、canvasの物理解像度は変えない。three.jsの場合もrenderer.setPixelRatio(1)とrenderer.setSize(1920,1080,false)を使い、canvasを直接録画する。WebGLの消去対策として、録画時に作品を再描画できるように createStudio の beforeFrame を使用するか、rendererに preserveDrawingBuffer: true を設定する。
 4. 固有の設定項目を `.af-settings` に配置し、`.af-section`、`.af-control`、`.af-section-title` を利用する。ガイド、カメラプレビュー、設定UIはcanvas外のDOMに置く。
 5. `createStudio({ canvas, filename, canRecord, beforeFrame })` で共通処理を初期化する。準備中・校正中に録画不可の場合はcanRecordを渡し、状態変更時に戻り値のrefresh()を呼ぶ。beforeFrameは必要に応じて現在のシーンを再描画する関数（シミュレーション時間を進めない）を渡す。
@@ -35,7 +35,7 @@ Geminiで作成した鯉の制作画面を参考に、制作ツール型（Studi
 ## 録画仕様
 - 解像度：1920×1080、H.264 / MP4、固定30fps、音声なし。UI・カーソル・DOMに置いたガイドはキャプチャされない。
 - Spaceで開始・停止。右のタイマーは映像フレーム数に基づき小数第2位まで表示。停止後はMP4保存。
-- WebCodecsとH.264エンコーダの利用可否を起動時に検出。非対応ブラウザでは録画ボタンを無効にする。WebMをMP4という拡張子で保存するフォールバックは行わない。
+- WebCodecsとH.264エンコーダの利用可否を起動時に検出。録画対応判定はタイムアウト付きで行い、作品の描画・設定とは分離する。非対応ブラウザでは録画ボタンのみ無効にする。WebMをMP4という拡張子で保存するフォールバックは行わない。
 - 出力タイムスタンプは固定30fps。処理が遅れた際は最新フレームで補完する場合がある。一時的な負荷では録画を継続し、エンコード待ちを制限して段階的に復帰する。1秒以上の遅れが出た場合は新しい映像の取得を優先するため、出力が実時間より短くなることがある。ページ非表示・約256MiBまたは10分に達した際は、それまでの録画を保存して停止する。実時間に対する滑らかさはGPU・CPU性能に依存。
 - 3D作品ではレンダラーがcanvasを消去する設定やWebGLの描画タイミングに注意し、黒いフレームが混入しないことを確認する。
 - ブラウザ内で完結し、カメラや動画のアップロードは行わない。

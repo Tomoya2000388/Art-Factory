@@ -1,4 +1,4 @@
-import { makeMp4 } from './mp4.js';
+import { makeMp4 } from './mp4.js?v=20261227-2';
 export const OUTPUT=Object.freeze({width:1920,height:1080,fps:30});
 const $=id=>document.getElementById(id);
 const editable=e=>e.target?.matches?.('input:not([type=range]),textarea,select,[contenteditable=true]');
@@ -8,10 +8,14 @@ function bytes(value){return value instanceof ArrayBuffer?new Uint8Array(value.s
 function download(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000)}
 function stamp(){return new Date().toISOString().replace(/[:.]/g,'-')}
 async function supported(){
- if(!globalThis.VideoEncoder||!globalThis.VideoFrame)return null;
+ if(typeof VideoEncoder==='undefined'||typeof VideoFrame==='undefined'||typeof VideoEncoder.isConfigSupported!=='function')return null;
  for(const codec of ['avc1.42E028','avc1.420028','avc1.420029']){
   const config={codec,width:OUTPUT.width,height:OUTPUT.height,bitrate:8_000_000,framerate:OUTPUT.fps,latencyMode:'realtime',avc:{format:'avc'}};
-  try{if((await VideoEncoder.isConfigSupported(config)).supported)return config}catch{}
+  let timer;
+  try{
+   const result=await Promise.race([VideoEncoder.isConfigSupported(config),new Promise(resolve=>{timer=setTimeout(()=>resolve(null),1500)})]);
+   if(result&&result.supported)return config;
+  }catch{}finally{clearTimeout(timer)}
  }
  return null;
 }
@@ -88,7 +92,7 @@ export function createStudio({canvas,filename,canRecord=()=>true,beforeFrame=()=
  }
  function toggle(){if(state==='recording')void stop();else if(state==='idle')start()}
  async function full(){
-  try{if(document.fullscreenElement)await document.exitFullscreen();else if(stage.requestFullscreen)await stage.requestFullscreen();else setStatus('このブラウザは全画面に対応していません。')}
+  try{if(document.fullscreenElement)await document.exitFullscreen();else if(document.webkitFullscreenElement&&document.webkitExitFullscreen)document.webkitExitFullscreen();else if(stage.requestFullscreen)await stage.requestFullscreen();else if(stage.webkitRequestFullscreen)stage.webkitRequestFullscreen();else setStatus('このブラウザは全画面に対応していません。')}
   catch{setStatus('全画面への切り替えに失敗しました。')}
  }
  function png(){if(!canRecord()){setStatus('作品の準備完了後に保存してください。');return}canvas.toBlob(blob=>{if(blob){download(blob,filename+'-'+stamp()+'.png');setStatus('現在のフレームをPNGとして保存しました。')}else setStatus('PNGを生成できませんでした。')},'image/png')}
@@ -98,7 +102,7 @@ export function createStudio({canvas,filename,canRecord=()=>true,beforeFrame=()=
  window.addEventListener('keydown',e=>{if(!isShortcut(e))return;if(e.code==='Space'){e.preventDefault();toggle()}else if(e.code==='KeyF'){e.preventDefault();void full()}});
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='recording')void stop('ページが非表示になったため、録画を停止しました。')});
  window.addEventListener('beforeunload',e=>{if(active()){e.preventDefault();e.returnValue=''}});
- supported().then(c=>{config=c;checking=false;if(!config)setStatus('H.264 / WebCodecs 非対応環境です。Chromeなどの対応ブラウザで開いてください。');refresh()});
+ supported().catch(()=>null).then(c=>{config=c;checking=false;if(!config)setStatus('この環境ではH.264 MP4録画を利用できません。作品の操作・PNG保存は利用できます。録画は対応ブラウザ（Chrome等）でお試しください。');refresh()});
  refresh();return {active,refresh,stop,full,png,setStatus};
 }
 export function bindRange(id,callback,format=v=>String(v)){
@@ -107,4 +111,4 @@ export function bindRange(id,callback,format=v=>String(v)){
  input.addEventListener('input',update);update();
 }
 
-export {bindPalette,bindColor,normalizeHex,hexToRgb,samplePalette,applyGradient} from './palette.js';
+export {bindPalette,bindColor,normalizeHex,hexToRgb,samplePalette,applyGradient} from './palette.js?v=20261227-2';

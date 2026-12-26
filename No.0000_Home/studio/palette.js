@@ -42,7 +42,7 @@ export function bindPalette(id,{colors,label='作品の配色',max=6,onChange=()
  let values=normalizeList(colors);
  const notify=()=>onChange(values.slice());
  function render(){
-  root.replaceChildren();root.classList.add('af-palette');
+  while(root.firstChild)root.removeChild(root.firstChild);root.classList.add('af-palette');
   const title=node('div','af-row'),name=node('span','',label),count=node('output','af-palette-count',values.length+' / '+max);
   title.append(name);if(max>1)title.append(count);root.append(title);
   const list=node('div','af-palette-list');root.append(list);
