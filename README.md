@@ -7,20 +7,23 @@ ChatGPT・Claude・Geminiで制作するジェネラティブアート、映像�
 
 | No. | 作品 | 内容 | 実行環境 |
 |---|---|---|---|
-| 0000 | [Home](No.0000_Home/) | 作品選択・検索 | Web |
+| 0000 | [Home](No.0000_Home/) | 作品選択・共通制作UI | Web |
 | 0001 | [ParticleTrail](No.0001_ParticleTrail/) | 粒子が流れに乗って漂い、マウスを押すと渦を巻く | Web / Processing 4 |
 | 0002 | [GazeSwirl](No.0002_GazeSwirl/) | 視線・マウスで粒子の渦を作る（試作中） | Google Chrome推奨 |
 
 ```text
 Art-Factory/
 ├── No.0000_Home/                 # 作品選択UI
-│   └── index.html
+│   ├── index.html
+│   └── studio/                  # 共通UI・録画・テンプレート
 ├── No.0001_ParticleTrail/
-│   ├── index.html                # 独立したWeb移植版
+│   ├── index.html                # 共通UIを適用したWeb版
+│   ├── legacy.html               # 従来のWeb版
 │   └── ParticleTrail/
 │       └── ParticleTrail.pde     # オリジナルProcessing版
 ├── No.0002_GazeSwirl/
-│   └── index.html                # オリジナルWeb版
+│   ├── index.html                # 共通UIを適用したWeb版
+│   └── legacy.html               # オリジナルWeb版
 ├── index.html                    # GitHub Pagesの入口（No.0000へ）
 ├── AGENTS.md
 ├── CLAUDE.md
@@ -28,9 +31,15 @@ Art-Factory/
 └── README.md
 ```
 
+## 共通制作UI
+
+No.0000の [studio/](No.0000_Home/studio/) に、左の作品プレビュー・右の設定コンソール・固定録画パネルを共通化しました。Web作品の標準出力は1920×1080、30fps、H.264 MP4（対応ブラウザのみ）。Spaceで録画開始／停止、Fで全画面。作品のCanvasだけを録画するためUI・カーソルは映りません。
+
+[共通UIテンプレート](https://tomoya2000388.github.io/Art-Factory/No.0000_Home/studio/template.html)・[実装仕様](No.0000_Home/studio/README.md)
+
 ## No.0001 ParticleTrail
 
-Web版はCanvas 2Dで実行でき、マウスまたはタッチで渦を作ります。Cで色変更、Spaceでリセット、Fで全画面、ボタンで現在のフレームをPNG保存できます。Processing版の運動方程式を移植していますが、ノイズや描画処理に差があるため完全に同一の描画ではありません。
+Web版はCanvas 2Dで実行でき、マウスまたはタッチで渦を作ります。Cで色変更、Rでリセット、Fで全画面、Spaceで録画、ボタンでPNG保存できます。右のコンソールで粒子数・速度・渦の大きさ・背景を変えられます。元のWeb版はlegacy.htmlに残しています。Processing版の運動方程式を移植していますが、ノイズや描画処理に差があるため完全に同一の描画ではありません。
 
 連番PNGの書き出しなど従来の機能は、`No.0001_ParticleTrail/ParticleTrail/ParticleTrail.pde` をProcessing 4で開いて実行します。Processingの仕様上、スケッチのフォルダ名とPDE名は同じにしてください。PDE単体をダウンロードした場合は `ParticleTrail` フォルダを作ってその中に配置してください。
 
@@ -54,18 +63,18 @@ Web版はCanvas 2Dで実行でき、マウスまたはタッチで渦を作り�
 - `F`：全画面
 
 視線の検出には [MediaPipe Face Landmarker](https://ai.google.dev/edge/mediapipe/solutions/vision/face_landmarker) を使います。
-作品選択画面に戻るにはブラウザの「戻る」操作を使ってください。
+共通コンソールから操作モード・粒子・背景などを調整できます。カメラの位置合わせはプレビューのサイズと位置を維持して行ってください。変更後はKで再調整できます。元のWeb版はlegacy.htmlに残しています。
 
 ## 作品の独立性
 
-No.0001とNo.0002は同様の粒子・渦の考え方を使っていますが、互いのコードやアセットを読み込まず、状態も共有しません。
+No.0001とNo.0002は同様の粒子・渦の考え方を使っていますが、相互のコードやアセットを読み込まず、状態も共有しません。No.0000の共通UI・録画モジュールのみをそれぞれのページから読み込みます。
 トップ画面は作品を同じHTMLに埋め込むのではなく、各作品ページに遷移します。複数の作品を同時に開く場合はブラウザ・GPUの負荷に注意してください。
 旧フォルダ名から番号付きフォルダへ移動したため、既存の直接リンクは番号付きURLに更新してください。
 
 ## 作品を追加する
 
 1. 次の未使用の4桁番号（現在は `No.0003_作品名`）で独立フォルダを作る。
-2. Web作品はそのフォルダの `index.html` を入口にする。必要に応じてオリジナルの制作ファイルを同梱する。
+2. Web作品はそのフォルダの `index.html` を入口にし、No.0000の共通UIを適用する。必要に応じてオリジナルの制作ファイルを同梱する。
 3. `No.0000_Home/index.html` の作品カードとこのREADMEの一覧に登録する。
 4. 相対URLと個別起動を確認する。既存作品やNo.0000を改変せずに追加できるようにする（一覧登録は例外）。
 

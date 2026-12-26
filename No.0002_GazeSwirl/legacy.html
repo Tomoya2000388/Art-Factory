@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GazeSwirl</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #000; color: #e8ecff; overflow: hidden;
+    font: 16px/1.8 system-ui, "Hiragino Sans", sans-serif; }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; }
+  #panel { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center;
+    gap: 14px; padding: 24px; text-align: center; background: rgba(0, 0, 0, .55); }
+  #panel h1 { margin: 0; font-size: 40px; line-height: 1.1; font-weight: 700; }
+  #text { margin: 0; max-width: 34em; white-space: pre-line; }
+  #buttons { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+  button { font: inherit; min-height: 48px; padding: 0 24px; border-radius: 24px; cursor: pointer;
+    border: 1px solid #7f8cff; background: transparent; color: inherit; }
+  button.main { background: #5a6bff; border-color: #5a6bff; color: #fff; }
+  button:disabled { opacity: .4; cursor: default; }
+  button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+  video { width: 240px; border-radius: 10px; transform: scaleX(-1); }
+  video.corner { position: fixed; top: 12px; right: 12px; width: 180px; opacity: .8; }
+  #hint { position: fixed; left: 0; right: 0; bottom: 14px; text-align: center; font-size: 13px;
+    opacity: .6; pointer-events: none; transition: opacity .6s; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<video id="video" muted playsinline hidden></video>
+<div id="panel">
+  <h1>GazeSwirl</h1>
+  <div id="slot"></div>
+  <p id="text"></p>
+  <div id="buttons">
+    <button id="go" class="main"></button>
+    <button id="alt"></button>
+  </div>
+</div>
+<div id="hint"></div>
+
+<script type="module">
+// ===== ここの数字を変えて遊んでください =====
+const COUNT       = 2000;     // 粒子の数
+const FLOW_SCALE  = 0.0025;  // 流れの細かさ（大きいほど細かくうねる）
+const FLOW_CHANGE = 0.003;   // 流れが変化する速さ
+const MAX_SPEED   = 3.0;     // 粒子の最高速度
+const SWIRL_SPEED = 6.0;     // 渦の中での最高速度
+const SWIRL_SIZE  = 380;     // 渦の大きさ
+const TRAIL_SEC   = 0.8;     // 線が消えるまでの時間（秒）
+const LIFE_SEC    = 5;       // 粒子の寿命の上限（秒）
+const SMOOTH      = 0.08;    // 視線のなめらかさ（小さいほどブレないが、遅れて付いてくる）
+// ==========================================
+
+const MP = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
+const MODEL = 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task';
+
+const $ = (id) => document.getElementById(id);
+const canvas = $('c'), g = canvas.getContext('2d'), video = $('video');
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const rand = (a, b) => a + Math.random() * (b - a);
+let W = 0, H = 0;
+
+// ---------- 状態 ----------
+// start → loading → check → calib → run（失敗したら error）
+let mode = 'start';
+let useMouse = false, showInfo = false, palette = 0;
+let mouse = null;
+let face = null;               // 今の目と顔の特徴
+let model = null;              // 位置合わせの結果
+let target = null;             // 推定した注視点
+const eye = { x: 0, y: 0, power: 0 };   // 渦の中心と強さ
+
+// ---------- 粒子 ----------
+const LEN = Math.max(2, Math.round(TRAIL_SEC * 60));
+const BUCKETS = 16;            // 線の薄さの段階数
+const PALETTES = [
+  ['rgb(20,130,255)', 'rgb(140,70,255)'],
+  ['rgb(255,60,30)', 'rgb(255,180,40)'],
+  ['rgb(190,215,255)', 'rgb(230,235,255)'],
+];
+
+// なめらかな乱数（パーリンノイズ）
+const perm = new Uint8Array(512);
+for (let i = 0; i < 256; i++) perm[i] = i;
+for (let i = 255; i > 0; i--) {
+  const j = Math.floor(Math.random() * (i + 1));
+  [perm[i], perm[j]] = [perm[j], perm[i]];
+}
+perm.copyWithin(256, 0, 256);
+const ease = (t) => t * t * t * (t * (t * 6 - 15) + 10);
+const mix = (a, b, t) => a + (b - a) * t;
+function grad(h, x, y, z) {
+  h &= 15;
+  const u = h < 8 ? x : y;
+  const v = h < 4 ? y : h === 12 || h === 14 ? x : z;
+  return (h & 1 ? -u : u) + (h & 2 ? -v : v);
+}
+function noise(x, y, z) {
+  const X = Math.floor(x) & 255, Y = Math.floor(y) & 255, Z = Math.floor(z) & 255;
+  x -= Math.floor(x); y -= Math.floor(y); z -= Math.floor(z);
+  const u = ease(x), v = ease(y), w = ease(z);
+  const A = perm[X] + Y, B = perm[X + 1] + Y;
+  const corner = (p, dx, dy, dz) => grad(perm[p + Z + dz], x - dx, y - dy, z - dz);
+  const layer = (dz) => mix(
+    mix(corner(perm[A], 0, 0, dz), corner(perm[B], 1, 0, dz), u),
+    mix(corner(perm[A + 1], 0, 1, dz), corner(perm[B + 1], 1, 1, dz), u), v);
+  return mix(layer(0), layer(1), w);
+}
+
+class Particle {
+  constructor() {
+    this.hx = new Float32Array(LEN);
+    this.hy = new Float32Array(LEN);
+    this.reset();
+  }
+  reset() {
+    this.x = rand(0, W);
+    this.y = rand(0, H);
+    this.vx = this.vy = 0;
+    this.life = rand(0.2, 1) * LIFE_SEC * 60;
+    this.count = this.dead = 0;
+  }
+  update(time) {
+    // 寿命が来たら止まり、線が消えきってから生まれ直す
+    if (this.life <= 0 || this.x < 0 || this.x > W || this.y < 0 || this.y > H) {
+      if (++this.dead >= LEN) this.reset();
+      return;
+    }
+    this.life--;
+    const a = noise(this.x * FLOW_SCALE, this.y * FLOW_SCALE, time * FLOW_CHANGE) * Math.PI * 4;
+    this.vx += Math.cos(a) * 0.15;
+    this.vy += Math.sin(a) * 0.15;
+
+    // 見つめている場所を中心に、引かれながら回る
+    let limit = MAX_SPEED;
+    const dx = eye.x - this.x, dy = eye.y - this.y, d = Math.hypot(dx, dy);
+    if (eye.power > 0.01 && d > 1 && d < SWIRL_SIZE) {
+      const p = (1 - d / SWIRL_SIZE) * eye.power;
+      this.vx += (dx / d * 0.5 - dy / d * 0.7) * p;
+      this.vy += (dy / d * 0.5 + dx / d * 0.7) * p;
+      limit = mix(MAX_SPEED, SWIRL_SPEED, p);
+    }
+    const s = Math.hypot(this.vx, this.vy);
+    if (s > limit) { this.vx *= limit / s; this.vy *= limit / s; }
+    this.x += this.vx;
+    this.y += this.vy;
+    this.hx[this.count % LEN] = this.x;
+    this.hy[this.count % LEN] = this.y;
+    this.count++;
+  }
+}
+let particles = [];
+
+function drawParticles() {
+  const color = g.createLinearGradient(0, 0, W, 0);
+  color.addColorStop(0, PALETTES[palette][0]);
+  color.addColorStop(1, PALETTES[palette][1]);
+  g.strokeStyle = color;
+  g.lineWidth = 1.6;
+  g.globalCompositeOperation = 'lighter';
+  // 古さが近い線をまとめて、同じ薄さで描く
+  const step = LEN / BUCKETS;
+  for (let b = 0; b < BUCKETS; b++) {
+    g.globalAlpha = 0.9 * (1 - b / BUCKETS);
+    g.beginPath();
+    for (const p of particles) {
+      const from = Math.max(0, Math.round(b * step) - p.dead);
+      const to = Math.min(Math.round((b + 1) * step) - p.dead, p.count - 1, LEN - 1);
+      if (to <= from) continue;
+      let k = (p.count - 1 - from) % LEN;
+      g.moveTo(p.hx[k], p.hy[k]);
+      for (let n = from + 1; n <= to; n++) {
+        k = (p.count - 1 - n) % LEN;
+        g.lineTo(p.hx[k], p.hy[k]);
+      }
+    }
+    g.stroke();
+  }
+  g.globalAlpha = 1;
+  g.globalCompositeOperation = 'source-over';
+}
+
+// ---------- カメラと顔認識 ----------
+let landmarker = null, lastFrame = -1;
+
+async function startCamera() {
+  if (!navigator.mediaDevices) throw new Error('このブラウザではカメラが使えません。Chromeで開いてください。');
+  video.srcObject = await navigator.mediaDevices.getUserMedia({
+    video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: 'user' }, audio: false,
+  });
+  await video.play();
+}
+
+async function loadLandmarker() {
+  const { FaceLandmarker, FilesetResolver } = await import(MP + '/vision_bundle.mjs');
+  const files = await FilesetResolver.forVisionTasks(MP + '/wasm');
+  const make = (delegate) => FaceLandmarker.createFromOptions(files, {
+    baseOptions: { modelAssetPath: MODEL, delegate },
+    runningMode: 'VIDEO', numFaces: 1,
+    outputFaceBlendshapes: true, outputFacialTransformationMatrixes: true,
+  });
+  try { landmarker = await make('GPU'); } catch { landmarker = await make('CPU'); }
+}
+
+function readFace() {
+  if (!landmarker || video.readyState < 2 || video.currentTime === lastFrame) return;
+  lastFrame = video.currentTime;
+  const r = landmarker.detectForVideo(video, performance.now());
+  face = r.faceLandmarks?.length ? features(r) : null;
+  if (!face || !model || face.open < model.open * 0.6) { if (!face) target = null; return; }  // まばたき中は動かさない
+  const p = predict(model, face.f);
+  target = { x: clamp(p.x, 0, 1) * W, y: clamp(p.y, 0, 1) * H };
+}
+
+// 瞳の位置、目の開き、顔の向きを数字にする
+function features(r) {
+  const lm = r.faceLandmarks[0], vw = video.videoWidth, vh = video.videoHeight;
+  const pt = (i) => [lm[i].x * vw, lm[i].y * vh];
+  const oneEye = (a, b, top, bottom, iris) => {
+    const [ax, ay] = pt(a), [bx, by] = pt(b), [ix, iy] = pt(iris), [tx, ty] = pt(top), [lx, ly] = pt(bottom);
+    const w = Math.hypot(bx - ax, by - ay) || 1, ux = (bx - ax) / w, uy = (by - ay) / w;
+    const cx = ix - (ax + bx) / 2, cy = iy - (ay + by) / 2;
+    return [(cx * ux + cy * uy) / w, (cy * ux - cx * uy) / w, Math.hypot(tx - lx, ty - ly) / w];
+  };
+  const e1 = oneEye(33, 133, 159, 145, 468), e2 = oneEye(362, 263, 386, 374, 473);
+  const avg = (i) => (e1[i] + e2[i]) / 2;
+  const shape = {};
+  for (const c of r.faceBlendshapes[0].categories) shape[c.categoryName] = c.score;
+  const lookX = shape.eyeLookOutLeft + shape.eyeLookInRight - shape.eyeLookInLeft - shape.eyeLookOutRight;
+  const lookY = shape.eyeLookDownLeft + shape.eyeLookDownRight - shape.eyeLookUpLeft - shape.eyeLookUpRight;
+  const m = r.facialTransformationMatrixes[0].data;
+  const yaw = Math.atan2(m[8], m[10]), pitch = Math.atan2(-m[9], Math.hypot(m[8], m[10]));
+  return { f: [avg(0), avg(1), avg(2), lookX, lookY, yaw, pitch], open: avg(2) };
+}
+
+// ---------- 位置合わせ ----------
+const POINTS = [[.5,.5],[.08,.1],[.5,.1],[.92,.1],[.92,.5],[.92,.9],[.5,.9],[.08,.9],[.08,.5],[.3,.3],[.7,.3],[.7,.7],[.3,.7]];
+const SETTLE = 0.8, RECORD = 0.9;   // 点が出てから待つ時間と、記録する時間（秒）
+let calib = null;
+
+function startCalibration() {
+  model = target = null;
+  calib = { i: 0, t: -1.5, samples: [] };
+  setMode('calib');
+}
+
+function runCalibration(dt) {
+  if (face) calib.t += dt;           // 顔が見えない間は待つ
+  if (calib.t < 0) return drawText('光る点を、目だけで追ってください');
+  const [px, py] = POINTS[calib.i];
+  if (calib.t > SETTLE && face && face !== calib.last) {
+    calib.last = face;
+    calib.samples.push({ ...face, x: px, y: py, i: calib.i });
+  }
+  const k = clamp(calib.t / (SETTLE + RECORD), 0, 1);
+  g.fillStyle = '#5a6bff';
+  g.beginPath(); g.arc(px * W, py * H, mix(38, 12, k), 0, 7); g.fill();
+  g.fillStyle = '#fff';
+  g.beginPath(); g.arc(px * W, py * H, 5, 0, 7); g.fill();
+  if (!face) drawText('顔が見えません。カメラのほうを向いてください');
+  if (calib.t > SETTLE + RECORD) {
+    calib.t = 0;
+    if (++calib.i >= POINTS.length) finishCalibration();
+  }
+}
+
+function finishCalibration() {
+  const open = calib.samples.map((s) => s.open).sort((a, b) => a - b)[calib.samples.length >> 1];
+  const good = calib.samples.filter((s) => s.open > open * 0.7);
+  if (new Set(good.map((s) => s.i)).size < POINTS.length - 2) {
+    setMode('check');
+    $('text').textContent = 'うまく読み取れませんでした。顔に光を当てて、もう一度試してください。';
+    return;
+  }
+  // 1点ずつ外して計算し、外した点をどれだけ当てられるかでズレを見積もる
+  let err = 0;
+  for (let i = 0; i < POINTS.length; i++) {
+    const test = good.filter((s) => s.i === i);
+    if (!test.length) continue;
+    const m = fit(good.filter((s) => s.i !== i));
+    let e = 0;
+    for (const s of test) { const p = predict(m, s.f); e += Math.hypot((p.x - s.x) * W, (p.y - s.y) * H); }
+    err += e / test.length / POINTS.length;
+  }
+  model = { ...fit(good), open, err, w: W, h: H };
+  eye.x = W / 2; eye.y = H / 2;
+  setMode('run');
+  hint(`位置合わせ完了（ズレの目安：約${Math.round(err)}px）` + (err > W * 0.2 ? '　ズレが大きめです。K でやり直せます' : ''));
+}
+
+const expand = (f) => [...f, f[0] * f[0], f[1] * f[1], f[0] * f[1]];
+// 値の動きが小さすぎるときに、わずかな揺れを大きく拾わないための下限
+const FLOOR = [.01, .005, .01, .05, .05, .06, .06, 1e-4, 1e-4, 1e-4];
+
+function fit(samples) {
+  const rows = samples.map((s) => expand(s.f)), n = rows.length, d = rows[0].length;
+  const mean = Array(d).fill(0), std = Array(d).fill(0);
+  for (const r of rows) r.forEach((v, j) => { mean[j] += v / n; });
+  for (const r of rows) r.forEach((v, j) => { std[j] += (v - mean[j]) ** 2 / n; });
+  for (let j = 0; j < d; j++) std[j] = Math.max(Math.sqrt(std[j]), FLOOR[j]);
+  const mx = samples.reduce((a, s) => a + s.x, 0) / n, my = samples.reduce((a, s) => a + s.y, 0) / n;
+  // A w = b を解く（リッジ回帰）。右端の2列が x と y
+  const A = Array.from({ length: d }, () => Array(d + 2).fill(0));
+  rows.forEach((r, i) => {
+    const z = r.map((v, j) => (v - mean[j]) / std[j]);
+    for (let a = 0; a < d; a++) {
+      for (let b = 0; b < d; b++) A[a][b] += z[a] * z[b];
+      A[a][d] += z[a] * (samples[i].x - mx);
+      A[a][d + 1] += z[a] * (samples[i].y - my);
+    }
+  });
+  for (let a = 0; a < d; a++) A[a][a] += 0.02 * n;
+  for (let c = 0; c < d; c++) {
+    let p = c;
+    for (let r = c + 1; r < d; r++) if (Math.abs(A[r][c]) > Math.abs(A[p][c])) p = r;
+    [A[c], A[p]] = [A[p], A[c]];
+    for (let r = 0; r < d; r++) {
+      if (r === c) continue;
+      const q = A[r][c] / A[c][c];
+      for (let k = c; k < d + 2; k++) A[r][k] -= q * A[c][k];
+    }
+  }
+  return { mean, std, mx, my, wx: A.map((r, j) => r[d] / r[j]), wy: A.map((r, j) => r[d + 1] / r[j]) };
+}
+
+function predict(m, f) {
+  let x = m.mx, y = m.my;
+  expand(f).forEach((v, j) => {
+    const z = clamp((v - m.mean[j]) / m.std[j], -4, 4);
+    x += m.wx[j] * z;
+    y += m.wy[j] * z;
+  });
+  return { x, y };
+}
+
+// ---------- 画面 ----------
+function drawText(s) {
+  g.fillStyle = '#e8ecff';
+  g.font = '20px system-ui, "Hiragino Sans", sans-serif';
+  g.textAlign = 'center';
+  g.fillText(s, W / 2, H * 0.4);
+}
+
+let hintTimer = 0;
+function hint(s, sec = 6) {
+  $('hint').textContent = s;
+  $('hint').style.opacity = 0.7;
+  clearTimeout(hintTimer);
+  hintTimer = setTimeout(() => { $('hint').style.opacity = 0; }, sec * 1000);
+}
+const KEYS = 'K 位置合わせ　C 色　G カメラと視線の表示　M マウスに切替　F 全画面';
+
+function setMode(m, message) {
+  mode = m;
+  const text = {
+    start: '見つめた場所に、粒子の渦ができます。\n\nカメラの映像はこのパソコンの中だけで処理し、どこにも送りません。',
+    loading: 'カメラと顔認識を準備しています…\n「カメラの使用を許可しますか？」と出たら、許可してください。',
+    check: '画面から50〜70cmほど離れて、顔を正面に向けてください。\n次に光る点が13か所、順番に出ます。頭は動かさず、目だけで追ってください（約25秒）。',
+    error: message,
+  }[m];
+  $('panel').hidden = !text;
+  $('text').textContent = text || '';
+  $('go').hidden = m === 'loading';
+  $('go').textContent = { start: 'カメラで始める', check: '位置合わせを始める', error: 'もう一度試す' }[m] || '';
+  $('alt').textContent = 'マウスで試す';
+  if (m === 'check') $('slot').append(video); else document.body.append(video);
+  showVideo();
+  document.body.style.cursor = m === 'calib' || (m === 'run' && !useMouse) ? 'none' : '';
+}
+function showVideo() {
+  video.hidden = !(mode === 'check' || (mode === 'run' && showInfo && video.srcObject));
+  video.className = mode === 'check' ? '' : 'corner';
+}
+
+async function prepare() {
+  setMode('loading');
+  try {
+    if (!video.srcObject) await startCamera();
+    if (!landmarker) await loadLandmarker();
+    if (mode === 'loading') setMode('check');
+  } catch (e) {
+    console.error(e);
+    const why = e.name === 'NotAllowedError'
+      ? 'カメラが許可されていません。\nアドレスバーのカメラのマークから許可してください。\nそれでもだめなら、Macの「システム設定 → プライバシーとセキュリティ → カメラ」でChromeをオンにしてください。'
+      : e.name === 'NotFoundError' ? 'カメラが見つかりません。'
+      : e.name === 'NotReadableError' ? 'カメラを使えません。Zoomなど、ほかのアプリが使っていないか確認してください。'
+      : '準備に失敗しました。インターネットにつながっているか確認してください。\n' + (e.message || e);
+    setMode('error', why);
+  }
+}
+
+$('go').onclick = async () => {
+  if (mode === 'start' || mode === 'error') return prepare();
+  // 位置合わせのあとに画面の大きさが変わるとズレるので、先に全画面にする
+  if (!document.fullscreenElement) await document.documentElement.requestFullscreen().catch(() => {});
+  startCalibration();
+};
+$('alt').onclick = () => { useMouse = true; setMode('run'); hint(KEYS); };
+
+addEventListener('keydown', (e) => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.code === 'KeyF') {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else document.documentElement.requestFullscreen().catch(() => {});
+  }
+  if (mode === 'calib' && e.code === 'Escape') setMode('check');
+  if (mode !== 'run') return;
+  if (e.code === 'KeyC') palette = (palette + 1) % PALETTES.length;
+  if (e.code === 'KeyG') { showInfo = !showInfo; showVideo(); }
+  if (e.code === 'KeyK') { useMouse = false; landmarker ? setMode('check') : prepare(); }
+  if (e.code === 'KeyM') {
+    if (useMouse && !model) { useMouse = false; landmarker ? setMode('check') : prepare(); return; }
+    useMouse = !useMouse;
+    setMode('run');
+    hint(useMouse ? 'マウスで動かしています　' + KEYS : '視線で動かしています　' + KEYS);
+  }
+});
+addEventListener('pointermove', (e) => {
+  mouse = { x: e.clientX, y: e.clientY };
+  if (mode === 'run' && e.movementX * e.movementX + e.movementY * e.movementY > 9) hint(KEYS, 3);
+});
+
+function resize() {
+  const r = Math.min(devicePixelRatio || 1, 2);
+  W = innerWidth; H = innerHeight;
+  canvas.width = W * r; canvas.height = H * r;
+  g.setTransform(r, 0, 0, r, 0, 0);
+  if (mode === 'run' && !useMouse && model && (Math.abs(W - model.w) > 40 || Math.abs(H - model.h) > 40)) {
+    hint('画面の大きさが変わったので、視線がズレます。K で位置合わせをやり直してください', 10);
+  }
+}
+addEventListener('resize', resize);
+
+let last = performance.now(), rest = 0, time = 0;
+function frame(now) {
+  requestAnimationFrame(frame);
+  const dt = Math.min((now - last) / 1000, 0.05);
+  last = now;
+  try { readFace(); } catch (e) { console.warn(e); }
+
+  g.fillStyle = '#000';
+  g.fillRect(0, 0, W, H);
+  if (mode === 'calib') return runCalibration(dt);
+
+  // 画面の更新速度が違っても、動きの速さは同じにする
+  for (rest += dt * 60; rest >= 1; rest--) {
+    time++;
+    const goal = mode !== 'run' ? null : useMouse ? mouse : target;
+    if (goal) {
+      // 小さなブレは抑え、大きく視線が動いたときは素早く追う
+      const far = Math.hypot(goal.x - eye.x, goal.y - eye.y) / Math.max(W, 1);
+      const a = useMouse ? 0.4 : clamp(SMOOTH * (0.5 + far * 6), 0, 0.4);
+      eye.x += (goal.x - eye.x) * a;
+      eye.y += (goal.y - eye.y) * a;
+    }
+    eye.power += ((goal ? 1 : 0) - eye.power) * 0.05;
+    for (const p of particles) p.update(time);
+  }
+  drawParticles();
+
+  if (mode === 'check') $('go').disabled = !face;
+  else $('go').disabled = false;
+  if (mode === 'check') $('go').textContent = face ? '位置合わせを始める' : '顔を探しています…';
+  if (mode === 'run' && showInfo) {
+    g.strokeStyle = '#fff'; g.lineWidth = 1.5;
+    g.beginPath(); g.arc(eye.x, eye.y, 14, 0, 7); g.stroke();
+    if (!useMouse && !face) drawText('顔が見えません');
+  }
+}
+
+resize();
+particles = Array.from({ length: COUNT }, () => new Particle());
+setMode('start');
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

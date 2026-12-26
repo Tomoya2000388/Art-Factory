@@ -1,0 +1,101 @@
+import { makeMp4 } from './mp4.js';
+export const OUTPUT=Object.freeze({width:1920,height:1080,fps:30});
+const $=id=>document.getElementById(id);
+const editable=e=>e.target?.matches?.('input:not([type=range]),textarea,select,[contenteditable=true]');
+export const isShortcut=e=>!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.repeat&&!editable(e);
+const LIMIT_BYTES=256*1024*1024, LIMIT_FRAMES=OUTPUT.fps*600;
+function bytes(value){return value instanceof ArrayBuffer?new Uint8Array(value.slice(0)):new Uint8Array(value.buffer,value.byteOffset,value.byteLength).slice()}
+function download(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000)}
+function stamp(){return new Date().toISOString().replace(/[:.]/g,'-')}
+async function supported(){
+ if(!globalThis.VideoEncoder||!globalThis.VideoFrame)return null;
+ for(const codec of ['avc1.42E028','avc1.420028','avc1.420029']){
+  const config={codec,width:OUTPUT.width,height:OUTPUT.height,bitrate:8_000_000,framerate:OUTPUT.fps,latencyMode:'realtime',avc:{format:'avc'}};
+  try{if((await VideoEncoder.isConfigSupported(config)).supported)return config}catch{}
+ }
+ return null;
+}
+export function createStudio({canvas,filename,canRecord=()=>true,beforeFrame=()=>{}}){
+ const consoleEl=$('af-console'),button=$('af-record'),elapsed=$('af-time'),badge=$('af-state'),codec=$('af-codec'),status=$('af-status'),stage=$('af-stage');
+ let config=null,checking=true,state='idle',encoder=null,timer=0,frames=0,startTime=0,samples=[],description=null,total=0,encoderError=null;
+ const setStatus=s=>{status.textContent=s};
+ const active=()=>state==='recording'||state==='saving';
+ const showTime=()=>{elapsed.textContent=(frames/OUTPUT.fps).toFixed(2).padStart(5,'0')};
+ function refresh(){
+  const ready=!!canRecord();
+  consoleEl.dataset.state=state;
+  badge.textContent=checking?'CHECKING':state==='recording'?'REC':state==='saving'?'SAVING':!config?'UNSUPPORTED':ready?'STANDBY':'SETUP';
+  codec.textContent=checking?'MP4 · 確認中':config?'WEBCODECS MP4':'MP4 非対応';
+  button.disabled=checking||!config||state==='saving'||(state==='idle'&&!ready);
+  button.textContent=state==='recording'?'■ 録画停止 (SPACE)':state==='saving'?'保存中…':'● 録画開始 (SPACE)';
+ }
+ async function stop(note=''){
+  if(state!=='recording')return;
+  state='saving';clearInterval(timer);refresh();
+  const current=encoder;
+  try{
+   if(encoderError)throw encoderError;
+   await current.flush();
+   if(encoderError)throw encoderError;
+   if(samples.length!==frames)throw Error('録画フレームの一部が欠落しました。');
+   const blob=makeMp4({...OUTPUT,samples,description});
+   download(blob,filename+'-'+stamp()+'.mp4');
+   setStatus((note?note+' ':'')+frames+'フレーム / '+(frames/OUTPUT.fps).toFixed(2)+'秒のMP4を保存しました。');
+  }catch(e){setStatus('MP4保存に失敗しました：'+(e.message||e))}
+  finally{try{current.close()}catch{}encoder=null;samples=[];description=null;state='idle';refresh()}
+ }
+ function sample(){
+  const t=Math.round(frames*1e6/OUTPUT.fps);
+  const d=Math.round((frames+1)*1e6/OUTPUT.fps)-t;
+  let frame;
+  try{beforeFrame();frame=new VideoFrame(canvas,{timestamp:t,duration:d});encoder.encode(frame,{keyFrame:frames%(OUTPUT.fps*2)===0});frames++}
+  finally{frame?.close()}
+ }
+ function step(){
+  if(state!=='recording')return;
+  if(encoderError){void stop();return}
+  if(frames>=LIMIT_FRAMES||total>=LIMIT_BYTES){void stop('メモリ保護の上限に達したため、録画を停止しました。');return}
+  if(document.hidden){void stop('ページが非表示になったため、録画を停止しました。');return}
+  const goal=Math.max(1,Math.floor((performance.now()-startTime)*OUTPUT.fps/1000)+1);
+  const need=goal-frames;
+  if(need>15||encoder.encodeQueueSize>30){void stop('処理負荷が高いため、ここまでの録画を保存します。');return}
+  try{
+   for(let i=0;i<need&&frames<LIMIT_FRAMES;i++)sample();
+   showTime();
+  }catch(e){encoderError=e;void stop()}
+ }
+ function start(){
+  if(!config||state!=='idle'||!canRecord())return;
+  if(canvas.width!==OUTPUT.width||canvas.height!==OUTPUT.height){setStatus('録画用canvasのサイズが1920×1080ではありません。');return}
+  frames=0;total=0;samples=[];description=null;encoderError=null;showTime();setStatus('');
+  try{
+   encoder=new VideoEncoder({output:(chunk,meta)=>{
+    if(meta?.decoderConfig?.description&&!description)description=bytes(meta.decoderConfig.description);
+    const data=new Uint8Array(chunk.byteLength);chunk.copyTo(data);total+=data.length;
+    samples.push({data,key:chunk.type==='key',timestamp:chunk.timestamp});
+   },error:e=>{encoderError=e;if(state==='recording')void stop()}});
+   encoder.configure(config);
+   startTime=performance.now();state='recording';refresh();step();
+   if(state==='recording')timer=setInterval(step,1000/OUTPUT.fps/2);
+  }catch(e){try{encoder?.close()}catch{}encoder=null;state='idle';setStatus('録画開始に失敗しました：'+(e.message||e));refresh()}
+ }
+ function toggle(){if(state==='recording')void stop();else if(state==='idle')start()}
+ async function full(){
+  try{if(document.fullscreenElement)await document.exitFullscreen();else if(stage.requestFullscreen)await stage.requestFullscreen();else setStatus('このブラウザは全画面に対応していません。')}
+  catch{setStatus('全画面への切り替えに失敗しました。')}
+ }
+ function png(){if(!canRecord()){setStatus('作品の準備完了後に保存してください。');return}canvas.toBlob(blob=>{if(blob){download(blob,filename+'-'+stamp()+'.png');setStatus('現在のフレームをPNGとして保存しました。')}else setStatus('PNGを生成できませんでした。')},'image/png')}
+ button.addEventListener('click',toggle);
+ $('af-full').addEventListener('click',full);
+ $('af-png')?.addEventListener('click',png);
+ window.addEventListener('keydown',e=>{if(!isShortcut(e))return;if(e.code==='Space'){e.preventDefault();toggle()}else if(e.code==='KeyF'){e.preventDefault();void full()}});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='recording')void stop('ページが非表示になったため、録画を停止しました。')});
+ window.addEventListener('beforeunload',e=>{if(active()){e.preventDefault();e.returnValue=''}});
+ supported().then(c=>{config=c;checking=false;if(!config)setStatus('H.264 / WebCodecs 非対応環境です。Chromeなどの対応ブラウザで開いてください。');refresh()});
+ refresh();return {active,refresh,stop,full,png,setStatus};
+}
+export function bindRange(id,callback,format=v=>String(v)){
+ const input=$(id),out=$(id+'-value');
+ function update(){const v=Number(input.value);if(out)out.textContent=format(v);callback(v)}
+ input.addEventListener('input',update);update();
+}
