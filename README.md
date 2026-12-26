@@ -8,8 +8,8 @@ ChatGPT・Claude・Geminiで制作するジェネラティブアート、映像�
 | No. | 作品 | 内容 | 実行環境 |
 |---|---|---|---|
 | 0000 | [Home](No.0000_Home/) | 作品選択・共通制作UI | Web |
-| 0001 | [ParticleTrail](No.0001_ParticleTrail/) | 粒子が流れに乗って漂い、マウスを押すと渦を巻く | Web / Processing 4 |
-| 0002 | [GazeSwirl](No.0002_GazeSwirl/) | 視線・マウスで粒子の渦を作る（試作中） | Google Chrome推奨 |
+| 0001 | [ParticleTrail](No.0001_ParticleTrail/) | 粒子が流れに乗って漂い、マウスを押すと渦を巻く | Web / Processing 4（制作ツール型） |
+| 0002 | [GazeSwirl](No.0002_GazeSwirl/) | 視線・マウスで粒子の渦を作る（試作中） | Google Chrome推奨（体験型） |
 
 ```text
 Art-Factory/
@@ -22,8 +22,9 @@ Art-Factory/
 │   └── ParticleTrail/
 │       └── ParticleTrail.pde     # オリジナルProcessing版
 ├── No.0002_GazeSwirl/
-│   ├── index.html                # 共通UIを適用したWeb版
-│   └── legacy.html               # オリジナルWeb版
+│   ├── index.html                # オリジナルの全画面体験版
+│   ├── studio.html               # 任意で利用できる制作コンソール版
+│   └── legacy.html               # 旧URL互換（オリジナル版と同一）
 ├── index.html                    # GitHub Pagesの入口（No.0000へ）
 ├── AGENTS.md
 ├── CLAUDE.md
@@ -33,7 +34,9 @@ Art-Factory/
 
 ## 共通制作UI
 
-No.0000の [studio/](No.0000_Home/studio/) に、左の作品プレビュー・右の設定コンソール・固定録画パネルを共通化しました。Web作品の標準出力は1920×1080、30fps、H.264 MP4（対応ブラウザのみ）。Spaceで録画開始／停止、Fで全画面。作品のCanvasだけを録画するためUI・カーソルは映りません。
+No.0000の [studio/](No.0000_Home/studio/) に、左の作品プレビュー・右の設定コンソール・固定録画パネルを共通化しました。制作ツール型Web作品の標準出力は1920×1080、30fps、H.264 MP4（対応ブラウザのみ）。Spaceで録画開始／停止、Fで全画面。作品のCanvasだけを録画するためUI・カーソルは映りません。
+
+**体験型（Interactive）** の作品は固定サイドバーや録画コンソールを設けず、作品独自の全画面UIを使用します。明示的に共通UI不要と指示された場合も適用しません。
 
 [共通UIテンプレート](https://tomoya2000388.github.io/Art-Factory/No.0000_Home/studio/template.html)・[実装仕様](No.0000_Home/studio/README.md)
 
@@ -63,18 +66,18 @@ Web版はCanvas 2Dで実行でき、マウスまたはタッチで渦を作り�
 - `F`：全画面
 
 視線の検出には [MediaPipe Face Landmarker](https://ai.google.dev/edge/mediapipe/solutions/vision/face_landmarker) を使います。
-共通コンソールから操作モード・粒子・背景などを調整できます。カメラの位置合わせはプレビューのサイズと位置を維持して行ってください。変更後はKで再調整できます。元のWeb版はlegacy.htmlに残しています。
+標準の `index.html` はオリジナルの全画面型作品です。常設サイドバーおよび共通録画コンソールはありません。トップ画面へはブラウザの「戻る」で戻れます。必要な場合のみ [制作コンソール版（studio.html）](https://tomoya2000388.github.io/Art-Factory/No.0002_GazeSwirl/studio.html) を利用できます。
 
 ## 作品の独立性
 
-No.0001とNo.0002は同様の粒子・渦の考え方を使っていますが、相互のコードやアセットを読み込まず、状態も共有しません。No.0000の共通UI・録画モジュールのみをそれぞれのページから読み込みます。
+No.0001とNo.0002は同様の粒子・渦の考え方を使っていますが、相互のコードやアセットを読み込まず、状態も共有しません。制作ツール型のみNo.0000の共通UI・録画モジュールを読み込みます。GazeSwirlの標準体験版は共通モジュールを読み込みません。
 トップ画面は作品を同じHTMLに埋め込むのではなく、各作品ページに遷移します。複数の作品を同時に開く場合はブラウザ・GPUの負荷に注意してください。
 旧フォルダ名から番号付きフォルダへ移動したため、既存の直接リンクは番号付きURLに更新してください。
 
 ## 作品を追加する
 
 1. 次の未使用の4桁番号（現在は `No.0003_作品名`）で独立フォルダを作る。
-2. Web作品はそのフォルダの `index.html` を入口にし、No.0000の共通UIを適用する。必要に応じてオリジナルの制作ファイルを同梱する。
+2. Web作品はそのフォルダの `index.html` を入口にし、制作ツール型ならNo.0000の共通UIを適用し、体験型なら独立した作品UIを使用する。必要に応じてオリジナルの制作ファイルを同梱する。
 3. `No.0000_Home/index.html` の作品カードとこのREADMEの一覧に登録する。
 4. 相対URLと個別起動を確認する。既存作品やNo.0000を改変せずに追加できるようにする（一覧登録は例外）。
 
