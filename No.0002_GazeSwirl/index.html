@@ -135,7 +135,7 @@ function drawParticles() {
   color.addColorStop(1, PALETTES[palette][1]);
   g.strokeStyle = color;
   g.lineWidth = 1.6;
-  g.globalCompositeOperation = 'lighter';
+  g.globalCompositeOperation = background === '#000000' ? 'lighter' : 'source-over';
   // 古さが近い線をまとめて、同じ薄さで描く
   const step = LEN / BUCKETS;
   for (let b = 0; b < BUCKETS; b++) {
@@ -457,7 +457,7 @@ function frame(now) {
   else $('go').disabled = false;
   if (mode === 'check') $('go').textContent = face ? '位置合わせを始める' : '顔を探しています…';
   const guide=$('guide');
-  guide.hidden=!(mode==='run'&&showInfo);
+  guide.hidden=!(mode==='run'&&showInfo&&eye.power>.01);
   if(!guide.hidden){guide.style.left=(100*eye.x/W)+'%';guide.style.top=(100*eye.y/H)+'%'}
 
 }

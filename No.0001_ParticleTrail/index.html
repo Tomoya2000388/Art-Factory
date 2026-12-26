@@ -72,7 +72,7 @@ class Particle {
 let particles=Array.from({length:COUNT},()=>new Particle());
 function redraw(){
   g.globalCompositeOperation='source-over';g.fillStyle=background;g.fillRect(0,0,W,H);
-  g.globalCompositeOperation='lighter';g.lineWidth=1.5;g.lineCap='square';
+  g.globalCompositeOperation=background==='#000000'?'lighter':'source-over';g.lineWidth=1.5;g.lineCap='square';
   for(const p of particles)p.draw();
   g.globalCompositeOperation='source-over';
 }
