@@ -9,11 +9,11 @@
 </main>
 <aside id="af-console" class="af-console" aria-label="制作コンソール">
 <section class="af-rec"><div class="af-rec-heading">RECORDING CONSOLE <span id="af-state" class="af-badge" role="status">CHECKING</span></div><div class="af-clock"><div><small>ELAPSED TIME (SEC)</small><output id="af-time" class="af-time">00.00</output></div><div class="af-spec"><span>1920 × 1080</span><span>30 FPS / MP4</span></div></div><button id="af-record" class="af-record" type="button" disabled>● 録画開始 (SPACE)</button><p class="af-note">作品canvasのみ録画。UI・カーソルは映り込みません。</p><p id="af-status" class="af-status" role="status"></p></section>
-<div class="af-settings"><section class="af-section"><h2 class="af-section-title">視線・マウス設定</h2><div class="af-control"><div class="af-row">現在の操作 <output id="gaze-mode">準備中</output></div><div class="af-buttons" style="margin-top:9px"><button id="mode-camera" type="button">カメラ</button><button id="mode-mouse" type="button">マウス</button></div></div><div class="af-control af-buttons"><button id="mode-recal" type="button">位置合わせ <span class="af-key">K</span></button><button id="mode-guide" type="button">ガイド OFF <span class="af-key">G</span></button></div><p class="af-note">カメラの映像とガイドは録画に入りません。Mで視線／マウスを切り替え。</p></section><section class="af-section"><h2 class="af-section-title">粒子シミュレーション設定</h2><div class="af-control"><label for="count">粒子の数 (Count)<output id="count-value">2000</output></label><input id="count" type="range" min="200" max="3000" step="100" value="2000"></div><div class="af-control"><label for="speed">最高速度 (Speed)<output id="speed-value">3</output></label><input id="speed" type="range" min="1" max="8" step="0.1" value="3"></div><div class="af-control"><label for="swirl">渦の大きさ (Swirl)<output id="swirl-value">380</output></label><input id="swirl" type="range" min="80" max="600" step="10" value="380"></div><div class="af-control"><label for="smooth">視線の滑らかさ (Smooth)<output id="smooth-value">0.08</output></label><input id="smooth" type="range" min="0.02" max="0.25" step="0.01" value="0.08"></div><div class="af-control af-buttons"><button id="color" type="button">色を変更 <span class="af-key">C</span></button></div></section><section class="af-section"><h2 class="af-section-title">背景色</h2><div class="af-control"><label for="background">背景色 (Background)<select id="background"><option value="#000000">黒</option><option value="#00ff00">グリーンバック</option><option value="#0000ff">ブルーバック</option></select></label></div><a class="af-link" href="./legacy.html">従来のWeb版を開く</a></section>
+<div class="af-settings"><section class="af-section"><h2 class="af-section-title">視線・マウス設定</h2><div class="af-control"><div class="af-row">現在の操作 <output id="gaze-mode">準備中</output></div><div class="af-buttons" style="margin-top:9px"><button id="mode-camera" type="button">カメラ</button><button id="mode-mouse" type="button">マウス</button></div></div><div class="af-control af-buttons"><button id="mode-recal" type="button">位置合わせ <span class="af-key">K</span></button><button id="mode-guide" type="button">ガイド OFF <span class="af-key">G</span></button></div><p class="af-note">カメラの映像とガイドは録画に入りません。Mで視線／マウスを切り替え。</p></section><section class="af-section"><h2 class="af-section-title">粒子シミュレーション設定</h2><div class="af-control"><label for="count">粒子の数 (Count)<output id="count-value">2000</output></label><input id="count" type="range" min="200" max="3000" step="100" value="2000"></div><div class="af-control"><label for="speed">最高速度 (Speed)<output id="speed-value">3</output></label><input id="speed" type="range" min="1" max="8" step="0.1" value="3"></div><div class="af-control"><label for="swirl">渦の大きさ (Swirl)<output id="swirl-value">380</output></label><input id="swirl" type="range" min="80" max="600" step="10" value="380"></div><div class="af-control"><label for="smooth">視線の滑らかさ (Smooth)<output id="smooth-value">0.08</output></label><input id="smooth" type="range" min="0.02" max="0.25" step="0.01" value="0.08"></div><div id="palette" class="af-control"></div><div class="af-control af-buttons"><button id="color" type="button">プリセット切替 <span class="af-key">C</span></button></div></section><section class="af-section"><h2 class="af-section-title">背景色</h2><div id="background" class="af-control"></div><a class="af-link" href="./legacy.html">従来のWeb版を開く</a></section>
 <section class="af-section"><h2 class="af-section-title">表示・書き出し</h2><div class="af-control af-buttons"><button type="button" id="af-full">全画面 <span class="af-key">F</span></button><button type="button" id="af-png">PNG保存</button></div></section>
 </div></aside></div>
 <script type="module">
-import {createStudio,bindRange,isShortcut} from '../No.0000_Home/studio/studio.js';
+import {createStudio,bindRange,isShortcut,bindPalette,bindColor,applyGradient} from '../No.0000_Home/studio/studio.js';
 
 // ===== ここの数字を変えて遊んでください =====
 let COUNT       = 2000;     // 粒子の数
@@ -41,7 +41,7 @@ g.setTransform(canvas.width/W,0,0,canvas.height/H,0,0);
 // ---------- 状態 ----------
 // start → loading → check → calib → run（失敗したら error）
 let mode = 'start';
-let useMouse = false, showInfo = false, palette = 0;
+let useMouse = false, showInfo = false, paletteIndex = 0;
 let mouse = null;
 let face = null;               // 今の目と顔の特徴
 let model = null;              // 位置合わせの結果
@@ -51,11 +51,8 @@ const eye = { x: 0, y: 0, power: 0 };   // 渦の中心と強さ
 // ---------- 粒子 ----------
 const LEN = Math.max(2, Math.round(TRAIL_SEC * 60));
 const BUCKETS = 16;            // 線の薄さの段階数
-const PALETTES = [
-  ['rgb(20,130,255)', 'rgb(140,70,255)'],
-  ['rgb(255,60,30)', 'rgb(255,180,40)'],
-  ['rgb(190,215,255)', 'rgb(230,235,255)'],
-];
+const PALETTES=[['#1482FF','#8C46FF'],['#FF3C1E','#FFB428'],['#BED7FF','#E6EBFF']];
+let paletteColors=PALETTES[0].slice();
 
 // なめらかな乱数（パーリンノイズ）
 const perm = new Uint8Array(512);
@@ -131,8 +128,7 @@ let particles = [];
 
 function drawParticles() {
   const color = g.createLinearGradient(0, 0, W, 0);
-  color.addColorStop(0, PALETTES[palette][0]);
-  color.addColorStop(1, PALETTES[palette][1]);
+  applyGradient(color,paletteColors);
   g.strokeStyle = color;
   g.lineWidth = 1.6;
   g.globalCompositeOperation = background === '#000000' ? 'lighter' : 'source-over';
@@ -393,12 +389,12 @@ $('mode-mouse').onclick=mouseMode;
 $('mode-camera').onclick=()=>cameraMode();
 $('mode-recal').onclick=()=>cameraMode(true);
 $('mode-guide').onclick=toggleGuide;
-$('color').onclick=()=>palette=(palette+1)%PALETTES.length;
-$('background').onchange=()=>background=$('background').value;
+function cycleColor(){paletteIndex=(paletteIndex+1)%PALETTES.length;paletteControl.set(PALETTES[paletteIndex])}
+$('color').onclick=cycleColor;
 addEventListener('keydown',e=>{
   if(e.code==='Escape'&&mode==='calib'){setMode('check');return}
   if(!isShortcut(e))return;
-  if(e.code==='KeyC')palette=(palette+1)%PALETTES.length;
+  if(e.code==='KeyC')cycleColor();
   if(e.code==='KeyG')toggleGuide();
   if(e.code==='KeyK')cameraMode(true);
   if(e.code==='KeyM'){if(mode==='run'&&useMouse)cameraMode();else mouseMode()}
@@ -421,6 +417,8 @@ document.addEventListener('fullscreenchange',geometryChanged);
 window.addEventListener('pagehide',()=>{for(const t of video.srcObject?.getTracks()||[])t.stop();video.srcObject=null;landmarker?.close?.();landmarker=null;model=null});
 window.addEventListener('pageshow',e=>{if(e.persisted&&!useMouse){setMode('start')}});
 const studio=createStudio({canvas,filename:'GazeSwirl',canRecord:()=>mode==='run'});
+const paletteControl=bindPalette('palette',{colors:PALETTES[0],onChange:colors=>paletteColors=colors});
+bindColor('background',{value:'#000000',label:'背景色 (Background)',presets:[{label:'黒',value:'#000000'},{label:'グリーン',value:'#00FF00'},{label:'ブルー',value:'#0000FF'}],onChange:value=>background=value});
 bindRange('count',v=>{COUNT=v;while(particles.length<COUNT)particles.push(new Particle());particles.length=COUNT});
 bindRange('speed',v=>MAX_SPEED=v,v=>v.toFixed(1));
 bindRange('swirl',v=>SWIRL_SIZE=v,v=>v+' px');

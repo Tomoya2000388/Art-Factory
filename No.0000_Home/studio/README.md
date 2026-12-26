@@ -4,6 +4,7 @@
 Geminiで作成した鯉の制作画面を参考に、制作ツール型（Studio）のWeb作品の制作画面を同一の操作体系にする。鯉そのものの実装は含まない。作品固有のシミュレーション、カメラ、アセットは各作品フォルダに置く。
 
 - `studio.css`：左の作品プレビュー、右の独立スクロール式コンソール、固定録画パネル、設定カード、共通配色。
+- `palette.js`：HEXカラーコード入力、カラーピッカー、複数色の追加・削除・並べ替え・反転を行う共通色編集部品。
 - `studio.js`：録画、MP4ダウンロード、PNG、全画面、スライダー、キーボード操作。
 - `mp4.js`：H.264 AVCの単一映像トラックを固定30fpsのMP4に格納するローカル実装。
 - `template.html`：動くサンプルつき共通UIのひな型（作品番号には数えない）。
@@ -21,6 +22,15 @@ Geminiで作成した鯉の制作画面を参考に、制作ツール型（Studi
 5. `createStudio({ canvas, filename, canRecord, beforeFrame })` で共通処理を初期化する。準備中・校正中に録画不可の場合はcanRecordを渡し、状態変更時に戻り値のrefresh()を呼ぶ。beforeFrameは必要に応じて現在のシーンを再描画する関数（シミュレーション時間を進めない）を渡す。
 6. `bindRange(id, onChange, format)` でスライダーと値を連携する（`id-value` のoutput要素）。作品固有のキーは `isShortcut(event)` で編集欄との競合を防ぐ。SpaceとFは共通機能に予約する。
 7. 各作品のentryに遷移し、描画・設定・録画・全画面・ホームへの復帰を確認してNo.0000の一覧とREADMEを更新する。
+
+## 共通カラー設定
+- 作品の配色は `bindPalette`、単色の背景などは `bindColor` を利用する。どちらも `studio.js` からimportできる。
+- HEXカラーコードは `#RRGGBB`（#の省略可）、3桁短縮形にも対応する。6桁入力完了時は即反映、3桁はEnterまたはフォーカス移動で確定。無効な入力は表示だけエラーとし、直前の有効色を維持する。
+- カラーピッカーとコード欄は同期。複数色は標準で1〜6色、追加・削除・上下・順序反転が可能。作品に合わせてmax（1〜32）を設定できる。2色以上の色の適用（グラデーション、離散割当など）は作品ごとに定義する。
+- `bindPalette('palette',{colors:['#1478FF','#7832FF'],onChange:colors=>{ /* 描画に反映 */ }})`。コンテナは `<div id="palette" class="af-control"></div>`。
+- `bindColor('background',{value:'#000000',label:'背景色',onChange:color=>{ /* 背景に反映 */ }})`。必要に応じて `presets:[{label:'グリーン',value:'#00FF00'}]` を指定する。
+- Canvas 2Dの多色グラデーションは `applyGradient(gradient,colors)`、色の数値補間は `samplePalette(colors.map(hexToRgb),t)` を利用できる。リアルタイム描画ではRGB変換は色が変わった時だけ行う。
+- HEX入力中はSpace/F/C等の作品ショートカットを発火させない。体験型の独自UIには強制しない。
 
 ## 録画仕様
 - 解像度：1920×1080、H.264 / MP4、固定30fps、音声なし。UI・カーソル・DOMに置いたガイドはキャプチャされない。

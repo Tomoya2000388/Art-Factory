@@ -106,3 +106,5 @@ export function bindRange(id,callback,format=v=>String(v)){
  function update(){const v=Number(input.value);if(out)out.textContent=format(v);callback(v)}
  input.addEventListener('input',update);update();
 }
+
+export {bindPalette,bindColor,normalizeHex,hexToRgb,samplePalette,applyGradient} from './palette.js';
