@@ -68,7 +68,7 @@ Web版はCanvas 2Dで実行でき、マウスまたはタッチで渦を作り�
 視線の検出には [MediaPipe Face Landmarker](https://ai.google.dev/edge/mediapipe/solutions/vision/face_landmarker) を使います。
 選択画面から用途に合わせて2種類の版を開けます。
 
-- [インタラクティブ版を開く（index.html）](https://tomoya2000388.github.io/Art-Factory/No.0002_GazeSwirl/)：オリジナルの全画面体験版。常設サイドバーおよび共通録画コンソールはありません。ホームへはブラウザの「戻る」で戻れます。
+- [インタラクティブ版を開く（index.html）](https://tomoya2000388.github.io/Art-Factory/No.0002_GazeSwirl/)：オリジナルの全画面体験版。常設サイドバーおよび共通録画コンソールはありません。全画面でないときは、左上の「← ART FACTORY」からホームへ戻れます。
 - [録画版を開く（studio.html）](https://tomoya2000388.github.io/Art-Factory/No.0002_GazeSwirl/studio.html)：No.0000の共通制作UIを利用する独立した録画版。1920×1080・30fps・H.264 MP4対応ブラウザ向け。
 
 2つのHTMLは別々に管理し、一方の作品固有のコード変更をもう一方へ自動反映しません。

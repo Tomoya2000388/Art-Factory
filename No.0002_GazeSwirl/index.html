@@ -23,9 +23,13 @@
   #hint { position: fixed; left: 0; right: 0; bottom: 14px; text-align: center; font-size: 13px;
     opacity: .6; pointer-events: none; transition: opacity .6s; }
   [hidden] { display: none !important; }
-  /* 全画面では作品だけを見せる（下の操作ガイドを出さない） */
-  :root:fullscreen #hint { display: none; }
-  @media (display-mode: fullscreen) { #hint { display: none; } }
+  #home { position: fixed; top: 8px; left: 12px; z-index: 1; padding: 10px 8px; color: #a2a1a7;
+    font-size: 13px; font-weight: 700; line-height: 1.5; text-decoration: none; cursor: pointer; }
+  #home:hover { color: #fff; }
+  #home:focus-visible { outline: 2px solid #fff; }
+  /* 全画面では作品だけを見せる（操作ガイドとホームへのリンクを出さない） */
+  :root:fullscreen :is(#hint, #home) { display: none; }
+  @media (display-mode: fullscreen) { #hint, #home { display: none; } }
 </style>
 </head>
 <body>
@@ -41,6 +45,7 @@
   </div>
 </div>
 <div id="hint"></div>
+<a id="home" href="../No.0000_Home/">← ART FACTORY</a>
 
 <script type="module">
 // ===== ここの数字を変えて遊んでください =====
@@ -363,6 +368,7 @@ function setMode(m, message) {
     error: message,
   }[m];
   $('panel').hidden = !text;
+  $('home').hidden = m === 'calib';   // 位置合わせの点と重ならないようにする
   $('text').textContent = text || '';
   $('go').hidden = m === 'loading';
   $('go').textContent = { start: 'カメラで始める', check: '位置合わせを始める', error: 'もう一度試す' }[m] || '';
