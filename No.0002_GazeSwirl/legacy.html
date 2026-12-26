@@ -23,6 +23,9 @@
   #hint { position: fixed; left: 0; right: 0; bottom: 14px; text-align: center; font-size: 13px;
     opacity: .6; pointer-events: none; transition: opacity .6s; }
   [hidden] { display: none !important; }
+  /* 全画面では作品だけを見せる（下の操作ガイドを出さない） */
+  :root:fullscreen #hint { display: none; }
+  @media (display-mode: fullscreen) { #hint { display: none; } }
 </style>
 </head>
 <body>

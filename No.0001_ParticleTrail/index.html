@@ -80,7 +80,7 @@ let particles=Array.from({length:COUNT},()=>new Particle());
 const BUCKETS=20;
 function redraw(){
   g.globalCompositeOperation='source-over';g.globalAlpha=1;g.fillStyle=background;g.fillRect(0,0,W,H);
-  g.globalCompositeOperation=background==='#000000'?'lighter':'source-over';g.lineWidth=1.5;g.lineCap='square';g.lineJoin='round';
+  g.globalCompositeOperation=background==='#000000'?'lighter':'source-over';g.lineWidth=1.5;g.lineCap='butt';g.lineJoin='round';
   g.strokeStyle=applyGradient(g.createLinearGradient(0,0,W,0),paletteColors);
   for(let b=BUCKETS-1;b>=0;b--){
     const age0=Math.floor(b*(LEN-1)/BUCKETS);
