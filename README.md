@@ -30,29 +30,6 @@ ChatGPT・Claude・Geminiで制作するジェネラティブアート、映像�
 
 ```text
 Art-Factory/
-├── No.0013_DifferentialGrowth/
-├── No.0014_FacadeExtrusion/
-│   ├── index.html・app.js           # 画面と設定
-│   ├── kit.js・kit.css              # 画像の読み込み・再生・録画・保存
-│   ├── building.js                  # 画像から窓・柱・壁を読み取る
-│   ├── engine.js・motion.js         # 立体の描画（WebGL2）と動き
-│   └── looks.js・samples.js・zip.js # タイプと配色・見本の建物
-├── No.0017_ParticleMorph/
-│   ├── index.html                # 共通UIを適用した画面
-│   ├── app.js                    # 作品固有の設定と描画
-│   └── kit/                      # モデル読み込み・UI・描画の部品と見本モデル（No.0017系で同じ内容）
-├── No.0018_OrganicNetwork/
-├── No.0020_FacadeOrigami/
-│   ├── index.html               # 共通UIを適用した画面
-│   ├── work.js                  # 折り方ごとの動きと設定
-│   ├── folds.js                 # 折り線まわりの回転、面の分割、鶴の形
-│   ├── base/                    # 建物の読み込み・画面・録画の土台（この作品用の複製）
-│   └── vendor/                  # Three.js r170（MIT）
-├── No.0024_LiquidMetal/
-│   ├── index.html
-│   ├── app.js                    # 設定の一覧と見本
-│   ├── engine.js                 # 描画エンジン（SDFのレイマーチング）
-│   └── kit.js・gl.js・zip.js・audio.js  # 画面の組み立て・WebGL2・書き出し・曲の解析
 ├── No.0000_Home/                 # 作品選択UI
 │   ├── index.html
 │   └── studio/                  # 共通UI・録画・テンプレート
@@ -123,12 +100,35 @@ Art-Factory/
 │   ├── index.html・app.js        # 画面・見本・設定項目
 │   └── engine.js                # 群れの計算と描画（WebGL2）
 ├── No.0012_FractalSpace/
+├── No.0013_DifferentialGrowth/
+├── No.0014_FacadeExtrusion/
+│   ├── index.html・app.js           # 画面と設定
+│   ├── kit.js・kit.css              # 画像の読み込み・再生・録画・保存
+│   ├── building.js                  # 画像から窓・柱・壁を読み取る
+│   ├── engine.js・motion.js         # 立体の描画（WebGL2）と動き
+│   └── looks.js・samples.js・zip.js # タイプと配色・見本の建物
+├── No.0017_ParticleMorph/
+│   ├── index.html                # 共通UIを適用した画面
+│   ├── app.js                    # 作品固有の設定と描画
+│   └── kit/                      # モデル読み込み・UI・描画の部品と見本モデル（No.0017系で同じ内容）
+├── No.0018_OrganicNetwork/
 ├── No.0019_InfiniteTunnel/
 │   ├── index.html               # 共通UIを適用した画面
 │   ├── work.js                  # タイプと設定、壁の開閉
 │   ├── tunnel.js                # トンネルの形と8種類の質感（シェーダー）
 │   ├── base/                    # 建物の読み込み・画面・録画の土台（この作品用の複製）
 │   └── vendor/                  # Three.js r170（MIT）
+├── No.0020_FacadeOrigami/
+│   ├── index.html               # 共通UIを適用した画面
+│   ├── work.js                  # 折り方ごとの動きと設定
+│   ├── folds.js                 # 折り線まわりの回転、面の分割、鶴の形
+│   ├── base/                    # 建物の読み込み・画面・録画の土台（この作品用の複製）
+│   └── vendor/                  # Three.js r170（MIT）
+├── No.0024_LiquidMetal/
+│   ├── index.html
+│   ├── app.js                    # 設定の一覧と見本
+│   ├── engine.js                 # 描画エンジン（SDFのレイマーチング）
+│   └── kit.js・gl.js・zip.js・audio.js  # 画面の組み立て・WebGL2・書き出し・曲の解析
 ├── index.html                    # GitHub Pagesの入口（No.0000へ）
 ├── AGENTS.md
 ├── CLAUDE.md
