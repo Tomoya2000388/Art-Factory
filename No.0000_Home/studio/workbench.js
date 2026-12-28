@@ -2,7 +2,7 @@
 // 設定の一覧（spec）を渡すと、共通UIの画面・見本・配色・再生・録画・透過PNG連番・建物画像・お気に入りをまとめて用意する。
 // 録画そのものは studio.js を使う。作品固有の計算と描画は、各作品の engine に書く。
 import {createStudio,bindRange,bindPalette,bindColor,isShortcut,normalizeHex,hexToRgb} from './studio.js?v=20261228-3';
-import {makeZip} from './zip.js?v=20261229-1';
+import {makeZip} from './zip.js?v=20261229-2';
 export {hexToRgb};
 export const FPS=30;
 const TAU=Math.PI*2,$=id=>document.getElementById(id);
@@ -227,7 +227,7 @@ export function createWorkbench(spec){
  }
  // ---------- 画面の組み立て ----------
  const lookIds=Object.keys(spec.looks),keep=['play','loopSec','inSec','holdSec','outSec','background','mask','size','seed',...(spec.keep||[])];
- const lookOf=id=>{const s={...structuredClone(DEFAULTS),...structuredClone(spec.looks[id][1])};for(const k of keep)delete s[k];return s};
+ const lookOf=id=>{const s={...structuredClone(DEFAULTS),...structuredClone(spec.looks[id][1])};for(const k of keep)if(!(k in spec.looks[id][1]))delete s[k];return s};
  const colorKey=spec.colorKey||'colors',looksSection=section('見本から選ぶ',[]);
  {const row=el('div',{className:'af-row'},'見本 ',keycap('1–9・V'),button(['おまかせ ',keycap('N')],()=>{if(!busy())shuffle()})),grid=el('div',{className:'wb-grid'});grid.style.setProperty('--cols',2);
   lookIds.forEach((id,i)=>{const b=button([swatch(spec.looks[id][1][colorKey]||DEFAULTS[colorKey]||['#888']),spec.looks[id][0]],()=>pickLook(id));b.className='wb-look';b.dataset.value=id;if(i<9)b.title='キー '+(i+1);grid.append(b)});
