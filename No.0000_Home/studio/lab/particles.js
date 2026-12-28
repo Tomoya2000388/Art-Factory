@@ -1,5 +1,5 @@
 // 粒子の共通部品。位置は幅1024の32ビット浮動小数テクスチャに並べる（id → (id%1024, id/1024)）。
-import {HEAD,LIB} from './gl.js?v=20261229-3';
+import {HEAD,LIB} from './gl.js?v=20261229-4';
 export const TW=1024;
 export const rows=n=>Math.ceil(n/TW);
 export const AT=`ivec2 pid(int i){return ivec2(i&1023,i>>10);}`;
@@ -48,19 +48,21 @@ void main(){int i=gl_VertexID;vec4 p=texelFetch(pos,pid(i),0);vId=float(i+1);gl_
 // 位置の履歴をテクスチャに輪のように書き込み、太さのある帯として描く
 const RV=`#version 300 es
 precision highp float;precision highp int;precision highp sampler2D;
-uniform sampler2D hist;uniform int L,rowsN,head,filled,skip;uniform mat4 vp;uniform vec2 px;uniform float width,jump,taper,persp;out float vT,vC,vS;flat out int vI;out vec3 vP;out float vZ;
+uniform sampler2D hist;uniform int L,rowsN,head,filled,skip;uniform mat4 vp;uniform vec2 px;uniform float width,jump,taper,persp;out float vT,vC,vS;flat out int vI;out vec3 vP;out float vZ;out vec2 vN;
 vec4 at(int i,int k){int r=((head-k)%L+L)%L;return texelFetch(hist,ivec2(i&1023,(i>>10)+r*rowsN),0);}
 void main(){int i=gl_InstanceID*skip,k=gl_VertexID/2;float s=float(gl_VertexID%2)*2.-1.;int m=max(filled-1,1);k=min(k,m);
  vec4 p=at(i,k),a=at(i,max(k-1,0)),b=at(i,min(k+1,m));vT=float(k)/float(max(L-1,1));vC=p.w;vS=s;vI=i;vP=p.xyz;
  bool cut=distance(p.xyz,a.xyz)>jump||distance(p.xyz,b.xyz)>jump||p.w<-1e5||filled<2;
- vec4 q=vp*vec4(p.xyz,1),qa=vp*vec4(a.xyz,1),qb=vp*vec4(b.xyz,1);if(cut||q.w<=.05||qa.w<=.05||qb.w<=.05){gl_Position=vec4(2,2,2,1);return;}
+ vec4 q=vp*vec4(p.xyz,1),qa=vp*vec4(a.xyz,1),qb=vp*vec4(b.xyz,1);
+ // 途切れる所は太さを0にして、離れた点どうしを線で結ばない
+ if(q.w<=.05||qa.w<=.05||qb.w<=.05)cut=true;
  vec2 d=(qa.xy/qa.w-qb.xy/qb.w)/px;float l=length(d);d=l>1e-5?d/l:vec2(1,0);float w=width*mix(1.,1.-vT,taper)*(persp>0.?persp/q.w:1.);
- q.xy+=vec2(-d.y,d.x)*s*max(w,.6)*px*q.w;gl_Position=q;vZ=q.w;}`;
-const RF=HEAD+LIB+`in float vT,vC,vS;in vec3 vP;flat in int vI;in float vZ;out vec4 o;uniform float fog,camD,tube;uniform float alpha,fadePow,soft,flow,uTime,minW;uniform int colorBy;uniform float shine;
+ if(!cut)q.xy+=vec2(-d.y,d.x)*s*max(w,.6)*px*q.w;gl_Position=q;vZ=q.w;vN=vec2(-d.y,d.x);}`;
+const RF=HEAD+LIB+`in float vT,vC,vS;in vec3 vP;flat in int vI;in float vZ;in vec2 vN;out vec4 o;uniform float fog,camD,tube;uniform float alpha,fadePow,soft,flow,uTime,minW;uniform int colorBy;uniform float shine;
 void main(){float e=mix(1.,1.-vS*vS,soft),a=alpha*pow(max(1.-vT,0.),fadePow)*e;float t=colorBy==0?clamp(vC,0.,1.):colorBy==1?1.-vT:hi(vI,3);vec3 c=pal(t);
  if(flow>0.){float k=fract(vT*2.+uTime*.7*flow+hi(vI,9));c*=.35+2.2*smoothstep(.75,1.,k);}
  c+=shine*(1.-abs(vS))*.5*c;
- if(tube>0.){float z=sqrt(max(1.-vS*vS,0.)),d=max(dot(vec2(vS,z),normalize(vec2(.55,.8))),0.);c=c*(.18+.9*d)+pow(d,28.)*.55*tube;}
+ if(tube>0.){float z=sqrt(max(1.-vS*vS,0.)),d=max(dot(vec3(normalize(vN)*vS,z),normalize(vec3(-.4,.6,.75))),0.);c=c*(.18+.9*d)+pow(d,28.)*.55*tube;}
  float f=exp(-max(vZ-camD,0.)*fog);if(tube>0.)c*=f;else a*=f;o=vec4(c*a,a);}`;
 export function createRibbons(kit){
  let hist=null,n=0,L=0,head=-1,filled=0;const COPY=HEAD+AT+`uniform sampler2D pos,extra;uniform int off,useW;out vec4 o;void main(){ivec2 q=ivec2(gl_FragCoord.xy)-ivec2(0,off);vec4 p=texelFetch(pos,q,0);o=vec4(p.xyz,useW>0?p.w:texelFetch(extra,q,0).r);}`;

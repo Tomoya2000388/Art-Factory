@@ -45,6 +45,7 @@ ChatGPT・Claude・Geminiで制作するジェネラティブアート、映像�
 | 0035 | [Surface Evolution](No.0035_SurfaceEvolution/) | 3Dモデルの表面で模様が増え、隆起し、形まで変わる映像を書き出す | Web・Google Chrome推奨（制作ツール型） |
 | 0037 | [Emergence Engine](No.0037_EmergenceEngine/) | 近所どうしの単純な規則を組み合わせ、細胞・網・群れがひとりでに生まれる映像を書き出す | Web・Google Chrome推奨（制作ツール型） |
 | 0038 | [Strange Attractor](No.0038_StrangeAttractor/) | カオス力学系の3D軌跡を、光の線・帯・粒子の映像として書き出す | Web・Google Chrome推奨（制作ツール型） |
+| 0039 | [Vector Field Flow](No.0039_VectorFieldFlow/) | 数式・ノイズ・画像・吸引点から流れの場を作り、流線や残像の映像にする | Web・Google Chrome推奨（制作ツール型） |
 | 0041 | [Dynamic Voronoi](No.0041_DynamicVoronoi/) | 動くボロノイ構造を、平面・押し出しパネル・立体の割れ目として書き出す | Web・Google Chrome推奨（制作ツール型） |
 | 0042 | [Kinetic Tessellation](No.0042_KineticTessellation/) | 敷き詰めたパネルが、波を伝えながら開閉・反転・分離する映像を書き出す | Web・Google Chrome推奨（制作ツール型） |
 | 0043 | [Recursive Geometry](No.0043_RecursiveGeometry/) | 再帰的な分割・複製で、分解と再構築をくり返す幾何学の映像を書き出す | Web・Google Chrome推奨（制作ツール型） |
@@ -250,6 +251,9 @@ Art-Factory/
 │   ├── index.html・app.js        # 画面・見本・設定項目
 │   ├── systems.js               # 方程式と係数の一覧
 │   └── engine.js                # 数値積分と描画（WebGL2）
+├── No.0039_VectorFieldFlow/
+│   ├── index.html・app.js        # 画面・見本・設定項目
+│   └── engine.js                # 流れの場・粒の計算・描画（WebGL2）
 ├── index.html                    # GitHub Pagesの入口（No.0000へ）
 ├── AGENTS.md
 ├── CLAUDE.md
@@ -752,6 +756,15 @@ Space Colonizationアルゴリズムで、栄養源に引かれて枝が伸び�
 - **係数の時間変化**：係数a〜fを「自動変化・音楽連動」で、時間・拍・曲に合わせて動かせます。
 - **表し方**：光の線、立体の帯、粒子。線を走る光、先頭の光、色の付け方（速さ・高さ・1本ずつ・新しさ）も選べます。
 - **出発点**：アトラクターの上、ほぼ同じ1点、広く散らす。ほぼ同じ1点から始めると、わずかな差が広がるカオスの性質が見えます。
+
+## No.0039 Vector Field Flow
+
+流れの場に粒を浮かべ、進んだ跡を線や帯として描きます。
+
+- **場の混ぜ合わせ**：数式、カールノイズ、画像の明暗、吸い込み・湧き出し・渦の点を、それぞれの強さで足し合わせます。式は専用の読み取り器で解釈し、JavaScriptとしては実行しません。
+- **画像や文字**：明暗の縁に沿わせる、明るい方へ向かわせる、明るさを向きに変える、の3通りです。
+- **表し方**：流線、残像、点、立体のリボン。2次元と3次元を切り替えられます。
+- **マウス**：2次元では、画面を押している間だけ渦や吸い込みが加わります。
 
 ## No.0041 Dynamic Voronoi
 

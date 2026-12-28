@@ -3,7 +3,7 @@
 //  ring ：円の変形モードの振幅方程式 dz/dt = (μ - c(m-m0)^2 - |z|^2 - gΣ|z'|^2) z
 //  field：ランダウ型の場 ∂φ/∂t = μφ - φ^3 + h + D∇²φ
 //  wave ：有限の波長が不安定になる場（Swift-Hohenberg型）∂u/∂t = (μ - L(k))u + g u² - u³
-import {HEAD,LIB,rng} from '../No.0000_Home/studio/lab/lab.js?v=20261229-3';
+import {HEAD,LIB,rng} from '../No.0000_Home/studio/lab/lab.js?v=20261229-4';
 const smooth=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
 
 const BLADEV=`#version 300 es
