@@ -1,7 +1,8 @@
 import {createStudio,bindRange,bindPalette,bindColor,isShortcut,normalizeHex} from '../No.0000_Home/studio/studio.js?v=20261228-3';
-import {createEngine,cycleFrames,timing,FPS} from './engine.js?v=20261228-1';
-import {STYLES,COLOR_THEMES} from './styles.js?v=20261228-1';
-import {SAMPLES} from './samples.js?v=20261228-1';
+import {createEngine,cycleFrames,timing,tracing,FPS} from './engine.js?v=20261228-2';
+import {STYLES,COLOR_THEMES} from './styles.js?v=20261228-2';
+import {readSvg} from './svgpath.js?v=20261228-2';
+import {SAMPLES} from './samples.js?v=20261228-2';
 
 const $=id=>document.getElementById(id);
 const FAV_KEY='facadelines_favorites_v1',FAV_MAX=12;
@@ -12,6 +13,8 @@ const CHOICES={
  orders:['order',{...DIR,random:'ランダム',large:'大きい順'}],'in-modes':['inMode',SHOW],'out-modes':['outMode',{...SHOW,draw:'ほどける',center:'中央から消える'}],
  'color-by':['colorBy',{order:'順番',random:'線ごと',height:'高さ',along:'線に沿って',across:'左右の位置'}],
  'face-modes':['faceMode',{fade:'フェード',rise:'下から満ちる',wipe:'横から満ちる',flicker:'明滅'}],
+ tracers:['tracer',{off:'使わない',spread:'枝分かれして伝わる',stroke:'一筆書き',route:'道順を探す'}],'trace-runs':['traceRun',{once:'1回たどる',loop:'拍ごとに流し続ける'}],'trace-steps':['traceStep',{smooth:'なめらか',beat:'拍ごとに進む'}],
+ origins:['origin',{bottom:'下の中央',top:'上の中央',left:'左',right:'右',center:'中心',sides:'両端',corners:'4すみ',random:'ばらばら',points:'自分で置く'}],bridges:['bridge',{hidden:'見せずに飛び移る',show:'点線で見せる'}],
  motions:['faceMotion',{none:'なし',twinkle:'またたき',eq:'イコライザー'}],'scan-dirs':['scanDir',DIR],
  'back-mode':['backMode',{color:'単色',image:'写真'}],guards:['guard',{on:'黒いまま',off:'光を重ねる'}],outputs:['output',{normal:'通常',line:'線だけ',face:'面だけ',matte:'白黒マット',mask:'面の色分け'}]
 };
@@ -36,6 +39,18 @@ const RANGES={
  head:['line','描く先端の光',0,3,.05,or0(f2)],
  headLen:['line','先端の尾の長さ',10,600,5,px],
  glow:['line','にじみ（グロー）',0,3,.05,or0(f2)],
+ bpm:['tempo','BPM',60,200,1,String],
+ traceBeats:['tempo','進みきるまで',1,64,1,v=>v+' 拍'],
+ waveBeats:['tempo','次の光を出す間隔',.5,16,.5,v=>v+' 拍'],
+ after:['tempo','残光の長さ',.03,5,.01,v=>f2(v)+' 秒'],
+ keep:['tempo','残る明るさ',0,1,.01,or0(pct)],
+ under:['tempo','光が届く前の線',0,1,.01,or0(pct,'見せない')],
+ originN:['route','出発点の数',1,20,1,v=>v+' か所'],
+ branch:['route','枝分かれの多さ',0,1,.01,pct],
+ routes:['route','道の本数',1,12,1,v=>v+' 本'],
+ detour:['route','寄り道',0,1,.01,or0(pct,'最短')],
+ pens:['route','ペンの本数',1,24,1,v=>v===1?'1本（一筆書き）':v+' 本で分担'],
+ snap:['link','つなぐ距離',0,40,1,or0(px,'触れている所だけ')],
  pulse:['pulse','明るさ',0,3,.05,or0(f2)],
  pulseSpeed:['pulse','速さ',50,2500,10,v=>v+' px/秒'],
  pulseLen:['pulse','尾の長さ',10,800,5,px],
@@ -56,11 +71,11 @@ const RANGES={
 const TRACE_RANGES={
  detail:['細かさ',0,100,1,String],blur:['ざらつきを抑える',.6,5,.1,f1],offset:['輪郭からの距離',0,40,.5,or0(px)],minLen:['短い線を省く',0,300,2,px],gap:['すき間をふさぐ（面を作る）',0,16,1,or0(px)]
 };
-const DEFAULTS={style:'trim',...STYLES.trim.look,faceMin:.005,faceMax:3,photoLight:.4,guard:'on',backMode:'color',background:'#000000',seed:42};
+const DEFAULTS={style:'trim',...STYLES.trim.look,faceMin:.005,faceMax:3,photoLight:.4,guard:'on',backMode:'color',background:'#000000',seed:42,points:[]};
 const TRACE={mode:'auto',fit:'image',lines:'outline',offset:4,detail:55,blur:1.6,minLen:16,gap:2};
 const state={...structuredClone(DEFAULTS),output:'normal'},source={...TRACE};
 let engine=null,failed=false,ready=false,paused=false,frame=0,dirty=true,exporting=false,toastTimer=0;
-let WIDTH=1920,HEIGHT=1080,picture=null,backdrop=null,photo=null,sampleId='windows',fileName='',art=null,busy=true;
+let WIDTH=1920,HEIGHT=1080,picture=null,backdrop=null,photo=null,sampleId='windows',fileName='',vector=null,art=null,busy=true;
 let added=[],erased=[],facesOff=[],history=[],editing=false,tool='rect',draft=null,hover=null;
 
 function toast(text){const e=$('toast');e.textContent=text;e.style.opacity=1;clearTimeout(toastTimer);toastTimer=setTimeout(()=>{e.style.opacity=0},3500)}
@@ -97,15 +112,15 @@ function restart(){frame=0;dirty=true;if(paused){paused=false;refresh()}}
 // ---------- 線の取り出し ----------
 let worker=null,job=0,traceTimer=0,pending=null;
 try{
- worker=new Worker('./trace.js?v=20261228-1');
+ worker=new Worker('./trace.js?v=20261228-2');
  worker.onerror=e=>{e.preventDefault?.();setBusy(false);toast('線の取り出しを開始できませんでした')};
  worker.onmessage=({data:m})=>{
   if(m.id!==job)return;
   setBusy(false);
   if(m.error){toast('線を取り出せませんでした：'+m.error);return}
   art=m;engine?.setArt(m.paths,m.faces,m.map,WIDTH,HEIGHT);engine?.setPhoto(backdropImage());
-  const mask=m.mode==='mask';$('blur').parentElement.hidden=m.mode!=='photo';$('detail').parentElement.hidden=$('closeGap').parentElement.hidden=mask;$('offset').parentElement.hidden=$('line-kinds').parentElement.hidden=$('guards').parentElement.hidden=!mask;
-  for(const b of $('modes').children)if(b.dataset.value==='auto')b.textContent=source.mode==='auto'?`自動（${TRACE_CHOICES.modes[1][m.mode]}）`:'自動';
+  const mask=m.mode==='mask';$('blur').parentElement.hidden=m.mode!=='photo';$('detail').parentElement.hidden=mask||m.mode==='svg';$('closeGap').parentElement.hidden=mask;$('offset').parentElement.hidden=$('line-kinds').parentElement.hidden=$('guards').parentElement.hidden=!mask;
+  for(const b of $('modes').children)if(b.dataset.value==='auto')b.textContent=source.mode==='auto'?`自動（${TRACE_CHOICES.modes[1][m.mode]||'SVGのパス'}）`:'自動';
   if(!m.paths.length)toast('線が見つかりませんでした。「細かさ」を上げるか、種類を変えてください');
   refresh();studio.refresh();if(editing)drawEdit();
  };
@@ -116,11 +131,12 @@ function retrace(wait=120){
  if(!worker||!picture||recording())return;
  clearTimeout(traceTimer);setBusy(true);
  traceTimer=setTimeout(()=>{
-  const m={id:++job,...source,added,erased,facesOff};
+  const m={id:++job,...source,added,erased,facesOff,vector:fitted};
   if(pending){m.rect=pending;m.width=WIDTH;m.height=HEIGHT;const d=photo.getContext('2d').getImageData(0,0,WIDTH,HEIGHT).data.buffer;m.rgba=d;pending=null;worker.postMessage(m,[d])}
   else worker.postMessage(m);
  },wait);
 }
+let fitted=null; // 出力の大きさに合わせたSVGの線
 // H.264で扱える大きさ（横4096・縦2304・約830万画素まで、偶数）に収める
 function outputSize(){
  if(source.fit!=='image')return [1920,1080];
@@ -129,7 +145,7 @@ function outputSize(){
 function place(){
  [WIDTH,HEIGHT]=outputSize();
  const k=Math[source.fit==='cover'?'max':'min'](WIDTH/picture.width,HEIGHT/picture.height),exact=source.fit==='image',w=exact?WIDTH:Math.round(picture.width*k),h=exact?HEIGHT:Math.round(picture.height*k),r={x:Math.round((WIDTH-w)/2),y:Math.round((HEIGHT-h)/2),w,h};
- photo=document.createElement('canvas');photo.width=$('edit').width=WIDTH;photo.height=$('edit').height=HEIGHT;const g=photo.getContext('2d',{willReadFrequently:true});g.imageSmoothingQuality='high';g.drawImage(picture,r.x,r.y,w,h);pending=r;
+ photo=document.createElement('canvas');photo.width=$('edit').width=WIDTH;photo.height=$('edit').height=HEIGHT;const g=photo.getContext('2d',{willReadFrequently:true});g.imageSmoothingQuality='high';g.drawImage(picture,r.x,r.y,w,h);pending=r;fitted=vector&&vector.lines.map(l=>({closed:l.closed,pts:l.pts.map(p=>[r.x+p[0]*w/vector.width,r.y+p[1]*h/vector.height])}));
  // 新しい大きさの線が届くまで、前の絵は消しておく
  art=null;$('af-preview').style.setProperty('--ratio',WIDTH/HEIGHT);document.querySelector('.af-output').textContent=`OUTPUT: ${WIDTH}×${HEIGHT}px / ${FPS} FPS`;document.querySelector('.af-spec span').textContent=`${WIDTH} × ${HEIGHT}`;
  studio.resize();retrace(0);
@@ -139,8 +155,8 @@ function backdropImage(){
  if(!backdrop)return photo;
  const c=document.createElement('canvas');c.width=WIDTH;c.height=HEIGHT;c.getContext('2d').drawImage(backdrop,0,0,WIDTH,HEIGHT);return c;
 }
-function usePicture(c,sample){
- picture=c;sampleId=sample;added=[];erased=[];facesOff=[];history=[];draft=null;Object.assign(source,{detail:TRACE.detail,mode:'auto'});frame=0;place();refresh();
+function usePicture(c,sample,lines=null){
+ picture=c;vector=lines;sampleId=sample;added=[];erased=[];facesOff=[];history=[];draft=null;Object.assign(source,{detail:TRACE.detail,mode:'auto'});frame=0;place();refresh();
 }
 const locked=()=>{if(studio.active()){toast('録画を停止してから操作してください');return true}return false};
 async function readImage(file){
@@ -149,7 +165,17 @@ async function readImage(file){
  try{const bmp=await createImageBitmap(file),c=document.createElement('canvas'),k=Math.min(1,8192/Math.max(bmp.width,bmp.height));c.width=Math.max(1,Math.round(bmp.width*k));c.height=Math.max(1,Math.round(bmp.height*k));c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);bmp.close();return c}
  catch{toast('この画像は読み込めませんでした');return null}
 }
-async function loadFile(file){const c=await readImage(file);if(c&&!locked()){fileName=file.name;usePicture(c,'')}}
+// SVGは線のまま読み込む。編集画面の下絵には、同じ線を描いた画像を使う
+async function loadSvg(file){
+ if(locked())return;
+ try{
+  const v=await readSvg(await file.text());if(!v.lines.length){toast('このSVGには線がありません。文字や画像は、パスに変換してから書き出してください');return}
+  const k=Math.min(1,8192/Math.max(v.width,v.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(v.width*k));c.height=Math.max(1,Math.round(v.height*k));const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.scale(k,k);g.lineWidth=2;
+  for(const l of v.lines){g.beginPath();l.pts.forEach(p=>g.lineTo(p[0],p[1]));if(l.closed)g.closePath();g.stroke()}
+  if(!locked()){fileName=file.name;usePicture(c,'',v)}
+ }catch(e){console.error(e);toast('このSVGは読み込めませんでした：'+(e.message||e))}
+}
+async function loadFile(file){if(file&&(file.type==='image/svg+xml'||/\.svg$/i.test(file.name)))return loadSvg(file);const c=await readImage(file);if(c&&!locked()){fileName=file.name;usePicture(c,'')}}
 async function loadBackdrop(file){const c=await readImage(file);if(c){backdrop=c;engine?.setPhoto(backdropImage());set({backMode:'image'})}}
 $('back-pick').onclick=()=>$('back-file').click();
 $('back-file').onchange=e=>{void loadBackdrop(e.target.files[0]);e.target.value=''};
@@ -235,6 +261,25 @@ const palette=bindPalette('colors',{colors:state.colors,label:'線の色',onChan
 const facePalette=bindPalette('faceColors',{colors:state.faceColors,label:'面の色',onChange:v=>{state.faceColors=v;changed()}});
 const background=bindColor('background',{value:state.background,label:'背景色 (Background)',presets:[{label:'黒',value:'#000000'},{label:'グリーン',value:'#00FF00'},{label:'ブルー',value:'#0000FF'},{label:'設計図',value:'#0B2A5B'}],onChange:v=>{state.background=v;changed()}});
 
+// ---------- 光の出発点（録画には映らない） ----------
+let grab=-1;
+function drawPoints(){
+ const root=$('points');root.hidden=editing||!tracing(state)||state.origin!=='points';if(grab>=0)return;root.replaceChildren();
+ state.points.forEach((p,i)=>{
+  const b=document.createElement('button');b.type='button';b.textContent=i+1;b.title='光の出発点（ダブルクリックで消す）';b.style.left=p.x*100+'%';b.style.top=p.y*100+'%';
+  b.onpointerdown=e=>{if(e.button||recording())return;e.preventDefault();b.setPointerCapture(e.pointerId);grab=i};
+  b.onpointermove=e=>{if(grab!==i)return;const q=place01(e);b.style.left=q.x*100+'%';b.style.top=q.y*100+'%';b.q=q};
+  b.onpointerup=b.onpointercancel=()=>{if(grab!==i)return;grab=-1;if(b.q)set({points:state.points.map((o,k)=>k===i?b.q:o)})};
+  b.ondblclick=()=>{if(!recording())set({points:state.points.filter((_,k)=>k!==i)})};root.append(b);
+ });
+}
+const place01=e=>{const r=$('canvas').getBoundingClientRect(),c=v=>+Math.min(1,Math.max(0,v)).toFixed(4);return {x:c((e.clientX-r.left)/r.width),y:c((e.clientY-r.top)/r.height)}};
+$('canvas').addEventListener('pointerdown',e=>{if(e.button||editing||recording()||!tracing(state)||state.origin!=='points')return;if(state.points.length>=20){toast('20個まで置けます');return}set({points:[...state.points,place01(e)]})});
+function routeNote(){
+ const r=engine?.route();if(!r?.info){$('route-note').textContent='線の交わりとつながりを調べて、光の通り道を自動で作ります。「走らせる線」を「両方」にすると、道が増えます。';return}
+ const {groups,odd,again}=r.info;$('route-note').textContent=state.tracer==='stroke'?(groups>1?`${groups}個に分かれた線をつなぎ、`:'')+(odd<=2&&groups===1?'なぞり直しなしの一筆書きで描けます。':`全体の約${Math.max(1,Math.round(again*100))}%をなぞり直して、途切れずに描きます。`)+'「線をSVGで保存」では、描く順番どおりのパスになります（飛び移る所で分かれます）。':`${groups}個のまとまりを、${r.starts.length}か所からたどります。`;
+}
+
 // stateを画面の表示と描画に反映する
 const themeOf=s=>COLOR_THEMES.findIndex(t=>t[1].join()===s.colors.join()&&t[2].join()===s.faceColors.join());
 function refresh(){
@@ -244,13 +289,17 @@ function refresh(){
  for(const [root,[key]] of Object.entries(TRACE_CHOICES))mark(root,source[key]);
  mark('styles',state.style);mark('themes',themeOf(state));mark('samples',sampleId);
  $('pick').textContent=sampleId?'透過画像・線画・写真を読み込む':`別の画像を読み込む（今は ${fileName}）`;
- const loops=!state.inTime&&!state.outTime&&!state.gap&&!(state.face&&state.faceStart+state.faceTime);
+ const follow=tracing(state),loops=follow?state.traceRun==='loop':!state.inTime&&!state.outTime&&!state.gap&&!(state.face&&state.faceStart+state.faceTime);
  $('loop-note').textContent=(loops?'この設定は、つなげて継ぎ目なくくり返せます。':'最初のコマから消えるまでを録画し、自動で停止します。')+'通常の録画（SPACE）も、必ず最初のコマから始まります。';
  $('background').hidden=state.backMode!=='color';$('photoLight').parentElement.hidden=state.backMode==='color';$('beat').parentElement.hidden=state.faceMotion==='none';
+ // 使わない設定は隠す
+ $('tracer-only').hidden=!follow;for(const id of ['inTime','headLen'])$(id).parentElement.hidden=id==='inTime'&&follow;for(const id of ['pulse-ranges','scan-ranges'])$(id).closest('details').hidden=follow;$('faceStart').parentElement.hidden=$('faceTime').parentElement.hidden=follow;$('order-ranges').hidden=follow;
+ for(const [id,on] of [['waveBeats',state.traceRun==='loop'],['keep',state.traceRun==='once'],['originN',state.origin==='random'],['branch',state.tracer==='spread'],['routes',state.tracer==='route'],['detour',state.tracer==='route'],['pens',state.tracer==='stroke']])$(id).parentElement.hidden=!on;
  $('output-note').textContent=NOTES[state.output];$('seed').value=state.seed;$('frame').max=cycleFrames(state)-1;
  if(frame>=cycleFrames(state))frame=0;
  $('pause').innerHTML=`${paused?'再生':'一時停止'} <span class="af-key">P</span>`;
  if(art&&engine)$('count').textContent=`${art.paths.length} 本・面 ${engine.activeFaces().length}`;
+ if(art&&engine)routeNote();drawPoints();
  dirty=true;
 }
 // 色を含む変更をまとめて反映する
@@ -282,7 +331,7 @@ function random(){
  for(const k of ['inTime','outTime','width','head','headLen','pulse','pulseSpeed','pulseLen','pulseGap','faceTime','scanTime','scanWidth','beat','glow']){
   const [,,min,max,step]=RANGES[k];if(look[k])look[k]=+Math.min(max,Math.max(min,Math.round(look[k]*(.65+Math.random()*.8)/step)*step)).toFixed(3);
  }
- look.order=pick(Object.keys(CHOICES.orders[1]));look.scanDir=pick(Object.keys(DIR));look.colors=t[1];look.faceColors=t[2];
+ look.order=pick(Object.keys(CHOICES.orders[1]));if(look.tracer!=='off'){look.origin=pick(['bottom','top','left','right','center','sides','corners','random']);look.traceBeats=Math.max(2,Math.round(look.traceBeats*(.6+Math.random()*.9)));look.branch=look.branch<1?+(.15+Math.random()*.5).toFixed(2):1}look.scanDir=pick(Object.keys(DIR));look.colors=t[1];look.faceColors=t[2];
  apply({...look,style:id,seed:newSeed()});if(!recording())restart();toast(`「${STYLES[id].name}」をもとに作りました`);
 }
 function reset(){apply({...DEFAULTS,output:'normal'});if(!recording())restart();toast('動きの設定を初期値に戻しました（建物の絵はそのまま）')}
@@ -317,7 +366,7 @@ $('alpha-png').onclick=()=>{
 };
 $('svg').onclick=()=>{
  if(!art?.paths.length){toast('保存できる線がありません');return}
- const n=v=>+v.toFixed(2),d=art.paths.map(p=>{const q=[];for(let i=0;i<p.pts.length-(p.closed?2:0);i+=2)q.push(n(p.pts[i])+' '+n(p.pts[i+1]));return `<path d="M${q.join('L')}${p.closed?'Z':''}"/>`});
+ const strokes=state.tracer==='stroke'||state.tracer==='route'?engine.route()?.strokes:null,n=v=>+v.toFixed(2),d=strokes?strokes.map(l=>`<path d="M${l.map(p=>n(p[0])+' '+n(p[1])).join('L')}"/>`):art.paths.map(p=>{const q=[];for(let i=0;i<p.pts.length-(p.closed?2:0);i+=2)q.push(n(p.pts[i])+' '+n(p.pts[i+1]));return `<path d="M${q.join('L')}${p.closed?'Z':''}"/>`});
  save(new Blob([`<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${HEIGHT}" viewBox="0 0 ${WIDTH} ${HEIGHT}"><g fill="none" stroke="#000" stroke-width="2">\n${d.join('\n')}\n</g></svg>`],{type:'image/svg+xml'}),`FacadeLines-${Date.now()}.svg`);
 };
 
@@ -330,6 +379,7 @@ function clean(item){
  for(const [k,[,,min,max]] of Object.entries(RANGES))if(Number.isFinite(item[k]))out[k]=Math.min(max,Math.max(min,item[k]));
  for(const [key,items] of Object.values(CHOICES))if(key!=='output'&&Object.hasOwn(items,item[key]))out[key]=item[key];
  for(const k of ['colors','faceColors']){const c=item[k];if(Array.isArray(c)&&c.length&&c.length<=6&&c.every(normalizeHex))out[k]=c.map(normalizeHex)}
+ if(Array.isArray(item.points))out.points=item.points.slice(0,20).filter(p=>Number.isFinite(p?.x)&&Number.isFinite(p?.y)).map(p=>({x:Math.min(1,Math.max(0,p.x)),y:Math.min(1,Math.max(0,p.y))}));
  out.background=normalizeHex(item.background)||DEFAULTS.background;
  if(Object.hasOwn(STYLES,item.style))out.style=item.style;if(Number.isFinite(item.seed))out.seed=item.seed;
  return out;

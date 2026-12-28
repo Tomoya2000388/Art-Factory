@@ -27,6 +27,8 @@ details.af-section>summary{cursor:pointer;list-style-position:outside}details.af
 #edit-bar button{padding:6px 10px;font-size:12px;white-space:nowrap}
 #edit[hidden],#edit-bar[hidden],#busy[hidden]{display:none}
 #busy{position:absolute;left:10px;top:10px;padding:4px 12px;border-radius:20px;background:#000a;font-size:11px;pointer-events:none}
+#points{position:absolute;inset:0;pointer-events:none}.af-stage:fullscreen #points,#points[hidden]{display:none}
+#points button{position:absolute;transform:translate(-50%,-50%);min-width:26px;height:26px;padding:0 6px;border:2px solid #ffd27a;border-radius:20px;background:#000b;color:#fff;font-size:11px;line-height:1;pointer-events:auto;touch-action:none;cursor:grab}
 </style></head>
 <body class="af-studio">
 <div class="af-workspace">
@@ -34,6 +36,7 @@ details.af-section>summary{cursor:pointer;list-style-position:outside}details.af
 <header class="af-bar"><a class="af-home" href="../No.0000_Home/">← ART FACTORY</a><div class="af-title">FacadeLines <small>No.0006</small></div><div class="af-output">OUTPUT: 1920×1080px / 30 FPS</div><div id="af-codec" class="af-codec">MP4 · 確認中</div></header>
 <div id="af-stage" class="af-stage"><div id="af-preview" class="af-preview"><canvas id="canvas" width="1920" height="1080" aria-label="FacadeLines：建物の線画アニメーションのプレビュー"></canvas>
 <canvas id="edit" width="1920" height="1080" hidden aria-label="線の編集画面"></canvas>
+<div id="points"></div>
 <div id="edit-bar" hidden><span id="tools" style="display:contents"></span><button id="close-shape" type="button">線を確定</button><button id="undo" type="button">元に戻す</button><button id="edit-done" type="button" aria-pressed="true">編集を終える</button></div>
 <div id="busy" role="status" hidden>線を取り出しています…</div>
 <div id="toast" class="af-hint" role="status"></div><div id="error" class="af-overlay" hidden><h2>描画を開始できませんでした</h2><p id="error-text"></p></div></div></div>
@@ -43,9 +46,9 @@ details.af-section>summary{cursor:pointer;list-style-position:outside}details.af
 <div class="af-settings">
 
 <section class="af-section"><h2 class="af-section-title">建物の絵</h2>
-<div class="af-control"><div class="fl-grid" style="--cols:1;margin-top:0"><button id="pick" type="button">透過画像・線画・写真を読み込む</button></div><input id="file" type="file" accept="image/*" hidden>
+<div class="af-control"><div class="fl-grid" style="--cols:1;margin-top:0"><button id="pick" type="button">透過画像・線画・写真を読み込む</button></div><input id="file" type="file" accept="image/*,.svg" hidden>
 <div id="samples" class="fl-grid" style="--cols:2"></div>
-<p class="af-note">Illustratorで窓などを黒く塗った透過画像がいちばんきれいに取り出せます。ドラッグ＆ドロップでも読み込めます。画像は外部に送信されません。</p></div>
+<p class="af-note">Illustratorで窓などを黒く塗った透過画像がいちばんきれいに取り出せます。SVGは、パスを線のまま正確に読み込みます。ドラッグ＆ドロップでも読み込めます。画像は外部に送信されません。</p></div>
 <div class="af-control"><div class="af-row">絵の種類</div><div id="modes" class="fl-grid" style="--cols:2"></div></div>
 <div class="af-control"><div class="af-row">走らせる線</div><div id="line-kinds" class="fl-grid"></div><p class="af-note">「壁の線」は、窓の縁の高さと位置で壁を横切り、黒い部分の手前で止まります。</p></div>
 <div class="af-control"><div class="af-row">出力サイズ</div><div id="fits" class="fl-grid" style="--cols:1"></div></div>
@@ -83,6 +86,16 @@ details.af-section>summary{cursor:pointer;list-style-position:outside}details.af
 </section>
 
 <details class="af-section" open><summary class="af-section-title">線</summary><div id="line-ranges"></div></details>
+<details class="af-section" open><summary class="af-section-title">経路をたどる光（トレーサー）</summary>
+<div class="af-control"><div class="af-row">たどり方</div><div id="tracers" class="fl-grid" style="--cols:2"></div><p id="route-note" class="af-note"></p></div>
+<div id="tracer-only">
+<div class="af-control"><div class="af-row">くり返し方</div><div id="trace-runs" class="fl-grid" style="--cols:2"></div><div class="af-row" style="margin-top:10px">進み方</div><div id="trace-steps" class="fl-grid" style="--cols:2"></div></div>
+<div id="tempo-ranges"></div>
+<div class="af-control"><div class="af-row">光の出発点</div><div id="origins" class="fl-grid"></div><p class="af-note">「自分で置く」では、画面を押すと点が増えます。点はドラッグで動かし、ダブルクリックで消せます。「道順を探す」は、置いた順に1、2、3とたどります。</p></div>
+<div id="route-ranges"></div>
+<div class="af-control"><div class="af-row">離れた線のつなぎ方</div><div id="bridges" class="fl-grid" style="--cols:2"></div><p class="af-note">窓の輪郭のように離れている線は、いちばん近い所でつないでたどります。</p></div>
+<div id="link-ranges"></div>
+</div></details>
 <details class="af-section" open><summary class="af-section-title">線の上を走る光</summary><div id="pulse-ranges"></div></details>
 <details class="af-section" open><summary class="af-section-title">面（窓・壁）</summary>
 <div id="face-ranges"></div>
@@ -108,5 +121,5 @@ details.af-section>summary{cursor:pointer;list-style-position:outside}details.af
 
 <section class="af-section"><h2 class="af-section-title">表示・書き出し</h2><div class="af-control af-buttons"><button type="button" id="af-full">全画面 <span class="af-key">F</span></button><button type="button" id="af-png">PNG保存</button></div></section>
 </div></aside></div>
-<script type="module" src="./app.js?v=20261228-1"></script>
+<script type="module" src="./app.js?v=20261228-2"></script>
 </body></html>

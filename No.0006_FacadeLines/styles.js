@@ -2,7 +2,9 @@
 const base={inTime:3,hold:3,outTime:1.5,gap:.3,inMode:'draw',outMode:'fade',order:'up',stagger:.7,
  line:1,width:3,head:1,headLen:90,pulse:0,pulseLen:140,pulseGap:700,pulseSpeed:500,
  face:0,faceMode:'fade',faceStart:1.5,faceTime:2.5,faceMotion:'none',beat:.5,shade:.4,
- scan:0,scanFace:0,scanDir:'up',scanWidth:.2,scanTime:2.5,glow:.7,colorBy:'order',colors:['#FFFFFF','#7FD4FF'],faceColors:['#FFD27A','#FF9A4D']};
+ scan:0,scanFace:0,scanDir:'up',scanWidth:.2,scanTime:2.5,glow:.7,colorBy:'order',colors:['#FFFFFF','#7FD4FF'],faceColors:['#FFD27A','#FF9A4D'],
+ // 経路をたどる光（トレーサー）
+ tracer:'off',traceRun:'once',traceStep:'smooth',bpm:120,traceBeats:8,waveBeats:4,after:.8,keep:.2,under:0,origin:'bottom',originN:3,branch:1,routes:3,detour:.5,pens:1,bridge:'hidden',snap:6};
 const look=o=>({...structuredClone(base),...o});
 export const STYLES={
  trim:{name:'順に出て順に消える',look:look({inMode:'draw',outMode:'draw',order:'right',stagger:.6,inTime:3,hold:.5,outTime:3,width:5,glow:.8,colorBy:'across',colors:['#DDEEFF','#C6E23A','#46E000']})},
@@ -17,7 +19,14 @@ export const STYLES={
  eq:{name:'イコライザー',look:look({inTime:0,outTime:0,gap:0,hold:6,line:.25,head:0,face:1,faceTime:0,faceStart:0,faceMotion:'eq',beat:.5,order:'up',colorBy:'height',colors:['#3DFFB0','#FFE45C','#FF4F6D'],faceColors:['#1FE08A','#FFE14D','#FF3D5E']})},
  twinkle:{name:'窓のまたたき',look:look({inTime:0,outTime:0,gap:0,hold:6,line:.15,head:0,face:1,faceTime:0,faceStart:0,faceMotion:'twinkle',beat:.5,order:'random',faceColors:['#FFD27A','#FF7AC6','#7FB6FF']})},
  fill:{name:'面が満ちる',look:look({inMode:'center',inTime:1.5,face:1,faceMode:'rise',faceStart:.8,faceTime:3,order:'right',stagger:.75,outTime:1.5,colors:['#FFFFFF'],faceColors:['#4D7CFF','#A64DFF','#FF4D9D']})},
- dots:{name:'点がつながる',look:look({inMode:'dots',outMode:'dots',order:'right',stagger:.4,inTime:3,outTime:2,head:0,width:3,glow:1,pulse:.8,pulseGap:1400,colorBy:'height',colors:['#FFF3C4','#FFC46B','#FF8A5C']})}
+ dots:{name:'点がつながる',look:look({inMode:'dots',outMode:'dots',order:'right',stagger:.4,inTime:3,outTime:2,head:0,width:3,glow:1,pulse:.8,pulseGap:1400,colorBy:'height',colors:['#FFF3C4','#FFC46B','#FF8A5C']})},
+ energy:{name:'光が枝分かれして伝わる',look:look({tracer:'spread',traceBeats:8,after:.5,keep:.16,width:4,head:1.8,headLen:160,glow:1.1,hold:.5,outTime:1,colorBy:'along',colors:['#FFFFFF','#38F6FF','#5A5CFF','#FF4FD8']})},
+ circuit:{name:'拍で流れる信号',look:look({tracer:'spread',traceRun:'loop',traceStep:'beat',origin:'corners',traceBeats:12,waveBeats:2,after:.4,under:.1,line:1.3,width:4,head:1,headLen:120,glow:1.1,bpm:124,colorBy:'along',colors:['#3DFFB0','#28C8FF','#7A5CFF']})},
+ lightning:{name:'走る稲妻',look:look({tracer:'spread',origin:'top',branch:.6,traceBeats:4,after:.22,keep:.03,width:5,head:2.6,headLen:260,glow:1.6,hold:.3,outTime:.3,gap:.4,colorBy:'along',colors:['#FFFFFF','#BFD4FF','#6A7CFF']})},
+ stroke:{name:'一筆書き',look:look({tracer:'stroke',origin:'left',traceBeats:20,after:1.2,keep:.75,width:5,head:2.4,headLen:220,glow:1,hold:1.5,outTime:1.2,colorBy:'along',colors:['#FFE45C','#FF7A2F','#FF3B8D']})},
+ pens:{name:'8本のペンで一筆書き',look:look({tracer:'stroke',origin:'left',pens:8,traceBeats:12,after:.7,keep:.8,width:4,head:2,headLen:140,glow:.9,hold:1.5,outTime:2,outMode:'draw',colorBy:'across',colors:['#7FD4FF','#7A5CFF','#FF4FD8']})},
+ route:{name:'道順を探して進む',look:look({tracer:'route',origin:'left',routes:4,detour:.6,traceBeats:8,after:.8,keep:.45,under:.06,width:6,head:2,headLen:200,glow:1.2,hold:1,outTime:1,colorBy:'random',colors:['#FFF3C4','#FFC46B','#FF5E62']})},
+ lights:{name:'光が届いた窓が灯る',look:look({tracer:'spread',origin:'bottom',traceBeats:8,after:.5,keep:.1,width:4,head:1.6,headLen:140,face:.95,faceMode:'fade',hold:2,outTime:1.5,glow:.8,colorBy:'along',colors:['#FFFFFF','#FFD27A'],faceColors:['#FFE2A8','#FF9A4D']})}
 };
 // 名前, 線の色, 面の色
 export const COLOR_THEMES=[

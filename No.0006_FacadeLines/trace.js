@@ -8,8 +8,8 @@ let rgba=null,rect=null,kind='line',baseKey='',base=null,solid=null;
 self.onmessage=({data:m})=>{
  try{
   if(m.rgba){rgba=new Uint8ClampedArray(m.rgba);rect=m.rect;W=m.width;H=m.height;N=W*H;AROUND=[-W,-W+1,1,W+1,W,W-1,-1,-W-1];baseKey='';solid=null;kind=detectKind()}
-  const mode=m.mode==='auto'?kind:m.mode,key=[mode,m.detail,m.blur,m.minLen,m.offset,m.lines].join();
-  if(key!==baseKey){base=mode==='mask'?outlines(m.offset,m.lines,m.minLen):trace(mode==='photo'?edges(m.detail/100,m.blur):ink(m.detail/100),mode==='photo'?1.5:1.1,m.minLen);baseKey=key}
+  const mode=m.mode==='auto'?m.vector?'svg':kind:m.mode,key=[mode,m.detail,m.blur,m.minLen,m.offset,m.lines].join();
+  if(key!==baseKey){base=mode==='svg'?m.vector.map(a=>finish(a.pts.map(p=>p.slice()),a.closed)).filter(p=>p.length>=Math.min(m.minLen,4)):mode==='mask'?outlines(m.offset,m.lines,m.minLen):trace(mode==='photo'?edges(m.detail/100,m.blur):ink(m.detail/100),mode==='photo'?1.5:1.1,m.minLen);baseKey=key}
   // 手作業の修正（消した線・描き足した線）は、線を取り直しても画面上の位置で当て直す
   let paths=base;
   for(const p of m.erased){const i=nearest(paths,p[0],p[1],14);if(i>=0)paths=paths.filter((_,j)=>j!==i)}

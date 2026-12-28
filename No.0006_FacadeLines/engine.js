@@ -1,8 +1,17 @@
 // 線と面を描くWebGL2エンジン。絵は「設定・線・時刻」だけで決まり、同じ時刻なら必ず同じ絵になる
+import {tracePaths} from './graph.js?v=20261228-2';
 export const FPS=30;
 export const IN_MODES=['draw','center','fade','flicker','fly','dots'],DIRS=['up','down','right','left','out','in'],ORDERS=[...DIRS,'random','large'];
 const FACE_MODES=['fade','rise','wipe','flicker'],MOTIONS=['none','twinkle','eq'],COLOR_BY=['order','random','height','along','across'],OUTPUTS=['normal','line','face','matte','mask'];
-export function timing(s){// 「見せる時間」がマイナスなら、出終わる前から消え始める
+// 経路をたどる動き（トレーサー）の時間。拍で数える
+export const tracing=s=>s.tracer!=='off';
+const beatSec=s=>60/s.bpm;
+export function timing(s){
+ if(tracing(s)){
+  if(s.traceRun==='loop'){const p=s.waveBeats*beatSec(s),total=p*Math.max(1,Math.round(8/s.waveBeats));return {out:total+1,off:total+1,total}}
+  const T=s.traceBeats*beatSec(s),out=T+Math.max(0,s.hold);return {out,off:out+s.outTime,total:out+s.outTime+s.gap};
+ }
+ // 「見せる時間」がマイナスなら、出終わる前から消え始める
  const start=Math.max(s.inTime,s.face>0?s.faceStart+s.faceTime:0),out=Math.max(0,start+s.hold),off=Math.max(start,out+s.outTime);return {out,off,total:Math.max(1/FPS,off+s.gap)}}
 export const cycleFrames=s=>Math.max(1,Math.round(timing(s).total*FPS));
 
@@ -67,6 +76,29 @@ void main(){
  vec3 rgb=color(c)*light+vec3(.55)*max(0.,light-1.)*light;
  o=vec4(rgb*cover,1);
 }`;
+// 経路をたどる光。光の先端が道のりdに届いてからの時間で、明るさを決める
+const TRACE_VS=COMMON+`
+layout(location=0) in vec2 corner;layout(location=1) in vec4 seg;layout(location=2) in vec4 info;uniform float width;
+out vec2 vP;flat out vec4 vSeg,vI;
+void main(){vSeg=seg;vI=info;vec2 d=seg.zw-seg.xy;float l=length(d);d=l>0.?d/l:vec2(1,0);vec2 n=vec2(-d.y,d.x);float r=width*.5+1.5;vP=mix(seg.xy-d*r,seg.zw+d*r,corner.x)+n*r*corner.y;gl_Position=vec4(vP.x/res.x*2.-1.,1.-vP.y/res.y*2.,0,1);}`;
+const TRACE_FS=COMMON+`
+in vec2 vP;flat in vec4 vSeg,vI;uniform float width,line,head,headLen,far,speed,beatTime,wave,after,keep,under;uniform int colorBy,step_,loop_,erase;out vec4 o;
+void main(){
+ vec2 e=vSeg.zw-vSeg.xy;float h=clamp(dot(vP-vSeg.xy,e)/max(dot(e,e),1e-6),0.,1.),dist=length(vP-vSeg.xy-e*h),cover=clamp(width*.5+.5-dist,0.,1.)*min(1.,width);if(cover<=0.)discard;
+ float d=mix(vI.x,vI.y,h),now=t;if(step_==1){float b=t/beatTime;now=(floor(b)+smoothstep(0.,.45,fract(b)))*beatTime;}
+ float light,hot=0.,out_=t>=offAt&&offAt<=total?1.:t<outAt||outTime<=0.?0.:clamp((t-outAt)/outTime,0.,1.);
+ if(vI.w>1.5)light=under*(1.-out_);
+ else{
+  float age=now-d/speed,front=1.;if(loop_==1)age=mod(age,wave);else front=clamp(age*speed+.5,0.,1.);
+  if(front<=0.)discard;age=max(age,0.);
+  light=(keep+(1.-keep)*exp(-age/max(after,.01)))*line*front;hot=head*exp(-age*speed/headLen)*front;
+  float z=erase==1?smoothstep(0.,.02,d/far*.98+.02-out_):1.-out_;if(out_>0.){light*=z;hot*=z;}
+  if(vI.w>.5)light*=.7*step(.45,fract(d/16.)),hot*=.7;
+  light+=hot;
+ }
+ float c=colorBy==1?vI.z:colorBy==2?1.-(vP.y-bounds.y)/bounds.w:colorBy==4?(vP.x-bounds.x)/bounds.z:vI.w>1.5?.5:d/far;
+ o=vec4((color(c)*light+vec3(.55)*max(0.,light-1.)*light)*cover,1);
+}`;
 const FULL_VS=`#version 300 es
 layout(location=0) in vec2 corner;out vec2 uv;void main(){vec2 p=vec2(corner.x*2.-1.,corner.y);uv=p*.5+.5;gl_Position=vec4(p,0,1);}`;
 const FACE_FS=COMMON+`
@@ -128,12 +160,14 @@ export function createEngine({canvas,state,onLost}){
    else if(type===gl.FLOAT_VEC2)gl.uniform2fv(l,v);else if(type===gl.FLOAT_VEC3)gl.uniform3fv(l,v);else gl.uniform4fv(l,v);
   }
  }
- const P={line:program(LINE_VS,LINE_FS),face:program(FULL_VS,FACE_FS),blur:program(FULL_VS,BLUR_FS),final:program(FULL_VS,FINAL_FS)};
+ const P={line:program(LINE_VS,LINE_FS),trace:program(TRACE_VS,TRACE_FS),face:program(FULL_VS,FACE_FS),blur:program(FULL_VS,BLUR_FS),final:program(FULL_VS,FINAL_FS)};
  const quad=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,quad);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([0,-1,1,-1,0,1,1,1]),gl.STATIC_DRAW);
  const segments=gl.createBuffer(),full=gl.createVertexArray(),lines=gl.createVertexArray();
  for(const v of [full,lines]){gl.bindVertexArray(v);gl.bindBuffer(gl.ARRAY_BUFFER,quad);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0)}
  gl.bindBuffer(gl.ARRAY_BUFFER,segments);
  for(const [i,n,o] of [[1,4,0],[2,3,16]]){gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,gl.FLOAT,false,28,o);gl.vertexAttribDivisor(i,1)}
+ const routes=gl.createBuffer(),tracks=gl.createVertexArray();gl.bindVertexArray(tracks);gl.bindBuffer(gl.ARRAY_BUFFER,quad);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ARRAY_BUFFER,routes);
+ for(const [i,o] of [[1,0],[2,16]]){gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,4,gl.FLOAT,false,32,o);gl.vertexAttribDivisor(i,1)}
  function texture(filter){const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);for(const k of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,k,filter);for(const k of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);return t}
  function target(w,h){
   const tex=texture(gl.LINEAR),fb=gl.createFramebuffer();
@@ -150,11 +184,11 @@ export function createEngine({canvas,state,onLost}){
  resize(canvas.width,canvas.height);
  const mapTex=texture(gl.NEAREST),lineTex=texture(gl.NEAREST),faceTex=texture(gl.NEAREST),photoTex=texture(gl.LINEAR);
  for(const t of [mapTex,photoTex]){gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4))}
- let art={paths:[],faces:[]},count=0,bounds=[0,0,WIDTH,HEIGHT],keyed='';
+ let art={paths:[],faces:[]},count=0,bounds=[0,0,WIDTH,HEIGHT],keyed='',route=null,routeKey='';
 
  function setArt(paths,faces,map,w,h){
   resize(w,h);
-  art={paths,faces};keyed='';count=0;let x0=WIDTH,y0=HEIGHT,x1=0,y1=0;
+  art={paths,faces};keyed=routeKey='';count=0;let x0=WIDTH,y0=HEIGHT,x1=0,y1=0;
   const n=paths.reduce((a,p)=>a+p.pts.length/2-1,0),data=new Float32Array(n*7);let o=0;
   paths.forEach((p,id)=>{
    let s=0,cx=0,cy=0;
@@ -181,8 +215,15 @@ export function createEngine({canvas,state,onLost}){
  const rank=v=>{const r=[];v.map((x,i)=>[x,i]).sort((a,b)=>a[0]-b[0]).forEach(([,i],k)=>r[i]=v.length>1?k/(v.length-1):0);return r};
  function store(tex,n,fill){const h=(Math.floor(n/1024)+1)*2,d=new Float32Array(1024*h*4);fill((id,a,b)=>{const c=id%1024,r=Math.floor(id/1024)*2;d.set(a,(r*1024+c)*4);d.set(b,((r+1)*1024+c)*4)});gl.bindTexture(gl.TEXTURE_2D,tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA32F,1024,h,0,gl.RGBA,gl.FLOAT,d)}
  const active=()=>art.faces.map((f,i)=>({...f,id:i+1})).filter(f=>f.use&&!f.off&&f.area*100/(WIDTH*HEIGHT)>=state.faceMin&&f.area*100/(WIDTH*HEIGHT)<=state.faceMax);
+ // 経路は、線か設定が変わったときだけ求め直す
+ function updateRoute(){
+  const s=state,key=[s.tracer,s.snap,s.bridge,s.origin,s.originN,s.branch,s.routes,s.detour,s.pens,s.seed,s.points.map(p=>p.x+','+p.y)].join('|');if(key===routeKey)return route;routeKey=key;keyed='';
+  route=tracePaths(art.paths,s,WIDTH,HEIGHT,bounds);gl.bindBuffer(gl.ARRAY_BUFFER,routes);gl.bufferData(gl.ARRAY_BUFFER,route.data,gl.STATIC_DRAW);return route;
+ }
+ // 面は、光がその面のそばに届いた順に灯す
+ function arrival(faces){const best=faces.map(()=>Infinity),d=route.data;for(let i=0;i<d.length;i+=8){if(d[i+7]>1.5)continue;const x=(d[i]+d[i+2])/2,y=(d[i+1]+d[i+3])/2,v=Math.min(d[i+4],d[i+5])/route.length;faces.forEach((f,k)=>{if(v<best[k]&&x>f.x0-14&&x<f.x1+14&&y>f.y0-14&&y<f.y1+14)best[k]=v})}return best.map(v=>Number.isFinite(v)?v:1)}
  function updateKeys(){
-  const o=state.order,sig=[o,state.seed,state.faceMin,state.faceMax].join();if(sig===keyed)return;keyed=sig;
+  const o=state.order,on=tracing(state),sig=[on,o,state.seed,state.faceMin,state.faceMax].join();if(sig===keyed)return;keyed=sig;
   const by=(items,cx,cy,size)=>o==='random'?rank(items.map((_,i)=>rand(i))):o==='large'?rank(items.map(i=>-size(i))):keys(items,i=>field(cx(i),cy(i),o));
   const dir=o==='random'||o==='large'?'up':o,k=by(art.paths,p=>p.cx,p=>p.cy,p=>p.size);
   store(lineTex,art.paths.length,put=>art.paths.forEach((p,i)=>{
@@ -192,7 +233,7 @@ export function createEngine({canvas,state,onLost}){
    else if(field(q[0],q[1],dir)>field(q[n-2],q[n-1],dir)+1e-6)flip=-1;
    put(i,[k[i],rand(i),p.size,p.closed?1:0],[start,flip,p.cx,p.cy]);
   }));
-  const faces=active(),fk=by(faces,f=>f.cx,f=>f.cy,f=>f.area);
+  const faces=active(),fk=on?arrival(faces):by(faces,f=>f.cx,f=>f.cy,f=>f.area);
   store(faceTex,art.faces.length+1,put=>{for(let i=0;i<=art.faces.length;i++)put(i,[-1,0,0,0],[0,0,1,1]);faces.forEach((f,i)=>put(f.id,[fk[i],rand(f.id+4e4),f.cx,f.cy],[f.x0,f.y0,f.x1-f.x0,f.y1-f.y0]))});
  }
  const cache=new Map,rgb=c=>{if(!cache.has(c))cache.set(c,[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)/255));return cache.get(c)};
@@ -201,15 +242,20 @@ export function createEngine({canvas,state,onLost}){
  function pass(to,prog,values){gl.bindFramebuffer(gl.FRAMEBUFFER,to?to.fb:null);gl.viewport(0,0,to?to.w:WIDTH,to?to.h:HEIGHT);gl.useProgram(prog.p);set(prog,values);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}
 
  function render(frame,alphaOut=0){
-  updateKeys();
-  const s=state,tm=timing(s),total=cycleFrames(s)/FPS,mode=OUTPUTS.indexOf(s.output);
+  const follow=tracing(state);if(follow)updateRoute();updateKeys();
+  // 面の点灯は、線をたどる速さに合わせる
+  const T=state.traceBeats*beatSec(state),s=follow?{...state,faceStart:0,faceTime:state.traceRun==='loop'?0:T*1.1,stagger:1,scan:0,scanFace:0}:state,tm=timing(s),total=cycleFrames(s)/FPS,mode=OUTPUTS.indexOf(s.output);
   const shared={res:[WIDTH,HEIGHT],t:Math.min(frame/FPS,total),total,outAt:tm.out,outTime:s.outTime,offAt:s.gap>0||s.outTime>0?tm.off:total+1,stagger:s.stagger,seed:s.seed%1000,bounds,scanDir:DIRS.indexOf(s.scanDir),scanWidth:s.scanWidth,scanTime:s.scanTime};
   gl.disable(gl.BLEND);gl.bindFramebuffer(gl.FRAMEBUFFER,scene.fb);gl.viewport(0,0,WIDTH,HEIGHT);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT);
   if(s.output!=='line'&&(s.face>0||s.scanFace>0)){
    gl.bindVertexArray(full);bind(mapTex,faceTex);
    pass(scene,P.face,{...shared,map:0,data:1,pal:palette(s.faceColors),palN:s.faceColors.length,face:s.face,faceStart:s.faceStart,faceTime:s.faceTime,beat:s.beat,shade:s.shade,scanFace:s.scanFace,faceMode:FACE_MODES.indexOf(s.faceMode),motion:MOTIONS.indexOf(s.faceMotion)});
   }
-  if(s.output!=='face'&&count){
+  if(s.output!=='face'&&follow){
+   gl.bindFramebuffer(gl.FRAMEBUFFER,scene.fb);gl.bindVertexArray(tracks);gl.useProgram(P.trace.p);const loop=s.traceRun==='loop',rounds=Math.max(1,Math.round(8/s.waveBeats));
+   set(P.trace,{...shared,pal:palette(s.colors),palN:s.colors.length,width:s.width,line:s.line,head:s.head,headLen:s.headLen,far:route.length,speed:route.length/T,beatTime:loop?total/Math.max(1,Math.round(rounds*s.waveBeats)):beatSec(s),wave:total/rounds,after:s.after,keep:loop?0:s.keep,under:s.under,colorBy:COLOR_BY.indexOf(s.colorBy),step_:s.traceStep==='beat'?1:0,loop_:loop?1:0,erase:s.outMode==='draw'?1:0});
+   if(route.count){gl.enable(gl.BLEND);gl.blendEquation(gl.MAX);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,route.count);gl.disable(gl.BLEND)}
+  }else if(s.output!=='face'&&count){
    gl.bindFramebuffer(gl.FRAMEBUFFER,scene.fb);gl.bindVertexArray(lines);bind(lineTex);gl.useProgram(P.line.p);
    set(P.line,{...shared,data:0,pal:palette(s.colors),palN:s.colors.length,inTime:s.inTime,inMode:IN_MODES.indexOf(s.inMode),outMode:IN_MODES.indexOf(s.outMode),width:s.width,line:s.line,head:s.head,headLen:s.headLen,pulse:s.pulse,pulseLen:s.pulseLen,pulseGap:s.pulseGap,pulseSpeed:s.pulseSpeed,scan:s.scan,colorBy:COLOR_BY.indexOf(s.colorBy)});
    // 重なりや継ぎ目が明るくならないよう、足さずに明るい方を採る
@@ -224,5 +270,5 @@ export function createEngine({canvas,state,onLost}){
   render(frame,1);const raw=new Uint8Array(WIDTH*HEIGHT*4);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.readPixels(0,0,WIDTH,HEIGHT,gl.RGBA,gl.UNSIGNED_BYTE,raw);render(frame);
   const out=new Uint8ClampedArray(raw.length),row=WIDTH*4;for(let y=0;y<HEIGHT;y++)out.set(raw.subarray(y*row,(y+1)*row),(HEIGHT-1-y)*row);return new ImageData(out,WIDTH,HEIGHT);
  }
- return {render,setArt,setPhoto,transparentImage,activeFaces:active};
+ return {render,setArt,setPhoto,transparentImage,activeFaces:active,route:()=>tracing(state)&&art.paths.length?updateRoute():null};
 }
