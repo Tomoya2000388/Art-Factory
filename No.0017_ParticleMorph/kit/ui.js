@@ -225,14 +225,14 @@ export function createApp(spec){
    if(state.model==='file'&&!fileModel){state.model=DEF.model;state.clip=0}
    const m=await modelOf(state.model);if(id!==loadId)return;await new Promise(r=>setTimeout(r,20));if(id!==loadId)return;
    if(state.clip>=Math.max(1,m.clips.length))state.clip=0;
-   const b=bake(m,{clip:state.clip,inPlace:state.inPlace,seam:state.seam&&!(state.model==='file'&&m.hasCamera),frames:spec.maxFrames});
+   const b=m.custom||bake(m,{clip:state.clip,inPlace:state.inPlace,seam:state.seam&&!(state.model==='file'&&m.hasCamera),frames:spec.maxFrames});
    m.hasCamera=!!b.camera;const old=vat;vat=makeVat(b);baked=b;engine.setModel?.(b,vat);old?.dispose();
    if(!b.camera&&state.camMode==='file')state.camMode='free';
    modelInfo.textContent=(state.model==='file'?`「${b.name}」 `:'')+`${b.tris.toLocaleString()}面${b.clipNames.length?`・動き${b.clipNames.length}種`:''}${b.dur?`（${b.dur.toFixed(2)}秒）`:''}`+(b.missing.length?`。見つからない画像: ${b.missing.join('、')}（モデルと一緒に選んでください）`:'')+(spec.models[state.model]?.credit?`　${spec.models[state.model].credit}`:'');
   }catch(e){if(id!==loadId)return;console.error(e);modelInfo.textContent='読み込めませんでした：'+(e.message||e);toast(e.message||String(e));if(!baked&&state.model!==DEF.model){state.model=DEF.model;state.clip=0;modelBusy=false;return useModel()}}
   finally{if(id===loadId){modelBusy=false;studio.refresh();refresh()}}
  }
- async function openFiles(files){
+ async function openFiles(files){files=[...files]; // 選び直しで一覧が空になる前に控える
   if(!files?.length||busy())return;
   if(spec.onFiles&&await spec.onFiles([...files],app))return;
   if(!spec.models)return;
@@ -247,6 +247,8 @@ export function createApp(spec){
   }catch(e){console.error(e);modelBusy=false;studio.refresh();modelInfo.textContent='読み込めませんでした：'+(e.message||e);toast(e.message||String(e))}
  }
  app.openFiles=openFiles;
+ // 画像などから作品側で作った形を、モデルの代わりに使う
+ app.useCustom=async(b,name)=>{fileModel={custom:b,clips:[],name};ready=false;Object.assign(state,{model:'file',clip:0,mRotX:0,mRotY:0,mRotZ:0,mX:0,mY:0,mScale:1,spin:0,camMode:'free'});ready=true;await useModel();restart()};
  const drop=$('af-stage');
  addEventListener('dragover',e=>{e.preventDefault()});addEventListener('drop',e=>{e.preventDefault();if(e.dataTransfer.files.length)void openFiles(e.dataTransfer.files)});
 
@@ -329,7 +331,7 @@ export function createApp(spec){
  // ---------- 開始 ----------
  app.draw=(f=frame,mode='normal')=>{frame=f;draw(mode,f)};
  try{
-  stage=createStage({canvas:$('canvas'),onCamera(){state.cam=stage?stage.free.pos.toArray().map(v=>+v.toFixed(4)):state.cam;state.target=stage?stage.free.target.toArray().map(v=>+v.toFixed(4)):state.target;dirty=true},onLost(){fail(Error('描画が中断されました。'));studio.refresh()}});
+  stage=createStage({canvas:$('canvas'),stencil:!!spec.stencil,onCamera(){state.cam=stage?stage.free.pos.toArray().map(v=>+v.toFixed(4)):state.cam;state.target=stage?stage.free.target.toArray().map(v=>+v.toFixed(4)):state.target;dirty=true},onLost(){fail(Error('描画が中断されました。'));studio.refresh()}});
   stage.renderer.debug.onShaderError=(gl,p,v,f)=>{const m=gl.getShaderInfoLog(v)||gl.getShaderInfoLog(f)||gl.getProgramInfoLog(p);console.error('SHADER',m);fail(Error('シェーダーを準備できませんでした。'))};
   applySize();engine=spec.create({...app,stage,state,THREE,app});
   ready=true;const q=new URLSearchParams(location.search).get('look');pickLook(LOOKS[q]?q:lookIds[0],Object.fromEntries(KEEP.filter(k=>(LOOKS[LOOKS[q]?q:lookIds[0]][1].keep||[]).includes(k)).map(k=>[k,LOOKS[LOOKS[q]?q:lookIds[0]][1][k]])));
