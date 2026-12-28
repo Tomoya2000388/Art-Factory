@@ -53,6 +53,7 @@ ChatGPT・Claude・Geminiで制作するジェネラティブアート、映像�
 | 0043 | [Recursive Geometry](No.0043_RecursiveGeometry/) | 再帰的な分割・複製で、分解と再構築をくり返す幾何学の映像を書き出す | Web・Google Chrome推奨（制作ツール型） |
 | 0044 | [Cymatics Generator](No.0044_CymaticsGenerator/) | 板・膜・水面の共鳴から、砂の図形や節線の映像を作る | Web・Google Chrome推奨（制作ツール型） |
 | 0045 | [Spatial Feedback](No.0045_SpatialFeedback/) | 前のコマを回転・拡縮・変形しながら重ね続ける、映像フィードバックを書き出す | Web・Google Chrome推奨（制作ツール型） |
+| 0046 | [Wave Field](No.0046_WaveField/) | 複数の波源と障害物から、干渉・反射・回折・屈折する波の映像を作る | Web・Google Chrome推奨（制作ツール型） |
 | 0047 | [Elastic Architecture 弾む建物](No.0047_ElasticArchitecture/) | 建物の弾む変形。ねじり、伸び縮み、引っ張り、波紋、溶け。テンポと音楽に連動。10種類 | Web・Google Chrome推奨（制作ツール型） |
 | 0048 | [Fabric Dynamics 布と幕](No.0048_FabricDynamics/) | ゆれる・開く・落ちる・裂ける布の映像。建物を包んで除幕する演出も書き出す | Web・Google Chrome推奨（制作ツール型） |
 | 0049 | [Volumetric Vortex 煙・雲・炎・星雲](No.0049_VolumetricVortex/) | 煙・雲・炎・星雲の立体的なループ映像。文字への変化や、窓から出る炎も書き出す | Web・Google Chrome推奨（制作ツール型） |
@@ -271,6 +272,10 @@ Art-Factory/
 │   ├── modes.js                 # 固有モードと共鳴の計算、見本
 │   └── engine.js                # 振動の場・砂の動き・描画（WebGL2）
 ├── No.0045_SpatialFeedback/
+├── No.0046_WaveField/
+│   ├── index.html・app.js        # 画面・設定項目
+│   ├── looks.js                 # 見本の一覧
+│   └── engine.js                # 波動方程式の計算と描画（WebGL2）
 ├── No.0047_ElasticArchitecture/
 │   ├── index.html               # 共通UIを適用した画面
 │   ├── work.js                  # 合図の曲線と設定項目
@@ -911,6 +916,15 @@ Space Colonizationアルゴリズムで、栄養源に引かれて枝が伸び�
 - **時間の遅れ**：1〜30コマ前の絵を使えます。赤・緑・青を別々に遅らせることもできます。
 - **安定**：平均の明るさを見て自動で抑える機能と、明るさの上限で、白飛びと発散を防ぎます。
 - **ループ**：頭のコマより前に1周ぶん計算しておくので、終わりと頭がほぼつながります。
+
+## No.0046 Wave Field
+
+2次元の波動方程式を差分法で解いています。干渉・反射・回折・屈折は、個別に描かず計算の結果として現れます。
+
+- **波源**：並んだ点、輪、散らばる点、平らな波、雨粒、文字や画像、窓のふち。隣とのずれで波の進む向きを変えられ、動く波源ではドップラー効果や衝撃波が現れます。
+- **障害物**：すき間のある壁、円柱、並ぶ柱、くさび、レンズ、楕円の部屋、迷路、文字や画像、建物の黒い所、手描き。跳ね返る・裏返って跳ね返る・吸い込まれる・速さが変わるを選べます。
+- **表し方**：山と谷の光、色の面、水面、波の線、強さの時間平均、立体の面や網、光の粒。
+- **操作**：画面をなぞると波が起き、障害物も描けます。
 
 ## No.0047 Elastic Architecture 弾む建物
 
