@@ -1,4 +1,4 @@
-import {createStudio,bindRange,bindPalette,bindColor,isShortcut,normalizeHex,hexToRgb} from '../No.0000_Home/studio/studio.js?v=20261228-1';
+import {createStudio,bindRange,bindPalette,bindColor,isShortcut,normalizeHex,hexToRgb} from '../No.0000_Home/studio/studio.js?v=20261228-2';
 import {createShockwaveEngine,cycleFrames,WIDTH,HEIGHT,FPS,MAX_WAVES,MAX_SPARKS} from './shockwave.js?v=20261228-1';
 import {STYLES,COLOR_THEMES} from './styles.js?v=20261228-1';
 

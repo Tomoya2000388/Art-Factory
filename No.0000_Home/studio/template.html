@@ -13,7 +13,7 @@
 <section class="af-section"><h2 class="af-section-title">表示・書き出し</h2><div class="af-control af-buttons"><button type="button" id="af-full">全画面 <span class="af-key">F</span></button><button type="button" id="af-png">PNG保存</button></div></section>
 </div></aside></div>
 <script type="module">
-import {createStudio,bindRange,bindPalette,bindColor,hexToRgb,samplePalette} from './studio.js?v=20261228-1';
+import {createStudio,bindRange,bindPalette,bindColor,hexToRgb,samplePalette} from './studio.js?v=20261228-2';
 const canvas=document.getElementById('canvas'),g=canvas.getContext('2d');
 let count=22,speed=1,background='#0A0B0D',paletteRgb=['#F47584','#D52D55'].map(hexToRgb);
 createStudio({canvas,filename:'ArtFactory-Template'});
