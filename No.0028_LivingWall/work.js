@@ -12,9 +12,9 @@ const types={
  walkers:T('壁の中を歩く人','壁の内側を、人が歩いて横切ります。',{obj:'human',count:6,size:1,push:.75,act:'walk',clip:3,cycles:2,tension:.3,soft:1}),
  breakout:T('突き破る手','巨大な手が壁を破り、破片が飛びます。',{obj:'hand',count:3,size:.98,push:2.4,cycles:1,order:'random',tear:.95,debris:1,omat:'marble',arm:1.05,tension:.5},.5),
  serpent:T('壁を泳ぐ大蛇','大蛇が壁の下をうねり、ときどき外へ顔を出します。',{obj:'serpent',count:1,size:.72,push:1.6,tear:1.1,omat:'gold',debris:.6,tension:.35,cycles:1,dur:12},.62),
- balls:T('押し寄せる球','球が裏側を転がり、壁がゴムのように膨らみます。',{obj:'ball',count:16,size:.42,push:1.1,act:'roam',cycles:1,tension:1.1}),
+ balls:T('押し寄せる球','球が裏側を転がり、壁がゴムのように膨らみます。',{obj:'ball',count:16,size:.42,push:1.1,act:'roam',cycles:1,tension:1.1,fade:.35}),
  scream:T('叫ぶ顔の群れ','口を開けた顔が、次々と押し寄せます。',{obj:'scream',count:12,size:.72,push:.95,cycles:2,order:'random',sway:.5,tension:.28,soft:1}),
- breath:T('呼吸する壁','壁全体が、生き物のようにゆっくり波打ちます。',{obj:'none',swell:1,swellSize:1,swellTurn:2,tension:1.6}),
+ breath:T('呼吸する壁','壁全体が、生き物のようにゆっくり波打ちます。',{obj:'none',swell:1,swellSize:1,swellTurn:2,tension:1.6,fade:.15}),
  dance:T('踊るロボット','ロボットが壁の裏で踊り、表面が形を写し取ります。',{obj:'robot',count:5,size:.95,push:.7,act:'stay',clip:1,tension:.3,soft:0}),
  title:T('文字が浮き出る','文字やロゴが、壁の内側から押し出されます。',{obj:'none',textH:.7,wave:1,tension:.35,swell:.25},.5)
 };
