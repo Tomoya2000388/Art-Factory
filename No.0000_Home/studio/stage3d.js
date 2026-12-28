@@ -21,10 +21,11 @@ else if(finish==3){float f=.06+.94*pow(1.-nv,3.);c=base*(.18+.5*pow(1.-nv,1.5))+
 else if(finish==4){c=base*(.12+1.7*pow(1.-nv,1.7));}
 else if(finish==5){vec3 ir=.5+.5*cos(6.283*(vec3(0,.33,.67)+nv*1.3+.15*n.y));c=mix(base,ir*ir,.55)*(dl*1.1+mix(.2,.5,hemi))+e*(.12+.8*fr)+pow(max(0.,dot(n,h)),90.)*sh;}
 else if(finish==6){c=base;}
+else if(finish==7){float f=pow(1.-nv,2.2);c=base*(.25+.9*dl+1.5*f)+e*(.03+.35*fr)+pow(max(0.,dot(n,h)),70.)*sh*.9;a*=clamp(.13+.8*f+.25*max(0.,dot(c,vec3(.33))-.55),0.,1.);}
 else c=base*(dl*1.65+mix(.1,.42,hemi));
 c+=base*C.a*2.2;c*=bright;c=finish==6?c:c*(1.+c*.12)/(1.+c*.42);c=sqrt(clamp(c,0.,1.));
 o=finish==3?vec4(min(c*max(a,E.x*.0)+0.,vec3(a)),a):vec4(c*a,a);}`;
-export const FINISHES={0:'マット',1:'つや',2:'金属',3:'ガラス',4:'ネオン',5:'真珠',6:'平塗り'};
+export const FINISHES={0:'マット',1:'つや',2:'金属',3:'ガラス',4:'ネオン',5:'真珠',6:'平塗り',7:'ゼリー'};
 export function createStage(kit){
  const {gl}=kit,main=kit.program(F,V),depthOnly=kit.program('void main(){}',V.replace('gl_Position=vp*vec4(P,1);','gl_Position=S;')),copy=kit.program('in vec2 uv;out vec4 o;uniform sampler2D t;void main(){o=texture(t,uv);}');
  let W=0,H=0,ms=null,color=null,depth=null,flat=null,samples=Math.min(4,gl.getParameter(gl.MAX_SAMPLES));
@@ -55,12 +56,15 @@ export function createStage(kit){
   const R=[Math.cos(y),0,-Math.sin(y)],U=[L[1]*R[2]-L[2]*R[1],L[2]*R[0]-L[0]*R[2],L[0]*R[1]-L[1]*R[0]],k=1/radius,q=-.5/radius;
   const shadowVP=new Float32Array([R[0]*k,U[0]*k,L[0]*q,0,R[1]*k,U[1]*k,L[1]*q,0,R[2]*k,U[2]*k,L[2]*q,0,0,0,0,1]);
   gl.disable(gl.BLEND);gl.enable(gl.DEPTH_TEST);gl.depthMask(true);gl.disable(gl.CULL_FACE);
-  const shaded=shadow>0&&![3,4,6].includes(finish)&&!depthMap;
-  if(shaded){gl.bindFramebuffer(gl.FRAMEBUFFER,shadowF);gl.viewport(0,0,2048,2048);gl.clear(gl.DEPTH_BUFFER_BIT);depthOnly.use({shadowVP});for(const m of items)paint(m)}
+  const shaded=shadow>0&&![4,6].includes(finish)&&!depthMap;
+  if(shaded){gl.bindFramebuffer(gl.FRAMEBUFFER,shadowF);gl.viewport(0,0,2048,2048);gl.clear(gl.DEPTH_BUFFER_BIT);depthOnly.use({shadowVP});for(const m of items)if(![3,7].includes(m.finish??finish))paint(m)}
   gl.bindFramebuffer(gl.FRAMEBUFFER,ms);gl.viewport(0,0,W,H);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-  main.use({vp:view.vp,shadowVP,eye:view.eye,light:L,finish,mode:depthMap?1:0,shade:shaded?shadow:0,rough,bright,range:[Math.max(.1,view.dist-radius),view.dist+radius],shadowMap:shadowTex});
-  if(!depthMap){gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);if(finish===3)gl.depthMask(false)}
-  for(const m of items)paint(m);
+  const clear=f=>f===3||f===7,kind=m=>m.finish??finish;
+  if(!depthMap){gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA)}
+  // 不透明なものを先に、透けるものは裏面→表面の順に後から描く。meshごとにfinishを指定できる
+  let now=null;const use=f=>{if(f===now)return;now=f;main.use({vp:view.vp,shadowVP,eye:view.eye,light:L,finish:f,mode:depthMap?1:0,shade:shaded&&![4,6].includes(f)?shadow:0,rough,bright,range:[Math.max(.1,view.dist-radius),view.dist+radius],shadowMap:shadowTex})};
+  for(const m of items)if(depthMap||!clear(kind(m))){use(kind(m));paint(m)}
+  if(!depthMap){gl.depthMask(false);gl.enable(gl.CULL_FACE);for(const side of [gl.FRONT,gl.BACK]){gl.cullFace(side);for(const m of items)if(clear(kind(m))){use(kind(m));paint(m)}}gl.disable(gl.CULL_FACE)}
   gl.depthMask(true);gl.disable(gl.BLEND);gl.bindVertexArray(null);
   gl.bindFramebuffer(gl.READ_FRAMEBUFFER,ms);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,flat.fbo);gl.blitFramebuffer(0,0,W,H,0,0,W,H,gl.COLOR_BUFFER_BIT,gl.NEAREST);
   if(toCanvas)kit.pass(copy,{t:flat});return flat;
