@@ -155,6 +155,9 @@ export function bake(model,opts={}){
   for(let f=0;f<n;f++){pose(Math.min(f/FPS,Math.max(0,dur-1e-5)));cam.matrixWorld.decompose(p,q,s);if(info.fix)q.multiply(info.fix);cp.set([(p.x-c[0])*k,(p.y-c[1])*k,(p.z-c[2])*k],f*3);cq.set([q.x,q.y,q.z,q.w],f*4)}
   camera={name:cam.name||'Camera',n,pos:cp,quat:cq,tanX:info.tanX,aspect:info.aspect,shift:info.shift,count:cams.length};
  }
+ const ix=new Uint32Array(index),vat=new Uint32Array(corner.vat),tri=new Uint32Array(ix.length);for(let i=0;i<ix.length;i++)tri[i]=vat[ix[i]];
+ // 骨の初期姿勢（リボンの巻き方など、形のつながりを調べるときに使う）
+ const rest=restPose(src,V,root,P3,tri);
  if(mixer){mixer.stopAllAction();mixer.uncacheRoot(root)}
  if(F>1){
   if(opts.inPlace){
@@ -167,9 +170,22 @@ export function bake(model,opts={}){
    if(e>v*2.5+V*.002){const K=Math.min(15,Math.floor(F/4));for(let j=0;j<K;j++){let t=(j+1)/(K+1);t=t*t*(3-2*t);const o=(F-K+j)*V*3;for(let i=0;i<V*3;i++)P3[o+i]+=(P3[i]-P3[o+i])*t}}
   }
  }
- const ix=new Uint32Array(index),vat=new Uint32Array(corner.vat),tri=new Uint32Array(ix.length);for(let i=0;i<ix.length;i++)tri[i]=vat[ix[i]];
- return {name:model.name,V,F,dur:F>1?dur:0,camDur:dur,tris,pos:P3,normal:normals(P3,tri,V,F),tri,index:ix,vat,uv:new Float32Array(corner.uv),color:new Float32Array(corner.col),layer:new Float32Array(corner.lay),
+ return {name:model.name,V,F,rest,dur:F>1?dur:0,camDur:dur,tris,pos:P3,normal:normals(P3,tri,V,F),tri,index:ix,vat,uv:new Float32Array(corner.uv),color:new Float32Array(corner.col),layer:new Float32Array(corner.lay),
   textures,part:partGroups(partOf,partKeys.size),camera,clipNames:clips.map(x=>x.name||'動き'),radius:Math.hypot(...dim)*k/2,dim:dim.map(x=>x*k),missing:model.missing||[]};
+}
+function restPose(src,V,root,P,tri){
+ if(!src.every(s=>s.SI))return null;
+ const bones=new Set(src.flatMap(s=>s.m.skeleton.bones)),keep=[...bones].map(b=>[b,b.position.clone(),b.quaternion.clone(),b.scale.clone()]),out=new Float32Array(V*3);
+ for(const sk of new Set(src.map(s=>s.m.skeleton)))sk.pose();root.updateMatrixWorld(true);for(const s of src)skin(s,out,s.at*3);
+ for(const [b,p,q,c] of keep){b.position.copy(p);b.quaternion.copy(q);b.scale.copy(c)}root.updateMatrixWorld(true);
+ const lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];for(let i=0;i<V*3;i++){if(!Number.isFinite(out[i]))return null;lo[i%3]=Math.min(lo[i%3],out[i]);hi[i%3]=Math.max(hi[i%3],out[i])}
+ for(let i=0;i<V*3;i++)out[i]-=(lo[i%3]+hi[i%3])/2;
+ // 初期姿勢は、ファイルによって倍率や上向きの軸が違う。最初のコマに一番近い向き（90°単位の24通り）と大きさにそろえる
+ let ea=0,eb=0;const len=(A,i,j)=>Math.hypot(A[i*3]-A[j*3],A[i*3+1]-A[j*3+1],A[i*3+2]-A[j*3+2]);for(let i=0;i<tri.length;i+=3){ea+=len(out,tri[i],tri[i+1]);eb+=len(P,tri[i],tri[i+1])}
+ const k=eb/(ea||1),H=Array(9).fill(0),m=[0,0,0];for(let i=0;i<V*3;i++)m[i%3]+=P[i]/V;for(let i=0;i<V;i++)for(let a=0;a<3;a++)for(let b=0;b<3;b++)H[a*3+b]+=(P[i*3+a]-m[a])*out[i*3+b];
+ let best=-Infinity,pick=null;for(const pr of [[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]])for(let s=0;s<8;s++){const g=[s&1?-1:1,s&2?-1:1,s&4?-1:1],odd=(pr[0]!==0)+(pr[1]!==1)+(pr[2]!==2)===2;if(g[0]*g[1]*g[2]!==(odd?-1:1))continue;const v=g.reduce((q,x,a)=>q+x*H[a*3+pr[a]],0);if(v>best){best=v;pick=[pr,g]}}
+ for(let i=0;i<V;i++){const v=[out[i*3],out[i*3+1],out[i*3+2]];for(let a=0;a<3;a++)out[i*3+a]=v[pick[0][a]]*pick[1][a]*k}
+ return out;
 }
 function visible(o){for(;o;o=o.parent)if(o.visible===false)return false;return true}
 function partGroups(raw,n){
