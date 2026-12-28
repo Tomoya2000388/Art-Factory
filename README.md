@@ -36,18 +36,13 @@ Art-Factory/
 │   ├── index.html
 │   └── studio/                  # 共通UI・録画・テンプレート
 ├── No.0001_ParticleTrail/
-│   ├── No.0029_ArtificialLife/
 ├── No.0024_LiquidMetal/
 │   ├── index.html
 │   ├── app.js                    # 設定の一覧と見本
 │   ├── engine.js                 # 描画エンジン（SDFのレイマーチング）
 │   └── kit.js・gl.js・zip.js・audio.js  # 画面の組み立て・WebGL2・書き出し・曲の解析
-├── No.0030_Ferrofluid/
-│   ├── index.html
-│   ├── app.js                    # 設定の一覧と見本
-│   ├── engine.js                 # 描画エンジン（とげの計算と3D表示）
-│   └── kit.js・gl.js・zip.js・audio.js  # 画面の組み立て・WebGL2・書き出し・曲の解析
-├── index.html                # 共通UIを適用したWeb版
+├── No.0029_ArtificialLife/
+│   ├── index.html                # 共通UIを適用したWeb版
 │   ├── legacy.html               # 従来のWeb版
 │   └── ParticleTrail/
 │       └── ParticleTrail.pde     # オリジナルProcessing版
@@ -137,6 +132,11 @@ Art-Factory/
 │   ├── folds.js                 # 折り線まわりの回転、面の分割、鶴の形
 │   ├── base/                    # 建物の読み込み・画面・録画の土台（この作品用の複製）
 │   └── vendor/                  # Three.js r170（MIT）
+├── No.0030_Ferrofluid/
+│   ├── index.html
+│   ├── app.js                    # 設定の一覧と見本
+│   ├── engine.js                 # 描画エンジン（とげの計算と3D表示）
+│   └── kit.js・gl.js・zip.js・audio.js  # 画面の組み立て・WebGL2・書き出し・曲の解析
 ├── index.html                    # GitHub Pagesの入口（No.0000へ）
 ├── AGENTS.md
 ├── CLAUDE.md
