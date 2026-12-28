@@ -39,6 +39,7 @@ ChatGPT・Claude・Geminiで制作するジェネラティブアート、映像�
 | 0032 | [Voxel Transformation](No.0032_VoxelTransformation/) | 3Dモデルや画像をボクセルにし、分離・落下・浮遊・再集合させる | Web・Google Chrome推奨（制作ツール型） |
 | 0034 | [Symmetry Breaking](No.0034_SymmetryBreaking/) | 対称な形が不安定になって崩れ、また戻る過程を、分岐の方程式で描いて書き出す | Web・Google Chrome推奨（制作ツール型） |
 | 0035 | [Surface Evolution](No.0035_SurfaceEvolution/) | 3Dモデルの表面で模様が増え、隆起し、形まで変わる映像を書き出す | Web・Google Chrome推奨（制作ツール型） |
+| 0037 | [Emergence Engine](No.0037_EmergenceEngine/) | 近所どうしの単純な規則を組み合わせ、細胞・網・群れがひとりでに生まれる映像を書き出す | Web・Google Chrome推奨（制作ツール型） |
 | 0041 | [Dynamic Voronoi](No.0041_DynamicVoronoi/) | 動くボロノイ構造を、平面・押し出しパネル・立体の割れ目として書き出す | Web・Google Chrome推奨（制作ツール型） |
 | 0042 | [Kinetic Tessellation](No.0042_KineticTessellation/) | 敷き詰めたパネルが、波を伝えながら開閉・反転・分離する映像を書き出す | Web・Google Chrome推奨（制作ツール型） |
 | 0043 | [Recursive Geometry](No.0043_RecursiveGeometry/) | 再帰的な分割・複製で、分解と再構築をくり返す幾何学の映像を書き出す | Web・Google Chrome推奨（制作ツール型） |
@@ -200,6 +201,9 @@ Art-Factory/
 ├── No.0034_SymmetryBreaking/
 │   ├── index.html・app.js        # 画面・見本・設定項目
 │   └── engine.js                # 4つのモデルの計算と描画（WebGL2）
+├── No.0037_EmergenceEngine/
+│   ├── index.html・app.js        # 画面・見本・設定項目・観測パネル
+│   └── engine.js                # 規則の計算と描画（WebGL2）
 ├── index.html                    # GitHub Pagesの入口（No.0000へ）
 ├── AGENTS.md
 ├── CLAUDE.md
@@ -628,6 +632,18 @@ Space Colonizationアルゴリズムで、栄養源に引かれて枝が伸び�
 - **隆起と成長**：濃さに応じて表面を盛り上げます。「体そのものを育てる」は、濃い所の表面を押し出し続け、元の形から変わっていきます。
 - **質感**：地と模様に別々の質感を付けられます。「模様の所だけを残す」で透かし彫りになります。
 - 前のコマから計算を続けるため、ループには対応しません。
+
+## No.0037 Emergence Engine
+
+目標の形を与えず、近所どうしのやりとりだけから構造を生む、Art Factoryの旗艦作品です。6つの規則の強さを自由に混ぜられます。
+
+- **規則**：引力・斥力（種どうしの関係表つき）、群れ（Boids・Vicsek型）、化学走性と粘菌、位相の同期、反応拡散（Gray-Scott）との結合、相分離（Cahn-Hilliard）。どれも0にすると計算から外れます。
+- **初期条件**：一様、円、輪、種ごとに分ける、n回対称（ごく小さなずれつき）、文字・画像。文字・画像は最初の置き場所だけに使い、その後の形は規則が決めます。
+- **ゆさぶり**：かき混ぜる、中心から押す、画面をなぞって押す・引く。一定間隔の自動ゆさぶりもできます。
+- **観測**：向き・渦・位相のそろい、密度のむら、速さ、粒の総数、相分離の総量とそのずれ。記録はCSVで保存できます。
+- **質量保存**：粒の数は一定です。相分離の濃度は隣との受け渡しだけで変わり、総量のずれは計算誤差の範囲に収まります（周期境界の2次元・50コマの試験で約1億分の1）。
+- **再現**：条件とシードを設定ファイルに保存できます。同じ端末なら、同じ条件から画素まで同じ絵になることを確認しています。画面をなぞる操作は記録されません。
+- **見え方**：生きた膜、光の粒、球、尾のある粒、残像、密度場。後ろに化学物質や模様の場も重ねられます。
 
 ## No.0041 Dynamic Voronoi
 

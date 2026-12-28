@@ -1,6 +1,6 @@
 // 群れの計算と描画。1羽ずつが、近くの仲間だけを見て分離・整列・結合の3つの規則で動く（Boidsモデル）。
-import {HEAD,LIB,rng} from '../No.0000_Home/studio/lab/lab.js?v=20261229-1';
-import {TW,rows,GRID_GLSL,createGrid,createRibbons,samplePoints} from '../No.0000_Home/studio/lab/particles.js?v=20261229-1';
+import {HEAD,LIB,rng} from '../No.0000_Home/studio/lab/lab.js?v=20261229-2';
+import {TW,rows,GRID_GLSL,createGrid,createRibbons,samplePoints,maskSdf} from '../No.0000_Home/studio/lab/particles.js?v=20261229-2';
 
 const STEP=HEAD+GRID_GLSL+LIB+`
 layout(location=0) out vec4 oP;layout(location=1) out vec4 oV;
@@ -8,10 +8,10 @@ uniform sampler2D pos,vel,goal,sdf;uniform int N,nPred,nObs,nFlock,edge,hasSdf,h
 void main(){int id=int(gl_FragCoord.x)+int(gl_FragCoord.y)*1024;if(id>=N){oP=vec4(0,0,-99,0);oV=vec4(0);return;}
  vec4 P=texelFetch(pos,pid(id),0),V=texelFetch(vel,pid(id),0);vec3 p=P.xyz,v=V.xyz,sep=vec3(0),ali=vec3(0),coh=vec3(0);float n=0.,ns=0.;
  ivec3 c=gCellOf(p);vec3 dir=normalize(v+1e-5);
- for(int z=(gDim.z>1?-1:0);z<=(gDim.z>1?1:0);z++)for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++)for(int k=0;k<gK;k++){
-  int j=gGet(c+ivec3(x,y,z),k);if(j<0)break;if(j==id)continue;vec3 d=gDelta(texelFetch(pos,pid(j),0).xyz-p);float l=length(d);if(l>R||l<1e-6)continue;
+ for(int z=(gDim.z>1?-1:0);z<=(gDim.z>1?1:0);z++)for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){ivec3 q=c+ivec3(x,y,z);float m=gWeight(q);for(int k=0;k<gK;k++){
+  int j=gGet(q,k);if(j<0)break;if(j==id)continue;vec3 d=gDelta(texelFetch(pos,pid(j),0).xyz-p);float l=length(d);if(l>R||l<1e-6)continue;
   if(dot(d,dir)<-.75*l)continue; // 真後ろは見えない
-  float w=1.-l/R;ali+=texelFetch(vel,pid(j),0).xyz*w;coh+=d*w;n+=w;if(l<rs){sep-=d/l*(1.-l/rs);ns+=1.;}}
+  float w=(1.-l/R)*m;ali+=texelFetch(vel,pid(j),0).xyz*w;coh+=d*w;n+=w;if(l<rs){sep-=d/l*(1.-l/rs)*min(m,3.);ns+=1.;}}}
  vec3 a=vec3(0);float g=hasGoal>0?gather:0.,free=1.-g*.85;
  if(n>0.){a+=(ali/n-v)*wAli*free;a+=coh/n/R*wCoh*free;}a+=sep*wSep*(1.-.75*g);
  a+=curl3(p*noiseScale+vec3(0,uTime*.15,float(nFlock>1?id%nFlock:0)*7.))*wNoise*free;
@@ -67,14 +67,7 @@ export function createEngine(lab){
  const {kit}=lab,{gl}=kit,grid=createGrid(kit),trail=createRibbons(kit);let sim=null,N=0,goal=null,goalKey='',sdf=null,preds=new Float32Array(20),obst=new Float32Array(24),flocks=new Float32Array(24),order='',merged=0,tl=0;
  const MESH={dot:[0,6],streak:[1,6],bird:[2,21],fish:[3,30],plane:[4,12]};
  const ext=p=>{const r=lab.size[0]/lab.size[1];return [r*p.area,p.area,Math.max(.12,p.depth*p.area)]};
- function makeSdf(p){
-  if(sdf)gl.deleteTexture(sdf);sdf=null;if(!p.wallAvoid)return;const h=270,w=Math.round(270*lab.size[0]/lab.size[1]),m=lab.maskField(w,h);if(!m)return;
-  // 障害物までの距離（中は負）。上下左右と斜めの2回走査で求める
-  const dist=inside=>{const d=new Float32Array(w*h);for(let i=0;i<w*h;i++)d[i]=(m[i]>.5)===inside?0:1e4;const f=(i,j,c)=>{if(d[j]+c<d[i])d[i]=d[j]+c};for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x;if(x)f(i,i-1,1);if(y){f(i,i-w,1);if(x)f(i,i-w-1,1.414);if(x<w-1)f(i,i-w+1,1.414)}}for(let y=h-1;y>=0;y--)for(let x=w-1;x>=0;x--){const i=y*w+x;if(x<w-1)f(i,i+1,1);if(y<h-1){f(i,i+w,1);if(x)f(i,i+w-1,1.414);if(x<w-1)f(i,i+w+1,1.414)}}return d};
-  const a=dist(true),b=dist(false),o=new Float32Array(w*h*4),s=i=>(a[i]-b[i])*2/h;
-  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x,gx=s(y*w+Math.min(w-1,x+1))-s(y*w+Math.max(0,x-1)),gy=s(Math.min(h-1,y+1)*w+x)-s(Math.max(0,y-1)*w+x),l=Math.hypot(gx,gy)||1;o.set([s(i),gx/l,gy/l,1],i*4)}
-  sdf=kit.texture(w,h,'rgba16f',{linear:true});gl.bindTexture(gl.TEXTURE_2D,sdf);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,w,h,gl.RGBA,gl.FLOAT,o);
- }
+ function makeSdf(p){if(sdf)gl.deleteTexture(sdf);sdf=p.wallAvoid?maskSdf(lab):null}
  function makeGoal(p){
   const f=p.goalFrom==='window'&&lab.images.building?{data:lab.maskField(960,Math.round(960*lab.size[1]/lab.size[0])),w:960,h:Math.round(960*lab.size[1]/lab.size[0])}:lab.shapeField('goalShape',960,Math.round(960*lab.size[1]/lab.size[0]),{pad:.06});
   if(goal)gl.deleteTexture(goal);goal=null;if(!f||!f.data)return;const pts=samplePoints(f,N,rng(p.seed+5),{size:p.goalFrom==='window'?1:p.goalSize,depth:.12});if(pts)goal=kit.texture(TW,rows(N),'rgba32f',{data:pts});

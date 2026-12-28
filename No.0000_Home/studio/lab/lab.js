@@ -2,11 +2,11 @@
 // 作品は「見本・設定項目・エンジン」だけを渡し、画面づくり、再生、書き出し、自動変化、音楽連動、建物画像、お気に入りをここで受け持つ。
 // 録画そのものは共通の studio.js を使う。
 import {createStudio,bindPalette,bindColor,isShortcut,normalizeHex,hexToRgb} from '../studio.js?v=20261228-3';
-import {createKit,createPost,cameraMatrices} from './gl.js?v=20261229-1';
-import {parseFormula} from './formula.js?v=20261229-1';
-import {makeZip} from './zip.js?v=20261229-1';
-export * from './gl.js?v=20261229-1';
-export * from './formula.js?v=20261229-1';
+import {createKit,createPost,cameraMatrices} from './gl.js?v=20261229-2';
+import {parseFormula} from './formula.js?v=20261229-2';
+import {makeZip} from './zip.js?v=20261229-2';
+export * from './gl.js?v=20261229-2';
+export * from './formula.js?v=20261229-2';
 
 export const FPS=30;
 const $=id=>document.getElementById(id);
@@ -155,7 +155,7 @@ export function createLab(spec){
  function musicControl(box){
   const file=el('input',{type:'file',accept:'audio/*',hidden:true}),name=el('output'),off=el('button',{type:'button',textContent:'曲を外す',onclick:()=>{music=null;if(player){player.pause();URL.revokeObjectURL(player.src);player=null}refresh()}});
   box.append(el('div',{className:'af-row'},'曲ファイル',name),el('div',{className:'lab-grid',style:'--cols:2'},el('button',{type:'button',textContent:'曲を選ぶ',onclick:()=>file.click()}),off),file,el('p',{className:'af-note',textContent:'曲はブラウザの中だけで解析します。録画は曲の頭から始まり、MP4に音は入りません。'}));
-  file.onchange=async()=>{const f=file.files[0];file.value='';if(!f||busy())return;toast('曲を解析しています…');try{const {analyse}=await import('./audio.js?v=20261229-1');const m=await analyse(f,p=>toast(`曲を解析しています… ${Math.round(p*100)}%`));music=m;if(player){player.pause();URL.revokeObjectURL(player.src)}player=new Audio(URL.createObjectURL(f));api.restart();refresh();toast('曲を読み込みました')}catch(e){console.error(e);toast('この曲は読み込めませんでした')}};
+  file.onchange=async()=>{const f=file.files[0];file.value='';if(!f||busy())return;toast('曲を解析しています…');try{const {analyse}=await import('./audio.js?v=20261229-2');const m=await analyse(f,p=>toast(`曲を解析しています… ${Math.round(p*100)}%`));music=m;if(player){player.pause();URL.revokeObjectURL(player.src)}player=new Audio(URL.createObjectURL(f));api.restart();refresh();toast('曲を読み込みました')}catch(e){console.error(e);toast('この曲は読み込めませんでした')}};
   binders.push(()=>{name.textContent=music?.name||'なし';off.disabled=!music});
  }
  function syncPlayer(){if(!player)return;const t=frame/FPS,on=!paused&&!busy()&&t<player.duration;if(on){if(Math.abs(player.currentTime-t)>.25)player.currentTime=t;if(player.paused)player.play().catch(()=>{})}else if(!player.paused)player.pause()}
