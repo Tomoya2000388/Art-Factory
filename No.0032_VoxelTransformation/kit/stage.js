@@ -62,7 +62,7 @@ export const COLOR_BY={0:'元の色',1:'高さ',2:'ばらばら',3:'部位',4:'�
 export const CAMS={front:['正面',[0,0,1]],q:['斜め',[.62,.22,.75]],side:['横',[1,.03,.05]],top:['見下ろし',[.25,.75,.65]],low:['見上げ',[.2,-.42,.88]],back:['背面',[-.3,.12,-.95]]};
 const OUT={normal:0,matte:1,depth:2};
 
-export function createStage({canvas,onCamera=()=>{},onLost=()=>{}}){
+export function createStage({canvas,stencil=false,onCamera=()=>{},onLost=()=>{}}){
  const renderer=new THREE.WebGLRenderer({canvas,antialias:false,alpha:true,premultipliedAlpha:true,preserveDrawingBuffer:true,powerPreference:'high-performance'});
  const gl=renderer.getContext();
  if(!gl.getExtension('EXT_color_buffer_float')&&!gl.getExtension('EXT_color_buffer_half_float'))throw Error('この環境では描画に必要な機能（浮動小数点の描画先）を使えません。');
@@ -77,12 +77,12 @@ export function createStage({canvas,onCamera=()=>{},onLost=()=>{}}){
  // ---- 描画先
  let W=0,H=0,main=null;const small=[];
  const rt=(w,h,o={})=>new THREE.WebGLRenderTarget(w,h,{type:THREE.HalfFloatType,format:THREE.RGBAFormat,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,depthBuffer:false,...o});
- const shadowRT=new THREE.WebGLRenderTarget(2048,2048,{depthBuffer:true,depthTexture:new THREE.DepthTexture(2048,2048,THREE.UnsignedIntType),minFilter:THREE.NearestFilter,magFilter:THREE.NearestFilter});
+ const shadowRT=new THREE.WebGLRenderTarget(2048,2048,{depthBuffer:true,stencilBuffer:stencil,depthTexture:stencil?new THREE.DepthTexture(2048,2048,THREE.UnsignedInt248Type,undefined,undefined,undefined,undefined,undefined,undefined,THREE.DepthStencilFormat):new THREE.DepthTexture(2048,2048,THREE.UnsignedIntType),minFilter:THREE.NearestFilter,magFilter:THREE.NearestFilter});
  shadowRT.depthTexture.minFilter=shadowRT.depthTexture.magFilter=THREE.NearestFilter;u.uShT.value=shadowRT.depthTexture;
  const sun=new THREE.OrthographicCamera(-5,5,5,-5,.1,24);
  function resize(w,h){
   if(w===W&&h===H)return;W=w;H=h;renderer.setSize(w,h,false);main?.dispose();small.splice(0).forEach(t=>t.dispose());
-  main=rt(w,h,{depthBuffer:true,samples:Math.min(renderer.capabilities.maxSamples,w*h>4.3e6?2:4)});
+  main=rt(w,h,{depthBuffer:true,stencilBuffer:stencil,samples:Math.min(renderer.capabilities.maxSamples,w*h>4.3e6?2:4)});
   for(const s of [4,8,16,32])small.push(rt(Math.ceil(w/s),Math.ceil(h/s)),rt(Math.ceil(w/s),Math.ceil(h/s)));
   u.uRes.value.set(w,h);
  }
