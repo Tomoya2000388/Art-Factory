@@ -11,6 +11,14 @@ export function markup(ae){
 <aside id="af-console" class="af-console" aria-label="制作コンソール">
 <section class="af-rec"><div class="af-rec-heading">RECORDING CONSOLE <span id="af-state" class="af-badge" role="status">CHECKING</span></div><div class="af-clock"><div><small>ELAPSED TIME (SEC)</small><output id="af-time" class="af-time">00.00</output></div><div class="af-spec"><span>1920 × 1080</span><span>30 FPS / MP4</span></div></div><button id="af-record" class="af-record" type="button" disabled>● 録画開始 (SPACE)</button><p class="af-note">最初のコマから終わりまでを1コマずつ書き出し、自動で保存します。</p><p id="af-status" class="af-status" role="status"></p></section>
 <div class="af-settings">
+${ae?`<details class="af-control ff-help"><summary>Aeでの使い方</summary>
+<h3>1. ブラウザで書き出す（パソコンのChrome）</h3>
+<ol><li>下のボタンから、Black・Line・Nothingをまとめて読み込みます。</li><li>トランジションを選びます。最初は軽い「キューブ回転」がおすすめです。</li><li>「Ae用セットを書き出す（ZIP）」を押します。終わるまで、このタブを表示したままにします。</li><li>ZIPをすべて展開します。中のファイルは同じフォルダに置いたままにします。</li></ol>
+<h3>2. Aeで組み立てる</h3>
+<ol><li>切り替え前（A）と切り替え後（B）の映像を、先にプロジェクトへ読み込みます。</li><li>「ファイル＞スクリプト＞スクリプトファイルを実行」で、<b>FacadeFlip_build.jsx</b> を選びます。</li><li>AとBの映像を選び、「作成」を押します。</li><li>影・光・外枠マスクまで重なった「FacadeFlip_完成」コンポができます。</li></ol>
+<h3>3. 本編で使う</h3>
+<ul><li>「FacadeFlip_完成」を、本編のコンポのタイムラインに置きます。</li><li>Aは映像の先頭から使われます。途中から使うときは、「A_切り替え前」の中でレイヤーを前にずらします。</li><li>映像を替えるときは、「A_切り替え前」「B_切り替え後」の中身を入れ替えます。</li><li>長さや動きは、ここで変えて書き出し直します。Aeでキーフレームを直すと、影と光がずれます。</li></ul>
+</details>`:''}
 
 <section class="af-section"><h2 class="af-section-title">建物の画像（3枚）</h2>
 <div class="af-control"><div class="ff-grid" style="--cols:1;margin-top:0"><button id="pick-all" type="button">Black・Line・Nothingをまとめて読み込む</button></div><input id="files" type="file" accept="image/*" multiple hidden>
@@ -42,7 +50,7 @@ export function markup(ae){
 ${ae?`<section class="af-section"><h2 class="af-section-title">After Effectsへ書き出す</h2>
 <div class="af-control"><div class="ff-grid" style="--cols:1;margin-top:0"><button id="package" class="ff-main" type="button">Ae用セットを書き出す（ZIP）</button><button id="script" type="button">スクリプト（.jsx）だけ保存</button></div>
 <p id="layers" class="af-note"></p>
-<ol class="af-note ff-steps"><li>ZIPをすべて展開する</li><li>Aeで「ファイル＞スクリプト＞スクリプトファイルを実行」から <b>FacadeFlip_build.jsx</b> を選ぶ</li><li>AとBの映像を選ぶと、映像そのものが3Dで回るコンポができる</li></ol></div>
+<p class="af-note">Aeでの手順は、いちばん上の「Aeでの使い方」にあります。</p></div>
 <div class="af-control"><div class="af-row">素材を1本ずつ録画 <span class="af-key">M</span></div><div id="outputs" class="ff-grid"></div><p class="af-note" id="output-note"></p></div>
 </section>`:''}
 

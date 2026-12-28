@@ -1,7 +1,7 @@
 // 3D描画エンジン（WebGL2）。面の頂点はCPUで動かし、影・光・にじみ・切り抜きをGPUで付ける。
 // 視点は壁の正面 z=-D。z=0 の面は、視点をどこに動かしても必ず元の画素の位置に写る
-import {apply} from './rigid.js?v=20261228-1';
-import {evaluate} from './transitions.js?v=20261228-1';
+import {apply} from './rigid.js?v=20261228-2';
+import {evaluate} from './transitions.js?v=20261228-2';
 // 視点［x, y, 壁からの距離］。After Effectsのカメラと画素単位でそろうよう整数にする
 export const viewOf=(S,W,H)=>[S.eyeX*W,S.eyeY*H,S.persp*W].map(Math.round);
 export const OUTPUTS=['normal','shade','light','matteB','matteA'];

@@ -1,11 +1,11 @@
 import {createStudio,bindRange,bindPalette,bindColor,isShortcut,normalizeHex} from '../No.0000_Home/studio/studio.js?v=20261228-3';
-import {markup} from './ui.js?v=20261228-1';
-import {analyze,inkRatio} from './building.js?v=20261228-1';
-import {sampleBuilding,footage,testCard} from './samples.js?v=20261228-1';
-import {TRANSITIONS,EASES,ORDERS,DIVS,buildScene} from './transitions.js?v=20261228-1';
-import {createEngine} from './engine.js?v=20261228-1';
-import {bake,makeScript} from './aescript.js?v=20261228-1';
-import {makeZip} from './zip.js?v=20261228-1';
+import {markup} from './ui.js?v=20261228-2';
+import {analyze,inkRatio} from './building.js?v=20261228-2';
+import {sampleBuilding,footage,testCard} from './samples.js?v=20261228-2';
+import {TRANSITIONS,EASES,ORDERS,DIVS,buildScene} from './transitions.js?v=20261228-2';
+import {createEngine} from './engine.js?v=20261228-2';
+import {bake,makeScript} from './aescript.js?v=20261228-2';
+import {makeZip} from './zip.js?v=20261228-2';
 
 const AE=document.body.dataset.mode==='ae',FPS=30,FAV_KEY='facadeflip_favorites_v1',FAV_MAX=12;
 document.body.innerHTML=markup(AE);
