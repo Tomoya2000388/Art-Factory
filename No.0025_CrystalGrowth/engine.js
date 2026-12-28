@@ -1,5 +1,5 @@
 // 結晶の成長。霜＝フェーズフィールド法（小林モデル）の計算、宝石＝凸多面体の中で光を屈折・反射させる描画
-import {rng,distanceField,lin} from './gl.js?v=20261229-1';
+import {rng,distanceField,lin} from './gl.js?v=20261229-2';
 const TAU=Math.PI*2,NMAX=1400;
 // ---- 霜：R=固体の割合 G=温度 B=結晶の向き A=固まった時刻 ----
 const FROST=`in vec2 uv;out vec4 o;uniform sampler2D src,mask;uniform vec2 px;uniform float dt,sym,delta,latent,noise,undercool,now,jit,eps;
@@ -29,7 +29,8 @@ vec4 cub(vec2 q){vec2 t=q/px-.5,i=floor(t),f=t-i;vec2 w0=(1.-f)*(1.-f)*(1.-f)/6.
 vec3 ramp(float t){t=clamp(t,0.,.9999)*float(nc-1);int i=int(t);return nc==1?cols[0]:mix(cols[i],cols[i+1],fract(t));}
 float H(vec2 q){vec4 c=cub(q);return c.r*(.65+.6*c.g);}
 void main(){
- vec4 c=cub(uv),n0=texture(src,uv);float t=n0.a;if(t<0.)t=1e6;
+ vec4 c=cub(uv),n0=texture(src,uv);// まだ固まっていない画素（-1）を混ぜずに、固まった時刻だけを平均する
+ float t=0.,wt=0.;ivec2 ic=ivec2(uv/px);vec2 fc=uv/px;for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){ivec2 q=ic+ivec2(i,j);float a=texelFetch(src,clamp(q,ivec2(0),textureSize(src,0)-1),0).a;vec2 e=fc-vec2(q)-.5;float w=exp(-dot(e,e)*1.5);if(a>=0.){t+=a*w;wt+=w;}}t=wt>0.?t/wt:1e6;
  float vis=smoothstep(.3,.62,c.r);
  if(cut<1e5){float k=t+(melt>0.?(vn(uv*aspect*26.)+vn(uv*aspect*70.)*.5-.75)*melt*tMax:0.);vis*=smoothstep(cut+edge*.5,cut-edge,k);}
  if(vis<.002){o=vec4(0);return;}
