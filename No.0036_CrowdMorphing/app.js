@@ -189,7 +189,9 @@ async function onFiles(list,app){
    const add=[];if(model){const m=await loadFiles(list),b=bake(m,{frames:2});add.push([m.name,{baked:b,name:m.name}])}
    else for(const f of list){if(!/^image\//.test(f.type)&&!/\.svg$/i.test(f.name))continue;const img=new Image,url=URL.createObjectURL(f);img.src=url;await img.decode();const w=img.naturalWidth||1000,h=img.naturalHeight||1000,k=1000/Math.max(w,h),c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);
     // 透明な所がない画像は、明るい背景を抜く
-    const d=x.getImageData(0,0,c.width,c.height);let clear=0;for(let i=3;i<d.data.length;i+=4)if(d.data[i]<128)clear++;if(clear<d.data.length/4*.01){const e=[0,1,2].map(j=>d.data[j]);for(let i=0;i<d.data.length;i+=4)if(Math.abs(d.data[i]-e[0])+Math.abs(d.data[i+1]-e[1])+Math.abs(d.data[i+2]-e[2])<90)d.data[i+3]=0;x.putImageData(d,0,0)}
+    const d=x.getImageData(0,0,c.width,c.height);let clear=0;for(let i=3;i<d.data.length;i+=4)if(d.data[i]<128)clear++;if(clear<d.data.length/4*.01){const e=[0,1,2].map(j=>d.data[j]);for(let i=0;i<d.data.length;i+=4)if(Math.abs(d.data[i]-e[0])+Math.abs(d.data[i+1]-e[1])+Math.abs(d.data[i+2]-e[2])<90)d.data[i+3]=0;
+     // 背景と混ざった縁を2画素けずる
+     for(let q=0;q<2;q++){const A=d.data.filter((_,i)=>i%4===3),W=c.width;for(let i=0;i<A.length;i++)if(!A[i-1]||!A[i+1]||!A[i-W]||!A[i+W])d.data[i*4+3]=0}x.putImageData(d,0,0)}
     add.push([f.name,{canvas:c,name:f.name}])}
    if(!add.length)throw Error('画像か3Dモデルを選んでください。');const ids=add.map(([,v])=>{const id='file:'+(++fileNo);files.set(id,v);SHAPES[id]&&delete SHAPES[id];return id}),cur=app.state.shapes;
    app.set({shapes:[...cur.slice(0,Math.max(0,MAX-ids.length)),...ids].slice(0,MAX),imageColor:!model,...(model?{}:{colorBy:0})});app.toast('形に追加しました');

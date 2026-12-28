@@ -146,6 +146,7 @@ export function bake(model,opts={}){
  // --- 大きさをそろえる（カメラにも同じ変換をかけるので、見え方は変わらない）
  const lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];
  for(let i=0;i<V*3;i++){const a=i%3,v=P3[i];if(v<lo[a])lo[a]=v;if(v>hi[a])hi[a]=v}
+ for(let i=V*3+1;i<P3.length;i+=3){const v=P3[i];if(v<lo[1])lo[1]=v;if(v>hi[1])hi[1]=v} // 腕を上げたときに切れないよう、高さは全部のコマで測る
  const dim=[0,1,2].map(a=>hi[a]-lo[a]),c=opts.fit?.c||[0,1,2].map(a=>(lo[a]+hi[a])/2),k=opts.fit?.k||size/(Math.max(dim[1],dim[0]*.62,dim[2]*.62)||1); // fit: 同じモデルの別の動きを、同じ大きさと位置で焼き込むとき
  for(let i=0;i<P3.length;i++)P3[i]=(P3[i]-c[i%3])*k;
  // --- カメラを30fpsで記録
@@ -158,7 +159,6 @@ export function bake(model,opts={}){
  const ix=new Uint32Array(index),vat=new Uint32Array(corner.vat),tri=new Uint32Array(ix.length);for(let i=0;i<ix.length;i++)tri[i]=vat[ix[i]];
  // 骨の初期姿勢（リボンの巻き方など、形のつながりを調べるときに使う）
  const rest=restPose(src,V,root,P3,tri);
- if(mixer){mixer.stopAllAction();mixer.uncacheRoot(root)}
  if(F>1){
   if(opts.inPlace){
    const cx=f=>{let x=0,z=0;for(let i=0;i<V;i++){x+=P3[(f*V+i)*3];z+=P3[(f*V+i)*3+2]}return [x/V,z/V]},path=Array.from({length:F},(_,f)=>cx(f)),a=path[0];
@@ -167,9 +167,14 @@ export function bake(model,opts={}){
   if(opts.seam!==false){
    // 最後と最初の形が離れているときだけ、終わりの数コマを最初の形へ寄せる
    let e=0;const L=(F-1)*V*3,L2=(F-2)*V*3;let v=0;for(let i=0;i<V*3;i++){e+=Math.abs(P3[L+i]-P3[i]);v+=Math.abs(P3[L+i]-P3[L2+i])}
-   if(e>v*2.5+V*.002){const K=Math.min(15,Math.floor(F/4));for(let j=0;j<K;j++){let t=(j+1)/(K+1);t=t*t*(3-2*t);const o=(F-K+j)*V*3;for(let i=0;i<V*3;i++)P3[o+i]+=(P3[i]-P3[o+i])*t}}
+   if(e>v*2.5+V*.002){const K=Math.min(15,Math.floor(F/4));
+    // 頂点を直線で混ぜると、体の向きが違うときに腕や脚が縮む。骨の角度で混ぜ、中心の位置だけをつなぐ
+    const nodes=[];pose(0);root.traverse(o=>nodes.push([o,o.position.clone(),o.quaternion.clone(),o.scale.clone()]));const mid=o=>{const m=[0,0,0];for(let i=0;i<V;i++)for(let a=0;a<3;a++)m[a]+=P3[o+i*3+a]/V;return m},m0=mid(0);
+    for(let j=0;j<K;j++){let t=(j+1)/(K+1);t=t*t*(3-2*t);const o=(F-K+j)*V*3,m1=mid(o);mixer.setTime((F-K+j)/F*dur);for(const [n,p,q,c] of nodes){n.position.lerp(p,t);n.quaternion.slerp(q,t);n.scale.lerp(c,t)}root.updateMatrixWorld(true);
+     for(const s of src)skin(s,P3,o+s.at*3);for(let i=0;i<V*3;i++)P3[o+i]=(P3[o+i]-c[i%3])*k;const m2=mid(o);for(let i=0;i<V*3;i++){const a=i%3;P3[o+i]+=m1[a]+(m0[a]-m1[a])*t-m2[a]}}}
   }
  }
+ if(mixer){mixer.stopAllAction();mixer.uncacheRoot(root)}
  return {name:model.name,V,F,rest,dur:F>1?dur:0,camDur:dur,tris,pos:P3,normal:normals(P3,tri,V,F),tri,index:ix,vat,uv:new Float32Array(corner.uv),color:new Float32Array(corner.col),layer:new Float32Array(corner.lay),
   textures,part:partGroups(partOf,partKeys.size),camera,clipNames:clips.map(x=>x.name||'動き'),radius:Math.hypot(...dim)*k/2,dim:dim.map(x=>x*k),missing:model.missing||[],fit:{c,k}};
 }
