@@ -1,6 +1,6 @@
 // ベクトル場に沿って粒を流す。数式・カールノイズ・画像・吸引点などの場を足し合わせ、その向きへ進ませる。
-import {HEAD,LIB,FORMULA_GLSL,parseFormula,rng} from '../No.0000_Home/studio/lab/lab.js?v=20261229-5';
-import {TW,rows,AT,createRibbons,maskSdf} from '../No.0000_Home/studio/lab/particles.js?v=20261229-5';
+import {HEAD,LIB,FORMULA_GLSL,parseFormula,rng} from '../No.0000_Home/studio/lab/lab.js?v=20261229-6';
+import {TW,rows,AT,createRibbons,maskSdf} from '../No.0000_Home/studio/lab/particles.js?v=20261229-6';
 export const VARS=['x','y','z','r','a','t','k'];
 const FIELD=f=>LIB+FORMULA_GLSL+`uniform float ratio,ut,k,wF,wC,wI,wP,wM,nScale,nSpeed,imgScale,detail,swirl;uniform int three,imgMode,nPole,hasImg,hasSdf;uniform vec4 pole[6];uniform vec4 mouse;uniform sampler2D img,sdf;uniform vec3 seedO;
 float lum(vec2 q){return dot(texture(img,q).rgb,vec3(.3,.59,.11));}

@@ -1,6 +1,6 @@
 // セルオートマトンの計算と描画。1セルを (状態, その状態が続いた世代数, 系統の色, 進化した性質) として32ビット浮動小数のテクスチャに置く。
-import {HEAD,LIB,FORMULA_GLSL,parseFormula,rng} from '../No.0000_Home/studio/lab/lab.js?v=20261229-5';
-import {VARS,PATTERNS,ORBIUM,parseRule,parseRLE,writeRLE} from './rules.js?v=20261229-5';
+import {HEAD,LIB,FORMULA_GLSL,parseFormula,rng} from '../No.0000_Home/studio/lab/lab.js?v=20261229-6';
+import {VARS,PATTERNS,ORBIUM,parseRule,parseRLE,writeRLE} from './rules.js?v=20261229-6';
 const COMMON=`out vec4 o;uniform sampler2D s,wall,part;uniform ivec2 n;uniform int periodic,useWall,rad,hood,states,gen,splitOn;uniform float mutate;uniform vec4 ev;uniform float ratio;
 ivec2 c;vec4 me;
 uint uh(uint x){x^=x>>16;x*=0x7feb352dU;x^=x>>15;x*=0x846ca68bU;x^=x>>16;return x;}

@@ -1,6 +1,6 @@
 // 群れの計算と描画。1羽ずつが、近くの仲間だけを見て分離・整列・結合の3つの規則で動く（Boidsモデル）。
-import {HEAD,LIB,rng} from '../No.0000_Home/studio/lab/lab.js?v=20261229-5';
-import {TW,rows,GRID_GLSL,createGrid,createRibbons,samplePoints,maskSdf} from '../No.0000_Home/studio/lab/particles.js?v=20261229-5';
+import {HEAD,LIB,rng} from '../No.0000_Home/studio/lab/lab.js?v=20261229-6';
+import {TW,rows,GRID_GLSL,createGrid,createRibbons,samplePoints,maskSdf} from '../No.0000_Home/studio/lab/particles.js?v=20261229-6';
 
 const STEP=HEAD+GRID_GLSL+LIB+`
 layout(location=0) out vec4 oP;layout(location=1) out vec4 oV;

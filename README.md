@@ -51,6 +51,7 @@ ChatGPT・Claude・Geminiで制作するジェネラティブアート、映像�
 | 0041 | [Dynamic Voronoi](No.0041_DynamicVoronoi/) | 動くボロノイ構造を、平面・押し出しパネル・立体の割れ目として書き出す | Web・Google Chrome推奨（制作ツール型） |
 | 0042 | [Kinetic Tessellation](No.0042_KineticTessellation/) | 敷き詰めたパネルが、波を伝えながら開閉・反転・分離する映像を書き出す | Web・Google Chrome推奨（制作ツール型） |
 | 0043 | [Recursive Geometry](No.0043_RecursiveGeometry/) | 再帰的な分割・複製で、分解と再構築をくり返す幾何学の映像を書き出す | Web・Google Chrome推奨（制作ツール型） |
+| 0044 | [Cymatics Generator](No.0044_CymaticsGenerator/) | 板・膜・水面の共鳴から、砂の図形や節線の映像を作る | Web・Google Chrome推奨（制作ツール型） |
 | 0045 | [Spatial Feedback](No.0045_SpatialFeedback/) | 前のコマを回転・拡縮・変形しながら重ね続ける、映像フィードバックを書き出す | Web・Google Chrome推奨（制作ツール型） |
 | 0047 | [Elastic Architecture 弾む建物](No.0047_ElasticArchitecture/) | 建物の弾む変形。ねじり、伸び縮み、引っ張り、波紋、溶け。テンポと音楽に連動。10種類 | Web・Google Chrome推奨（制作ツール型） |
 | 0048 | [Fabric Dynamics 布と幕](No.0048_FabricDynamics/) | ゆれる・開く・落ちる・裂ける布の映像。建物を包んで除幕する演出も書き出す | Web・Google Chrome推奨（制作ツール型） |
@@ -265,6 +266,10 @@ Art-Factory/
 ├── No.0041_DynamicVoronoi/
 ├── No.0042_KineticTessellation/
 ├── No.0043_RecursiveGeometry/
+├── No.0044_CymaticsGenerator/
+│   ├── index.html・app.js        # 画面・設定項目・マイク・周波数の表示
+│   ├── modes.js                 # 固有モードと共鳴の計算、見本
+│   └── engine.js                # 振動の場・砂の動き・描画（WebGL2）
 ├── No.0045_SpatialFeedback/
 ├── No.0047_ElasticArchitecture/
 │   ├── index.html               # 共通UIを適用した画面
@@ -887,6 +892,15 @@ Space Colonizationアルゴリズムで、栄養源に引かれて枝が伸び�
 - **親子の連動**：子は親の動きに乗ります。段ごとのひねりや逆回転で、小さな角度が大きな動きになります。
 - **分解・再構築**：外側の段から順に開いて戻る、呼吸する、開いたままの3種類。「登場して消える」では、1つの塊から分かれるか、散った部品が集まります。
 - 「終わらない枠」は、1周でちょうどつながる無限ズームです。
+
+## No.0044 Cymatics Generator
+
+板や膜の固有モードを、周波数に応じた強さで重ねて、振動の形を作ります。
+
+- **振動するもの**：四角い板（クラドニ図形の近似式）、四角い膜、円い膜（ベッセル関数）、円い板（同じ関数による近似）、水面。周波数は実物の板の値とは一致しません。
+- **模様の決め方**：周波数で共鳴させる、形を最大4つ重ねる、曲、マイク。マイクの音は端末の中だけで解析し、保存も送信もしません。
+- **表し方**：節線に集まる砂、光の線、色の面、浮き彫り、水面、立体の面、光の粒。砂は立体で跳ねさせることもできます。
+- **置き方**：画面全体、正方形、円、並べる、窓ごと。並べる・窓ごとでは、1枚ずつ音の高さを変えられます。
 
 ## No.0045 Spatial Feedback
 
