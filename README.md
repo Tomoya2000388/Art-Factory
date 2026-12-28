@@ -23,17 +23,10 @@ ChatGPT・Claude・Geminiで制作するジェネラティブアート、映像�
 ```text
 Art-Factory/
 ├── No.0000_Home/                 # 作品選択UI
-│   ├── No.0019_InfiniteTunnel/
-│   ├── index.html               # 共通UIを適用した画面
-│   ├── work.js                  # タイプと設定、壁の開閉
-│   ├── tunnel.js                # トンネルの形と8種類の質感（シェーダー）
-│   ├── base/                    # 建物の読み込み・画面・録画の土台（この作品用の複製）
-│   └── vendor/                  # Three.js r170（MIT）
-├── index.html
+│   ├── index.html
 │   └── studio/                  # 共通UI・録画・テンプレート
 ├── No.0001_ParticleTrail/
-│   ├── No.0012_FractalSpace/
-├── index.html                # 共通UIを適用したWeb版
+│   ├── index.html                # 共通UIを適用したWeb版
 │   ├── legacy.html               # 従来のWeb版
 │   └── ParticleTrail/
 │       └── ParticleTrail.pde     # オリジナルProcessing版
@@ -91,6 +84,13 @@ Art-Factory/
 │   ├── zip.js                    # 透過PNG連番のZIP
 │   ├── legacy.html               # 共通UI適用前のオリジナル版
 │   └── vendor/                   # Three.js r128（MIT）
+├── No.0012_FractalSpace/
+├── No.0019_InfiniteTunnel/
+│   ├── index.html               # 共通UIを適用した画面
+│   ├── work.js                  # タイプと設定、壁の開閉
+│   ├── tunnel.js                # トンネルの形と8種類の質感（シェーダー）
+│   ├── base/                    # 建物の読み込み・画面・録画の土台（この作品用の複製）
+│   └── vendor/                  # Three.js r170（MIT）
 ├── index.html                    # GitHub Pagesの入口（No.0000へ）
 ├── AGENTS.md
 ├── CLAUDE.md
