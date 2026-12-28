@@ -36,6 +36,7 @@ ChatGPT・Claude・Geminiで制作するジェネラティブアート、映像�
 | 0034 | [Symmetry Breaking](No.0034_SymmetryBreaking/) | 対称な形が不安定になって崩れ、また戻る過程を、分岐の方程式で描いて書き出す | Web・Google Chrome推奨（制作ツール型） |
 | 0035 | [Surface Evolution](No.0035_SurfaceEvolution/) | 3Dモデルの表面で模様が増え、隆起し、形まで変わる映像を書き出す | Web・Google Chrome推奨（制作ツール型） |
 | 0041 | [Dynamic Voronoi](No.0041_DynamicVoronoi/) | 動くボロノイ構造を、平面・押し出しパネル・立体の割れ目として書き出す | Web・Google Chrome推奨（制作ツール型） |
+| 0042 | [Kinetic Tessellation](No.0042_KineticTessellation/) | 敷き詰めたパネルが、波を伝えながら開閉・反転・分離する映像を書き出す | Web・Google Chrome推奨（制作ツール型） |
 
 ```text
 Art-Factory/
@@ -50,7 +51,8 @@ Art-Factory/
 │   ├── engine.js                 # 描画エンジン（粒の衝突・摩擦のGPU計算と描画）
 │   └── kit.js・gl.js・zip.js・audio.js  # 画面の組み立て・WebGL2・書き出し・曲の解析
 ├── No.0026_RibbonBody/
-│   ├── index.html                # 共通UIを適用した画面
+│   ├── No.0042_KineticTessellation/
+├── index.html                # 共通UIを適用した画面
 │   ├── app.js                    # 作品固有の設定と描画
 │   └── kit/                      # モデル読み込み・UI・描画の部品と見本モデル（No.0017系で同じ内容）
 ├── No.0027_PointCloudPerformer/
@@ -554,6 +556,16 @@ Space Colonizationアルゴリズムで、栄養源に引かれて枝が伸び�
 - **結合**：近いセルの境目を消して、大きなかたまりにまとめます。くり返すこともできます。
 - **モザイク**：画像か動画を読み込むと、セルの色をその絵から取ります。
 - 建物の透過PNGを読み込むと、窓の中心を母点にできます。
+
+## No.0042 Kinetic Tessellation
+
+キネティックファサードのように、壁一面のパネルが連鎖して動きます。
+
+- **形**：三角形、四角形、六角形、ひし形。1枚を、両開き・花びら・絞りに分けられます。
+- **動き**：回転軸の位置と向きを指定した回転・開閉、角がつながったまま回って すき間が開く回転、押し出し、ひねり、分離を組み合わせます。
+- **波**：一方向、円、四角、渦、まだら、ばらばら、同時。「ループ」では1周でちょうど元に戻ります。
+- **奥の光る面**：パネルの向こうに光る面を置き、すき間から光をもらします。
+- **モザイク**：表と裏に画像か動画を割り当てると、裏返しで絵が切り替わります。
 
 ## 作品の独立性
 
