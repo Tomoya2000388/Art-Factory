@@ -1,4 +1,4 @@
-// 配色と見本。見本は DEFAULTS（元のツールの初期値）からの差分だけを書く
+// 配色と見本。見本は DEFAULTS（初期値。出力サイズ以外は元のツールと同じ）からの差分だけを書く
 // 配色: [名前, 花びら（根元→先端）, がく（根元→先端）, しべ, 芯の光, 粒]
 export const THEMES=[
  // 先頭の4つは元のツールの配色
@@ -29,7 +29,7 @@ export const DEFAULTS={
  background:'#00FF00',guard:true,guardPower:1,remap:'gold',
  bloomGlow:0,glowSize:1,kaleido:0,mirror:false,
  autoCam:'off',camPeriod:12,camSway:25,camPush:.4,cam:[0,0,26.5],target:[0,0,0],
- size:'square'
+ size:'hd'
 };
 const theme=i=>themeState(THEMES[i]),calm={sizeVar:0,angleSpread:0};
 export const LOOKS={

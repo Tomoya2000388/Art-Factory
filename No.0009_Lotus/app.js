@@ -1,6 +1,6 @@
 import {createStudio,bindRange,bindPalette,bindColor,isShortcut,normalizeHex} from '../No.0000_Home/studio/studio.js?v=20261228-3';
 import {createEngine,totalFrames,beats,keyColor,FPS,MAX} from './lotus.js?v=20261228-1';
-import {DEFAULTS,LOOKS,THEMES,FORMS_LABEL,themeState} from './looks.js?v=20261228-1';
+import {DEFAULTS,LOOKS,THEMES,FORMS_LABEL,themeState} from './looks.js?v=20261228-2';
 import {makeZip} from './zip.js?v=20261228-1';
 
 const $=id=>document.getElementById(id);
@@ -23,7 +23,7 @@ const CHOICES={
  outType:['out-types',{scatter:'花びらが散る',close:'閉じる',sink:'沈む',fly:'飛び去る'}],
  remap:['remaps',{gold:'金',magenta:'紅',cyan:'水色',white:'白'}],
  autoCam:['auto-cams',{off:'なし',turn:'一周',sway:'揺れ',push:'寄り引き'}],
- size:['sizes',{square:'1920×1920（元）',hd:'1920×1080',tall:'1080×1920',wide:'3840×1080',uhd:'3840×2160'}]
+ size:['sizes',{hd:'1920×1080',square:'1920×1920（元）',tall:'1080×1920',wide:'3840×1080',uhd:'3840×2160'}]
 };
 const NUMERIC=['kaleido'];
 const SIZES={square:[1920,1920],hd:[1920,1080],tall:[1080,1920],wide:[3840,1080],uhd:[3840,2160]};

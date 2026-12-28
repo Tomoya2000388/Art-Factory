@@ -22,20 +22,20 @@ button[aria-pressed="true"]{border-color:var(--af-accent);background:#501b20;col
 #guide b{position:absolute;left:50%;top:50%;width:28px;height:28px;transform:translate(-50%,-50%);background:linear-gradient(#fff9,#fff9) center/100% 1px no-repeat,linear-gradient(#fff9,#fff9) center/1px 100% no-repeat}
 #guide span{position:absolute;top:3px;right:6px;font:10px var(--af-mono);color:#fff;text-shadow:0 0 3px #000}
 #canvas{cursor:grab}#canvas:active{cursor:grabbing}
-#af-preview{aspect-ratio:var(--ratio,1);width:min(100%,calc((100dvh - 110px)*var(--ratio,1)))}
-.af-stage:fullscreen #af-preview{width:min(100vw,calc(100vh*var(--ratio,1)))}
+#af-preview{aspect-ratio:var(--ratio,1.7778);width:min(100%,calc((100dvh - 110px)*var(--ratio,1.7778)))}
+.af-stage:fullscreen #af-preview{width:min(100vw,calc(100vh*var(--ratio,1.7778)))}
 @media(max-width:760px){#af-preview{width:100%}}
 </style></head>
 <body class="af-studio">
 <div class="af-workspace">
 <main class="af-left">
-<header class="af-bar"><a class="af-home" href="../No.0000_Home/">← ART FACTORY</a><div class="af-title">Lotus 蓮 <small>No.0009</small></div><div class="af-output">OUTPUT: 1920×1920px / 30 FPS</div><div id="af-codec" class="af-codec">MP4 · 確認中</div></header>
-<div id="af-stage" class="af-stage"><div id="af-preview" class="af-preview"><canvas id="canvas" width="1920" height="1920" aria-label="Lotus：3Dの蓮の花のプレビュー。ドラッグで視点を回せます"></canvas>
+<header class="af-bar"><a class="af-home" href="../No.0000_Home/">← ART FACTORY</a><div class="af-title">Lotus 蓮 <small>No.0009</small></div><div class="af-output">OUTPUT: 1920×1080px / 30 FPS</div><div id="af-codec" class="af-codec">MP4 · 確認中</div></header>
+<div id="af-stage" class="af-stage"><div id="af-preview" class="af-preview"><canvas id="canvas" width="1920" height="1080" aria-label="Lotus：3Dの蓮の花のプレビュー。ドラッグで視点を回せます"></canvas>
 <div id="guide" hidden><i><span>ACTION 90%</span></i><i><span>TITLE 80%</span></i><b></b></div>
 <div id="toast" class="af-hint" role="status"></div><div id="error" class="af-overlay" hidden><h2>描画を開始できませんでした</h2><p id="error-text"></p></div></div></div>
 </main>
 <aside id="af-console" class="af-console" aria-label="制作コンソール">
-<section class="af-rec"><div class="af-rec-heading">RECORDING CONSOLE <span id="af-state" class="af-badge" role="status">CHECKING</span></div><div class="af-clock"><div><small>ELAPSED TIME (SEC)</small><output id="af-time" class="af-time">00.00</output></div><div class="af-spec"><span>1920 × 1920</span><span>30 FPS / MP4</span></div></div><button id="af-record" class="af-record" type="button" disabled>● 録画開始 (SPACE)</button><p class="af-note">作品canvasのみ録画。UI・カーソルは映り込みません。</p><p id="af-status" class="af-status" role="status"></p></section>
+<section class="af-rec"><div class="af-rec-heading">RECORDING CONSOLE <span id="af-state" class="af-badge" role="status">CHECKING</span></div><div class="af-clock"><div><small>ELAPSED TIME (SEC)</small><output id="af-time" class="af-time">00.00</output></div><div class="af-spec"><span>1920 × 1080</span><span>30 FPS / MP4</span></div></div><button id="af-record" class="af-record" type="button" disabled>● 録画開始 (SPACE)</button><p class="af-note">作品canvasのみ録画。UI・カーソルは映り込みません。</p><p id="af-status" class="af-status" role="status"></p></section>
 <div class="af-settings">
 
 <section class="af-section"><h2 class="af-section-title">見本から選ぶ</h2>
@@ -136,5 +136,5 @@ button[aria-pressed="true"]{border-color:var(--af-accent);background:#501b20;col
 </div></aside></div>
 <script src="./vendor/three.r128.min.js"></script>
 <script src="./vendor/OrbitControls.r128.js"></script>
-<script type="module" src="./app.js?v=20261228-1"></script>
+<script type="module" src="./app.js?v=20261228-2"></script>
 </body></html>
