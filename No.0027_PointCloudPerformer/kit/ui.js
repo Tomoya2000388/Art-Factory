@@ -232,7 +232,7 @@ export function createApp(spec){
   }catch(e){if(id!==loadId)return;console.error(e);modelInfo.textContent='読み込めませんでした：'+(e.message||e);toast(e.message||String(e));if(!baked&&state.model!==DEF.model){state.model=DEF.model;state.clip=0;modelBusy=false;return useModel()}}
   finally{if(id===loadId){modelBusy=false;studio.refresh();refresh()}}
  }
- async function openFiles(files){
+ async function openFiles(files){files=[...files]; // 選び直しで一覧が空になる前に控える
   if(!files?.length||busy())return;
   if(spec.onFiles&&await spec.onFiles([...files],app))return;
   if(!spec.models)return;
@@ -331,7 +331,7 @@ export function createApp(spec){
  // ---------- 開始 ----------
  app.draw=(f=frame,mode='normal')=>{frame=f;draw(mode,f)};
  try{
-  stage=createStage({canvas:$('canvas'),onCamera(){state.cam=stage?stage.free.pos.toArray().map(v=>+v.toFixed(4)):state.cam;state.target=stage?stage.free.target.toArray().map(v=>+v.toFixed(4)):state.target;dirty=true},onLost(){fail(Error('描画が中断されました。'));studio.refresh()}});
+  stage=createStage({canvas:$('canvas'),stencil:!!spec.stencil,onCamera(){state.cam=stage?stage.free.pos.toArray().map(v=>+v.toFixed(4)):state.cam;state.target=stage?stage.free.target.toArray().map(v=>+v.toFixed(4)):state.target;dirty=true},onLost(){fail(Error('描画が中断されました。'));studio.refresh()}});
   stage.renderer.debug.onShaderError=(gl,p,v,f)=>{const m=gl.getShaderInfoLog(v)||gl.getShaderInfoLog(f)||gl.getProgramInfoLog(p);console.error('SHADER',m);fail(Error('シェーダーを準備できませんでした。'))};
   applySize();engine=spec.create({...app,stage,state,THREE,app});
   ready=true;const q=new URLSearchParams(location.search).get('look');pickLook(LOOKS[q]?q:lookIds[0],Object.fromEntries(KEEP.filter(k=>(LOOKS[LOOKS[q]?q:lookIds[0]][1].keep||[]).includes(k)).map(k=>[k,LOOKS[LOOKS[q]?q:lookIds[0]][1][k]])));
