@@ -36,8 +36,9 @@ ${ae?`<details class="af-control ff-help"><summary>Aeでの使い方</summary>
 <div class="af-control"><div class="af-row">Bの再生を始める時</div><div id="bstarts" class="ff-grid" style="--cols:2"></div></div>
 </section>
 
-<section class="af-section"><h2 class="af-section-title">3Dトランジション（30種類）</h2>
-<div class="af-control"><div class="af-row"><span id="now"></span><span class="af-key">1–9・V</span></div><p id="note" class="af-note"></p><div class="ff-grid" style="--cols:2"><button id="random" type="button">おまかせ <span class="af-key">N</span></button><button id="tour" type="button" aria-pressed="false">全種類を順に見る</button></div></div>
+<section class="af-section"><h2 class="af-section-title">3Dトランジション（33種類）</h2>
+<div class="af-control"><div class="af-row"><span id="now"></span><span class="af-key">1–9・V</span></div><p id="note" class="af-note"></p><div class="ff-grid" style="--cols:2"><button id="random" type="button">おまかせ <span class="af-key">N</span></button><button id="tour" type="button" aria-pressed="false">全種類を順に見る</button></div>
+<div class="ff-seed"><label for="seed">シード（割れ方・ばらつき方）</label><input id="seed" type="text" inputmode="numeric" maxlength="6" autocomplete="off"><button id="reseed" type="button">変える <span class="af-key">S</span></button></div></div>
 <div id="kinds"></div>
 </section>
 

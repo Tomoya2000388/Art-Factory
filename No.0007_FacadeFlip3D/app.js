@@ -1,11 +1,11 @@
 import {createStudio,bindRange,bindPalette,bindColor,isShortcut,normalizeHex} from '../No.0000_Home/studio/studio.js?v=20261228-3';
-import {markup} from './ui.js?v=20261228-2';
-import {analyze,inkRatio} from './building.js?v=20261228-2';
-import {sampleBuilding,footage,testCard} from './samples.js?v=20261228-2';
-import {TRANSITIONS,EASES,ORDERS,DIVS,buildScene} from './transitions.js?v=20261228-2';
-import {createEngine} from './engine.js?v=20261228-2';
-import {bake,makeScript} from './aescript.js?v=20261228-2';
-import {makeZip} from './zip.js?v=20261228-2';
+import {markup} from './ui.js?v=20261228-4';
+import {analyze,inkRatio} from './building.js?v=20261228-4';
+import {sampleBuilding,footage,testCard} from './samples.js?v=20261228-4';
+import {TRANSITIONS,EASES,ORDERS,DIVS,buildScene} from './transitions.js?v=20261228-4';
+import {createEngine} from './engine.js?v=20261228-4';
+import {bake,makeScript} from './aescript.js?v=20261228-4';
+import {makeZip} from './zip.js?v=20261228-4';
 
 const AE=document.body.dataset.mode==='ae',FPS=30,FAV_KEY='facadeflip_favorites_v1',FAV_MAX=12;
 document.body.innerHTML=markup(AE);
@@ -223,7 +223,7 @@ function refresh(){
  for(const [id,r] of Object.entries(RANGES)){$(id).value=state[id];$(id+'-value').textContent=r[5](state[id])}
  for(const [root,[key]] of Object.entries(CHOICES))mark(root,state[key]);
  mark('themes',themeOf());for(const id of ids)kindUI[id].button.setAttribute('aria-pressed',String(id===state.id));
- $('now').textContent=t.name;$('note').textContent=t.note;$('tour').setAttribute('aria-pressed',String(tour));
+ if(document.activeElement!==$('seed'))$('seed').value=state.seed;$('now').textContent=t.name;$('note').textContent=t.note;$('tour').setAttribute('aria-pressed',String(tour));
  for(const e of $('divs').children)e.disabled=!t.div&&e.dataset.value!=='auto';$('div-note').textContent=t.div?'':'このトランジションは専用の分け方を使います。';
  if(AE)$('output-note').textContent=NOTES[state.output];
  const total=time().total;$('frame').max=total-1;if(frame>=total)frame=0;
@@ -244,6 +244,11 @@ function random(){
  apply({id,axis:'auto',div:'auto',...BASE,...t.look,order:t.look.stagger?pickOne(Object.keys(ORDERS)):t.look.order,rev:Math.random()<.5?1:0,turns:Math.random()<.25?1:0,ease:pickOne(['normal','soft','sharp','over']),density:+(.7+Math.random()*.7).toFixed(2),colors:pickOne(THEMES)[1],seed:Math.floor(Math.random()*1e6)});restart();toast(`「${t.name}」をもとに作りました`);
 }
 function reset(){apply({...DEFAULTS,...TRANSITIONS[state.id].look,output:'normal'});restart();toast('設定を初期値に戻しました（画像・映像・タイプはそのまま）')}
+// シードを変えると、割れ方・ばらつき方だけが変わる
+const newSeed=()=>{set({seed:Math.floor(Math.random()*1e6)});restart()};
+$('reseed').onclick=()=>{if(!locked())newSeed()};
+$('seed').addEventListener('change',e=>{const v=parseInt(e.target.value.normalize('NFKC').replace(/\D/g,''),10);if(locked()||!Number.isFinite(v)){e.target.value=state.seed;return}set({seed:v});e.target.value=v;restart()});
+$('seed').addEventListener('keydown',e=>{if(e.key==='Enter')e.target.blur()});
 const togglePause=()=>{paused=!paused;refresh()};
 $('random').onclick=()=>{if(!locked())random()};$('reset').onclick=()=>{if(!locked())reset()};$('restart').onclick=()=>{if(!locked())restart()};$('pause').onclick=()=>{if(!locked())togglePause()};
 $('tour').onclick=()=>{if(locked())return;tour=!tour;restart();refresh()};
@@ -254,7 +259,7 @@ addEventListener('keydown',e=>{
  else if(e.code==='KeyV'){tour=false;choose(next(state.id,e.shiftKey?-1:1))}
  else if(e.code==='KeyC')apply({colors:THEMES[(themeOf()+1)%THEMES.length][1]});
  else if(e.code==='KeyM'&&AE){const o=Object.keys(CHOICES.outputs[1]);set({output:o[(o.indexOf(state.output)+1)%o.length]})}
- else if(e.code==='KeyN')random();else if(e.code==='KeyR')reset();else if(e.code==='KeyT')restart();else if(e.code==='KeyP')togglePause();
+ else if(e.code==='KeyS')newSeed();else if(e.code==='KeyN')random();else if(e.code==='KeyR')reset();else if(e.code==='KeyT')restart();else if(e.code==='KeyP')togglePause();
 });
 
 // ---------- After Effects用の書き出し ----------

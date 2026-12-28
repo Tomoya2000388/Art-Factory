@@ -28,3 +28,5 @@ button[aria-pressed="true"]{border-color:var(--af-accent);background:#501b20;col
 .af-stage:fullscreen #af-preview{width:min(100vw,calc(100vh*var(--ratio,1.7778)))}
 @media(max-width:760px){#af-preview{width:100%}}
 #busy{position:absolute;left:10px;top:10px;padding:4px 12px;border-radius:20px;background:#000a;font-size:11px;pointer-events:none}
+.ff-seed{display:flex;align-items:center;gap:6px;margin-top:9px;font-size:11px;color:var(--af-muted)}.ff-seed label{flex:1}
+.ff-seed input{width:6.5em;padding:6px 8px;border:1px solid #39393d;border-radius:7px;background:#19191b;color:var(--af-text);font:700 13px var(--af-mono)}.ff-seed button{padding:7px 10px;font-size:12px;white-space:nowrap}

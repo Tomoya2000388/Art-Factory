@@ -14,7 +14,7 @@ ChatGPT・Claude・Geminiで制作するジェネラティブアート、映像�
 | 0004 | [Plexus](No.0004_Plexus/) | 粒子と線がつながる3Dの網目を、合成用の映像として書き出す | Web・Google Chrome推奨（制作ツール型） |
 | 0005 | [Shockwave](No.0005_Shockwave/) | 12種類の衝撃波を、合成用の映像として書き出す | Web・Google Chrome推奨（制作ツール型） |
 | 0006 | [FacadeLines](No.0006_FacadeLines/) | 建物線画アニメーション。窓などの輪郭に沿って線が走る映像を書き出す | Web・Google Chrome推奨（制作ツール型） |
-| 0007 | [FacadeFlip 3D](No.0007_FacadeFlip3D/) | 建物3Dトランジション30種類。[WEB完結版](No.0007_FacadeFlip3D/)と[Ae合成用版](No.0007_FacadeFlip3D/ae.html) | Web・Google Chrome推奨（制作ツール型） |
+| 0007 | [FacadeFlip 3D](No.0007_FacadeFlip3D/) | 建物3Dトランジション33種類。[WEB完結版](No.0007_FacadeFlip3D/)と[Ae合成用版](No.0007_FacadeFlip3D/ae.html) | Web・Google Chrome推奨（制作ツール型） |
 
 ```text
 Art-Factory/
@@ -59,7 +59,7 @@ Art-Factory/
 │   ├── ae.html                   # Ae合成用版
 │   ├── app.js・ui.js・style.css  # 2つの版で共通の画面と操作
 │   ├── building.js               # Black・Line・Nothingから壁と窓を読み取る
-│   ├── transitions.js・rigid.js  # 30種類の動きと剛体変換
+│   ├── transitions.js・rigid.js  # 33種類の動きと剛体変換
 │   ├── engine.js                 # 描画エンジン（WebGL2）
 │   ├── aescript.js・zip.js       # Aeスクリプトの生成とZIP
 │   └── samples.js                # 見本の建物と映像
@@ -175,9 +175,10 @@ Three.jsで泳ぐ錦鯉を描く、プロジェクションマッピング向け
 
 プロジェクションマッピング用に、映像Aから映像Bへ3Dで切り替わる映像を作ります。外部ライブラリは使わず、画像も映像も外部に送信しません。
 
-- `Space`：録画、`F`：全画面、`T`：最初から、`P`：一時停止、`1`〜`9`：タイプの選択、`V`：次のタイプ（Shiftで前）、`C`：配色、`N`：おまかせ、`R`：初期値に戻す、`M`：出力する素材（Ae合成用版）
+- `Space`：録画、`F`：全画面、`T`：最初から、`P`：一時停止、`1`〜`9`：タイプの選択、`V`：次のタイプ（Shiftで前）、`C`：配色、`N`：おまかせ、`S`：シードを変える、`R`：初期値に戻す、`M`：出力する素材（Ae合成用版）
 - **読み込む画像**：Black（窓の位置）、Line（窓枠と庇、光る線）、Nothing（書き出す形）の3枚。ファイル名か、黒い部分の量で自動で見分けます。
 - **分け方**：窓を1つずつ含む区画に壁を分け、その境目と窓の縁で分割します。始まりはAの全面、終わりはBの全面に画素単位で一致します。
+- **破壊系**：ガラス粉砕・爆破・亀裂崩壊は、壁を不規則な破片に割ります。割れ方はシードで決まり、同じシードなら同じ結果になります。
 - **WEB完結版**：AとBに動画か静止画を読み込み、1本のMP4に書き出します。ブラウザで再生できる形式（H.264のMP4など）に限ります。
 - **Ae合成用版**：ZIPの `FacadeFlip_build.jsx` をAfter Effectsで実行すると、映像を貼った3Dレイヤー、カメラ、キーフレームが組み上がります。影（乗算）、光（加算）、外枠のマスクも自動で重なります。A・Bの白黒マットを1本ずつ録画することもできますが、マットだけでは映像自体は回転しません。
 - **座標**：x右・y下・z奥で、壁は z=0。After Effectsと同じ式で投影するため、視点を変えても壁の位置はずれず、スクリプトの3Dレイヤーと影・光の動画がそろいます。
