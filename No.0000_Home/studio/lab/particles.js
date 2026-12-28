@@ -1,5 +1,5 @@
 // 粒子の共通部品。位置は幅1024の32ビット浮動小数テクスチャに並べる（id → (id%1024, id/1024)）。
-import {HEAD,LIB} from './gl.js?v=20261229-4';
+import {HEAD,LIB} from './gl.js?v=20261229-5';
 export const TW=1024;
 export const rows=n=>Math.ceil(n/TW);
 export const AT=`ivec2 pid(int i){return ivec2(i&1023,i>>10);}`;

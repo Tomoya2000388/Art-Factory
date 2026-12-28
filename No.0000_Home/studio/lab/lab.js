@@ -2,11 +2,11 @@
 // 作品は「見本・設定項目・エンジン」だけを渡し、画面づくり、再生、書き出し、自動変化、音楽連動、建物画像、お気に入りをここで受け持つ。
 // 録画そのものは共通の studio.js を使う。
 import {createStudio,bindPalette,bindColor,isShortcut,normalizeHex,hexToRgb} from '../studio.js?v=20261228-3';
-import {createKit,createPost,cameraMatrices} from './gl.js?v=20261229-4';
-import {parseFormula} from './formula.js?v=20261229-4';
-import {makeZip} from './zip.js?v=20261229-4';
-export * from './gl.js?v=20261229-4';
-export * from './formula.js?v=20261229-4';
+import {createKit,createPost,cameraMatrices} from './gl.js?v=20261229-5';
+import {parseFormula} from './formula.js?v=20261229-5';
+import {makeZip} from './zip.js?v=20261229-5';
+export * from './gl.js?v=20261229-5';
+export * from './formula.js?v=20261229-5';
 
 export const FPS=30;
 const $=id=>document.getElementById(id);
@@ -69,9 +69,9 @@ export function createLab(spec){
    for(const [v,t] of Object.entries(it.opts)){const b=el('button',{type:'button',textContent:t,onclick:()=>{if(it.lock&&busy()){toast('書き出しが終わってから切り替えてください');return}set({[it.k]:typeof D[it.k]==='number'?+v:v});it.pick?.(state[it.k],api);changed()}});b.dataset.v=v;g.append(b)}
    binders.push(()=>{for(const b of g.children)b.setAttribute('aria-pressed',String(b.dataset.v===String(state[it.k])))});return box}
   if(it.text){
-   const input=el('input',{className:'lab-text',id,type:'text',spellcheck:false,autocomplete:'off',maxLength:300}),err=el('p',{className:'lab-error',role:'status'});
+   const input=el('input',{className:'lab-text',id,type:'text',spellcheck:false,autocomplete:'off',maxLength:it.max||300}),err=el('p',{className:'lab-error',role:'status'});
    box.append(el('label',{htmlFor:id,textContent:it.label}),input,err);
-   const check=v=>{try{if(it.vars)parseFormula(v,it.vars);err.textContent='';input.removeAttribute('aria-invalid');return true}catch(e){err.textContent=e.message;input.setAttribute('aria-invalid','true');return false}};
+   const check=v=>{try{if(it.vars)parseFormula(v,it.vars);it.check?.(v);err.textContent='';input.removeAttribute('aria-invalid');return true}catch(e){err.textContent=e.message;input.setAttribute('aria-invalid','true');return false}};
    let timer=0;input.addEventListener('input',()=>{clearTimeout(timer);timer=setTimeout(()=>{if(check(input.value)){state[it.k]=input.value;it.edit?.(api);refresh();changed()}},350)});
    binders.push(()=>{if(document.activeElement!==input&&input.value!==state[it.k]){input.value=state[it.k];check(input.value)}});return box}
   // スライダー
@@ -155,7 +155,7 @@ export function createLab(spec){
  function musicControl(box){
   const file=el('input',{type:'file',accept:'audio/*',hidden:true}),name=el('output'),off=el('button',{type:'button',textContent:'曲を外す',onclick:()=>{music=null;if(player){player.pause();URL.revokeObjectURL(player.src);player=null}refresh()}});
   box.append(el('div',{className:'af-row'},'曲ファイル',name),el('div',{className:'lab-grid',style:'--cols:2'},el('button',{type:'button',textContent:'曲を選ぶ',onclick:()=>file.click()}),off),file,el('p',{className:'af-note',textContent:'曲はブラウザの中だけで解析します。録画は曲の頭から始まり、MP4に音は入りません。'}));
-  file.onchange=async()=>{const f=file.files[0];file.value='';if(!f||busy())return;toast('曲を解析しています…');try{const {analyse}=await import('./audio.js?v=20261229-4');const m=await analyse(f,p=>toast(`曲を解析しています… ${Math.round(p*100)}%`));music=m;if(player){player.pause();URL.revokeObjectURL(player.src)}player=new Audio(URL.createObjectURL(f));api.restart();refresh();toast('曲を読み込みました')}catch(e){console.error(e);toast('この曲は読み込めませんでした')}};
+  file.onchange=async()=>{const f=file.files[0];file.value='';if(!f||busy())return;toast('曲を解析しています…');try{const {analyse}=await import('./audio.js?v=20261229-5');const m=await analyse(f,p=>toast(`曲を解析しています… ${Math.round(p*100)}%`));music=m;if(player){player.pause();URL.revokeObjectURL(player.src)}player=new Audio(URL.createObjectURL(f));api.restart();refresh();toast('曲を読み込みました')}catch(e){console.error(e);toast('この曲は読み込めませんでした')}};
   binders.push(()=>{name.textContent=music?.name||'なし';off.disabled=!music});
  }
  function syncPlayer(){if(!player)return;const t=frame/FPS,on=!paused&&!busy()&&t<player.duration;if(on){if(Math.abs(player.currentTime-t)>.25)player.currentTime=t;if(player.paused)player.play().catch(()=>{})}else if(!player.paused)player.pause()}
@@ -233,7 +233,7 @@ export function createLab(spec){
   for(const [k,it] of items){const v=raw[k];if(v===undefined)continue;
    if(it.palette){if(Array.isArray(v)&&v.length>=1&&v.length<=(it.max||6)&&v.every(normalizeHex))o[k]=v.map(normalizeHex)}
    else if(it.color){if(normalizeHex(v))o[k]=normalizeHex(v)}else if(it.toggle){if(typeof v==='boolean')o[k]=v}else if(it.opts){if(Object.hasOwn(it.opts,String(v)))o[k]=typeof D[k]==='number'?+v:String(v)}
-   else if(it.text){try{if(it.vars)parseFormula(v,it.vars);o[k]=String(v)}catch{}}else if(it.shape){if(typeof v==='string')o[k]=v.slice(0,40)}
+   else if(it.text){try{if(it.vars)parseFormula(v,it.vars);it.check?.(v);o[k]=String(v).slice(0,it.max||300)}catch{}}else if(it.shape){if(typeof v==='string')o[k]=v.slice(0,40)}
    else if(it.min!==undefined&&Number.isFinite(v))o[k]=Math.min(it.max,Math.max(it.min,v))}
   if(Number.isInteger(raw.seed))o.seed=raw.seed;if(Object.hasOwn(spec.looks,String(raw.look)))o.look=raw.look;
   if(raw.cam&&['yaw','pitch','dist'].every(k=>Number.isFinite(raw.cam[k])))o.cam={yaw:raw.cam.yaw,pitch:raw.cam.pitch,dist:raw.cam.dist};

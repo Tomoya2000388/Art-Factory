@@ -47,6 +47,7 @@ ChatGPT・Claude・Geminiで制作するジェネラティブアート、映像�
 | 0037 | [Emergence Engine](No.0037_EmergenceEngine/) | 近所どうしの単純な規則を組み合わせ、細胞・網・群れがひとりでに生まれる映像を書き出す | Web・Google Chrome推奨（制作ツール型） |
 | 0038 | [Strange Attractor](No.0038_StrangeAttractor/) | カオス力学系の3D軌跡を、光の線・帯・粒子の映像として書き出す | Web・Google Chrome推奨（制作ツール型） |
 | 0039 | [Vector Field Flow](No.0039_VectorFieldFlow/) | 数式・ノイズ・画像・吸引点から流れの場を作り、流線や残像の映像にする | Web・Google Chrome推奨（制作ツール型） |
+| 0040 | [Cellular Automata](No.0040_CellularAutomata/) | ライフゲーム、Lenia、自作の規則で、増殖・進化・絶滅する映像を作る | Web・Google Chrome推奨（制作ツール型） |
 | 0041 | [Dynamic Voronoi](No.0041_DynamicVoronoi/) | 動くボロノイ構造を、平面・押し出しパネル・立体の割れ目として書き出す | Web・Google Chrome推奨（制作ツール型） |
 | 0042 | [Kinetic Tessellation](No.0042_KineticTessellation/) | 敷き詰めたパネルが、波を伝えながら開閉・反転・分離する映像を書き出す | Web・Google Chrome推奨（制作ツール型） |
 | 0043 | [Recursive Geometry](No.0043_RecursiveGeometry/) | 再帰的な分割・複製で、分解と再構築をくり返す幾何学の映像を書き出す | Web・Google Chrome推奨（制作ツール型） |
@@ -283,6 +284,10 @@ Art-Factory/
 ├── No.0039_VectorFieldFlow/
 │   ├── index.html・app.js        # 画面・見本・設定項目
 │   └── engine.js                # 流れの場・粒の計算・描画（WebGL2）
+├── No.0040_CellularAutomata/
+│   ├── index.html・app.js        # 画面・設定項目
+│   ├── rules.js                 # 規則・図形・見本の一覧、RLEの読み書き
+│   └── engine.js                # 更新の計算と描画（WebGL2）
 ├── index.html                    # GitHub Pagesの入口（No.0000へ）
 ├── AGENTS.md
 ├── CLAUDE.md
@@ -815,6 +820,15 @@ Space Colonizationアルゴリズムで、栄養源に引かれて枝が伸び�
 - **画像や文字**：明暗の縁に沿わせる、明るい方へ向かわせる、明るさを向きに変える、の3通りです。
 - **表し方**：流線、残像、点、立体のリボン。2次元と3次元を切り替えられます。
 - **マウス**：2次元では、画面を押している間だけ渦や吸い込みが加わります。
+
+## No.0040 Cellular Automata
+
+マス目の1つ1つが、まわりの様子だけを見て次の状態を決めるモデルです。
+
+- **規則**：B/S表記のライフゲーム系、広い近所を見る規則、連続値のLenia、めぐる色、陣取り、1行の規則（0〜255番）、自分で書いた式。式は専用の読み取り器で解釈し、JavaScriptとしては実行しません。
+- **編集**：画面をなぞってセルを描き、一時停止中も直せます。グライダーなどの図形を置くことや、RLE形式の図形の貼り付け、今の盤面を始まりとして覚えることもできます。
+- **進化と絶滅**：Leniaでは性質が受け継がれて少しずつ変わります。突然変異、まとめて消える出来事、滅びかけたときの種まきも選べます。
+- **建物**：黒を障害物にする、黒の中だけで生かす、窓1つを1マスとして点灯させる、の3通りです。
 
 ## No.0041 Dynamic Voronoi
 
