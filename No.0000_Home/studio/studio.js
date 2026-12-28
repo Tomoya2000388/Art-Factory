@@ -1,4 +1,4 @@
-import { makeMp4 } from './mp4.js?v=20261228-2';
+import { makeMp4 } from './mp4.js?v=20261228-3';
 export const OUTPUT=Object.freeze({width:1920,height:1080,fps:30});
 const $=id=>document.getElementById(id);
 const editable=e=>e.target?.matches?.('input:not([type=range]),textarea,select,[contenteditable=true]');
@@ -7,12 +7,12 @@ const LIMIT_BYTES=256*1024*1024, LIMIT_FRAMES=OUTPUT.fps*600;
 function bytes(value){return value instanceof ArrayBuffer?new Uint8Array(value.slice(0)):new Uint8Array(value.buffer,value.byteOffset,value.byteLength).slice()}
 function download(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000)}
 function stamp(){return new Date().toISOString().replace(/[:.]/g,'-')}
-async function supported(size){
+async function supported(size,quality){
  if(typeof VideoEncoder==='undefined'||typeof VideoFrame==='undefined'||typeof VideoEncoder.isConfigSupported!=='function')return null;
  // 1920×1080を超える大きさには、上位レベル（5.1）が必要
  const area=size.width*size.height/(OUTPUT.width*OUTPUT.height);
  for(const codec of area>1||size.width>OUTPUT.width?['avc1.42E033','avc1.420033','avc1.4D0033','avc1.640033']:['avc1.42E028','avc1.420028','avc1.420029']){
-  const config={codec,width:size.width,height:size.height,bitrate:Math.round(8_000_000*Math.max(1,area)),framerate:OUTPUT.fps,latencyMode:'realtime',avc:{format:'avc'}};
+  const config={codec,width:size.width,height:size.height,bitrate:Math.round(8_000_000*Math.max(1,area)*quality),framerate:OUTPUT.fps,latencyMode:'realtime',avc:{format:'avc'}};
   let timer;
   try{
    const result=await Promise.race([VideoEncoder.isConfigSupported(config),new Promise(resolve=>{timer=setTimeout(()=>resolve(null),1500)})]);
@@ -21,7 +21,7 @@ async function supported(size){
  }
  return null;
 }
-export function createStudio({canvas,filename,canRecord=()=>true,beforeFrame=()=>{},frameLimit=()=>Infinity,size=()=>OUTPUT}){
+export function createStudio({canvas,filename,canRecord=()=>true,beforeFrame=()=>{},frameLimit=()=>Infinity,size=()=>OUTPUT,prepareFrame=null,quality=1,onSave=null}){
  const consoleEl=$('af-console'),button=$('af-record'),elapsed=$('af-time'),badge=$('af-state'),codec=$('af-codec'),status=$('af-status'),stage=$('af-stage');
  let config=null,checking=true,state='idle',encoder=null,timer=0,frames=0,startTime=0,samples=[],description=null,total=0,encoderError=null,delayed=false,limit=LIMIT_FRAMES,probe=0;
  const setStatus=s=>{status.textContent=s};
@@ -45,7 +45,7 @@ export function createStudio({canvas,filename,canRecord=()=>true,beforeFrame=()=
    if(encoderError)throw encoderError;
    if(samples.length!==frames)throw Error('録画フレームの一部が欠落しました。');
    const blob=makeMp4({width:config.width,height:config.height,fps:OUTPUT.fps,samples,description});
-   download(blob,filename+'-'+stamp()+'.mp4');
+   if(onSave)await onSave(blob,filename+'-'+stamp()+'.mp4',{frames,complete:!note,download});else download(blob,filename+'-'+stamp()+'.mp4');
    setStatus((note?note+' ':'')+frames+'フレーム / '+(frames/OUTPUT.fps).toFixed(2)+'秒のMP4を保存しました。'+(delayed?'処理負荷により実時間より短い場合があります。':''));
   }catch(e){setStatus('MP4保存に失敗しました：'+(e.message||e))}
   finally{try{current.close()}catch{}encoder=null;samples=[];description=null;state='idle';refresh()}
@@ -80,6 +80,20 @@ export function createStudio({canvas,filename,canRecord=()=>true,beforeFrame=()=
    showTime();
   }catch(e){encoderError=e;void stop()}
  }
+ // prepareFrameを渡した作品は、1コマずつ準備を待って書き出す（実時間に合わせない。コマ落ちしない）
+ async function pump(){
+  while(state==='recording'){
+   if(encoderError||frames>=limit){void stop();return}
+   if(frames>=LIMIT_FRAMES||total>=LIMIT_BYTES){void stop('メモリ保護の上限に達したため、録画を停止しました。');return}
+   if(document.hidden){void stop('ページが非表示になったため、録画を停止しました。');return}
+   try{
+    await prepareFrame(frames);if(state!=='recording')return;
+    while(encoder.encodeQueueSize>4&&!encoderError){await new Promise(r=>setTimeout(r,4));if(state!=='recording')return}
+    if(!encoderError){sample();showTime()}
+   }catch(e){encoderError=e;void stop();return}
+   await new Promise(r=>setTimeout(r));
+  }
+ }
  function start(){
   if(!config||state!=='idle'||!canRecord())return;
   if(canvas.width!==config.width||canvas.height!==config.height){setStatus('録画用canvasのサイズが'+config.width+'×'+config.height+'ではありません。');return}
@@ -92,7 +106,7 @@ export function createStudio({canvas,filename,canRecord=()=>true,beforeFrame=()=
     samples.push({data,key:chunk.type==='key',timestamp:chunk.timestamp});
    },error:e=>{encoderError=e;if(state==='recording')void stop()}});
    encoder.configure(config);
-   startTime=performance.now();state='recording';refresh();step();
+   startTime=performance.now();state='recording';refresh();if(prepareFrame){void pump();return}step();
    if(state==='recording')timer=setInterval(step,1000/OUTPUT.fps/2);
   }catch(e){try{encoder?.close()}catch{}encoder=null;state='idle';setStatus('録画開始に失敗しました：'+(e.message||e));refresh()}
  }
@@ -111,10 +125,10 @@ export function createStudio({canvas,filename,canRecord=()=>true,beforeFrame=()=
  // sizeの値を変えた作品は、resize()で録画できるかを調べ直す（録画中は呼ばない）
  function resize(){
   const id=++probe,now=size();config=null;checking=true;refresh();
-  supported({width:now.width,height:now.height}).catch(()=>null).then(c=>{if(id!==probe)return;config=c;checking=false;if(!config)setStatus(now.width*now.height>OUTPUT.width*OUTPUT.height?'この環境では'+now.width+'×'+now.height+'のMP4録画を利用できません。出力サイズを1920×1080にするか、別のブラウザ（Chrome等）でお試しください。':'この環境ではH.264 MP4録画を利用できません。作品の操作・PNG保存は利用できます。録画は対応ブラウザ（Chrome等）でお試しください。');else if(id>1)setStatus('');refresh()});
+  supported({width:now.width,height:now.height},quality).catch(()=>null).then(c=>{if(id!==probe)return;config=c;checking=false;if(!config)setStatus(now.width*now.height>OUTPUT.width*OUTPUT.height?'この環境では'+now.width+'×'+now.height+'のMP4録画を利用できません。出力サイズを1920×1080にするか、別のブラウザ（Chrome等）でお試しください。':'この環境ではH.264 MP4録画を利用できません。作品の操作・PNG保存は利用できます。録画は対応ブラウザ（Chrome等）でお試しください。');else if(id>1)setStatus('');refresh()});
  }
  resize();
- refresh();return {active,refresh,resize,stop,full,png,setStatus};
+ refresh();return {active,refresh,resize,start,stop,full,png,setStatus};
 }
 export function bindRange(id,callback,format=v=>String(v)){
  const input=$(id),out=$(id+'-value');
@@ -122,4 +136,4 @@ export function bindRange(id,callback,format=v=>String(v)){
  input.addEventListener('input',update);update();
 }
 
-export {bindPalette,bindColor,normalizeHex,hexToRgb,samplePalette,applyGradient} from './palette.js?v=20261228-2';
+export {bindPalette,bindColor,normalizeHex,hexToRgb,samplePalette,applyGradient} from './palette.js?v=20261228-3';

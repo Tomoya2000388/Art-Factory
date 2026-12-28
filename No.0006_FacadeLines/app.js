@@ -1,4 +1,4 @@
-import {createStudio,bindRange,bindPalette,bindColor,isShortcut,normalizeHex} from '../No.0000_Home/studio/studio.js?v=20261228-2';
+import {createStudio,bindRange,bindPalette,bindColor,isShortcut,normalizeHex} from '../No.0000_Home/studio/studio.js?v=20261228-3';
 import {createEngine,cycleFrames,timing,FPS} from './engine.js?v=20261228-1';
 import {STYLES,COLOR_THEMES} from './styles.js?v=20261228-1';
 import {SAMPLES} from './samples.js?v=20261228-1';
