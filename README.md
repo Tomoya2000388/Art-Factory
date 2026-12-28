@@ -48,6 +48,7 @@ ChatGPT・Claude・Geminiで制作するジェネラティブアート、映像�
 | 0043 | [Recursive Geometry](No.0043_RecursiveGeometry/) | 再帰的な分割・複製で、分解と再構築をくり返す幾何学の映像を書き出す | Web・Google Chrome推奨（制作ツール型） |
 | 0045 | [Spatial Feedback](No.0045_SpatialFeedback/) | 前のコマを回転・拡縮・変形しながら重ね続ける、映像フィードバックを書き出す | Web・Google Chrome推奨（制作ツール型） |
 | 0054 | [Advanced Pixel Sorting](No.0054_AdvancedPixelSorting/) | 画像・動画の画素を、円や螺旋、流れ、描いた線に沿って並べ替える映像を書き出す | Web・Google Chrome推奨（制作ツール型） |
+| 0055 | [Ink Diffusion Reveal](No.0055_InkDiffusionReveal/) | インクの拡散で画像・動画を切り替え、白黒マットやインクだけも書き出す | Web・Google Chrome推奨（制作ツール型） |
 
 ```text
 Art-Factory/
@@ -65,7 +66,8 @@ Art-Factory/
 ├── No.0022_MechanicalFacade/
 │   ├── No.0045_SpatialFeedback/
 ├── No.0033_SliceDisplacement/
-│   ├── index.html                # 共通UIを適用した画面
+│   ├── No.0055_InkDiffusionReveal/
+├── index.html                # 共通UIを適用した画面
 │   ├── app.js                    # 作品固有の設定と描画
 │   └── kit/                      # モデル読み込み・UI・描画の部品と見本モデル（No.0017系で同じ内容）
 ├── No.0054_AdvancedPixelSorting/
@@ -751,6 +753,17 @@ Space Colonizationアルゴリズムで、栄養源に引かれて枝が伸び�
 - **動き**：静止画でも、まだらに流れる、波が通る、伸び縮みする、範囲が移る、の4種類で動かせます。
 - **登場→退場**：すっかり並べ替えた状態から絵が現れ、またくずれて消えます。
 - **範囲の画像**：白い所、または透過PNGの絵のある所だけに効かせられます。
+
+## No.0055 Ink Diffusion Reveal
+
+インクが渦を巻きながら広がり、通ったあとに次の絵が現れます。
+
+- **前と後**：画像・動画、単色、透明から選べます。
+- **落ちる場所**：中央、ばらばら、まわり、上下左右、建物の窓、プレビューを押した所。最大24か所で、時間をずらせます。
+- **広がり方**：乱流の強さ、渦の細かさ、指のような広がり、したたり、上る・沈む。
+- **見た目**：インクの帯の幅、縁の濃いにじみ、つや、屈折、縁の光。
+- **書き出し**：通常、透明度のマットのほか、「切り替えマット」（後の絵が白）と「インクだけ」を選べます。
+- 時刻だけで形が決まるので、何度書き出しても同じになり、最後は必ず画面全体が切り替わります。
 
 ## 作品の独立性
 
