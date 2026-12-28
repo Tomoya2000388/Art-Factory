@@ -13,9 +13,6 @@ button[aria-pressed="true"]{border-color:var(--af-accent);background:#501b20;col
 .koi-seed input{flex:1;min-width:0;padding:7px 9px;border:1px solid #39393d;border-radius:7px;background:#19191b;color:var(--af-text);font:700 13px var(--af-mono)}
 .koi-seed button{padding:7px 10px;font-size:12px;white-space:nowrap}
 .koi-row+.koi-row{margin-top:9px}
-.koi-bar{height:6px;border-radius:8px;background:#323237;overflow:hidden;margin-top:9px}
-.koi-bar i{display:block;height:100%;width:0;background:var(--af-accent)}
-.koi-main{width:100%;margin-top:9px;font-size:12px}
 .koi-favs{display:grid;gap:5px;margin-top:9px;max-height:220px;overflow:auto}
 .koi-fav{display:flex;gap:5px}
 .koi-fav button:first-child{flex:1;min-width:0;text-align:left;padding:6px 9px;font:700 12px var(--af-mono)}
@@ -58,17 +55,6 @@ button[aria-pressed="true"]{border-color:var(--af-accent);background:#501b20;col
 <div class="af-control af-buttons"><button id="reset" type="button">初期値に戻す <span class="af-key">R</span></button></div>
 </section>
 
-<section class="af-section"><h2 class="af-section-title">定尺・連続書き出し</h2>
-<div class="af-control"><div class="af-row">録画の長さ <output id="duration-value">手動停止</output></div><div id="durations" class="koi-grid" style="--cols:5"></div></div>
-<div class="af-control">
-<div class="af-row">連続書き出し <output id="batch-state">待機中</output></div>
-<div class="af-buttons" style="margin-top:9px"><select id="batch-count" aria-label="書き出す本数"><option value="2">2本</option><option value="3" selected>3本</option><option value="4">4本</option><option value="5">5本</option></select><select id="batch-sec" aria-label="1本の秒数"><option value="5" selected>各5秒</option><option value="10">各10秒</option><option value="15">各15秒</option></select></div>
-<div id="batch-bar" class="koi-bar" hidden><i></i></div>
-<button id="batch" class="koi-main" type="button" disabled>連続書き出しを開始</button>
-<p class="af-note">1本ごとに新しいシードで生成してMP4を保存します。ブラウザが「複数ファイルのダウンロード」の許可を求めたら許可してください。</p>
-</div>
-</section>
-
 <section class="af-section"><h2 class="af-section-title">お気に入り</h2><div class="af-control"><div class="af-row">保存した構成 <output id="fav-count"></output></div><div id="favs" class="koi-favs"></div></div></section>
 
 <section class="af-section"><h2 class="af-section-title">表示・書き出し</h2><div class="af-control af-buttons"><button type="button" id="af-full">全画面 <span class="af-key">F</span></button><button type="button" id="af-png">PNG保存</button></div><a class="af-link" href="./legacy.html">4K（3840×2160）で書き出せるオリジナル版を開く</a></section>
@@ -76,10 +62,10 @@ button[aria-pressed="true"]{border-color:var(--af-accent);background:#501b20;col
 <script src="./vendor/three.r128.min.js"></script>
 <script type="module">
 import {createStudio,bindRange,bindPalette,bindColor,isShortcut,normalizeHex} from '../No.0000_Home/studio/studio.js?v=20261227-2';
-import {createKoiEngine,createSeededRandom,FIXED_DT} from './koi.js?v=20261228-1';
+import {createKoiEngine,createSeededRandom,FIXED_DT} from './koi.js?v=20261228-2';
 
 const $=id=>document.getElementById(id);
-const FPS=30, FAV_KEY='koi_art_generator_favorites_v1', FAV_MAX=12;
+const FAV_KEY='koi_art_generator_favorites_v1', FAV_MAX=12;
 const DEFAULTS={paletteMode:'mixed',koiCount:26,swimSpeed:1,waveStrength:1.05,cohesion:.15,fishScale:1,pectoralScale:.58,finGrace:1.18,glowIntensity:.95,causticsIntensity:.55,cameraMode:'top',cameraOrbitSpeed:0};
 const PALETTES={mixed:'混合',golden:'黄金',kohaku:'紅白',mystic:'青紫',crimson:'深紅',custom:'自由配色'};
 const CAMERAS={top:'真上',angle:'斜め',orbit:'自動旋回'};
@@ -114,9 +100,7 @@ function fail(e){
 }
 try{engine=createKoiEngine({canvas:$('canvas'),state})}catch(e){fail(e)}
 
-// ---------- 録画（共通モジュール）と定尺 ----------
-let recorded=0,target=0,wasRecording=false;
-const batch={active:false,total:3,current:0,seconds:5};
+// ---------- 録画（共通モジュール） ----------
 const recording=()=>$('af-console').dataset.state==='recording';
 const studio=createStudio({
  canvas:$('canvas'),
@@ -126,50 +110,9 @@ const studio=createStudio({
  // 録画中だけは「1フレーム=1/30秒」で進める。PCが重くても、書き出した映像の泳ぎはカクつかない
  beforeFrame(){
   if(!recording()||failed)return;
-  engine.step(FIXED_DT);engine.render();recorded++;
-  if(batch.active)$('batch-bar').firstElementChild.style.width=100*(batch.current-1+Math.min(1,recorded/target))/batch.total+'%';
-  if(target&&recorded===target)queueMicrotask(()=>void studio.stop());
+  engine.step(FIXED_DT);engine.render();
  }
 });
-// 録画の開始・終了は共通コンソールの状態から読み取る
-new MutationObserver(()=>{
- const s=$('af-console').dataset.state;
- if(s==='recording'){wasRecording=true;return}
- if(s!=='idle')return;
- $('batch').disabled=$('af-record').disabled;
- if(!wasRecording)return;
- wasRecording=false;
- if(batch.active)nextBatch();
- recorded=0;target=state.duration*FPS;
-}).observe($('af-console'),{attributes:true,attributeFilter:['data-state']});
-
-function showBatch(){
- $('batch-state').textContent=batch.active?`${batch.current} / ${batch.total} 本目`:'待機中';
- $('batch').textContent=batch.active?'連続書き出しを中断':'連続書き出しを開始';
- $('batch-bar').hidden=!batch.active;
- $('batch-count').disabled=$('batch-sec').disabled=batch.active;
-}
-function endBatch(text){batch.active=false;showBatch();toast(text)}
-function recordBatch(){
- if(!batch.active)return;
- if(studio.active())return endBatch('別の録画が始まったため、連続書き出しを終了しました');
- generate(newSeed());recorded=0;target=batch.seconds*FPS;
- $('af-record').click();
- if(!recording())endBatch('録画を開始できなかったため、連続書き出しを終了しました');
-}
-function nextBatch(){
- const saved=recorded>=target&&!$('af-status').textContent.includes('失敗');
- if(!saved)return endBatch('連続書き出しを中断しました');
- if(batch.current>=batch.total)return endBatch(`${batch.total}本の書き出しが完了しました`);
- batch.current++;showBatch();setTimeout(recordBatch,400);
-}
-$('batch').onclick=()=>{
- if(batch.active){if(recording())void studio.stop();else endBatch('連続書き出しを中断しました');return}
- if(studio.active()){toast('録画を停止してから開始してください');return}
- Object.assign(batch,{active:true,current:1,total:+$('batch-count').value,seconds:+$('batch-sec').value});
- showBatch();recordBatch();
-};
-
 // ---------- UI ----------
 function choices(root,items,onPick){
  for(const [value,label] of items){const b=document.createElement('button');b.type='button';b.dataset.value=value;b.textContent=label;b.onclick=()=>onPick(value);$(root).append(b)}
@@ -221,16 +164,6 @@ function cyclePalette(){const k=Object.keys(PALETTES);setPalette(k[(k.indexOf(st
 
 choices('palettes',Object.entries(PALETTES),setPalette);
 choices('cameras',Object.entries(CAMERAS),setCamera);
-state.duration=0;
-function setDuration(v){
- state.duration=+v;if(!studio.active()&&!batch.active)target=state.duration*FPS;
- $('duration-value').textContent=state.duration?`${state.duration}秒で自動保存`:'手動停止';mark('durations',v);
-}
-choices('durations',[[0,'手動'],[5,'5秒'],[10,'10秒'],[15,'15秒'],[30,'30秒']],v=>{
- if(studio.active()||batch.active){toast('録画の長さは録画停止後に変更できます');return}
- setDuration(v);
-});
-setDuration(0);
 for(const p of PRESETS){
  const b=document.createElement('button'),s=document.createElement('small');
  b.type='button';b.className='koi-preset'+(p.wide?' koi-wide':'');s.textContent=p.note;b.append(p.label,s);
@@ -306,7 +239,7 @@ function frame(now){
   let moved=false;
   for(;rest>=FIXED_DT;rest-=FIXED_DT){
    engine.step(FIXED_DT);moved=true;
-   if(auto&&!studio.active()&&!batch.active&&(autoTime+=FIXED_DT)>=5){autoTime=0;generate(newSeed())}
+   if(auto&&!studio.active()&&(autoTime+=FIXED_DT)>=5){autoTime=0;generate(newSeed())}
   }
   if(moved)engine.render();
  }catch(e){fail(e);studio.refresh()}

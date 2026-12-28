@@ -609,6 +609,9 @@ function createCaudalFinGeometry() {
     pos.setXYZ(i, flareX, y, z);
   }
   geo.computeVertexNormals();
+  // 付け根側をヒレ模様の不透明な側に合わせ、体と途切れず先端に向かって透けるようにする
+  const uv = geo.attributes.uv;
+  for (let i = 0; i < uv.count; i++) uv.setX(i, 1 - uv.getX(i));
   return geo;
 }
 
