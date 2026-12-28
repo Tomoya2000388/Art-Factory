@@ -17,6 +17,7 @@ ChatGPT・Claude・Geminiで制作するジェネラティブアート、映像�
 | 0007 | [FacadeFlip 3D](No.0007_FacadeFlip3D/) | 建物3Dトランジション33種類。[WEB完結版](No.0007_FacadeFlip3D/)と[Ae合成用版](No.0007_FacadeFlip3D/ae.html) | Web・Google Chrome推奨（制作ツール型） |
 | 0008 | [Phyllotaxis](No.0008_Phyllotaxis/) | 黄金角で並ぶ立体（フィロタキシス）の動きを、合成用の映像素材として書き出す | Web・Google Chrome推奨（制作ツール型） |
 | 0009 | [Lotus 蓮](No.0009_Lotus/) | 3Dの蓮の花が流れ、咲き、散る映像を、合成用の素材として書き出す | Web・Google Chrome推奨（制作ツール型） |
+| 0012 | [Fractal Space](No.0012_FractalSpace/) | 6種類のフラクタルの空間を飛ぶ・無限ズームする・移り変わる映像を書き出す | Web・Google Chrome推奨（制作ツール型） |
 
 ```text
 Art-Factory/
@@ -24,7 +25,8 @@ Art-Factory/
 │   ├── index.html
 │   └── studio/                  # 共通UI・録画・テンプレート
 ├── No.0001_ParticleTrail/
-│   ├── index.html                # 共通UIを適用したWeb版
+│   ├── No.0012_FractalSpace/
+├── index.html                # 共通UIを適用したWeb版
 │   ├── legacy.html               # 従来のWeb版
 │   └── ParticleTrail/
 │       └── ParticleTrail.pde     # オリジナルProcessing版
@@ -240,6 +242,15 @@ Three.jsで泳ぐ錦鯉を描く、プロジェクションマッピング向け
 - お気に入りはカメラの位置も含めてブラウザ内（localStorage）に保存します。
 
 [オリジナル版（legacy.html）](https://tomoya2000388.github.io/Art-Factory/No.0009_Lotus/legacy.html) は共通UI適用前の版です。インターネット接続が必要です。
+
+## No.0012 Fractal Space
+
+距離関数とレイマーチングで、フラクタルの立体を描きます。外部ライブラリは使いません。
+
+- `Space`：録画、`F`：全画面、`1`〜`9`・`V`：見本、`N`：おまかせ、`C`：配色、`S`：シード、`M`：出力する素材、`T`：最初から、`P`：一時停止、`R`：初期値に戻す（ワークベンチを使う作品で共通）
+- **形**：マンデルバルブ、マンデルボックス、四元数ジュリア集合、メンガーとシェルピンスキー（回転つきKaleidoscopic IFS）、アポロニウス。2つの形の距離を混ぜて移り変われます。
+- **見せ方**：外から眺める、中を飛ぶ、無限ズーム（同じ形を3倍ずつの入れ子にして近づき続ける）。どれもループにできます。
+- **画質**：プレビューは端末の速さに合わせて自動で粗くなります。録画とPNGは「書き出しの画質」で描くため、重い設定では実時間より長くかかります。
 
 ## 作品の独立性
 
