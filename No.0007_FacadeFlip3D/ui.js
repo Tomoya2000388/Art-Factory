@@ -5,6 +5,7 @@ export function markup(ae){
 <main class="af-left">
 <header class="af-bar"><a class="af-home" href="../No.0000_Home/">← ART FACTORY</a><div class="af-title">FacadeFlip 3D <small>No.0007</small></div><span class="ff-mode">${ae?'Ae合成用版':'WEB完結版'}</span><a class="af-link" href="${other[0]}">${other[1]}</a><div class="af-output"></div><div id="af-codec" class="af-codec">MP4 · 確認中</div></header>
 <div id="af-stage" class="af-stage"><div id="af-preview" class="af-preview"><canvas id="canvas" width="1920" height="1080" aria-label="3Dトランジションのプレビュー"></canvas>
+<div id="hits" class="ff-hits" hidden></div>
 <div id="busy" role="status" hidden>建物を読み取っています…</div>
 <div id="toast" class="af-hint" role="status"></div><div id="error" class="af-overlay" hidden><h2>描画を開始できませんでした</h2><p id="error-text"></p></div></div></div>
 </main>
@@ -36,7 +37,7 @@ ${ae?`<details class="af-control ff-help"><summary>Aeでの使い方</summary>
 <div class="af-control"><div class="af-row">Bの再生を始める時</div><div id="bstarts" class="ff-grid" style="--cols:2"></div></div>
 </section>
 
-<section class="af-section"><h2 class="af-section-title">3Dトランジション（33種類）</h2>
+<section class="af-section"><h2 class="af-section-title">3Dトランジション（39種類）</h2>
 <div class="af-control"><div class="af-row"><span id="now"></span><span class="af-key">1–9・V</span></div><p id="note" class="af-note"></p><div class="ff-grid" style="--cols:2"><button id="random" type="button">おまかせ <span class="af-key">N</span></button><button id="tour" type="button" aria-pressed="false">全種類を順に見る</button></div>
 <div class="ff-seed"><label for="seed">シード（割れ方・ばらつき方）</label><input id="seed" type="text" inputmode="numeric" maxlength="6" autocomplete="off"><button id="reseed" type="button">変える <span class="af-key">S</span></button></div></div>
 <div id="kinds"></div>
@@ -61,6 +62,16 @@ ${ae?`<section class="af-section"><h2 class="af-section-title">After Effectsへ�
 <div class="af-control"><div class="af-row">回す向き</div><div id="axes" class="ff-grid"></div><div id="revs" class="ff-grid" style="--cols:2"></div></div>
 <div class="af-control"><div class="af-row">動きの緩急</div><div id="eases" class="ff-grid"></div></div>
 <div id="move-ranges"></div>
+</section>
+
+<section class="af-section" id="break-section"><h2 class="af-section-title">破壊の設定</h2>
+<div class="af-control"><div class="af-row">衝撃点 <output id="hit-count"></output></div><div class="ff-grid" style="--cols:2"><button id="hit-edit" type="button" aria-pressed="false">画面を押して置く <span class="af-key">I</span></button><button id="hit-clear" type="button">おまかせに戻す</button></div><p class="af-note">置いた順に衝撃が起きます。点はドラッグで動かし、ダブルクリックで消せます。録画には映りません。</p></div>
+<div id="physics">
+<div class="af-control"><div class="af-row">壊れ方</div><div id="modes" class="ff-grid" style="--cols:1"></div></div>
+<div class="af-control"><div class="af-row">破片の形</div><div id="frags" class="ff-grid" style="--cols:2"></div></div>
+<div class="af-control"><div class="af-row">破片どうしの衝突</div><div id="collides" class="ff-grid" style="--cols:2"></div></div>
+<div id="break-ranges"></div>
+</div>
 </section>
 
 <section class="af-section"><h2 class="af-section-title">立体感・視点</h2>

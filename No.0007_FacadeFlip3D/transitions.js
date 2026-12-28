@@ -1,7 +1,8 @@
-// 33種類の3Dトランジション。壁を「板」や「箱」に分け、1枚ずつの剛体の動きとして定義する。
+// 39種類の3Dトランジション。壁を「板」や「箱」に分け、1枚ずつの剛体の動きとして定義する。
 // 同じ定義から、画面の描画とAfter Effects用スクリプトの両方を作る。
 //   始まり（u=0）で映像Aの面が、終わり（u=1）で映像Bの面が、必ず壁の元の位置にぴったり戻る
-import {ID,mul,apply,inv,move,chain,spin,about,basis} from './rigid.js?v=20261228-4';
+import {ID,mul,apply,inv,move,chain,spin,about,basis} from './rigid.js?v=20261228-5';
+import {demolish} from './demolish.js?v=20261228-5';
 
 const PI=Math.PI,TAU=PI*2,clamp=v=>Math.min(1,Math.max(0,v)),seg=(u,a,b)=>clamp((u-a)/(b-a)),smooth=v=>v*v*(3-2*v);
 const bounce=x=>{const n=7.5625,d=2.75;return x<1/d?n*x*x:x<2/d?n*(x-=1.5/d)*x+.75:x<2.5/d?n*(x-=2.25/d)*x+.9375:n*(x-=2.625/d)*x+.984375};
@@ -34,8 +35,8 @@ function kit(b,S,def){
  }).filter(Boolean);
  const backOf=(poly,d,src='side')=>face(src,poly.map(q=>[-q[0],q[1]]).reverse(),{r:[-1,0,0,0,1,0,0,0,-1],p:[0,0,d]},{tex:false});
  // 表がA、裏がB（または単色）の板
- const slab=(poly,m,{d=th,back='B',edges=null,...o}={})=>{
-  const faces=[face('A',poly),...sides(poly,d,ID,edges)];
+ const slab=(poly,m,{d=th,back='B',front='A',edges=null,...o}={})=>{
+  const faces=[face(front,poly),...sides(poly,d,ID,edges)];
   if(back==='B'){const e=m(1);faces.push(face('B',poly.map(q=>apply(e,q[0],q[1]).slice(0,2)).reverse(),inv(e)))}else if(back)faces.push(backOf(poly,d,back));
   return add({pos:mid(poly),faces,m,...o});
  };
@@ -108,8 +109,9 @@ function shard(k,poly,m,d,o){
  const free=u=>{const q=m(u);if(u<=0)return q;const z=Math.max(...poly.map(v=>apply(q,v[0],v[1])[2]))+d*Math.abs(q.r[8])*smooth(seg(u,.2,.5));return z>0?mul(move(0,0,-z),q):q};
  k.slab(poly,free,{d,back:'side',vis:u=>u<1,glow:flash,...o});
 }
-// 衝撃の起きる点。横長の建物では数か所に分ける
+// 衝撃の起きる点。自分で置いた点があればそれを使い、なければ横長の建物では数か所に分ける
 function impacts(k,n,snap){
+ if(k.S.points?.length)return k.S.points.map((p,i)=>({x:p.x*k.b.W,y:p.y*k.b.H,at:i,i}));
  return Array.from({length:n},(_,i)=>{
   let x=k.wall.x0+k.w*(i+.2+.6*k.rnd(i+900))/n,y=k.wall.y0+k.h*(.25+.5*k.rnd(i+920));
   if(snap&&k.b.windows.length){const c=k.b.windows.map(r=>[(r.x0+r.x1)/2,(r.y0+r.y1)/2]).filter(c=>c[0]>=k.wall.x0+k.w*i/n&&c[0]<=k.wall.x0+k.w*(i+1)/n);if(c.length)[x,y]=c[Math.floor(k.rnd(i+940)*c.length)]}
@@ -119,6 +121,15 @@ function impacts(k,n,snap){
 const nearest=(list,x,y)=>list.reduce((a,p)=>{const d=Math.hypot(p.x-x,p.y-y);return d<a.d?{p,d}:a},{d:Infinity});
 // 「中心から」「外側から」は、画面の中心ではなく衝撃の点を基準にする
 const shock=(k,hit,wait)=>{const v=hit.d+hit.p.i*wait;return k.S.order==='center'?{raw:v}:k.S.order==='edges'?{raw:-v}:{}};
+// 衝撃点の周りほど細かく、放射状に割る点の置き方
+function radial(k,pts,fine){
+ const sites=[];
+ pts.forEach((p,j)=>{
+  let q=k.h*.045/fine;const grow=1+.42/fine;
+  for(let ring=0;q<k.w*1.2&&ring<60;ring++,q*=grow){const n=Math.round((9+Math.min(ring,5)*2.2)*fine),o=k.rnd(j*31+ring+700)*TAU;for(let i=0;i<n;i++){const id=j*5000+ring*97+i+1000,a=o+TAU*(i+(k.rnd(id)-.5)*.75)/n,d=q*(1+(k.rnd(id+.5)-.5)*.34),x=p.x+Math.cos(a)*d,y=p.y+Math.sin(a)*d;if(nearest(pts,x,y).p===p)sites.push({x,y})}}
+ });
+ return sites;
+}
 const longAxis=p=>{const b=box(p);return b.x1-b.x0>b.y1-b.y0?'x':'y'};
 const wild=(k,i)=>{const a=k.rnd(i)*TAU,z=k.rnd(i+.37)*2-1,q=Math.sqrt(1-z*z);return [q*Math.cos(a),q*Math.sin(a),z]};
 // 観音開き。扉が奥へ開き、Bが奥からせり出して面になる
@@ -131,6 +142,7 @@ function doors(k,r,ax,o={}){
 
 // [名前, 分類, おすすめ設定, 作り方, 分け方を変えられるか, 説明]
 const T=(name,group,look,make,note,div=false)=>({name,group,look,make,note,div});
+const P=(name,look,note)=>({...T(name,'破壊（物理）',{order:'center',stagger:.6,...look},k=>demolish(k,{shards,rect,mid,radial,impacts,orderKey}),note),physics:true,points:true});
 export const TRANSITIONS={
  // ---- 回す ----
  flip:T('パネル反転','回す',{order:'ltr',stagger:.6},k=>{for(const p of k.div('bay'))k.flip(p,k.axis('y'))},'窓ごとの区画が、厚みのある板として裏返ります。',true),
@@ -196,12 +208,7 @@ export const TRANSITIONS={
  },'窓と壁がばらばらに宙へ浮き、裏返りながらBとして組み直されます。',true),
  // ---- 破壊 ----
  shatter:T('ガラス粉砕','破壊',{order:'center',stagger:.4,dur:3.5},k=>{
-  // 衝撃点の周りほど細かく、放射状に割る
-  const fine=Math.min(1.6,k.S.density),pts=impacts(k,Math.max(1,Math.round(k.w/k.h/1.7))),sites=[];
-  pts.forEach((p,j)=>{
-   let q=k.h*.045/fine;const grow=1+.42/fine;
-   for(let ring=0;q<k.w*1.2&&ring<60;ring++,q*=grow){const n=Math.round((9+Math.min(ring,5)*2.2)*fine),o=k.rnd(j*31+ring+700)*TAU;for(let i=0;i<n;i++){const id=j*5000+ring*97+i+1000,a=o+TAU*(i+(k.rnd(id)-.5)*.75)/n,d=q*(1+(k.rnd(id+.5)-.5)*.34),x=p.x+Math.cos(a)*d,y=p.y+Math.sin(a)*d;if(nearest(pts,x,y).p===p)sites.push({x,y})}}
-  });
+  const pts=impacts(k,Math.max(1,Math.round(k.w/k.h/1.7))),sites=radial(k,pts,Math.min(1.6,k.S.density));
   k.still('B',k.bayRect(k.wall),null,{g:'back'});
   shards(k,sites).forEach(({poly,site},i)=>{
    const c=mid(poly),hit=nearest(pts,site.x,site.y),dx=(c[0]-hit.p.x)/(hit.d+k.h*.1),dy=(c[1]-hit.p.y)/(hit.d+k.h*.1),power=1/(1+hit.d/k.h*1.6),ax=wild(k,i+.21),a=(k.rnd(i+.23)-.5)*TAU*(1.1+power+k.S.turns),d=k.th*.35;
@@ -234,6 +241,13 @@ export const TRANSITIONS={
    shard(k,poly,u=>{const q=crack(k,i,u),v=seg(u,.18,1),t=seg(u,.42,1);return chain(move(side*v*v+(c[0]-p.x)*far*t,k.h*(.05*smooth(seg(u,.1,.2))+1.75*v*v*(.55+.45*v)),q[2]*.6-k.Z*(.55*v+far*.7*t)),about([p.x,p.y,0],'z',lean*v*v),about([p.x,p.y,0],'x',tip*v*v),about([c[0],c[1],d/2],ax,a*t*t))},d,{pos:[p.x,p.y]});
   });
  },'壁に亀裂が走り、大きな塊が傾いて落ちながら、さらに細かく砕けます。'),
+ // ---- 破壊（物理） ---- 動きの違いは設定だけで作る
+ strike:P('衝撃で崩れ落ちる',{dur:4.5,frag:'rock',crack:.2,power:.7,gravity:1,floor:.04},'衝撃点から亀裂が広がり、壁が割れて落ち、床ではねます。'),
+ blowout:P('爆風で飛び散る',{dur:4,stagger:.35,frag:'glass',crack:.1,power:1.5,gravity:.7,air:.35,spin:1.3,slow:.6},'衝撃点から破片が手前へ吹き飛び、途中でスローになります。'),
+ rubble:P('レンガの山',{dur:5,stagger:.8,order:'ttb',frag:'brick',crack:.12,power:.25,gravity:1.2,bounce:.25,floor:.06,spin:.5},'レンガの壁が上から崩れ、ぶつかり合いながら下に積もります。'),
+ weightless:P('無重力で漂って組み直る',{dur:6,stagger:.5,frag:'window',mode:'both',crack:.1,power:.35,gravity:0,air:.3,drift:.35,spin:.35},'窓と壁の破片がふわりと宙に浮き、裏返りながらBに組み直されます。'),
+ ascend:P('空へ舞い上がる',{dur:5,stagger:.8,order:'btt',frag:'splinter',crack:.12,power:.3,gravity:-.7,drift:.5,air:.2,spin:.6},'縦に割れた破片が、風に揺れながら空へ昇ります。'),
+ rewind:P('逆再生で組み上がる',{dur:5,stagger:.6,frag:'rock',mode:'build',crack:.18,power:1,gravity:1,floor:.04},'落ちていた破片が逆再生で舞い戻り、亀裂が閉じてBの壁になります。'),
  // ---- 窓と線 ----
  windowGate:T('窓から広がる','窓と線',{order:'center',stagger:.55,dur:4},k=>{
   const {b}=k;b.windows.forEach((r,i)=>{for(const p of k.panes(i)){const q=box(p),v=k.wall.y1-k.wall.y0;k.slab(p,u=>about([q.x0,0,0],'y',-PI/2*k.E(seg(u,0,.6))),{d:0,back:'side',pos:mid(p),span:[0,.55],g:'w',vis:u=>u<1});k.add({pos:mid(p),span:[0,.55],g:'w',faces:[k.face('B',p,ID,{bias:1})],m:u=>move(0,0,Math.max(v*.25,(q.x1-q.x0)*1.1)*(1-k.E(seg(u,.3,1)))),dim:u=>smooth(seg(u,.1,.6)),vis:u=>u>.05})}});
@@ -272,6 +286,7 @@ const orderKey=(S,x,y,aspect)=>{ // x,yは壁の中の位置（0〜1）
  const dx=(x-.5)*aspect,dy=y-.5,r=Math.hypot(dx,dy);
  switch(S.order){case 'ltr':return x;case 'rtl':return 1-x;case 'ttb':return y;case 'btt':return 1-y+x*.02;case 'center':return r;case 'edges':return -r;case 'diag':return x*aspect+y;case 'spiral':return Math.floor(r*4)+(Math.atan2(dy,dx)+PI)/TAU;case 'check':return null;default:{const v=Math.sin(x*311.7+y*913.3+S.seed*1.13)*43758.5453;return v-Math.floor(v)}}
 };
+for(const id of ['shatter','blast'])TRANSITIONS[id].points=true; // 衝撃点を置けるタイプ
 export function buildScene(id,b,S){
  const def=TRANSITIONS[id],k=kit(b,S,def);def.make(k);
  const xs=[...new Set(k.parts.map(p=>Math.round(p.pos[0]/8)))].sort((a,c)=>a-c),ys=[...new Set(k.parts.map(p=>Math.round(p.pos[1]/8)))].sort((a,c)=>a-c),range=new Map;
@@ -280,17 +295,17 @@ export function buildScene(id,b,S){
   const g=p.g||'',r=range.get(g)||[Infinity,-Infinity];r[0]=Math.min(r[0],p.key);r[1]=Math.max(r[1],p.key);range.set(g,r);
  }
  for(const p of k.parts){const [a,z]=range.get(p.g||'');p.key=z-a>1e-6?(p.key-a)/(z-a):0}
- return {id,parts:k.parts};
+ return {id,parts:k.parts,crack:k.crack};
 }
 // 進み具合T（0〜1）のときの、すべての面の位置
 export function evaluate(scene,S,T,visit){
  const len=1-S.stagger*.85;
  for(const p of scene.parts){
-  const [t0,t1]=p.span||[0,1],t=(T-t0)/(t1-t0),u=clamp((t-p.key*(1-len))/len);
+  const [t0,t1]=p.span||[0,1],t=(T-t0)/(t1-t0),u=p.abs?clamp(T):clamp((t-p.key*(1-len))/len);
   if(p.vis&&!p.vis(u))continue;
   const m=p.m(u),dim=p.dim?p.dim(u):1,glow=p.still?0:p.glow?p.glow(u):Math.pow(Math.max(0,Math.sin(PI*u)),.7);
   // 動いていない板の側面は隣の板に隠れるので描かない
-  const rest=u<=0||u>=1;
+  const rest=p.rest?p.rest(u):u<=0||u>=1;
   for(const f of p.faces){if((rest&&f.src==='side')||(f.on&&!f.on(u)))continue;visit(f,f.pre===ID?m:mul(m,f.pre),dim,glow,p.key)}
  }
 }

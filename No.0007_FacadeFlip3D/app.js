@@ -1,11 +1,12 @@
 import {createStudio,bindRange,bindPalette,bindColor,isShortcut,normalizeHex} from '../No.0000_Home/studio/studio.js?v=20261228-3';
-import {markup} from './ui.js?v=20261228-4';
-import {analyze,inkRatio} from './building.js?v=20261228-4';
-import {sampleBuilding,footage,testCard} from './samples.js?v=20261228-4';
-import {TRANSITIONS,EASES,ORDERS,DIVS,buildScene} from './transitions.js?v=20261228-4';
-import {createEngine} from './engine.js?v=20261228-4';
-import {bake,makeScript} from './aescript.js?v=20261228-4';
-import {makeZip} from './zip.js?v=20261228-4';
+import {markup} from './ui.js?v=20261228-5';
+import {analyze,inkRatio} from './building.js?v=20261228-5';
+import {sampleBuilding,footage,testCard} from './samples.js?v=20261228-5';
+import {TRANSITIONS,EASES,ORDERS,DIVS,buildScene} from './transitions.js?v=20261228-5';
+import {FRAGS,MODES,POINT_MAX} from './demolish.js?v=20261228-5';
+import {createEngine} from './engine.js?v=20261228-5';
+import {bake,makeScript} from './aescript.js?v=20261228-5';
+import {makeZip} from './zip.js?v=20261228-5';
 
 const AE=document.body.dataset.mode==='ae',FPS=30,FAV_KEY='facadeflip_favorites_v1',FAV_MAX=12;
 document.body.innerHTML=markup(AE);
@@ -16,6 +17,7 @@ const THEMES=[['白い光',['#FFFFFF']],['電球',['#FFE2A8','#FF9A3C']],['シ�
 const CHOICES={
  divs:['div',DIVS],orders:['order',ORDERS],axes:['axis',{auto:'おすすめ',y:'横に回す',x:'縦に回す'}],revs:['rev',{0:'標準の向き',1:'逆向き'}],
  eases:['ease',Object.fromEntries(Object.entries(EASES).map(([k,v])=>[k,v[0]]))],windows:['windows',{show:'映像を出す',black:'黒く抜く'}],blurs:['blur',{1:'なし',4:'標準',8:'なめらか'}],
+ modes:['mode',MODES],frags:['frag',FRAGS],collides:['hit',{on:'ぶつかる',off:'すり抜ける'}],
  fits:['fit',{canvas:'画面全体',wall:'壁の範囲'}],bstarts:['bStart',{cut:'切り替えの始まり',zero:'最初から'}],
  ...(AE?{outputs:['output',{normal:'完成イメージ',shade:'影',light:'光',matteB:'Bのマット',matteA:'Aのマット'}]}:{})
 };
@@ -33,14 +35,16 @@ const RANGES={
  pre:['time','切り替え前の時間（A）',0,10,.1,or0(sec)],dur:['time','切り替えの長さ',.5,15,.1,sec],post:['time','切り替え後の時間（B）',0,10,.1,or0(sec)],
  stagger:['move','順番のずれ',0,1,.01,or0(pct,'一斉に')],turns:['move','余分に回す回数',0,4,1,or0(v=>'＋'+v+' 回転')],density:['move','分割の細かさ',.4,2.5,.05,pct],
  depth:['space','奥行きの量',.1,2,.05,pct],thick:['space','板の厚み',0,.2,.005,or0(pct)],persp:['space','視点の距離（近いほど迫力）',.35,3,.05,v=>'横幅の '+f2(v)+' 倍'],eyeX:['space','視点の左右',0,1,.01,v=>v===.5?'中央':v<.5?'左 '+pct(1-v*2):'右 '+pct(v*2-1)],eyeY:['space','視点の高さ',0,1.3,.01,v=>v>1?'画面の下':'上から '+pct(v)],
+ crack:['break','亀裂が広がる時間',0,.6,.01,v=>v?'長さの '+pct(v):'すぐ割れる'],dark:['break','亀裂の黒い線',0,1,.05,or0(pct)],gap:['break','点ごとの衝撃のずれ',0,1,.01,or0(pct,'同時')],power:['break','衝撃の強さ',0,2.5,.05,or0(pct)],gravity:['break','重力',-1.5,2.5,.05,v=>v<0?'上へ '+pct(-v):v?'下へ '+pct(v):'無重力'],wind:['break','横風',-1.5,1.5,.05,v=>v<0?'左へ '+pct(-v):v?'右へ '+pct(v):'なし'],air:['break','空気の抵抗',0,1,.01,or0(pct)],drift:['break','漂うゆらぎ',0,1,.01,or0(pct)],spin:['break','破片の回転',0,3,.05,or0(pct)],bounce:['break','はね返り',0,.9,.01,or0(pct)],floor:['break','床の高さ（下端から）',0,.6,.01,or0(pct,'床なし')],slow:['break','途中のスロー',0,1,.01,or0(pct)],
  light:['shade','陰影の強さ',0,1,.01,or0(pct)],shadow:['shade','落ちる影',0,1,.01,or0(pct)],fog:['shade','奥の暗さ',0,1.5,.05,or0(pct)],spec:['shade','回るときの反射',0,1.5,.05,or0(pct)],
  edge:['glow','縁の光',0,1.5,.05,or0(pct)],edgeW:['glow','縁の太さ',1,20,.5,v=>v+' px'],lineLight:['glow','Lineの光',0,1.5,.05,or0(pct)],glow:['glow','にじみ（グロー）',0,2,.05,or0(f2)]
 };
-const BASE={dur:3,stagger:.6,order:'ltr'}; // トランジションごとの「おすすめ」がない項目の値
-const DEFAULTS={aIn:0,bIn:0,pre:.7,post:.7,...BASE,turns:0,density:1,depth:.6,thick:.035,persp:.8,eyeX:.5,eyeY:.75,light:.85,shadow:.7,fog:.45,spec:.5,edge:.7,edgeW:4,lineLight:.6,glow:.8,div:'auto',axis:'auto',rev:0,ease:'normal',windows:'show',blur:4,fit:'canvas',bStart:'cut',side:'#3A3F4A',colors:['#8FF6FF','#1F8BFF'],seed:42};
+const BASE={dur:3,stagger:.6,order:'ltr',mode:'break',frag:'rock',hit:'on',crack:.15,dark:.8,gap:.35,power:.8,gravity:1,wind:0,air:.1,drift:0,spin:1,bounce:.4,floor:0,slow:0}; // トランジションごとの「おすすめ」がない項目の値
+const DEFAULTS={aIn:0,bIn:0,pre:.7,post:.7,...BASE,turns:0,density:1,depth:.6,thick:.035,persp:.8,eyeX:.5,eyeY:.75,light:.85,shadow:.7,fog:.45,spec:.5,edge:.7,edgeW:4,lineLight:.6,glow:.8,div:'auto',axis:'auto',rev:0,ease:'normal',windows:'show',blur:4,fit:'canvas',bStart:'cut',side:'#3A3F4A',colors:['#8FF6FF','#1F8BFF'],seed:42,points:[]};
 if(AE)DEFAULTS.density=.7; // Aeのレイヤー数を抑える
 const ids=Object.keys(TRANSITIONS),state={id:'flip',...structuredClone(DEFAULTS),...TRANSITIONS.flip.look,output:'normal'};
 let engine=null,failed=false,ready=false,paused=false,tour=false,frame=0,dirty=true,toastTimer=0,scene=null,sceneKey='',b=null,busy=true,fileNote='',thumbs=[];
+let placing=false; // 衝撃点を置いている間だけ真
 let pics=null,isSample=true,exporter=null,layerTimer=0;
 
 function toast(text){const e=$('toast');e.textContent=text;e.style.opacity=1;clearTimeout(toastTimer);toastTimer=setTimeout(()=>{e.style.opacity=0},4000)}
@@ -118,7 +122,7 @@ const studio=createStudio({
  onSave(blob,name,info){if(saved){const s=saved;saved=null;info.complete?s.res(blob):s.rej(Error('書き出しが途中で止まりました。'))}else info.download(blob,name)}
 });
 function getScene(){
- const {aIn,bIn,output,colors,side,...s}=state,key=JSON.stringify(s);
+ const {aIn,bIn,output,colors,side,dark,edge,edgeW,lineLight,glow,light,shadow,fog,spec,...s}=state,key=JSON.stringify(s);
  if(key!==sceneKey||!scene){scene=buildScene(state.id,b,state);sceneKey=key}
  return scene;
 }
@@ -225,6 +229,7 @@ function refresh(){
  mark('themes',themeOf());for(const id of ids)kindUI[id].button.setAttribute('aria-pressed',String(id===state.id));
  if(document.activeElement!==$('seed'))$('seed').value=state.seed;$('now').textContent=t.name;$('note').textContent=t.note;$('tour').setAttribute('aria-pressed',String(tour));
  for(const e of $('divs').children)e.disabled=!t.div&&e.dataset.value!=='auto';$('div-note').textContent=t.div?'':'このトランジションは専用の分け方を使います。';
+ $('break-section').hidden=!t.points;$('physics').hidden=!t.physics;drawHits();
  if(AE)$('output-note').textContent=NOTES[state.output];
  const total=time().total;$('frame').max=total-1;if(frame>=total)frame=0;
  $('pause').innerHTML=`${paused?'再生':'一時停止'} <span class="af-key">P</span>`;dirty=true;
@@ -234,8 +239,26 @@ function refresh(){
 function apply(change){ready=false;Object.assign(state,structuredClone(change));palette.set(state.colors);side.set([state.side]);ready=true;refresh()}
 const set=change=>{Object.assign(state,change);refresh()};
 // タイプを変えると、順番・ずれ・長さはおすすめに戻る。光や視点などの設定は引き継ぐ
-function choose(id){set({id,div:'auto',axis:'auto',...BASE,...TRANSITIONS[id].look});restart()}
+function choose(id){if(!TRANSITIONS[id].points)placing=false;set({id,div:'auto',axis:'auto',...BASE,...TRANSITIONS[id].look});restart()}
 const next=(id,n=1)=>ids[(ids.indexOf(id)+n+ids.length)%ids.length];
+
+// ---------- 衝撃点（画面の上に重ねるだけで、録画には映らない） ----------
+let grabbed=-1;
+const spot=e=>{const r=$('canvas').getBoundingClientRect(),v=(a,b)=>+Math.min(1,Math.max(0,a/b)).toFixed(4);return {x:v(e.clientX-r.left,r.width),y:v(e.clientY-r.top,r.height)}};
+function drawHits(){
+ const root=$('hits'),n=state.points.length;root.hidden=!placing;$('hit-count').textContent=n?`${n} か所`:'おまかせ';$('hit-edit').setAttribute('aria-pressed',String(placing));$('hit-clear').disabled=!n;
+ if(grabbed>=0)return;root.replaceChildren();
+ state.points.forEach((p,i)=>{
+  const e=document.createElement('button');let to=null;e.type='button';e.textContent=i+1;e.setAttribute('aria-label',`衝撃点 ${i+1}`);e.style.left=p.x*100+'%';e.style.top=p.y*100+'%';
+  e.onpointerdown=v=>{v.stopPropagation();if(v.button||locked())return;v.preventDefault();e.setPointerCapture(v.pointerId);grabbed=i};
+  e.onpointermove=v=>{if(grabbed!==i)return;to=spot(v);e.style.left=to.x*100+'%';e.style.top=to.y*100+'%'};
+  e.onpointerup=e.onpointercancel=()=>{if(grabbed!==i)return;grabbed=-1;if(to)set({points:state.points.map((q,k)=>k===i?to:q)})};
+  e.ondblclick=v=>{v.stopPropagation();if(!locked())set({points:state.points.filter((_,k)=>k!==i)})};root.append(e);
+ });
+}
+$('hits').onpointerdown=e=>{if(e.button||locked())return;if(state.points.length>=POINT_MAX){toast(`衝撃点は${POINT_MAX}か所までです`);return}set({points:[...state.points,spot(e)]})};
+const togglePlacing=()=>{if(!TRANSITIONS[state.id].points){toast('衝撃点は「破壊」のタイプで使えます');return}placing=!placing;refresh()};
+$('hit-edit').onclick=()=>{if(!locked())togglePlacing()};$('hit-clear').onclick=()=>{if(!locked())set({points:[]})};
 
 // ---------- 操作 ----------
 const pickOne=a=>a[Math.floor(Math.random()*a.length)];
@@ -257,6 +280,7 @@ addEventListener('keydown',e=>{
  if(!isShortcut(e)||studio.active()||exporter||busy)return;const n=/^(?:Digit|Numpad)([1-9])$/.exec(e.code);
  if(n){tour=false;choose(ids[n[1]-1])}
  else if(e.code==='KeyV'){tour=false;choose(next(state.id,e.shiftKey?-1:1))}
+ else if(e.code==='KeyI')togglePlacing();
  else if(e.code==='KeyC')apply({colors:THEMES[(themeOf()+1)%THEMES.length][1]});
  else if(e.code==='KeyM'&&AE){const o=Object.keys(CHOICES.outputs[1]);set({output:o[(o.indexOf(state.output)+1)%o.length]})}
  else if(e.code==='KeyS')newSeed();else if(e.code==='KeyN')random();else if(e.code==='KeyR')reset();else if(e.code==='KeyT')restart();else if(e.code==='KeyP')togglePause();
@@ -318,7 +342,9 @@ function clean(item){
  for(const [k,[,,min,max]] of Object.entries(RANGES))if(Number.isFinite(item[k]))out[k]=Math.min(max,Math.max(min,item[k]));
  for(const [key,items] of Object.values(CHOICES))if(key!=='output'&&Object.hasOwn(items,item[key]))out[key]=NUMERIC.has(key)?Number(item[key]):item[key];
  if(Array.isArray(item.colors)&&item.colors.length&&item.colors.length<=6&&item.colors.every(normalizeHex))out.colors=item.colors.map(normalizeHex);
- out.side=normalizeHex(item.side)||DEFAULTS.side;if(Number.isFinite(item.seed))out.seed=item.seed;return out;
+ out.side=normalizeHex(item.side)||DEFAULTS.side;if(Number.isFinite(item.seed))out.seed=item.seed;
+ if(Array.isArray(item.points))out.points=item.points.filter(p=>Number.isFinite(p?.x)&&Number.isFinite(p?.y)).slice(0,POINT_MAX).map(p=>({x:Math.min(1,Math.max(0,p.x)),y:Math.min(1,Math.max(0,p.y))}));
+ return out;
 }
 function renderFavs(){
  const list=loadFavs();$('fav-count').textContent=`${list.length} / ${FAV_MAX}`;$('favs').replaceChildren();

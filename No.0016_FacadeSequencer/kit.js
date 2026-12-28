@@ -1,8 +1,8 @@
 // 建物を使う制作ツールの画面と操作。設定の一覧から共通UIの部品を並べ、画像・動画の読み込み、再生、録画、お気に入りをまとめて扱う
 import {createStudio,bindRange,bindPalette,bindColor,isShortcut,normalizeHex} from '../No.0000_Home/studio/studio.js?v=20261228-3';
-import {analyze,inkRatio} from './building.js?v=20261228-1';
-import {SAMPLES} from './samples.js?v=20261228-1';
-import {makeZip} from './zip.js?v=20261228-1';
+import {analyze,inkRatio} from './building.js?v=20261228-2';
+import {SAMPLES} from './samples.js?v=20261228-2';
+import {makeZip} from './zip.js?v=20261228-2';
 
 export const FPS=30;
 export const f1=v=>v.toFixed(1),f2=v=>v.toFixed(2),pct=v=>Math.round(v*100)+'%',sec=v=>f1(v)+' 秒',px=v=>v+' px',or0=(f,z='なし')=>v=>v?f(v):z;
@@ -195,8 +195,8 @@ export function createTool(d){
   list.forEach((h,i)=>{
    const e=document.createElement('button');e.type='button';e.className='fk-handle';e.style.left=`clamp(14px,${h.at[0]*100}%,calc(100% - 14px))`;e.style.top=`clamp(14px,${h.at[1]*100}%,calc(100% - 14px))`;e.style.setProperty('--c',h.color||'#fff');e.textContent=h.label;e.title=h.title||h.label;
    e.onpointerdown=ev=>{if(ev.button||studio.active())return;ev.preventDefault();ev.stopPropagation();e.setPointerCapture(ev.pointerId);root.dragging=true};
-   e.onpointermove=ev=>{if(!root.dragging||!e.hasPointerCapture(ev.pointerId))return;const p=spot(ev,$('canvas')).map(v=>+Math.min(1,Math.max(0,v)).toFixed(4));e.style.left=p[0]*100+'%';e.style.top=p[1]*100+'%';h.move(p);refresh()};
-   e.onpointerup=e.onpointercancel=()=>{root.dragging=false;h.done?.();refresh()};if(h.remove)e.ondblclick=()=>{if(!locked()){h.remove();refresh()}};root.append(e);
+   e.onpointermove=ev=>{if(!root.dragging||!e.hasPointerCapture(ev.pointerId))return;const p=spot(ev,$('canvas')).map(v=>+Math.min(1,Math.max(0,v)).toFixed(4));e.style.left=p[0]*100+'%';e.style.top=p[1]*100+'%';e.moved=true;h.move(p);refresh()};
+   e.onpointerup=e.onpointercancel=()=>{const moved=e.moved;root.dragging=e.moved=false;if(moved){h.done?.();refresh()}};if(h.remove)e.ondblclick=()=>{if(!locked()){h.remove();refresh()}};root.append(e);
   });
  }
  $('canvas').addEventListener('pointerdown',e=>{if(!e.button&&b&&!editing&&!studio.active())d.onStage?.(spot(e,$('canvas')),e)});

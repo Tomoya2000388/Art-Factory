@@ -30,3 +30,5 @@ button[aria-pressed="true"]{border-color:var(--af-accent);background:#501b20;col
 #busy{position:absolute;left:10px;top:10px;padding:4px 12px;border-radius:20px;background:#000a;font-size:11px;pointer-events:none}
 .ff-seed{display:flex;align-items:center;gap:6px;margin-top:9px;font-size:11px;color:var(--af-muted)}.ff-seed label{flex:1}
 .ff-seed input{width:6.5em;padding:6px 8px;border:1px solid #39393d;border-radius:7px;background:#19191b;color:var(--af-text);font:700 13px var(--af-mono)}.ff-seed button{padding:7px 10px;font-size:12px;white-space:nowrap}
+.ff-hits{position:absolute;inset:0;z-index:2;touch-action:none;cursor:crosshair}
+.ff-hits button{position:absolute;width:26px;height:26px;margin:-13px;padding:0;border-radius:50%;border:2px solid #fff;background:#d6323acc;color:#fff;font:700 12px var(--af-mono);touch-action:none;cursor:grab}

@@ -1,6 +1,6 @@
 // タイムライン。クリップを拍に合わせて置き、動かし、伸び縮みさせる
-import {ROWS,TARGETS} from './pattern.js?v=20261228-1';
-import {nameOf} from './looks.js?v=20261228-1';
+import {ROWS,TARGETS} from './pattern.js?v=20261228-2';
+import {nameOf} from './looks.js?v=20261228-2';
 export const markup=`<div id="tl" class="sq-tl"><div class="sq-bar"><button type="button" id="tl-add">＋ クリップ <span class="af-key">B</span></button><button type="button" id="tl-dup">複製 <span class="af-key">D</span></button><button type="button" id="tl-del">消す <span class="af-key">Delete</span></button><button type="button" id="tl-undo">元に戻す <span class="af-key">Ctrl+Z</span></button><output id="tl-pos"></output></div>
 <div class="sq-scroll"><div id="tl-body" class="sq-body"><div id="tl-ruler" class="sq-ruler"></div><div id="tl-rows" class="sq-rows"></div><div id="tl-head" class="sq-head"></div></div></div></div>`;
 export function createTimeline({state,select,commit,seek,locked}){

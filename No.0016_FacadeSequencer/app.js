@@ -1,10 +1,10 @@
-import {createTool,save,f1,f2,pct,sec,or0} from './kit.js?v=20261228-1';
-import {ORDERS} from './building.js?v=20261228-1';
-import {createEngine} from './engine.js?v=20261228-1';
-import {analyzeAudio} from './audio.js?v=20261228-1';
-import {createTimeline,markup} from './timeline.js?v=20261228-1';
-import {CLIP,PATTERNS,TARGETS,FILLS,PARTS,RATES,REACTS,BLENDS,COLOR_BY,ROWS,duration} from './pattern.js?v=20261228-1';
-import {DEFAULTS,STYLES,THEMES,makeClip} from './looks.js?v=20261228-1';
+import {createTool,save,f1,f2,pct,sec,or0} from './kit.js?v=20261228-2';
+import {ORDERS} from './building.js?v=20261228-2';
+import {createEngine} from './engine.js?v=20261228-2';
+import {analyzeAudio} from './audio.js?v=20261228-2';
+import {createTimeline,markup} from './timeline.js?v=20261228-2';
+import {CLIP,PATTERNS,TARGETS,FILLS,PARTS,RATES,REACTS,BLENDS,COLOR_BY,ROWS,duration} from './pattern.js?v=20261228-2';
+import {DEFAULTS,STYLES,THEMES,makeClip} from './looks.js?v=20261228-2';
 
 // 右の設定欄は、選んでいるクリップの写しを表示する。変更はすぐクリップへ書き戻す
 const FIELDS=Object.keys(CLIP).filter(k=>!['t','d','row'].includes(k)),$=id=>document.getElementById(id),MAX=60,pick=a=>a[Math.floor(Math.random()*a.length)];

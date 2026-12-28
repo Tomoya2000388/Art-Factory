@@ -14,7 +14,7 @@ ChatGPT・Claude・Geminiで制作するジェネラティブアート、映像�
 | 0004 | [Plexus](No.0004_Plexus/) | 粒子と線がつながる3Dの網目を、合成用の映像として書き出す | Web・Google Chrome推奨（制作ツール型） |
 | 0005 | [Shockwave](No.0005_Shockwave/) | 12種類の衝撃波を、合成用の映像として書き出す | Web・Google Chrome推奨（制作ツール型） |
 | 0006 | [FacadeLines](No.0006_FacadeLines/) | 建物線画アニメーション。窓などの輪郭に沿って線が走る映像や、経路をたどる光・一筆書きを書き出す | Web・Google Chrome推奨（制作ツール型） |
-| 0007 | [FacadeFlip 3D](No.0007_FacadeFlip3D/) | 建物3Dトランジション33種類。[WEB完結版](No.0007_FacadeFlip3D/)と[Ae合成用版](No.0007_FacadeFlip3D/ae.html) | Web・Google Chrome推奨（制作ツール型） |
+| 0007 | [FacadeFlip 3D](No.0007_FacadeFlip3D/) | 建物3Dトランジション39種類（物理で壊れる破壊を含む）。[WEB完結版](No.0007_FacadeFlip3D/)と[Ae合成用版](No.0007_FacadeFlip3D/ae.html) | Web・Google Chrome推奨（制作ツール型） |
 | 0008 | [Phyllotaxis](No.0008_Phyllotaxis/) | 黄金角で並ぶ立体（フィロタキシス）の動きを、合成用の映像素材として書き出す | Web・Google Chrome推奨（制作ツール型） |
 | 0009 | [Lotus 蓮](No.0009_Lotus/) | 3Dの蓮の花が流れ、咲き、散る映像を、合成用の素材として書き出す | Web・Google Chrome推奨（制作ツール型） |
 | 0010 | [Reaction Diffusion](No.0010_ReactionDiffusion/) | 反応拡散方程式で、珊瑚・迷路・細胞分裂などの模様が育つ映像を書き出す | Web・Google Chrome推奨（制作ツール型） |
@@ -212,7 +212,8 @@ Art-Factory/
 │   ├── ae.html                   # Ae合成用版
 │   ├── app.js・ui.js・style.css  # 2つの版で共通の画面と操作
 │   ├── building.js               # Black・Line・Nothingから壁と窓を読み取る
-│   ├── transitions.js・rigid.js  # 33種類の動きと剛体変換
+│   ├── transitions.js・rigid.js  # 39種類の動きと剛体変換
+│   ├── demolish.js               # 破壊の物理（亀裂・重力・衝突・逆再生）
 │   ├── engine.js                 # 描画エンジン（WebGL2）
 │   ├── aescript.js・zip.js       # Aeスクリプトの生成とZIP
 │   └── samples.js                # 見本の建物と映像
@@ -420,6 +421,8 @@ Three.jsで泳ぐ錦鯉を描く、プロジェクションマッピング向け
 - **読み込む画像**：Black（窓の位置）、Line（窓枠と庇、光る線）、Nothing（書き出す形）の3枚。ファイル名か、黒い部分の量で自動で見分けます。
 - **分け方**：窓を1つずつ含む区画に壁を分け、その境目と窓の縁で分割します。始まりはAの全面、終わりはBの全面に画素単位で一致します。
 - **破壊系**：ガラス粉砕・爆破・亀裂崩壊は、壁を不規則な破片に割ります。割れ方はシードで決まり、同じシードなら同じ結果になります。
+- **破壊（物理）**：亀裂が広がってから破片が外れ、重力・横風・空気の抵抗・床・破片どうしの衝突を計算して動きます。破片の形は6種類、壊れ方は「壊れてBになる」「壊れてからBに組み直る」「逆再生でBが組み上がる」の3種類です。衝突は破片を球とみなした近似です。
+- **衝撃点**：`I` を押して画面に置きます（12か所まで、置いた順に衝撃）。ガラス粉砕・爆破・破壊（物理）で使えます。物理の動きもAe用スクリプトのキーフレームになります。伸びていく亀裂の光は `light.mp4`、黒い線は `shade.mp4` に入ります。
 - **WEB完結版**：AとBに動画か静止画を読み込み、1本のMP4に書き出します。ブラウザで再生できる形式（H.264のMP4など）に限ります。
 - **Ae合成用版**：ZIPの `FacadeFlip_build.jsx` をAfter Effectsで実行すると、映像を貼った3Dレイヤー、カメラ、キーフレームが組み上がります。影（乗算）、光（加算）、外枠のマスクも自動で重なります。A・Bの白黒マットを1本ずつ録画することもできますが、マットだけでは映像自体は回転しません。
 - **座標**：x右・y下・z奥で、壁は z=0。After Effectsと同じ式で投影するため、視点を変えても壁の位置はずれず、スクリプトの3Dレイヤーと影・光の動画がそろいます。

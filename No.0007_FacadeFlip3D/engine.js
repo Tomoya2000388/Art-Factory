@@ -1,7 +1,7 @@
 // 3D描画エンジン（WebGL2）。面の頂点はCPUで動かし、影・光・にじみ・切り抜きをGPUで付ける。
 // 視点は壁の正面 z=-D。z=0 の面は、視点をどこに動かしても必ず元の画素の位置に写る
-import {apply} from './rigid.js?v=20261228-4';
-import {evaluate} from './transitions.js?v=20261228-4';
+import {apply} from './rigid.js?v=20261228-5';
+import {evaluate} from './transitions.js?v=20261228-5';
 // 視点［x, y, 壁からの距離］。After Effectsのカメラと画素単位でそろうよう整数にする
 export const viewOf=(S,W,H)=>[S.eyeX*W,S.eyeY*H,S.persp*W].map(Math.round);
 export const OUTPUTS=['normal','shade','light','matteB','matteA'];
@@ -17,18 +17,22 @@ const FS=`#version 300 es
 precision highp float;precision highp sampler2DShadow;
 in vec3 vP;in vec3 vN;in vec2 vUv;in vec4 vE0,vE1;flat in vec4 vM;flat in vec2 vX;
 layout(location=0) out vec4 oBase;layout(location=1) out vec4 oLight;
-uniform sampler2D uA,uB,uLine;uniform sampler2DShadow uShadow;uniform vec4 uFitA,uFitB,uView,uAmount,uEdge;uniform vec2 uSize;uniform vec3 uSun,uSide,uCol[6];uniform int uCols,uMode;uniform float uFog,uZr,uTexel;
+uniform sampler2D uA,uB,uLine;uniform sampler2DShadow uShadow;uniform vec4 uFitA,uFitB,uView,uAmount,uEdge;uniform vec2 uSize;uniform vec3 uSun,uSide,uCol[6];uniform int uCols,uMode;uniform float uFog,uZr,uTexel,uFront,uCrack;uniform vec3 uHits[12];uniform int uHitN;
+float ragged(vec2 p){vec2 q=p/uSize.y;return (sin(q.x*41.+sin(q.y*23.)*2.)+sin(q.y*57.+q.x*19.)+sin((q.x-q.y)*97.))*uSize.y*.018;}
 vec3 ramp(float t){float p=clamp(t,0.,1.)*float(uCols-1);int i=int(min(floor(p),float(max(uCols-2,0))));return mix(uCol[i],uCol[min(i+1,uCols-1)],p-float(i));}
 void main(){
  int src=int(vM.x+.5);float dim=vM.y,glow=vM.z;vec3 N=normalize(vN),V=normalize(vec3(uView.xy,-uView.z)-vP);
  vec4 e=min(vE0,vE1);float ed=min(min(e.x,e.y),min(e.z,e.w));vec2 px=vUv*uSize;
  bool tex=vX.y>.5;vec3 tint=ramp(vM.w);
- float aa=max(fwidth(ed),.7),rim=1.-smoothstep(uEdge.y-aa,uEdge.y+aa,ed),art=tex?texture(uLine,vUv).r:0.;
+ float open=1.,tip=0.; // 亀裂がここまで届いたか
+ if(uHitN>0&&tex){float d=1e6;for(int i=0;i<uHitN;i++)d=min(d,distance(px,uHits[i].xy)+uHits[i].z);d=max(1.,d+ragged(px));tint=ramp(d/length(uSize));open=1.-smoothstep(uFront-uSize.y*.03,uFront,d);tip=open*smoothstep(uFront-uSize.y*.22,uFront,d);}
+ float aa=max(fwidth(ed),.7),rim=1.-smoothstep(uEdge.y-aa,uEdge.y+aa,ed),art=tex?texture(uLine,vUv).r:0.;if(uHitN>0){art*=open;rim*=open;}
  if(src==4){oBase=vec4(0);float v=max(rim,art);oLight=uMode>2?vec4(0):vec4(tint*v*glow*uEdge.w*exp(-max(vP.z,0.)*uFog*.5),1);return;}
  if(uMode>2){oBase=vec4(vec3((src==1&&uMode==3)||(src==0&&uMode==4)?1.:0.),1);oLight=vec4(0);return;}
  vec3 c=uSide;
  if(src==0)c=texture(uA,(px-uFitA.xy)/uFitA.zw).rgb;else if(src==1)c=texture(uB,(px-uFitB.xy)/uFitB.zw).rgb;
  if(uMode==1)c=vec3(1);
+ if(uHitN>0&&tex&&glow>0.)c*=1.-uCrack*open*(1.-smoothstep(uEdge.y*.3,uEdge.y*.9,ed)); // 亀裂の黒い線
  float ndl=dot(N,uSun),sh=1.;
  if(uAmount.y>0.&&ndl>0.){
   vec2 s=vP.xy-uSun.xy*vP.z/uSun.z;s=(s/uSize+.15)/1.3;float slope=sqrt(max(0.,1.-ndl*ndl))/max(ndl,.12),z=(vP.z-3.-uTexel*2.2*slope)/uZr*.5+.5;sh=0.;
@@ -38,7 +42,7 @@ void main(){
  float lam=max(ndl,0.)/-uSun.z,lit=mix(1.,min(1.,.2+.8*lam*sh),uAmount.x);
  lit*=exp(-max(vP.z,0.)*uFog)*dim;
  float turn=smoothstep(.0,.12,1.-abs(N.z)),spec=pow(max(dot(N,normalize(uSun+V)),0.),36.)*turn*sh*uAmount.z;
- vec3 l=(tint*(rim*uEdge.x+art*uEdge.z)*glow+vec3(spec)*.8)*exp(-max(vP.z,0.)*uFog)*mix(1.,dim,.85);
+ vec3 l=(tint*(rim*uEdge.x*(1.+tip*1.6)+art*uEdge.z)*glow+vec3(spec)*.8)*exp(-max(vP.z,0.)*uFog)*mix(1.,dim,.85);
  oBase=vec4(c*lit,1);oLight=vec4(l,1);
 }`;
 const SHADOW_VS=`#version 300 es
@@ -131,6 +135,7 @@ precision mediump float;void main(){}`),blur=program(QUAD,BLUR),final=program(QU
   const u=main.u;gl.useProgram(main.p);bind(0,clips.A.tex);bind(1,clips.B.tex);bind(2,line);bind(3,depth);gl.uniform1i(u.uA,0);gl.uniform1i(u.uB,1);gl.uniform1i(u.uLine,2);gl.uniform1i(u.uShadow,3);
   gl.uniform4fv(u.uFitA,clips.A.fit);gl.uniform4fv(u.uFitB,clips.B.fit);gl.uniform4f(u.uView,...view,0);gl.uniform2f(u.uSize,W,H);gl.uniform3fv(u.uSun,LIGHT);gl.uniform3fv(u.uSide,hex(S.side));
   gl.uniform4f(u.uAmount,S.light,S.shadow,S.spec,0);gl.uniform4f(u.uEdge,S.edge,S.edgeW,S.lineLight,Math.max(.7,S.edge));gl.uniform3fv(u.uCol,S.colors.flatMap(hex));gl.uniform1i(u.uCols,S.colors.length);gl.uniform1i(u.uMode,mode);gl.uniform1f(u.uFog,S.fog*1.4/wallH);gl.uniform1f(u.uZr,zr);gl.uniform1f(u.uTexel,W*1.3/SW);
+  const c=scene.crack;gl.uniform1i(u.uHitN,c?c.hits.length:0);if(c){gl.uniform3fv(u.uHits,c.hits.flat());gl.uniform1f(u.uFront,c.front(T));gl.uniform1f(u.uCrack,S.dark)}
   if(solid)gl.drawArrays(gl.TRIANGLES,0,solid);
   if(wires){gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.disable(gl.DEPTH_TEST);gl.drawArrays(gl.TRIANGLES,solid,wires);gl.disable(gl.BLEND)}
   gl.disable(gl.DEPTH_TEST);
