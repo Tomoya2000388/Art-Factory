@@ -1,4 +1,4 @@
-import { makeMp4 } from './mp4.js?v=20261227-2';
+import { makeMp4 } from './mp4.js?v=20261228-1';
 export const OUTPUT=Object.freeze({width:1920,height:1080,fps:30});
 const $=id=>document.getElementById(id);
 const editable=e=>e.target?.matches?.('input:not([type=range]),textarea,select,[contenteditable=true]');
@@ -19,9 +19,9 @@ async function supported(){
  }
  return null;
 }
-export function createStudio({canvas,filename,canRecord=()=>true,beforeFrame=()=>{}}){
+export function createStudio({canvas,filename,canRecord=()=>true,beforeFrame=()=>{},frameLimit=()=>Infinity}){
  const consoleEl=$('af-console'),button=$('af-record'),elapsed=$('af-time'),badge=$('af-state'),codec=$('af-codec'),status=$('af-status'),stage=$('af-stage');
- let config=null,checking=true,state='idle',encoder=null,timer=0,frames=0,startTime=0,samples=[],description=null,total=0,encoderError=null,delayed=false;
+ let config=null,checking=true,state='idle',encoder=null,timer=0,frames=0,startTime=0,samples=[],description=null,total=0,encoderError=null,delayed=false,limit=LIMIT_FRAMES;
  const setStatus=s=>{status.textContent=s};
  const active=()=>state==='recording'||state==='saving';
  const showTime=()=>{elapsed.textContent=(frames/OUTPUT.fps).toFixed(2).padStart(5,'0')};
@@ -58,6 +58,8 @@ export function createStudio({canvas,filename,canRecord=()=>true,beforeFrame=()=
  function step(){
   if(state!=='recording')return;
   if(encoderError){void stop();return}
+  // 作品側が枚数を指定した録画は、ちょうどその枚数で保存する
+  if(limit<LIMIT_FRAMES&&frames>=limit){void stop();return}
   if(frames>=LIMIT_FRAMES||total>=LIMIT_BYTES){void stop('メモリ保護の上限に達したため、録画を停止しました。');return}
   if(document.hidden){void stop('ページが非表示になったため、録画を停止しました。');return}
   const now=performance.now();
@@ -65,19 +67,21 @@ export function createStudio({canvas,filename,canRecord=()=>true,beforeFrame=()=
   // Keep the queue bounded; catch up gradually instead of terminating on a transient stall.
   // If more than a second is missed, re-anchor the clock instead of encoding a burst of duplicates.
   if(need>30){
-   delayed=true;startTime=now-frames*1000/OUTPUT.fps;
+   startTime=now-frames*1000/OUTPUT.fps;
    need=1;
-   setStatus('処理負荷によりフレームの取得間隔が伸びています。出力は30fpsですが、実時間より短くなる場合があります。');
+   if(limit===LIMIT_FRAMES)delayed=true;
+   if(delayed)setStatus('処理負荷によりフレームの取得間隔が伸びています。出力は30fpsですが、実時間より短くなる場合があります。');
   }
   const room=Math.max(0,8-encoder.encodeQueueSize);
   try{
-   for(let i=0;i<Math.min(need,room,3)&&frames<LIMIT_FRAMES;i++)sample();
+   for(let i=0;i<Math.min(need,room,3)&&frames<limit;i++)sample();
    showTime();
   }catch(e){encoderError=e;void stop()}
  }
  function start(){
   if(!config||state!=='idle'||!canRecord())return;
   if(canvas.width!==OUTPUT.width||canvas.height!==OUTPUT.height){setStatus('録画用canvasのサイズが1920×1080ではありません。');return}
+  limit=Math.max(1,Math.min(LIMIT_FRAMES,frameLimit()));
   frames=0;total=0;samples=[];description=null;encoderError=null;delayed=false;showTime();setStatus('');
   try{
    encoder=new VideoEncoder({output:(chunk,meta)=>{
@@ -111,4 +115,4 @@ export function bindRange(id,callback,format=v=>String(v)){
  input.addEventListener('input',update);update();
 }
 
-export {bindPalette,bindColor,normalizeHex,hexToRgb,samplePalette,applyGradient} from './palette.js?v=20261227-2';
+export {bindPalette,bindColor,normalizeHex,hexToRgb,samplePalette,applyGradient} from './palette.js?v=20261228-1';
