@@ -17,6 +17,7 @@ ChatGPT・Claude・Geminiで制作するジェネラティブアート、映像�
 | 0007 | [FacadeFlip 3D](No.0007_FacadeFlip3D/) | 建物3Dトランジション33種類。[WEB完結版](No.0007_FacadeFlip3D/)と[Ae合成用版](No.0007_FacadeFlip3D/ae.html) | Web・Google Chrome推奨（制作ツール型） |
 | 0008 | [Phyllotaxis](No.0008_Phyllotaxis/) | 黄金角で並ぶ立体（フィロタキシス）の動きを、合成用の映像素材として書き出す | Web・Google Chrome推奨（制作ツール型） |
 | 0009 | [Lotus 蓮](No.0009_Lotus/) | 3Dの蓮の花が流れ、咲き、散る映像を、合成用の素材として書き出す | Web・Google Chrome推奨（制作ツール型） |
+| 0010 | [Reaction Diffusion](No.0010_ReactionDiffusion/) | 反応拡散方程式で、珊瑚・迷路・細胞分裂などの模様が育つ映像を書き出す | Web・Google Chrome推奨（制作ツール型） |
 | 0012 | [Fractal Space](No.0012_FractalSpace/) | 6種類のフラクタルの空間を飛ぶ・無限ズームする・移り変わる映像を書き出す | Web・Google Chrome推奨（制作ツール型） |
 | 0019 | [Infinite Tunnel 無限トンネル](No.0019_InfiniteTunnel/) | 建物の形や窓を入口にした、無限に続くトンネル12種類 | Web・Google Chrome推奨（制作ツール型） |
 | 0024 | [Liquid Metal 液体金属](No.0024_LiquidMetal/) | 溶けて混ざり合う液体金属。文字・人・建物の壁への変形をループ映像で書き出す | Web・Google Chrome推奨（制作ツール型） |
@@ -90,6 +91,10 @@ Art-Factory/
 │   ├── zip.js                    # 透過PNG連番のZIP
 │   ├── legacy.html               # 共通UI適用前のオリジナル版
 │   └── vendor/                   # Three.js r128（MIT）
+├── No.0010_ReactionDiffusion/
+│   ├── index.html・app.js        # 画面と設定項目
+│   ├── models.js                # 反応のモデルと見本
+│   └── engine.js                # 計算と描画（WebGL2）
 ├── No.0012_FractalSpace/
 ├── No.0019_InfiniteTunnel/
 │   ├── index.html               # 共通UIを適用した画面
@@ -255,6 +260,16 @@ Three.jsで泳ぐ錦鯉を描く、プロジェクションマッピング向け
 - お気に入りはカメラの位置も含めてブラウザ内（localStorage）に保存します。
 
 [オリジナル版（legacy.html）](https://tomoya2000388.github.io/Art-Factory/No.0009_Lotus/legacy.html) は共通UI適用前の版です。インターネット接続が必要です。
+
+## No.0010 Reaction Diffusion
+
+反応拡散方程式を実際に解いて、模様が育つ映像を作ります。画面と書き出しは `No.0000_Home/studio/lab/` の共通部品を使います。
+
+- **モデル**：Gray-Scott、FitzHugh-Nagumo（らせん波）、Brusselator、Schnakenberg（チューリング模様）、自分で書いた式。式は専用の読み取り器で解釈し、JavaScriptとしては実行しません。
+- **種**：中央、散らす、同心円、文字・画像、窓のふちなど。画面をなぞって足すこともできます（Shiftか右ボタンで消す）。
+- **場所による違い**：左右・中心・画像の明暗で反応の条件を変え、1枚の中に違う模様を同居させられます。
+- **端**：反対側とつなぐ（周期境界）か、壁で止める（零流束境界）。建物の黒い所を障害物にもできます。
+- **質感**：平面、浮き彫り、光の線、液体金属、3Dの立体。
 
 ## No.0012 Fractal Space
 
