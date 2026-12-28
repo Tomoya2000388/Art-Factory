@@ -1,5 +1,5 @@
-import {createLab,fmt} from '../No.0000_Home/studio/lab/lab.js?v=20261229-2';
-import {createEngine} from './engine.js?v=20261229-2';
+import {createLab,fmt} from '../No.0000_Home/studio/lab/lab.js?v=20261229-3';
+import {createEngine} from './engine.js?v=20261229-3';
 const C=(...a)=>a;
 const LOOKS={
  murmuration:['ムクドリの大群',{count:40000,shape:'bird',size:1,predators:1,flockPull:1,ali:1.1,coh:.8,sep:.9,colors:C('#0B1626','#2B4C74','#9CC6E8','#FFFFFF')}],

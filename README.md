@@ -41,6 +41,7 @@ ChatGPT・Claude・Geminiで制作するジェネラティブアート、映像�
 | 0034 | [Symmetry Breaking](No.0034_SymmetryBreaking/) | 対称な形が不安定になって崩れ、また戻る過程を、分岐の方程式で描いて書き出す | Web・Google Chrome推奨（制作ツール型） |
 | 0035 | [Surface Evolution](No.0035_SurfaceEvolution/) | 3Dモデルの表面で模様が増え、隆起し、形まで変わる映像を書き出す | Web・Google Chrome推奨（制作ツール型） |
 | 0037 | [Emergence Engine](No.0037_EmergenceEngine/) | 近所どうしの単純な規則を組み合わせ、細胞・網・群れがひとりでに生まれる映像を書き出す | Web・Google Chrome推奨（制作ツール型） |
+| 0038 | [Strange Attractor](No.0038_StrangeAttractor/) | カオス力学系の3D軌跡を、光の線・帯・粒子の映像として書き出す | Web・Google Chrome推奨（制作ツール型） |
 | 0041 | [Dynamic Voronoi](No.0041_DynamicVoronoi/) | 動くボロノイ構造を、平面・押し出しパネル・立体の割れ目として書き出す | Web・Google Chrome推奨（制作ツール型） |
 | 0042 | [Kinetic Tessellation](No.0042_KineticTessellation/) | 敷き詰めたパネルが、波を伝えながら開閉・反転・分離する映像を書き出す | Web・Google Chrome推奨（制作ツール型） |
 | 0043 | [Recursive Geometry](No.0043_RecursiveGeometry/) | 再帰的な分割・複製で、分解と再構築をくり返す幾何学の映像を書き出す | Web・Google Chrome推奨（制作ツール型） |
@@ -212,6 +213,10 @@ Art-Factory/
 ├── No.0037_EmergenceEngine/
 │   ├── index.html・app.js        # 画面・見本・設定項目・観測パネル
 │   └── engine.js                # 規則の計算と描画（WebGL2）
+├── No.0038_StrangeAttractor/
+│   ├── index.html・app.js        # 画面・見本・設定項目
+│   ├── systems.js               # 方程式と係数の一覧
+│   └── engine.js                # 数値積分と描画（WebGL2）
 ├── index.html                    # GitHub Pagesの入口（No.0000へ）
 ├── AGENTS.md
 ├── CLAUDE.md
@@ -664,6 +669,15 @@ Space Colonizationアルゴリズムで、栄養源に引かれて枝が伸び�
 - **質量保存**：粒の数は一定です。相分離の濃度は隣との受け渡しだけで変わり、総量のずれは計算誤差の範囲に収まります（周期境界の2次元・50コマの試験で約1億分の1）。
 - **再現**：条件とシードを設定ファイルに保存できます。同じ端末なら、同じ条件から画素まで同じ絵になることを確認しています。画面をなぞる操作は記録されません。
 - **見え方**：生きた膜、光の粒、球、尾のある粒、残像、密度場。後ろに化学物質や模様の場も重ねられます。
+
+## No.0038 Strange Attractor
+
+連立常微分方程式を4次のルンゲ・クッタ法で解き、その軌跡を描きます。
+
+- **方程式**：Lorenz、Rössler、Aizawa、Thomas、Halvorsen、Dadras、四つ羽、Chen、自分で書いた式。式は専用の読み取り器で解釈し、JavaScriptとしては実行しません。
+- **係数の時間変化**：係数a〜fを「自動変化・音楽連動」で、時間・拍・曲に合わせて動かせます。
+- **表し方**：光の線、立体の帯、粒子。線を走る光、先頭の光、色の付け方（速さ・高さ・1本ずつ・新しさ）も選べます。
+- **出発点**：アトラクターの上、ほぼ同じ1点、広く散らす。ほぼ同じ1点から始めると、わずかな差が広がるカオスの性質が見えます。
 
 ## No.0041 Dynamic Voronoi
 
