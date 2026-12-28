@@ -1,8 +1,8 @@
 // 制作画面の組み立て。設定の一覧（cfg）から共通制作UIの部品を並べ、録画・書き出し・建物マスク・お気に入りをつなぐ
 import {createStudio,bindPalette,bindColor,isShortcut,normalizeHex} from '../No.0000_Home/studio/studio.js?v=20261228-3';
-import {createGL,createPost,distanceField,camera,lin,srgb} from './gl.js?v=20261229-1';
-import {makeZip} from './zip.js?v=20261229-1';
-import {analyze,createPlayer} from './audio.js?v=20261229-1';
+import {createGL,createPost,distanceField,camera,lin,srgb} from './gl.js?v=20261229-2';
+import {makeZip} from './zip.js?v=20261229-2';
+import {analyze,createPlayer} from './audio.js?v=20261229-2';
 
 export const FPS=30;
 const FAV_MAX=12;

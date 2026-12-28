@@ -1,5 +1,5 @@
-import {createTool,fmt} from './kit.js?v=20261229-1';
-import {createEngine} from './engine.js?v=20261229-1';
+import {createTool,fmt} from './kit.js?v=20261229-2';
+import {createEngine} from './engine.js?v=20261229-2';
 const F=(...a)=>s=>a.includes(s.form),X=(...a)=>s=>!a.includes(s.form),SH=F('shatter');
 const seek=(v,t)=>new Promise(r=>{if(Math.abs(v.currentTime-t)<.004&&v.readyState>=2)return r();const done=()=>{clearTimeout(k);v.removeEventListener('seeked',done);r()},k=setTimeout(done,4000);v.addEventListener('seeked',done);v.currentTime=t});
 createTool({
@@ -17,7 +17,7 @@ createTool({
   facet:['多面ガラス',{}],
   beam:['虹に分かれる光',{src:'beam',form:'facet',disp:1.7,spec:24,depth:.9,scale:.7,dens:2,tilt:.8,lineK:.25,tintK:0,glow:.5},['#FFFFFF','#FF5A5A','#5A7BFF']],
   rib:['リブガラス',{form:'rib',scale:1.6,round:1,wob:1,depth:.5,disp:.6,double:0,lineK:.15}],
-  shatter:['割れて落ちる',{form:'shatter',sec:5,at:.25,count:220,disp:.6,double:0}],
+  shatter:['割れて落ちる',{form:'shatter',glow:0,sec:5,at:.25,count:220,disp:.6,double:0}],
   burst:['手前へ砕け散る',{form:'shatter',sec:5,fly:'burst',at:.2,burst:1.4,toward:2.2,grav:.4,count:260,crackT:.3,src:'bars',colors:['#F5F7FF','#111318','#FF3A5C']},['#F5F7FF','#FF3A5C']],
   build:['破片が集まって文字に',{form:'shatter',src:'text',play:'build',fly:'burst',at:.3,sec:6,crackT:0,burst:1.6,toward:1.5,grav:0,count:320,crackType:'even',focus:.2,spinK:2.4,behind:false}],
   hex:['六角プリズム',{form:'hex',scale:1.1,round:0,depth:.6,disp:1,double:0,amtAnim:'sweep'}],
