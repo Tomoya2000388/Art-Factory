@@ -65,121 +65,11 @@ ChatGPT・Claude・Geminiで制作するジェネラティブアート、映像�
 
 ```text
 Art-Factory/
+├── index.html                    # GitHub Pagesの入口（No.0000へ）
 ├── No.0000_Home/                 # 作品選択UI
 │   ├── index.html
 │   └── studio/                  # 共通UI・録画・テンプレート
 ├── No.0001_ParticleTrail/
-│   ├── No.0035_SurfaceEvolution/
-├── No.0015_ArchitecturalFluid/
-│   ├── index.html・app.js           # 画面と設定
-│   ├── kit.js・kit.css              # 画像の読み込み・再生・録画・保存
-│   ├── building.js                  # 画像から窓・柱・壁を読み取る
-│   ├── engine.js・shaders.js        # 流体の計算と描画（WebGL2）
-│   └── looks.js・samples.js・zip.js # タイプと配色・見本の建物
-├── No.0016_FacadeSequencer/
-│   ├── index.html・app.js           # 画面と設定
-│   ├── timeline.js・kit.js・kit.css # タイムラインと、読み込み・再生・録画
-│   ├── building.js                  # 画像から窓・柱・壁を読み取る
-│   ├── pattern.js・audio.js         # 光る順番と明るさの計算・音声の解析
-│   ├── engine.js                    # 描画（WebGL2）
-│   └── looks.js・samples.js・zip.js # 演出の見本と配色・見本の建物
-├── No.0022_MechanicalFacade/
-│   ├── No.0045_SpatialFeedback/
-├── No.0028_LivingWall/
-│   ├── No.0057_HyperdimensionalSpace/
-├── index.html               # 共通UIを適用した画面
-│   ├── work.js                  # モデルの配置と動き、壁の見た目、設定項目
-│   ├── membrane.js              # 壁の膜の計算
-│   ├── shapes.js                # 手・顔・大蛇の形
-│   ├── models.js                # 3Dモデルの読み込み
-│   ├── models/                  # 見本のモデルとライセンス
-│   ├── base/                    # 建物の読み込み・画面・録画の土台（この作品用の複製）
-│   └── vendor/                  # Three.js r170 と読み込み用モジュール（MIT）
-├── No.0033_SliceDisplacement/
-│   ├── No.0055_InkDiffusionReveal/
-├── index.html                # 共通UIを適用した画面
-│   ├── app.js                    # 作品固有の設定と描画
-│   └── kit/                      # モデル読み込み・UI・描画の部品と見本モデル（No.0017系で同じ内容）
-├── No.0036_CrowdMorphing/
-│   ├── index.html                # 共通UIを適用した画面
-│   ├── app.js                    # 作品固有の設定と描画
-│   └── kit/                      # モデル読み込み・UI・描画の部品と見本モデル（No.0017系で同じ内容）
-├── No.0047_ElasticArchitecture/
-│   ├── index.html               # 共通UIを適用した画面
-│   ├── work.js                  # 合図の曲線と設定項目
-│   ├── elastic.js               # 窓の付いた建物の形と変形
-│   ├── sound.js                 # 音楽の解析
-│   ├── base/                    # 建物の読み込み・画面・録画の土台（この作品用の複製）
-│   └── vendor/                  # Three.js r170（MIT）
-├── No.0048_FabricDynamics/
-│   ├── index.html
-│   ├── app.js                    # 設定の一覧と見本
-│   ├── engine.js                 # 描画エンジン（布の物理計算と描画）
-│   └── kit.js・gl.js・zip.js・audio.js  # 画面の組み立て・WebGL2・書き出し・曲の解析
-├── No.0049_VolumetricVortex/
-│   ├── index.html
-│   ├── app.js                    # 設定の一覧と見本
-│   ├── engine.js                 # 描画エンジン（立体のもやの計算と描画）
-│   └── kit.js・gl.js・zip.js・audio.js  # 画面の組み立て・WebGL2・書き出し・曲の解析
-├── No.0050_BotanicalTakeover/
-│   ├── index.html               # 共通UIを適用した画面
-│   ├── work.js                  # 成長と枯れの動き、設定項目
-│   ├── grow.js                  # 蔓の伸びる道筋
-│   ├── plants.js                # 葉・花・蔓の形
-│   ├── models.js                # 3Dモデルの読み込み
-│   ├── base/                    # 建物の読み込み・画面・録画の土台（この作品用の複製）
-│   └── vendor/                  # Three.js r170 と読み込み用モジュール（MIT）
-├── No.0051_PrismDistortion/
-│   ├── index.html
-│   ├── app.js                    # 設定の一覧と見本
-│   ├── engine.js                 # 描画エンジン（屈折・分光とガラスの破砕）
-│   └── kit.js・gl.js・zip.js・audio.js  # 画面の組み立て・WebGL2・書き出し・曲の解析
-├── No.0052_Caustics/
-│   ├── index.html
-│   ├── app.js                    # 設定の一覧と見本
-│   ├── engine.js                 # 描画エンジン（光の屈折と集光の計算）
-│   └── kit.js・gl.js・zip.js・audio.js  # 画面の組み立て・WebGL2・書き出し・曲の解析
-├── No.0053_Iridescence/
-│   ├── index.html
-│   ├── app.js                    # 設定の一覧と見本
-│   ├── engine.js                 # 描画エンジン（薄膜の色の計算と描画）
-│   └── kit.js・gl.js・zip.js・audio.js  # 画面の組み立て・WebGL2・書き出し・曲の解析
-├── No.0054_AdvancedPixelSorting/
-├── index.html               # 共通UIを適用した画面
-│   ├── work.js                  # 部品の配置と動き、設定項目
-│   ├── parts.js                 # 歯車・管・ベルト・文字盤の形
-│   ├── base/                    # 建物の読み込み・画面・録画の土台（この作品用の複製）
-│   └── vendor/                  # Three.js r170（MIT）
-├── No.0023_GranularMatter/
-│   ├── index.html
-│   ├── app.js                    # 設定の一覧と見本
-│   ├── engine.js                 # 描画エンジン（粒の衝突・摩擦のGPU計算と描画）
-│   └── kit.js・gl.js・zip.js・audio.js  # 画面の組み立て・WebGL2・書き出し・曲の解析
-├── No.0025_CrystalGrowth/
-│   ├── index.html
-│   ├── app.js                    # 設定の一覧と見本
-│   ├── engine.js                 # 描画エンジン（霜の成長計算と宝石の屈折）
-│   └── kit.js・gl.js・zip.js・audio.js  # 画面の組み立て・WebGL2・書き出し・曲の解析
-├── No.0026_RibbonBody/
-│   ├── No.0042_KineticTessellation/
-├── No.0031_FiberOptics/
-│   ├── index.html
-│   ├── app.js                    # 設定の一覧と見本
-│   ├── engine.js                 # 描画エンジン（光の線の計算と3D表示）
-│   └── kit.js・gl.js・zip.js・audio.js  # 画面の組み立て・WebGL2・書き出し・曲の解析
-├── No.0043_RecursiveGeometry/
-├── index.html                # 共通UIを適用した画面
-│   ├── app.js                    # 作品固有の設定と描画
-│   └── kit/                      # モデル読み込み・UI・描画の部品と見本モデル（No.0017系で同じ内容）
-├── No.0027_PointCloudPerformer/
-│   ├── index.html                # 共通UIを適用した画面
-│   ├── app.js                    # 作品固有の設定と描画
-│   └── kit/                      # モデル読み込み・UI・描画の部品と見本モデル（No.0017系で同じ内容）
-├── No.0032_VoxelTransformation/
-│   ├── index.html                # 共通UIを適用した画面
-│   ├── app.js                    # 作品固有の設定と描画
-│   └── kit/                      # モデル読み込み・UI・描画の部品と見本モデル（No.0017系で同じ内容）
-├── No.0041_DynamicVoronoi/
 │   ├── index.html                # 共通UIを適用したWeb版
 │   ├── legacy.html               # 従来のWeb版
 │   └── ParticleTrail/
@@ -255,6 +145,19 @@ Art-Factory/
 │   ├── building.js                  # 画像から窓・柱・壁を読み取る
 │   ├── engine.js・motion.js         # 立体の描画（WebGL2）と動き
 │   └── looks.js・samples.js・zip.js # タイプと配色・見本の建物
+├── No.0015_ArchitecturalFluid/
+│   ├── index.html・app.js           # 画面と設定
+│   ├── kit.js・kit.css              # 画像の読み込み・再生・録画・保存
+│   ├── building.js                  # 画像から窓・柱・壁を読み取る
+│   ├── engine.js・shaders.js        # 流体の計算と描画（WebGL2）
+│   └── looks.js・samples.js・zip.js # タイプと配色・見本の建物
+├── No.0016_FacadeSequencer/
+│   ├── index.html・app.js           # 画面と設定
+│   ├── timeline.js・kit.js・kit.css # タイムラインと、読み込み・再生・録画
+│   ├── building.js                  # 画像から窓・柱・壁を読み取る
+│   ├── pattern.js・audio.js         # 光る順番と明るさの計算・音声の解析
+│   ├── engine.js                    # 描画（WebGL2）
+│   └── looks.js・samples.js・zip.js # 演出の見本と配色・見本の建物
 ├── No.0017_ParticleMorph/
 │   ├── index.html                # 共通UIを適用した画面
 │   ├── app.js                    # 作品固有の設定と描画
@@ -279,20 +182,71 @@ Art-Factory/
 │   ├── rooms.js                 # 遠近法の錯視（部屋・街・入れ子・破片・梁）
 │   ├── base/                    # 建物の読み込み・画面・録画の土台（この作品用の複製）
 │   └── vendor/                  # Three.js r170（MIT）
+├── No.0022_MechanicalFacade/
+│   ├── index.html               # 共通UIを適用した画面
+│   ├── work.js                  # 部品の配置と動き、設定項目
+│   ├── parts.js                 # 歯車・管・ベルト・文字盤の形
+│   ├── base/                    # 建物の読み込み・画面・録画の土台（この作品用の複製）
+│   └── vendor/                  # Three.js r170（MIT）
+├── No.0023_GranularMatter/
+│   ├── index.html
+│   ├── app.js                    # 設定の一覧と見本
+│   ├── engine.js                 # 描画エンジン（粒の衝突・摩擦のGPU計算と描画）
+│   └── kit.js・gl.js・zip.js・audio.js  # 画面の組み立て・WebGL2・書き出し・曲の解析
 ├── No.0024_LiquidMetal/
 │   ├── index.html
 │   ├── app.js                    # 設定の一覧と見本
 │   ├── engine.js                 # 描画エンジン（SDFのレイマーチング）
 │   └── kit.js・gl.js・zip.js・audio.js  # 画面の組み立て・WebGL2・書き出し・曲の解析
+├── No.0025_CrystalGrowth/
+│   ├── index.html
+│   ├── app.js                    # 設定の一覧と見本
+│   ├── engine.js                 # 描画エンジン（霜の成長計算と宝石の屈折）
+│   └── kit.js・gl.js・zip.js・audio.js  # 画面の組み立て・WebGL2・書き出し・曲の解析
+├── No.0026_RibbonBody/
+│   ├── index.html                # 共通UIを適用した画面
+│   ├── app.js                    # 作品固有の設定と描画
+│   └── kit/                      # モデル読み込み・UI・描画の部品と見本モデル（No.0017系で同じ内容）
+├── No.0027_PointCloudPerformer/
+│   ├── index.html                # 共通UIを適用した画面
+│   ├── app.js                    # 作品固有の設定と描画
+│   └── kit/                      # モデル読み込み・UI・描画の部品と見本モデル（No.0017系で同じ内容）
+├── No.0028_LivingWall/
+│   ├── index.html               # 共通UIを適用した画面
+│   ├── work.js                  # モデルの配置と動き、壁の見た目、設定項目
+│   ├── membrane.js              # 壁の膜の計算
+│   ├── shapes.js                # 手・顔・大蛇の形
+│   ├── models.js                # 3Dモデルの読み込み
+│   ├── models/                  # 見本のモデルとライセンス
+│   ├── base/                    # 建物の読み込み・画面・録画の土台（この作品用の複製）
+│   └── vendor/                  # Three.js r170 と読み込み用モジュール（MIT）
 ├── No.0029_ArtificialLife/
 ├── No.0030_Ferrofluid/
 │   ├── index.html
 │   ├── app.js                    # 設定の一覧と見本
 │   ├── engine.js                 # 描画エンジン（とげの計算と3D表示）
 │   └── kit.js・gl.js・zip.js・audio.js  # 画面の組み立て・WebGL2・書き出し・曲の解析
+├── No.0031_FiberOptics/
+│   ├── index.html
+│   ├── app.js                    # 設定の一覧と見本
+│   ├── engine.js                 # 描画エンジン（光の線の計算と3D表示）
+│   └── kit.js・gl.js・zip.js・audio.js  # 画面の組み立て・WebGL2・書き出し・曲の解析
+├── No.0032_VoxelTransformation/
+│   ├── index.html                # 共通UIを適用した画面
+│   ├── app.js                    # 作品固有の設定と描画
+│   └── kit/                      # モデル読み込み・UI・描画の部品と見本モデル（No.0017系で同じ内容）
+├── No.0033_SliceDisplacement/
+│   ├── index.html                # 共通UIを適用した画面
+│   ├── app.js                    # 作品固有の設定と描画
+│   └── kit/                      # モデル読み込み・UI・描画の部品と見本モデル（No.0017系で同じ内容）
 ├── No.0034_SymmetryBreaking/
 │   ├── index.html・app.js        # 画面・見本・設定項目
 │   └── engine.js                # 4つのモデルの計算と描画（WebGL2）
+├── No.0035_SurfaceEvolution/
+├── No.0036_CrowdMorphing/
+│   ├── index.html                # 共通UIを適用した画面
+│   ├── app.js                    # 作品固有の設定と描画
+│   └── kit/                      # モデル読み込み・UI・描画の部品と見本モデル（No.0017系で同じ内容）
 ├── No.0037_EmergenceEngine/
 │   ├── index.html・app.js        # 画面・見本・設定項目・観測パネル
 │   └── engine.js                # 規則の計算と描画（WebGL2）
@@ -307,7 +261,53 @@ Art-Factory/
 │   ├── index.html・app.js        # 画面・設定項目
 │   ├── rules.js                 # 規則・図形・見本の一覧、RLEの読み書き
 │   └── engine.js                # 更新の計算と描画（WebGL2）
-├── index.html                    # GitHub Pagesの入口（No.0000へ）
+├── No.0041_DynamicVoronoi/
+├── No.0042_KineticTessellation/
+├── No.0043_RecursiveGeometry/
+├── No.0045_SpatialFeedback/
+├── No.0047_ElasticArchitecture/
+│   ├── index.html               # 共通UIを適用した画面
+│   ├── work.js                  # 合図の曲線と設定項目
+│   ├── elastic.js               # 窓の付いた建物の形と変形
+│   ├── sound.js                 # 音楽の解析
+│   ├── base/                    # 建物の読み込み・画面・録画の土台（この作品用の複製）
+│   └── vendor/                  # Three.js r170（MIT）
+├── No.0048_FabricDynamics/
+│   ├── index.html
+│   ├── app.js                    # 設定の一覧と見本
+│   ├── engine.js                 # 描画エンジン（布の物理計算と描画）
+│   └── kit.js・gl.js・zip.js・audio.js  # 画面の組み立て・WebGL2・書き出し・曲の解析
+├── No.0049_VolumetricVortex/
+│   ├── index.html
+│   ├── app.js                    # 設定の一覧と見本
+│   ├── engine.js                 # 描画エンジン（立体のもやの計算と描画）
+│   └── kit.js・gl.js・zip.js・audio.js  # 画面の組み立て・WebGL2・書き出し・曲の解析
+├── No.0050_BotanicalTakeover/
+│   ├── index.html               # 共通UIを適用した画面
+│   ├── work.js                  # 成長と枯れの動き、設定項目
+│   ├── grow.js                  # 蔓の伸びる道筋
+│   ├── plants.js                # 葉・花・蔓の形
+│   ├── models.js                # 3Dモデルの読み込み
+│   ├── base/                    # 建物の読み込み・画面・録画の土台（この作品用の複製）
+│   └── vendor/                  # Three.js r170 と読み込み用モジュール（MIT）
+├── No.0051_PrismDistortion/
+│   ├── index.html
+│   ├── app.js                    # 設定の一覧と見本
+│   ├── engine.js                 # 描画エンジン（屈折・分光とガラスの破砕）
+│   └── kit.js・gl.js・zip.js・audio.js  # 画面の組み立て・WebGL2・書き出し・曲の解析
+├── No.0052_Caustics/
+│   ├── index.html
+│   ├── app.js                    # 設定の一覧と見本
+│   ├── engine.js                 # 描画エンジン（光の屈折と集光の計算）
+│   └── kit.js・gl.js・zip.js・audio.js  # 画面の組み立て・WebGL2・書き出し・曲の解析
+├── No.0053_Iridescence/
+│   ├── index.html
+│   ├── app.js                    # 設定の一覧と見本
+│   ├── engine.js                 # 描画エンジン（薄膜の色の計算と描画）
+│   └── kit.js・gl.js・zip.js・audio.js  # 画面の組み立て・WebGL2・書き出し・曲の解析
+├── No.0054_AdvancedPixelSorting/
+├── No.0055_InkDiffusionReveal/
+├── No.0057_HyperdimensionalSpace/
 ├── AGENTS.md
 ├── CLAUDE.md
 ├── GEMINI.md
@@ -956,7 +956,7 @@ Space Colonizationアルゴリズムで、栄養源に引かれて枝が伸び�
 - **ガラスの形**：多面、リブ、角、六角、宝石、水晶玉、ゆがみ、文字・ロゴ、建物（窓か壁）、割れる。
 - **仕組み**：手前と奥の2つの面で光を曲げ、最大24色に分けて元の映像を読み直します。画面の外にある映像は、折り返して映します。
 - **割れる**：割れる点（12点まで、After Effectsと同じ座標）のまわりほど細かい破片になります。落ちる・飛び散る・ただようの3種で、逆に組み上がる動きと、割れて戻るループも選べます。破片どうしの衝突は計算しません。
-- **割れる前**：最初の画面は元の映像と同じ見た目なので、After Effectsで前のカットから自然につなげられます。
+- **割れる前**：グローを0にすると、最初の画面は元の映像と同じ見た目になり、After Effectsで前のカットから自然につなげられます。
 - **ループ**：割れる以外の形は1周でつながります。動画を使うときは、動画の長さと1周の長さをそろえてください。
 - **共通の機能**：`Space` 録画、`F` 全画面、`T` 最初から、`P` 一時停止、`1`〜`9`・`V` 見本、`C` 配色、`M` 出力する素材、`N` おまかせ、`S` シード変更、`R` 初期値。白黒マット、透過PNG連番（ZIP）、出力サイズ5種、お気に入りを使えます。
 - **建物マスク**：Black（窓・外が黒）、Nothing（外枠だけ）、Compare（写真）を読み込み、建物の形・壁だけ・窓だけで切り抜けます。Black1枚でも、窓と建物の外を自動で見分けます。
