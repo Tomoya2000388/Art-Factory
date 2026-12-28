@@ -31,6 +31,7 @@ ChatGPT・Claude・Geminiで制作するジェネラティブアート、映像�
 | 0026 | [Ribbon Body](No.0026_RibbonBody/) | 動く人体や動物を、体に沿うリボンに変える | Web・Google Chrome推奨（制作ツール型） |
 | 0029 | [Artificial Life](No.0029_ArtificialLife/) | 架空の生き物を数値から作り、脈動・分裂・進化する映像を書き出す | Web・Google Chrome推奨（制作ツール型） |
 | 0030 | [Ferrofluid 磁性流体](No.0030_Ferrofluid/) | 磁石に反応してとげが生える、黒い鏡面の液体の映像を書き出す | Web・Google Chrome推奨（制作ツール型） |
+| 0035 | [Surface Evolution](No.0035_SurfaceEvolution/) | 3Dモデルの表面で模様が増え、隆起し、形まで変わる映像を書き出す | Web・Google Chrome推奨（制作ツール型） |
 
 ```text
 Art-Factory/
@@ -38,7 +39,8 @@ Art-Factory/
 │   ├── index.html
 │   └── studio/                  # 共通UI・録画・テンプレート
 ├── No.0001_ParticleTrail/
-│   ├── index.html                # 共通UIを適用したWeb版
+│   ├── No.0035_SurfaceEvolution/
+├── index.html                # 共通UIを適用したWeb版
 │   ├── legacy.html               # 従来のWeb版
 │   └── ParticleTrail/
 │       └── ParticleTrail.pde     # オリジナルProcessing版
@@ -473,6 +475,16 @@ Space Colonizationアルゴリズムで、栄養源に引かれて枝が伸び�
 - **高さマップ**：高い所ほど白い素材を書き出せます。
 - **共通の機能**：`Space` 録画、`F` 全画面、`T` 最初から、`P` 一時停止、`1`〜`9`・`V` 見本、`C` 配色、`M` 出力する素材、`N` おまかせ、`S` シード変更、`R` 初期値。白黒マット、透過PNG連番（ZIP）、出力サイズ5種、お気に入りを使えます。
 - **建物マスク**：Black（窓・外が黒）、Nothing（外枠だけ）、Compare（写真）を読み込み、建物の形・壁だけ・窓だけで切り抜けます。Black1枚でも、窓と建物の外を自動で見分けます。
+
+## No.0035 Surface Evolution
+
+メッシュの点の上でGray-Scottモデルの反応拡散を直接解くため、UV展開がなくても模様に継ぎ目が出ません。
+
+- **立体**：見本8種類（球・輪・結び目・胸像・人・四つ足の動物・ハート・ジャイロイド）は、この作品の中で計算して作ります。GLB・OBJ・STLも読み込めます（外部に送信しません）。モデルのアニメーション・色・圧縮GLB（Draco）には対応しません。
+- **模様**：水玉、しま、珊瑚、うねる虫、分裂、穴あき、渦、波。下と上で別の模様に連続して変えられます。
+- **隆起と成長**：濃さに応じて表面を盛り上げます。「体そのものを育てる」は、濃い所の表面を押し出し続け、元の形から変わっていきます。
+- **質感**：地と模様に別々の質感を付けられます。「模様の所だけを残す」で透かし彫りになります。
+- 前のコマから計算を続けるため、ループには対応しません。
 
 ## 作品の独立性
 

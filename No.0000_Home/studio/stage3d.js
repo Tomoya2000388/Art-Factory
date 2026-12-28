@@ -5,7 +5,7 @@ uniform mat4 vp,shadowVP;out vec3 P,N;out vec4 C,E;out vec4 S;
 void main(){vec4 p=vec4(aPos,1);P=vec3(dot(r0,p),dot(r1,p),dot(r2,p));
 vec3 a=r0.xyz,b=r1.xyz,c=r2.xyz;vec3 n=vec3(dot(cross(b,c),aNor),dot(cross(c,a),aNor),dot(cross(a,b),aNor));N=n*(dot(a,cross(b,c))<0.?-1.:1.);
 C=vec4(iCol.rgb*aCol.rgb,iCol.a);E=vec4(iExt.x*aCol.a,iExt.yzw);S=shadowVP*vec4(P,1);gl_Position=vp*vec4(P,1);}`;
-const ENV=`vec3 env(vec3 d,float r){float s=mix(.04,.45,r);vec3 c=mix(vec3(.035,.04,.055),vec3(.32,.36,.44),smoothstep(-.35,.95,d.y));
+export const ENV=`vec3 env(vec3 d,float r){float s=mix(.04,.45,r);vec3 c=mix(vec3(.035,.04,.055),vec3(.32,.36,.44),smoothstep(-.35,.95,d.y));
 c+=vec3(1.9)*smoothstep(.55-s,.55+s,d.y)*smoothstep(.5+s,.5-s,abs(d.x-.25));
 c+=vec3(1.25,1.15,1.05)*smoothstep(.62-s,.62+s,d.x)*smoothstep(.55+s,.55-s,abs(d.y-.12));
 c+=vec3(.55,.75,1.1)*smoothstep(.72-s,.72+s,-d.x)*smoothstep(.35+s,.35-s,abs(d.y+.05));return c;}`;

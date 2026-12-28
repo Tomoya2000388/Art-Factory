@@ -1,5 +1,5 @@
-import {createWorkbench,range,choice,toggle,palette,color,media,note,fmt} from '../No.0000_Home/studio/workbench.js?v=20261229-2';
-import {createEngine} from './engine.js?v=20261229-2';
+import {createWorkbench,range,choice,toggle,palette,color,media,note,fmt} from '../No.0000_Home/studio/workbench.js?v=20261229-3';
+import {createEngine} from './engine.js?v=20261229-3';
 const flat=s=>s.space==='flat';
 createWorkbench({
  no:'0018',file:'OrganicNetwork',title:'Organic Network',engine:createEngine,camera:{min:1.5,max:16},keep:['obstacle'],vary:['wander','angle','thick','pulseGap','colorBy','stiff'],

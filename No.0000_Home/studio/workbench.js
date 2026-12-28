@@ -2,7 +2,7 @@
 // 設定の一覧（spec）を渡すと、共通UIの画面・見本・配色・再生・録画・透過PNG連番・建物画像・お気に入りをまとめて用意する。
 // 録画そのものは studio.js を使う。作品固有の計算と描画は、各作品の engine に書く。
 import {createStudio,bindRange,bindPalette,bindColor,isShortcut,normalizeHex,hexToRgb} from './studio.js?v=20261228-3';
-import {makeZip} from './zip.js?v=20261229-2';
+import {makeZip} from './zip.js?v=20261229-3';
 export {hexToRgb};
 export const FPS=30;
 const TAU=Math.PI*2,$=id=>document.getElementById(id);

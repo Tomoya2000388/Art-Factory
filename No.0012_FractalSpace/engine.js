@@ -1,5 +1,5 @@
 // フラクタル空間：距離関数（Distance Estimator）をレイマーチングで描く
-import {createGL,NOISE,PALETTE,paletteUniform} from '../No.0000_Home/studio/glkit.js?v=20261229-2';
+import {createGL,NOISE,PALETTE,paletteUniform} from '../No.0000_Home/studio/glkit.js?v=20261229-3';
 export const SHAPES={bulb:'マンデルバルブ',box:'マンデルボックス',julia:'ジュリア集合',menger:'メンガー（KIFS）',tetra:'シェルピンスキー（KIFS）',apollo:'アポロニウス'};
 const ids=Object.keys(SHAPES);
 const FS=`in vec2 uv;out vec4 o;
