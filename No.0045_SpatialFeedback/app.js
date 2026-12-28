@@ -30,7 +30,7 @@ createWorkbench({
   fire:['燃える文字',{shape:'text',srcSize:80,posY:12,zoom:100.5,angle:0,shiftY:-6,warp:'flow',warpAmt:1.3,warpFreq:3.4,soft:.2,gain:.955,hue:0,mode:'max',mapAmt:1,mapColors:['#120202','#A31400','#FF8A00','#FFF3C4'],colors:['#FFFFFF'],spin:0,autoLevel:0}],
   mandala:['万華鏡',{shape:'star',sides:5,srcSize:24,thick:.2,posX:18,fold:8,zoom:94,angle:9,hue:8,spin:1,gain:.97,edge:'mirror',move:'circle',moveSize:10,mode:'max'}],
   whirl:['大きな渦',{shape:'dots',sides:5,srcSize:70,thick:.35,warp:'swirl',warpAmt:2.4,warpFreq:1.2,zoom:98.5,angle:1.5,hue:2,gain:.985,spin:1,mode:'max',soft:.05,colors:['#FF3D00','#FFB300','#FFF3C4']}],
-  ripples:['ゆがむ波紋',{shape:'ring',srcSize:6,thick:.25,warp:'flow',warpAmt:.55,warpFreq:1.5,zoom:103.5,angle:0,beat:2,hue:0,gain:.99,mode:'add',spin:0,colors:['#0F8F78','#B6F36A','#F4FFF1'],colorSpeed:1.5,autoLevel:.2,fade:0,expo:1.6}],
+  ripples:['ゆがむ波紋',{shape:'ring',srcSize:6,thick:.25,warp:'flow',warpAmt:.25,warpFreq:1.5,zoom:104.5,angle:0,beat:2,hue:0,gain:.99,mode:'add',spin:0,colors:['#0F8F78','#B6F36A','#F4FFF1'],colorSpeed:1.5,autoLevel:.2,fade:0,expo:1.6}],
   picture:['絵の中の絵',{shape:'picture',srcSize:170,zoom:72,angle:14,gain:.97,hue:0,spin:0,mode:'under',autoLevel:0,swayAngle:10,swayZoom:3,solid:true,fade:0,expo:1.6}]
  }
 });

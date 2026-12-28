@@ -45,6 +45,7 @@ ChatGPT・Claude・Geminiで制作するジェネラティブアート、映像�
 | 0042 | [Kinetic Tessellation](No.0042_KineticTessellation/) | 敷き詰めたパネルが、波を伝えながら開閉・反転・分離する映像を書き出す | Web・Google Chrome推奨（制作ツール型） |
 | 0043 | [Recursive Geometry](No.0043_RecursiveGeometry/) | 再帰的な分割・複製で、分解と再構築をくり返す幾何学の映像を書き出す | Web・Google Chrome推奨（制作ツール型） |
 | 0045 | [Spatial Feedback](No.0045_SpatialFeedback/) | 前のコマを回転・拡縮・変形しながら重ね続ける、映像フィードバックを書き出す | Web・Google Chrome推奨（制作ツール型） |
+| 0054 | [Advanced Pixel Sorting](No.0054_AdvancedPixelSorting/) | 画像・動画の画素を、円や螺旋、流れ、描いた線に沿って並べ替える映像を書き出す | Web・Google Chrome推奨（制作ツール型） |
 
 ```text
 Art-Factory/
@@ -61,6 +62,7 @@ Art-Factory/
 │   └── looks.js・samples.js・zip.js # タイプと配色・見本の建物
 ├── No.0022_MechanicalFacade/
 │   ├── No.0045_SpatialFeedback/
+├── No.0054_AdvancedPixelSorting/
 ├── index.html               # 共通UIを適用した画面
 │   ├── work.js                  # 部品の配置と動き、設定項目
 │   ├── parts.js                 # 歯車・管・ベルト・文字盤の形
@@ -704,6 +706,16 @@ Space Colonizationアルゴリズムで、栄養源に引かれて枝が伸び�
 - **時間の遅れ**：1〜30コマ前の絵を使えます。赤・緑・青を別々に遅らせることもできます。
 - **安定**：平均の明るさを見て自動で抑える機能と、明るさの上限で、白飛びと発散を防ぎます。
 - **ループ**：頭のコマより前に1周ぶん計算しておくので、終わりと頭がほぼつながります。
+
+## No.0054 Advanced Pixel Sorting
+
+画素をぼかしたり伸ばしたりせず、本当に並べ替えます。画素の数と色は、元の絵のままです。
+
+- **線の形**：まっすぐ（好きな角度）、波、円、螺旋、放射、ベクトル場（ゆらぎ・渦・絵の輪郭）、プレビューに描いたパス。
+- **並べる順**：明るさ、色相、彩度、赤・緑・青。明るさの範囲を決めて、その中だけを並べ替えます。
+- **動き**：静止画でも、まだらに流れる、波が通る、伸び縮みする、範囲が移る、の4種類で動かせます。
+- **登場→退場**：すっかり並べ替えた状態から絵が現れ、またくずれて消えます。
+- **範囲の画像**：白い所、または透過PNGの絵のある所だけに効かせられます。
 
 ## 作品の独立性
 
