@@ -13,7 +13,7 @@ const looks={
  neon:['ネオンの輪',{pattern:'rings',density:46,width:.022,free:'none',lag:0,finish:3,pulse:.8,ghost:5,ghostGap:3,...th(1),colorBy:1,body:'hide',shadow:0,glow:1}],
  muscle:['手足に沿う線',{pattern:'along',density:72,width:.04,lag:0,free:'tail',peel:.45,tail:.25,...th(3),colorBy:5,pulse:.6,finish:3,body:'hide',shadow:0}],
  wind:['風に流される',{pattern:'spiral',density:30,turns:3,width:.07,free:'wind',peel:1.6,windX:1.6,clip:3,...th(4),colorBy:2,lag:.3}],
- run:['走る残像',{clip:3,pattern:'level',density:46,width:.05,free:'none',ghost:7,ghostGap:2.2,ghostMove:.32,mRotY:-90,...th(5),colorBy:1,finish:3,body:'none',shadow:0}],
+ run:['走る残像',{clip:3,pattern:'level',density:46,width:.05,free:'none',ghost:6,ghostGap:2,ghostMove:.12,mX:-.4,mRotY:-90,...th(5),colorBy:1,finish:3,body:'none',shadow:0}],
  fox:['金のリボンの狐',{model:'fox',clip:1,pattern:'spiral',density:34,turns:2,width:.075,free:'tail',peel:.7,tail:.35,finish:1,...th(9),colorBy:1}]
 };
 const U={...vatUniforms(),uS:{value:null},uW:{value:.1},uMotion:{value:null},uFree:{value:0},uPeel:{value:1},uTail:{value:.3},uWave:{value:0},uLag:{value:0},uGh:{value:null},uWind:{value:null},uTwist:{value:1},uPulse:{value:null},uIO:{value:null},uBodyA:{value:.2},uJit:{value:.2},uFlowS:{value:.6},uOff:{value:.02}};
@@ -39,8 +39,8 @@ void main(){
  vec3 P=p+n*(uOff+Q*(.18+.35*r.y));vec3 fl=flow(p*uFlowS+vec3(seed*2.,0.,0.),uTime+aB.x*1.5);P+=fl*Q*.42+uWind*Q*(.35+.65*aB.x)*(.7+.5*sin(uTime+p.y*1.5+r.x*6.))+vec3(0.,qa*qa*.9*(qo>qi?1.:-.3),0.);
  float an=(r.x-.5)*uJit*1.2+Q*uTwist*sin(aB.y*2.6+uTime*2.+seed*30.)*1.5;B=rotAx(B,T,an);vec3 N=rotAx(n,T,an);
  float w=uW*(1.+uJit*(r.y-.5)*1.6)*(1.-pow(g/max(uGh.y,1.),1.)*.6)*smoothstep(0.,.12,min(aB.x,1.-aB.x)*aB.z*1.6+aB.w);w*=1.-smoothstep(.55,1.,qa);
- P+=n*g*uGh.z;P.x-=g*uGh.w;P+=B*aSide*w*.5;
- vec4 W=uM*vec4(P,1.);vP=W.xyz;vN=normalize(mat3(uM)*N);
+ P+=n*g*uGh.z;P+=B*aSide*w*.5;
+ vec4 W=uM*vec4(P,1.);W.x+=g*uGh.w;vP=W.xyz;vN=normalize(mat3(uM)*N);
  vec3 base=vec3(floor(d.w/65536.),mod(floor(d.w/256.),256.),mod(d.w,256.))/255.;vC=colorize(base,p,n,r.z,d.z);
  float pu=0.;if(uPulse.x>0.){float f=fract(aB.y*uPulse.y*.25+r.x-uPulse.z);pu=pow(f,14.)*uPulse.x*3.;}
  vD=vec4(pu,1.-g/max(uGh.y,1.)*.88,aSide,Q);gl_Position=projectionMatrix*viewMatrix*W;if(w<.0008)gl_Position=vec4(9,9,9,1);

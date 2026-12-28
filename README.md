@@ -42,6 +42,10 @@ Art-Factory/
 │   └── studio/                  # 共通UI・録画・テンプレート
 ├── No.0001_ParticleTrail/
 │   ├── No.0035_SurfaceEvolution/
+├── No.0026_RibbonBody/
+│   ├── index.html                # 共通UIを適用した画面
+│   ├── app.js                    # 作品固有の設定と描画
+│   └── kit/                      # モデル読み込み・UI・描画の部品と見本モデル（No.0017系で同じ内容）
 ├── No.0041_DynamicVoronoi/
 ├── index.html                # 共通UIを適用したWeb版
 │   ├── legacy.html               # 従来のWeb版
@@ -145,10 +149,6 @@ Art-Factory/
 │   ├── app.js                    # 設定の一覧と見本
 │   ├── engine.js                 # 描画エンジン（SDFのレイマーチング）
 │   └── kit.js・gl.js・zip.js・audio.js  # 画面の組み立て・WebGL2・書き出し・曲の解析
-├── No.0026_RibbonBody/
-│   ├── index.html                # 共通UIを適用した画面
-│   ├── app.js                    # 作品固有の設定と描画
-│   └── kit/                      # モデル読み込み・UI・描画の部品と見本モデル（No.0017系で同じ内容）
 ├── No.0029_ArtificialLife/
 ├── No.0030_Ferrofluid/
 │   ├── index.html
