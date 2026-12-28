@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Phyllotaxis Studio 3D — 映像制作・MP4書き出しツール</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+  <!-- Three.js & OrbitControls (r128) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <!-- mp4-muxer (WebCodecsと組み合わせて確実な30fps MP4を生成) -->
+  <script src="https://cdn.jsdelivr.net/npm/mp4-muxer@5.1.3/build/mp4-muxer.min.js"></script>
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #0f1115;
+      color: #f3f4f6;
+      overflow: hidden;
+      user-select: none;
+    }
+    .font-mono-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    /* カスタムレンジスライダー */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 5px;
+      background: #2a2f3a;
+      border-radius: 999px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #ec4899;
+      cursor: pointer;
+      border: 2px solid #ffffff;
+      box-shadow: 0 0 6px rgba(236, 72, 153, 0.6);
+      transition: transform 0.1s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.2);
+    }
+    /* カスタムスクロールバー */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #14171f;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2e3442;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #424a5e;
+    }
+    /* 16:9 ビューポート枠 */
+    #viewport-wrapper {
+      aspect-ratio: 16 / 9;
+      max-width: 100%;
+      max-height: 100%;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.75);
+    }
+    #render-canvas {
+      width: 100% !important;
+      height: 100% !important;
+      display: block;
+    }
+    @keyframes pulse-rec {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.25; }
+    }
+    .rec-dot {
+      animation: pulse-rec 1s infinite;
+    }
+  </style>
+</head>
+<body class="h-screen w-screen flex flex-col md:flex-row overflow-hidden">
+
+  <!-- 左側：メインビューポートエリア -->
+  <main class="flex-1 h-full bg-[#0b0d10] relative flex flex-col items-center justify-center p-4 md:p-8 overflow-hidden">
+    
+    <!-- 上部ステータスバー（録画映像には映り込まないUI） -->
+    <div class="w-full max-w-6xl flex items-center justify-between mb-3 px-1">
+      <div class="flex items-center gap-3">
+        <div class="flex items-center gap-2 bg-[#161a23] border border-gray-800 px-3 py-1.5 rounded-lg text-xs text-gray-300">
+          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          <span class="font-semibold tracking-wide text-white">OUTPUT SPEC:</span>
+          <span class="font-mono-num text-gray-400">1920 × 1080px / 30 FPS / MP4</span>
+        </div>
+        <div class="hidden sm:flex items-center gap-2 bg-[#161a23] border border-gray-800 px-3 py-1.5 rounded-lg text-xs text-gray-400">
+          <span>ドラッグ: 回転</span>
+          <span>•</span>
+          <span>ホイール: ズーム</span>
+          <span>•</span>
+          <span>右ドラッグ: 移動</span>
+        </div>
+      </div>
+
+      <!-- 録画タイマー＆ステータス表示（XX.XX形式） -->
+      <div id="rec-badge" class="flex items-center gap-3 bg-[#161a23] border border-gray-800 px-4 py-1.5 rounded-lg transition-colors duration-200">
+        <span id="rec-indicator" class="w-2.5 h-2.5 rounded-full bg-gray-600"></span>
+        <span id="rec-status-text" class="text-xs font-semibold tracking-wider text-gray-400">STANDBY</span>
+        <span class="text-gray-700">|</span>
+        <span id="rec-timer" class="font-mono-num text-base font-bold text-white tracking-wider">00.00</span>
+        <span class="text-xs text-gray-500 font-mono-num">sec</span>
+      </div>
+    </div>
+
+    <!-- 16:9 プレビューフレーム（内部解像度 1920x1080 固定キャンバス） -->
+    <div id="viewport-wrapper" class="relative rounded-xl overflow-hidden border-2 border-gray-800 bg-black flex items-center justify-center">
+      <!-- Three.js キャンバス：マウスやUIは一切描画されない純粋なWebGLバッファ -->
+      <canvas id="render-canvas" width="1920" height="1080"></canvas>
+
+      <!-- セーフティガイド枠（UIオーバーレイのため録画には映り込まない） -->
+      <div id="safe-guide" class="pointer-events-none absolute inset-0 border border-white/15 m-8 rounded-lg hidden">
+        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-6 h-6 border border-white/25 rounded-full"></div>
+      </div>
+
+      <!-- 録画中のフレーム枠ハイライト（Canvas外側のDOM要素なので録画に映らない） -->
+      <div id="rec-border-overlay" class="pointer-events-none absolute inset-0 border-4 border-red-500/80 rounded-xl hidden"></div>
+    </div>
+
+    <!-- 下部ショートカットヒント -->
+    <div class="w-full max-w-6xl flex items-center justify-between mt-3 px-1 text-xs text-gray-500">
+      <div>
+        <kbd class="px-2 py-0.5 bg-gray-800 text-gray-300 rounded border border-gray-700 font-mono-num">Space</kbd>
+        <span class="ml-1.5">キーで録画開始 / 停止（自動MP4ダウンロード）</span>
+      </div>
+      <div id="encoder-info" class="font-mono-num text-[11px] text-gray-500">
+        Encoder: Checking...
+      </div>
+    </div>
+
+    <!-- トースト通知（alert()代替） -->
+    <div id="toast-container" class="fixed bottom-6 left-6 z-50 flex flex-col gap-2 pointer-events-none"></div>
+  </main>
+
+  <!-- 右側：コンソールサイドメニュー（幅320px〜340px） -->
+  <aside class="w-full md:w-[340px] h-[45vh] md:h-full bg-[#13161d] border-t md:border-t-0 md:border-l border-gray-800 flex flex-col shrink-0 z-10">
+    
+    <!-- ヘッダー＆録画アクション -->
+    <div class="p-4 border-b border-gray-800 bg-[#171b24]">
+      <div class="flex items-center justify-between mb-3">
+        <div>
+          <h1 class="text-sm font-bold tracking-wide text-white flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-pink-500"></span>
+            PHYLLOTAXIS STUDIO
+          </h1>
+          <p class="text-[11px] text-gray-400 mt-0.5">3D葉序ジェネレーター &amp; MP4書き出し</p>
+        </div>
+        <button id="btn-guide" title="セーフティガイド表示切替" class="p-2 rounded-lg bg-gray-800/80 hover:bg-gray-700 text-gray-300 text-xs transition">
+          枠線
+        </button>
+      </div>
+
+      <!-- 録画ボタン -->
+      <button id="btn-record" class="w-full py-2.5 px-4 rounded-xl font-semibold text-sm flex items-center justify-center gap-2.5 transition-all shadow-lg bg-gradient-to-r from-pink-600 to-rose-600 hover:from-pink-500 hover:to-rose-500 text-white active:scale-[0.99]">
+        <span id="btn-record-dot" class="w-3 h-3 rounded-full bg-white"></span>
+        <span id="btn-record-label">録画開始 (Space)</span>
+      </button>
+    </div>
+
+    <!-- パラメータ調整エリア（スクロール可能） -->
+    <div class="flex-1 overflow-y-auto p-4 space-y-5 text-xs">
+
+      <!-- 1. クロマキー背景設定 -->
+      <section class="space-y-2.5 bg-[#191d27] p-3.5 rounded-xl border border-gray-800/80">
+        <div class="flex items-center justify-between">
+          <h2 class="font-semibold text-gray-200 uppercase tracking-wider text-[11px]">クロマキー背景 (Green Screen)</h2>
+          <span id="bg-hex-label" class="font-mono-num text-[11px] text-emerald-400">#00FF00</span>
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <button data-bg="#00ff00" class="bg-preset-btn py-1.5 px-2 rounded-lg border border-emerald-500/60 bg-emerald-500/10 text-emerald-300 font-medium flex items-center justify-center gap-1.5">
+            <span class="w-3 h-3 rounded-sm bg-[#00ff00] inline-block border border-black/30"></span>純緑
+          </button>
+          <button data-bg="#00b140" class="bg-preset-btn py-1.5 px-2 rounded-lg border border-gray-700 bg-gray-800/60 text-gray-300 hover:bg-gray-700 font-medium flex items-center justify-center gap-1.5">
+            <span class="w-3 h-3 rounded-sm bg-[#00b140] inline-block border border-black/30"></span>標準GB
+          </button>
+          <label class="py-1.5 px-2 rounded-lg border border-gray-700 bg-gray-800/60 text-gray-300 hover:bg-gray-700 font-medium flex items-center justify-center gap-1.5 cursor-pointer">
+            <span>任意</span>
+            <input id="input-bg-color" type="color" value="#00ff00" class="w-4 h-4 bg-transparent border-0 cursor-pointer" />
+          </label>
+        </div>
+      </section>
+
+      <!-- 2. フィロタキシス構造パラメータ -->
+      <section class="space-y-3.5 bg-[#191d27] p-3.5 rounded-xl border border-gray-800/80">
+        <div class="flex items-center justify-between">
+          <h2 class="font-semibold text-gray-200 uppercase tracking-wider text-[11px]">フィロタキシス構造</h2>
+          <button id="btn-golden-angle" class="text-[11px] text-pink-400 hover:text-pink-300 underline">黄金角に戻す</button>
+        </div>
+
+        <!-- 要素数 -->
+        <div class="space-y-1">
+          <div class="flex justify-between text-gray-300">
+            <span>要素数 (Count)</span>
+            <span id="val-count" class="font-mono-num text-pink-400 font-semibold">1200</span>
+          </div>
+          <input id="param-count" type="range" min="100" max="4000" step="50" value="1200" />
+        </div>
+
+        <!-- 発散角 -->
+        <div class="space-y-1">
+          <div class="flex justify-between text-gray-300">
+            <span>発散角 (Angle °)</span>
+            <span id="val-angle" class="font-mono-num text-pink-400 font-semibold">137.508°</span>
+          </div>
+          <input id="param-angle" type="range" min="130.0" max="145.0" step="0.002" value="137.508" />
+        </div>
+
+        <!-- 広がり係数 -->
+        <div class="space-y-1">
+          <div class="flex justify-between text-gray-300">
+            <span>広がり (Spread)</span>
+            <span id="val-spread" class="font-mono-num text-pink-400 font-semibold">0.42</span>
+          </div>
+          <input id="param-spread" type="range" min="0.10" max="1.20" step="0.01" value="0.42" />
+        </div>
+
+        <!-- Z軸の奥行き・螺旋 -->
+        <div class="space-y-1">
+          <div class="flex justify-between text-gray-300">
+            <span>立体高さ / 螺旋深度 (Z-Depth)</span>
+            <span id="val-zdepth" class="font-mono-num text-pink-400 font-semibold">0.018</span>
+          </div>
+          <input id="param-zdepth" type="range" min="-0.06" max="0.06" step="0.001" value="0.018" />
+        </div>
+
+        <!-- 要素サイズ -->
+        <div class="space-y-1">
+          <div class="flex justify-between text-gray-300">
+            <span>要素サイズ (Scale)</span>
+            <span id="val-scale" class="font-mono-num text-pink-400 font-semibold">0.28</span>
+          </div>
+          <input id="param-scale" type="range" min="0.05" max="0.90" step="0.01" value="0.28" />
+        </div>
+
+        <!-- 形状選択 -->
+        <div class="space-y-1.5 pt-1">
+          <span class="text-gray-300 block">ジオメトリ形状</span>
+          <div class="grid grid-cols-3 gap-1.5">
+            <button data-shape="sphere" class="shape-btn py-1.5 rounded-lg bg-pink-600 text-white font-medium">球体</button>
+            <button data-shape="octahedron" class="shape-btn py-1.5 rounded-lg bg-gray-800 text-gray-300 hover:bg-gray-700 font-medium">結晶</button>
+            <button data-shape="box" class="shape-btn py-1.5 rounded-lg bg-gray-800 text-gray-300 hover:bg-gray-700 font-medium">キューブ</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. アニメーション・波動設定 -->
+      <section class="space-y-3.5 bg-[#191d27] p-3.5 rounded-xl border border-gray-800/80">
+        <h2 class="font-semibold text-gray-200 uppercase tracking-wider text-[11px]">モーション &amp; 波動</h2>
+
+        <!-- 回転速度 -->
+        <div class="space-y-1">
+          <div class="flex justify-between text-gray-300">
+            <span>Z軸回転速度 (Rotation)</span>
+            <span id="val-rotSpeed" class="font-mono-num text-pink-400 font-semibold">0.35</span>
+          </div>
+          <input id="param-rotSpeed" type="range" min="-2.0" max="2.0" step="0.05" value="0.35" />
+        </div>
+
+        <!-- 脈動・波打ち -->
+        <div class="space-y-1">
+          <div class="flex justify-between text-gray-300">
+            <span>波動の振幅 (Wave Amp)</span>
+            <span id="val-waveAmp" class="font-mono-num text-pink-400 font-semibold">1.20</span>
+          </div>
+          <input id="param-waveAmp" type="range" min="0.0" max="4.0" step="0.05" value="1.20" />
+        </div>
+
+        <!-- 波動スピード -->
+        <div class="space-y-1">
+          <div class="flex justify-between text-gray-300">
+            <span>波動スピード (Wave Speed)</span>
+            <span id="val-waveSpeed" class="font-mono-num text-pink-400 font-semibold">2.20</span>
+          </div>
+          <input id="param-waveSpeed" type="range" min="0.0" max="6.0" step="0.1" value="2.20" />
+        </div>
+
+        <!-- 角度モジュレーション -->
+        <div class="space-y-1">
+          <div class="flex justify-between text-gray-300">
+            <span>発散角の揺らぎ (Morph)</span>
+            <span id="val-angleMorph" class="font-mono-num text-pink-400 font-semibold">0.00</span>
+          </div>
+          <input id="param-angleMorph" type="range" min="0.0" max="0.35" step="0.005" value="0.00" />
+        </div>
+      </section>
+
+      <!-- 4. カラーパレット（緑系を除外したクロマキー安全色） -->
+      <section class="space-y-3 bg-[#191d27] p-3.5 rounded-xl border border-gray-800/80">
+        <div class="flex items-center justify-between">
+          <h2 class="font-semibold text-gray-200 uppercase tracking-wider text-[11px]">カラーパレット (非グリーン)</h2>
+          <span class="text-[10px] text-emerald-400 bg-emerald-950/80 px-1.5 py-0.5 rounded border border-emerald-800/60">Chroma Safe</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <button data-palette="magentaCyan" class="palette-btn py-2 px-2.5 rounded-lg border border-pink-500 bg-pink-500/15 text-white font-medium text-left flex items-center gap-2">
+            <span class="w-3.5 h-3.5 rounded-full bg-gradient-to-tr from-pink-500 to-cyan-400 shrink-0"></span>
+            <span>マゼンタ×シアン</span>
+          </button>
+          <button data-palette="royalGold" class="palette-btn py-2 px-2.5 rounded-lg border border-gray-700 bg-gray-800/60 text-gray-300 hover:bg-gray-700 font-medium text-left flex items-center gap-2">
+            <span class="w-3.5 h-3.5 rounded-full bg-gradient-to-tr from-amber-500 to-rose-500 shrink-0"></span>
+            <span>ゴールド×ルビー</span>
+          </button>
+          <button data-palette="violetWhite" class="palette-btn py-2 px-2.5 rounded-lg border border-gray-700 bg-gray-800/60 text-gray-300 hover:bg-gray-700 font-medium text-left flex items-center gap-2">
+            <span class="w-3.5 h-3.5 rounded-full bg-gradient-to-tr from-purple-600 to-white shrink-0"></span>
+            <span>パープル×ホワイト</span>
+          </button>
+          <button data-palette="crimsonIce" class="palette-btn py-2 px-2.5 rounded-lg border border-gray-700 bg-gray-800/60 text-gray-300 hover:bg-gray-700 font-medium text-left flex items-center gap-2">
+            <span class="w-3.5 h-3.5 rounded-full bg-gradient-to-tr from-red-600 to-sky-300 shrink-0"></span>
+            <span>クリムゾン×アイス</span>
+          </button>
+        </div>
+
+        <!-- カスタム2色グラデーション（緑色相を自動回避） -->
+        <div class="pt-1 border-t border-gray-800 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5">
+            <span class="text-gray-400">中心色:</span>
+            <input id="color-inner" type="color" value="#ff007f" class="w-6 h-6 rounded cursor-pointer bg-transparent border-0" />
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="text-gray-400">外周色:</span>
+            <input id="color-outer" type="color" value="#00d4ff" class="w-6 h-6 rounded cursor-pointer bg-transparent border-0" />
+          </div>
+          <button id="btn-apply-custom-color" class="px-2.5 py-1 bg-gray-800 hover:bg-gray-700 text-gray-200 rounded-md border border-gray-700">
+            適用
+          </button>
+        </div>
+      </section>
+
+      <!-- 5. カメラ・プリセット操作 -->
+      <section class="space-y-2.5 bg-[#191d27] p-3.5 rounded-xl border border-gray-800/80">
+        <h2 class="font-semibold text-gray-200 uppercase tracking-wider text-[11px]">カメラコントロール</h2>
+        <div class="grid grid-cols-3 gap-2">
+          <button id="cam-front" class="py-1.5 px-2 rounded-lg bg-gray-800 hover:bg-gray-700 text-gray-200 font-medium">正面 (Front)</button>
+          <button id="cam-angle" class="py-1.5 px-2 rounded-lg bg-gray-800 hover:bg-gray-700 text-gray-200 font-medium">斜め (3D)</button>
+          <button id="cam-side" class="py-1.5 px-2 rounded-lg bg-gray-800 hover:bg-gray-700 text-gray-200 font-medium">側面 (Side)</button>
+        </div>
+      </section>
+
+    </div>
+  </aside>
+
+  <script>
+    /**
+     * Phyllotaxis Studio 3D
+     * - 1920x1080px / 30fps 固定タイミングレンダリング＆MP4書き出しエンジン
+     * - クロマキー背景（純緑）＆非グリーン系カラー制御
+     */
+
+    // ==========================================
+    // 1. トースト通知システム (alert() 代替)
+    // ==========================================
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = {
+        info: 'bg-gray-900/95 border-gray-700 text-gray-100',
+        rec: 'bg-rose-950/95 border-rose-600 text-rose-100',
+        success: 'bg-emerald-950/95 border-emerald-500 text-emerald-100',
+        error: 'bg-red-950/95 border-red-500 text-red-100'
+      };
+      toast.className = `px-4 py-2.5 rounded-xl border shadow-xl text-xs font-medium backdrop-blur-md transition-all duration-300 transform translate-y-2 opacity-0 ${colors[type] || colors.info}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 3500);
+    }
+
+    // ==========================================
+    // 2. パラメータ状態管理
+    // ==========================================
+    const GOLDEN_ANGLE = 137.507764;
+    const TARGET_WIDTH = 1920;
+    const TARGET_HEIGHT = 1080;
+    const TARGET_FPS = 30;
+    const FRAME_DURATION_SEC = 1 / TARGET_FPS;
+
+    const state = {
+      bgColor: '#00ff00',
+      count: 1200,
+      angle: 137.508,
+      spread: 0.42,
+      zDepth: 0.018,
+      scale: 0.28,
+      shape: 'sphere',
+      rotSpeed: 0.35,
+      waveAmp: 1.20,
+      waveSpeed: 2.20,
+      angleMorph: 0.00,
+      innerColor: new THREE.Color('#ff007f'),
+      outerColor: new THREE.Color('#00d4ff'),
+      simTime: 0 // 30fpsで正確に進行するシミュレーション時間
+    };
+
+    // 緑系色相（Hue: 75°〜165°）を避けるサニタイズ関数
+    function sanitizeNonGreenColor(hexStr) {
+      const c = new THREE.Color(hexStr);
+      const hsl = {};
+      c.getHSL(hsl);
+      // HSLのhは 0.0 ~ 1.0 (0.21 ~ 0.46 が緑色域)
+      if (hsl.h > 0.21 && hsl.h < 0.46 && hsl.s > 0.15) {
+        // 緑に近い場合はマゼンタ側またはシアン側へシフト
+        hsl.h = hsl.h < 0.335 ? 0.12 : 0.54;
+        c.setHSL(hsl.h, hsl.s, hsl.l);
+        showToast('クロマキー干渉を防ぐため、緑色域を自動回避しました', 'info');
+      }
+      return c;
+    }
+
+    // ==========================================
+    // 3. Three.js シーン構築 (1920x1080 固定解像度)
+    // ==========================================
+    const canvas = document.getElementById('render-canvas');
+    const renderer = new THREE.WebGLRenderer({
+      canvas: canvas,
+      antialias: true,
+      preserveDrawingBuffer: true,
+      powerPreference: 'high-performance'
+    });
+    // デバイスピクセル比に依存せず厳密に1920x1080pxでレンダリング
+    renderer.setPixelRatio(1);
+    renderer.setSize(TARGET_WIDTH, TARGET_HEIGHT, false);
+    renderer.outputEncoding = THREE.sRGBEncoding;
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(state.bgColor);
+
+    const camera = new THREE.PerspectiveCamera(45, TARGET_WIDTH / TARGET_HEIGHT, 0.1, 1000);
+    camera.position.set(0, -14, 24);
+    camera.lookAt(0, 0, 0);
+
+    const controls = new THREE.OrbitControls(camera, canvas);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.minDistance = 4;
+    controls.maxDistance = 120;
+
+    // ライティング（緑被りしないニュートラル＆クール・ウォームライト）
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.65);
+    scene.add(ambientLight);
+
+    const dirLight1 = new THREE.DirectionalLight(0xffffff, 0.95);
+    dirLight1.position.set(15, 25, 30);
+    scene.add(dirLight1);
+
+    const dirLight2 = new THREE.DirectionalLight(0xffb6e6, 0.45);
+    dirLight2.position.set(-20, -15, 10);
+    scene.add(dirLight2);
+
+    // ==========================================
+    // 4. フィロタキシス InstancedMesh 生成・更新
+    // ==========================================
+    const MAX_INSTANCES = 4000;
+    let instancedMesh = null;
+    const dummy = new THREE.Object3D();
+    const tempColor = new THREE.Color();
+
+    const geometries = {
+      sphere: new THREE.SphereGeometry(1, 16, 12),
+      octahedron: new THREE.OctahedronGeometry(1.15, 0),
+      box: new THREE.BoxGeometry(1.5, 1.5, 1.5)
+    };
+
+    const material = new THREE.MeshStandardMaterial({
+      color: 0xffffff,
+      roughness: 0.25,
+      metalness: 0.15
+    });
+
+    function buildPhyllotaxisMesh() {
+      if (instancedMesh) {
+        scene.remove(instancedMesh);
+      }
+      const geom = geometries[state.shape] || geometries.sphere;
+      instancedMesh = new THREE.InstancedMesh(geom, material, MAX_INSTANCES);
+      instancedMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      scene.add(instancedMesh);
+      updateInstanceColors();
+    }
+
+    function updateInstanceColors() {
+      if (!instancedMesh) return;
+      const count = state.count;
+      for (let i = 0; i < count; i++) {
+        const t = count > 1 ? i / (count - 1) : 0;
+        // 中心から外側へグラデーション（緑色相を通らないRGB補間＋軽微な明度変化）
+        tempColor.copy(state.innerColor).lerp(state.outerColor, Math.pow(t, 0.85));
+        instancedMesh.setColorAt(i, tempColor);
+      }
+      if (instancedMesh.instanceColor) {
+        instancedMesh.instanceColor.needsUpdate = true;
+      }
+    }
+
+    function updatePhyllotaxisTransform(t) {
+      if (!instancedMesh) return;
+      const count = state.count;
+      instancedMesh.count = count;
+
+      // 発散角（時間経過によるモジュレーション対応）
+      const dynamicAngleDeg = state.angle + Math.sin(t * 0.8) * state.angleMorph;
+      const angleRad = dynamicAngleDeg * (Math.PI / 180);
+
+      // 全体のZ軸回転
+      instancedMesh.rotation.z = t * state.rotSpeed;
+
+      for (let i = 0; i < count; i++) {
+        const theta = i * angleRad;
+        const r = state.spread * Math.sqrt(i);
+
+        // 波動アニメーション
+        const wave = Math.sin(r * 0.9 - t * state.waveSpeed) * state.waveAmp;
+        const z = (i * state.zDepth) - (count * state.zDepth * 0.35) + wave;
+
+        const x = r * Math.cos(theta);
+        const y = r * Math.sin(theta);
+
+        dummy.position.set(x, y, z);
+        dummy.rotation.set(
+          theta * 0.5 + t * 0.4,
+          r * 0.2,
+          theta
+        );
+
+        // 中心は少し小さく、外側に向かって有機的にスケール変化
+        const norm = i / count;
+        const pulse = 1 + 0.15 * Math.sin(norm * 10 - t * state.waveSpeed);
+        const s = state.scale * (0.45 + 0.75 * Math.pow(norm, 0.4)) * pulse;
+        dummy.scale.set(s, s, s);
+
+        dummy.updateMatrix();
+        instancedMesh.setMatrixAt(i, dummy.matrix);
+      }
+      instancedMesh.instanceMatrix.needsUpdate = true;
+    }
+
+    buildPhyllotaxisMesh();
+
+    // ==========================================
+    // 5. 1920x1080 / 30fps MP4 録画エンジン
+    // ==========================================
+    let isRecording = false;
+    let recordedFrames = 0;
+    let recordingMode = 'none'; // 'webcodecs' | 'mediarecorder'
+
+    // WebCodecs + mp4-muxer 用変数
+    let muxer = null;
+    let videoEncoder = null;
+
+    // MediaRecorder フォールバック用変数
+    let mediaRecorder = null;
+    let recordedChunks = [];
+    let canvasStreamTrack = null;
+
+    const btnRecord = document.getElementById('btn-record');
+    const btnRecordLabel = document.getElementById('btn-record-label');
+    const btnRecordDot = document.getElementById('btn-record-dot');
+    const recBadge = document.getElementById('rec-badge');
+    const recIndicator = document.getElementById('rec-indicator');
+    const recStatusText = document.getElementById('rec-status-text');
+    const recTimerEl = document.getElementById('rec-timer');
+    const recBorderOverlay = document.getElementById('rec-border-overlay');
+    const encoderInfoEl = document.getElementById('encoder-info');
+
+    // 利用可能なエンコーダの確認
+    const hasWebCodecs = typeof VideoEncoder !== 'undefined' && typeof Mp4Muxer !== 'undefined';
+    encoderInfoEl.textContent = hasWebCodecs
+      ? 'Encoder: WebCodecs H.264 + MP4-Muxer (Exact 30fps)'
+      : 'Encoder: MediaRecorder MP4 Stream (30fps)';
+
+    // 秒数を XX.XX 形式でフォーマット
+    function formatSecondsXX(sec) {
+      const clamped = Math.max(0, sec);
+      const whole = Math.floor(clamped);
+      const centis = Math.floor((clamped - whole) * 100);
+      const wholeStr = whole < 10 ? '0' + whole : String(whole);
+      const centisStr = centis < 10 ? '0' + centis : String(centis);
+      return `${wholeStr}.${centisStr}`;
+    }
+
+    function updateRecordUI(recording) {
+      if (recording) {
+        btnRecord.className = 'w-full py-2.5 px-4 rounded-xl font-semibold text-sm flex items-center justify-center gap-2.5 transition-all shadow-lg bg-gray-800 hover:bg-gray-700 border border-red-500/80 text-red-400';
+        btnRecordDot.className = 'w-3 h-3 rounded-sm bg-red-500 rec-dot';
+        btnRecordLabel.textContent = '録画停止 & MP4保存 (Space)';
+
+        recBadge.classList.add('border-red-500/70', 'bg-red-950/40');
+        recIndicator.className = 'w-2.5 h-2.5 rounded-full bg-red-500 rec-dot';
+        recStatusText.textContent = 'REC';
+        recStatusText.className = 'text-xs font-bold tracking-wider text-red-400';
+        recBorderOverlay.classList.remove('hidden');
+      } else {
+        btnRecord.className = 'w-full py-2.5 px-4 rounded-xl font-semibold text-sm flex items-center justify-center gap-2.5 transition-all shadow-lg bg-gradient-to-r from-pink-600 to-rose-600 hover:from-pink-500 hover:to-rose-500 text-white active:scale-[0.99]';
+        btnRecordDot.className = 'w-3 h-3 rounded-full bg-white';
+        btnRecordLabel.textContent = '録画開始 (Space)';
+
+        recBadge.classList.remove('border-red-500/70', 'bg-red-950/40');
+        recIndicator.className = 'w-2.5 h-2.5 rounded-full bg-gray-600';
+        recStatusText.textContent = 'STANDBY';
+        recStatusText.className = 'text-xs font-semibold tracking-wider text-gray-400';
+        recBorderOverlay.classList.add('hidden');
+      }
+    }
+
+    function triggerDownloadMP4(blob) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const now = new Date();
+      const ts = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}_${String(now.getHours()).padStart(2, '0')}${String(now.getMinutes()).padStart(2, '0')}${String(now.getSeconds()).padStart(2, '0')}`;
+      a.href = url;
+      a.download = `phyllotaxis_1080p_30fps_${ts}.mp4`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+      showToast(`MP4動画を書き出しました (${formatSecondsXX(recordedFrames / TARGET_FPS)}秒)`, 'success');
+    }
+
+    async function startRecording() {
+      if (isRecording) return;
+      recordedFrames = 0;
+      recTimerEl.textContent = '00.00';
+
+      // WebCodecs + mp4-muxer によるフレーム精度30fps MP4エンコードを試行
+      if (hasWebCodecs) {
+        try {
+          muxer = new Mp4Muxer.Muxer({
+            target: new Mp4Muxer.ArrayBufferTarget(),
+            video: {
+              codec: 'avc',
+              width: TARGET_WIDTH,
+              height: TARGET_HEIGHT
+            },
+            fastStart: 'in-memory'
+          });
+
+          videoEncoder = new VideoEncoder({
+            output: (chunk, meta) => muxer.addVideoChunk(chunk, meta),
+            error: (e) => {
+              console.error('VideoEncoder error:', e);
+              showToast('エンコード中にエラーが発生しました', 'error');
+            }
+          });
+
+          // High Profile Level 4.2 (1920x1080 @ 30fps 対応)
+          await videoEncoder.configure({
+            codec: 'avc1.64002a',
+            width: TARGET_WIDTH,
+            height: TARGET_HEIGHT,
+            bitrate: 14_000_000, // 14 Mbps 高画質
+            framerate: TARGET_FPS
+          });
+
+          recordingMode = 'webcodecs';
+          isRecording = true;
+          updateRecordUI(true);
+          showToast('録画開始: 1920×1080 / 30fps (MP4)', 'rec');
+          return;
+        } catch (err) {
+          console.warn('WebCodecs H.264 fallback to MediaRecorder:', err);
+        }
+      }
+
+      // フォールバック: MediaRecorder (video/mp4)
+      try {
+        recordedChunks = [];
+        const stream = canvas.captureStream(0); // 0指定でrequestFrame()による手動30fps制御
+        canvasStreamTrack = stream.getVideoTracks()[0];
+
+        const mimeCandidates = [
+          'video/mp4;codecs=avc1',
+          'video/mp4',
+          'video/webm;codecs=h264',
+          'video/webm'
+        ];
+        const selectedMime = mimeCandidates.find(m => MediaRecorder.isTypeSupported(m)) || '';
+
+        mediaRecorder = new MediaRecorder(stream, {
+          mimeType: selectedMime,
+          videoBitsPerSecond: 14_000_000
+        });
+
+        mediaRecorder.ondataavailable = (e) => {
+          if (e.data && e.data.size > 0) {
+            recordedChunks.push(e.data);
+          }
+        };
+
+        mediaRecorder.onstop = () => {
+          const blob = new Blob(recordedChunks, { type: 'video/mp4' });
+          triggerDownloadMP4(blob);
+        };
+
+        mediaRecorder.start();
+        recordingMode = 'mediarecorder';
+        isRecording = true;
+        updateRecordUI(true);
+        showToast('録画開始: 1920×1080 / 30fps (MP4)', 'rec');
+      } catch (err) {
+        console.error(err);
+        showToast('このブラウザでは録画を開始できませんでした', 'error');
+      }
+    }
+
+    async function stopRecording() {
+      if (!isRecording) return;
+      isRecording = false;
+      updateRecordUI(false);
+
+      if (recordingMode === 'webcodecs' && videoEncoder && muxer) {
+        try {
+          showToast('MP4ファイルを生成中...', 'info');
+          await videoEncoder.flush();
+          muxer.finalize();
+          const { buffer } = muxer.target;
+          const blob = new Blob([buffer], { type: 'video/mp4' });
+          triggerDownloadMP4(blob);
+        } catch (e) {
+          console.error(e);
+          showToast('MP4ファイルの確定に失敗しました', 'error');
+        } finally {
+          videoEncoder.close();
+          videoEncoder = null;
+          muxer = null;
+          recordingMode = 'none';
+        }
+      } else if (recordingMode === 'mediarecorder' && mediaRecorder) {
+        mediaRecorder.stop();
+        recordingMode = 'none';
+      }
+    }
+
+    function toggleRecording() {
+      if (isRecording) {
+        stopRecording();
+      } else {
+        startRecording();
+      }
+    }
+
+    // 1フレームを厳密に30fpsタイムスタンプでエンコード
+    function captureFrameAt30FPS() {
+      if (!isRecording) return;
+
+      const timestampMicros = Math.round(recordedFrames * (1_000_000 / TARGET_FPS));
+      const durationMicros = Math.round(1_000_000 / TARGET_FPS);
+
+      if (recordingMode === 'webcodecs' && videoEncoder && videoEncoder.state === 'configured') {
+        const frame = new VideoFrame(canvas, {
+          timestamp: timestampMicros,
+          duration: durationMicros
+        });
+        // 1秒（30フレーム）ごとにキーフレームを挿入
+        const isKeyFrame = recordedFrames % TARGET_FPS === 0;
+        videoEncoder.encode(frame, { keyFrame: isKeyFrame });
+        frame.close();
+      } else if (recordingMode === 'mediarecorder' && canvasStreamTrack && canvasStreamTrack.requestFrame) {
+        canvasStreamTrack.requestFrame();
+      }
+
+      recordedFrames++;
+      const elapsedSec = recordedFrames / TARGET_FPS;
+      recTimerEl.textContent = formatSecondsXX(elapsedSec);
+    }
+
+    // ==========================================
+    // 6. メインレンダリングループ (厳密な30fpsペーシング)
+    // ==========================================
+    let lastRenderTimestamp = 0;
+    const FRAME_INTERVAL_MS = 1000 / TARGET_FPS;
+
+    function animate(now) {
+      requestAnimationFrame(animate);
+
+      // 30fps（33.33ms間隔）でレンダリングと録画フレーム取得を同期
+      const deltaMs = now - lastRenderTimestamp;
+      if (deltaMs < FRAME_INTERVAL_MS - 0.5) {
+        return;
+      }
+      lastRenderTimestamp = now - (deltaMs % FRAME_INTERVAL_MS);
+
+      // 常に 1/30 秒ずつアニメーションを進行（録画中もプレビューも同一速度）
+      state.simTime += FRAME_DURATION_SEC;
+
+      controls.update();
+      updatePhyllotaxisTransform(state.simTime);
+      renderer.render(scene, camera);
+
+      if (isRecording) {
+        captureFrameAt30FPS();
+      }
+    }
+
+    // ==========================================
+    // 7. UIイベントバインディング & キーボード操作
+    // ==========================================
+    // スペースキーで録画開始・停止
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'Space') {
+        const tag = document.activeElement ? document.activeElement.tagName.toLowerCase() : '';
+        if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+        e.preventDefault();
+        toggleRecording();
+      }
+    });
+
+    btnRecord.addEventListener('click', toggleRecording);
+
+    // セーフティガイド切替
+    document.getElementById('btn-guide').addEventListener('click', () => {
+      document.getElementById('safe-guide').classList.toggle('hidden');
+    });
+
+    // クロマキー背景変更
+    function setChromaBackground(hex) {
+      state.bgColor = hex.toUpperCase();
+      scene.background = new THREE.Color(state.bgColor);
+      document.getElementById('bg-hex-label').textContent = state.bgColor;
+      document.getElementById('input-bg-color').value = hex;
+    }
+
+    document.querySelectorAll('.bg-preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        setChromaBackground(btn.dataset.bg);
+        document.querySelectorAll('.bg-preset-btn').forEach(b => {
+          b.className = 'bg-preset-btn py-1.5 px-2 rounded-lg border border-gray-700 bg-gray-800/60 text-gray-300 hover:bg-gray-700 font-medium flex items-center justify-center gap-1.5';
+        });
+        btn.className = 'bg-preset-btn py-1.5 px-2 rounded-lg border border-emerald-500/60 bg-emerald-500/10 text-emerald-300 font-medium flex items-center justify-center gap-1.5';
+      });
+    });
+
+    document.getElementById('input-bg-color').addEventListener('input', (e) => {
+      setChromaBackground(e.target.value);
+    });
+
+    // スライダー連動ヘルパー
+    function bindSlider(id, valId, key, formatter, onAfterChange) {
+      const input = document.getElementById(id);
+      const label = document.getElementById(valId);
+      input.addEventListener('input', () => {
+        const num = parseFloat(input.value);
+        state[key] = num;
+        label.textContent = formatter(num);
+        if (onAfterChange) onAfterChange(num);
+      });
+    }
+
+    bindSlider('param-count', 'val-count', 'count', v => Math.round(v), () => updateInstanceColors());
+    bindSlider('param-angle', 'val-angle', 'angle', v => v.toFixed(3) + '°');
+    bindSlider('param-spread', 'val-spread', 'spread', v => v.toFixed(2));
+    bindSlider('param-zdepth', 'val-zdepth', 'zDepth', v => v.toFixed(3));
+    bindSlider('param-scale', 'val-scale', 'scale', v => v.toFixed(2));
+    bindSlider('param-rotSpeed', 'val-rotSpeed', 'rotSpeed', v => v.toFixed(2));
+    bindSlider('param-waveAmp', 'val-waveAmp', 'waveAmp', v => v.toFixed(2));
+    bindSlider('param-waveSpeed', 'val-waveSpeed', 'waveSpeed', v => v.toFixed(2));
+    bindSlider('param-angleMorph', 'val-angleMorph', 'angleMorph', v => v.toFixed(2));
+
+    // 黄金角リセット
+    document.getElementById('btn-golden-angle').addEventListener('click', () => {
+      state.angle = GOLDEN_ANGLE;
+      document.getElementById('param-angle').value = GOLDEN_ANGLE.toFixed(3);
+      document.getElementById('val-angle').textContent = GOLDEN_ANGLE.toFixed(3) + '°';
+    });
+
+    // ジオメトリ形状切替
+    document.querySelectorAll('.shape-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.shape = btn.dataset.shape;
+        document.querySelectorAll('.shape-btn').forEach(b => {
+          b.className = 'shape-btn py-1.5 rounded-lg bg-gray-800 text-gray-300 hover:bg-gray-700 font-medium';
+        });
+        btn.className = 'shape-btn py-1.5 rounded-lg bg-pink-600 text-white font-medium';
+        buildPhyllotaxisMesh();
+      });
+    });
+
+    // カラーパレットプリセット（全て緑を除外したクロマキー安全色）
+    const palettes = {
+      magentaCyan: { inner: '#ff007f', outer: '#00d4ff' },
+      royalGold:   { inner: '#ffaa00', outer: '#e11d48' },
+      violetWhite: { inner: '#7c3aed', outer: '#ffffff' },
+      crimsonIce:  { inner: '#dc2626', outer: '#bae6fd' }
+    };
+
+    document.querySelectorAll('.palette-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const p = palettes[btn.dataset.palette];
+        if (!p) return;
+        state.innerColor = new THREE.Color(p.inner);
+        state.outerColor = new THREE.Color(p.outer);
+        document.getElementById('color-inner').value = p.inner;
+        document.getElementById('color-outer').value = p.outer;
+        updateInstanceColors();
+
+        document.querySelectorAll('.palette-btn').forEach(b => {
+          b.className = 'palette-btn py-2 px-2.5 rounded-lg border border-gray-700 bg-gray-800/60 text-gray-300 hover:bg-gray-700 font-medium text-left flex items-center gap-2';
+        });
+        btn.className = 'palette-btn py-2 px-2.5 rounded-lg border border-pink-500 bg-pink-500/15 text-white font-medium text-left flex items-center gap-2';
+      });
+    });
+
+    // カスタムカラー適用（緑色域を自動回避）
+    document.getElementById('btn-apply-custom-color').addEventListener('click', () => {
+      const innerHex = document.getElementById('color-inner').value;
+      const outerHex = document.getElementById('color-outer').value;
+      state.innerColor = sanitizeNonGreenColor(innerHex);
+      state.outerColor = sanitizeNonGreenColor(outerHex);
+      document.getElementById('color-inner').value = '#' + state.innerColor.getHexString();
+      document.getElementById('color-outer').value = '#' + state.outerColor.getHexString();
+      updateInstanceColors();
+    });
+
+    // カメラアングルプリセット
+    document.getElementById('cam-front').addEventListener('click', () => {
+      camera.position.set(0, 0, 32);
+      controls.target.set(0, 0, 0);
+      controls.update();
+    });
+    document.getElementById('cam-angle').addEventListener('click', () => {
+      camera.position.set(0, -16, 24);
+      controls.target.set(0, 0, 0);
+      controls.update();
+    });
+    document.getElementById('cam-side').addEventListener('click', () => {
+      camera.position.set(28, 0, 2);
+      controls.target.set(0, 0, 0);
+      controls.update();
+    });
+
+    // ウィンドウロード時にアニメーション開始
+    window.onload = function () {
+      requestAnimationFrame(animate);
+    };
+  </script>
+</body>
+</html>
