@@ -1,0 +1,1830 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3D 蓮の花 プロジェクションマッピング＆クロマキー映像制作スタジオ (1920×1920 / 30fps MP4)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <!-- Three.js r128 -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <!-- mp4-muxer for genuine 1920x1920 30fps H.264 MP4 encoding via WebCodecs -->
+  <script src="https://cdn.jsdelivr.net/npm/mp4-muxer@5.1.3/build/mp4-muxer.min.js"></script>
+  <style>
+    body {
+      font-family: 'Noto Sans JP', 'Inter', sans-serif;
+      background-color: #07080c;
+      color: #f1f5f9;
+      overflow: hidden;
+      user-select: none;
+    }
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      background: #1e293b;
+      border-radius: 999px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: #f472b6;
+      cursor: pointer;
+      border: 2px solid #fff;
+      box-shadow: 0 0 8px rgba(244, 114, 182, 0.65);
+      transition: transform 0.12s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.18);
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+    @keyframes pulseRec {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.35; transform: scale(0.92); }
+    }
+    .rec-dot {
+      animation: pulseRec 1s infinite ease-in-out;
+    }
+  </style>
+</head>
+<body class="h-screen w-screen flex flex-col lg:flex-row bg-[#07080c] text-slate-100">
+
+  <!-- Toast / Status Notification Banner (Replaces alert()) -->
+  <div id="toastBanner" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden items-center gap-3 px-5 py-3 rounded-xl bg-slate-900/95 border border-pink-500/50 shadow-2xl backdrop-blur-md text-sm font-medium text-white transition-all">
+    <span id="toastIcon" class="text-pink-400 text-lg">●</span>
+    <span id="toastText">メッセージ</span>
+  </div>
+
+  <!-- Left / Center Stage: 1920x1920 Preview Viewport -->
+  <main class="relative flex-1 h-full flex flex-col items-center justify-center bg-[#050609] p-3 sm:p-5 overflow-hidden">
+    
+    <!-- Top HUD Bar -->
+    <div class="w-full max-w-[920px] flex flex-wrap items-center justify-between gap-2 mb-3 z-20">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-pink-500 via-fuchsia-500 to-amber-400 flex items-center justify-center shadow-lg shadow-pink-500/20">
+          <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2C9.5 6 8 9.5 8 13c0 2.2 1.8 4 4 4s4-1.8 4-4c0-3.5-1.5-7-4-11zm-6.5 5C3.5 9.5 2.5 12 3 14.5c.5 2.5 2.8 4.2 5.3 4.5-1.2-1.4-1.8-3.2-1.8-5.1 0-2.3.7-4.7 1.7-6.9H5.5zm13 0h-2.7c1 2.2 1.7 4.6 1.7 6.9 0 1.9-.6 3.7-1.8 5.1 2.5-.3 4.8-2 5.3-4.5.5-2.5-.5-5-2.5-7.5zM12 18.5c-2.5 0-4.8-.8-6.7-2.2.8 2.6 3.5 4.7 6.7 4.7s5.9-2.1 6.7-4.7c-1.9 1.4-4.2 2.2-6.7 2.2z"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-sm sm:text-base font-bold tracking-tight text-white leading-tight">LOTUS 360° PROJECTION STUDIO</h1>
+          <p class="text-[11px] text-slate-400 mono">1920×1920px • 30.00 FPS • 3D全方位姿勢 &amp; フリンジレス・クロマキー</p>
+        </div>
+      </div>
+
+      <!-- Recording Status & Spacebar Shortcut Pill -->
+      <div class="flex items-center gap-2">
+        <div id="recBadge" class="hidden items-center gap-2 px-3 py-1.5 rounded-full bg-red-600/20 border border-red-500 text-red-200 text-xs font-bold mono shadow-lg shadow-red-600/20">
+          <span class="w-2.5 h-2.5 rounded-full bg-red-500 rec-dot"></span>
+          <span>REC</span>
+          <span id="recTimer">00:00</span>
+          <span class="text-red-300/80">(<span id="recFrames">0</span>f)</span>
+        </div>
+
+        <button id="hudRecordBtn" type="button" class="px-3.5 py-1.5 rounded-full bg-gradient-to-r from-rose-600 to-pink-600 hover:from-rose-500 hover:to-pink-500 text-white text-xs font-bold shadow-lg shadow-rose-600/30 transition flex items-center gap-1.5 cursor-pointer">
+          <span class="w-2 h-2 rounded-full bg-white"></span>
+          <span id="hudRecordLabel">録画開始 (.mp4)</span>
+        </button>
+
+        <button id="toggleSidebarBtn" type="button" title="コントロールパネル切替" class="p-2 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Square 1:1 Viewport Container holding the strict 1920x1920 WebGL Canvas -->
+    <div id="canvasWrapper" class="relative flex items-center justify-center rounded-2xl overflow-hidden shadow-[0_0_60px_rgba(0,0,0,0.85)] border border-slate-800/90 bg-black" style="width: min(74vh, 88vw); height: min(74vh, 88vw); aspect-ratio: 1 / 1;">
+      <!-- Actual Internal Render Buffer is strictly 1920x1920 -->
+      <canvas id="renderCanvas" width="1920" height="1920" class="w-full h-full block"></canvas>
+
+      <!-- Subtle Corner Guides for Projection Alignment (Not recorded in Canvas) -->
+      <div id="gridOverlay" class="pointer-events-none absolute inset-0 border border-white/10">
+        <div class="absolute top-3 left-3 w-4 h-4 border-t-2 border-l-2 border-white/40"></div>
+        <div class="absolute top-3 right-3 w-4 h-4 border-t-2 border-r-2 border-white/40"></div>
+        <div class="absolute bottom-3 left-3 w-4 h-4 border-b-2 border-l-2 border-white/40"></div>
+        <div class="absolute bottom-3 right-3 w-4 h-4 border-b-2 border-r-2 border-white/40"></div>
+      </div>
+
+      <!-- Encoding Progress Overlay when finalizing MP4 -->
+      <div id="encodingOverlay" class="hidden absolute inset-0 bg-slate-950/85 backdrop-blur-md flex-col items-center justify-center z-30 p-6 text-center">
+        <div class="w-12 h-12 border-4 border-pink-500 border-t-transparent rounded-full animate-spin mb-4"></div>
+        <h3 class="text-base font-bold text-white mb-1">MP4 動画を書き出し中...</h3>
+        <p id="encodingDetail" class="text-xs text-slate-300 mono">1920×1920px / 30fps H.264 エンコード処理中</p>
+      </div>
+    </div>
+
+    <!-- Bottom Shortcut & Telemetry Bar -->
+    <div class="w-full max-w-[920px] flex flex-wrap items-center justify-between gap-2 mt-3 text-[11px] text-slate-400">
+      <div class="flex items-center gap-3">
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-slate-900 border border-slate-800 text-slate-300">
+          <kbd class="px-1.5 py-0.5 text-[10px] font-bold bg-slate-800 border border-slate-600 rounded text-pink-300">Space</kbd>
+          <span>録画開始 / 停止 (.mp4自動保存)</span>
+        </span>
+        <span class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-slate-900 border border-slate-800 text-slate-300">
+          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          <span id="greenGuardStatus">緑成分除外＆フリンジ防止シェーダー: 有効</span>
+        </span>
+      </div>
+      <div class="mono text-slate-400">
+        BUFFER: <span class="text-slate-200">1920×1920</span> | FPS: <span id="fpsCounter" class="text-emerald-400">30.0</span> | CODEC: <span id="codecInfo" class="text-pink-300">H.264 MP4</span>
+      </div>
+    </div>
+  </main>
+
+  <!-- Right Control Sidebar -->
+  <aside id="controlSidebar" class="w-full lg:w-[405px] h-[42vh] lg:h-full bg-[#0e121b] border-t lg:border-t-0 lg:border-l border-slate-800/90 flex flex-col z-20 shadow-2xl">
+    
+    <!-- Primary Export & Playback Header -->
+    <div class="p-4 border-b border-slate-800 bg-slate-900/60 space-y-2.5">
+      <div class="flex items-center gap-2">
+        <button id="mainRecordBtn" type="button" class="flex-1 py-2.5 px-4 rounded-xl bg-gradient-to-r from-rose-600 via-pink-600 to-fuchsia-600 hover:from-rose-500 hover:to-fuchsia-500 text-white font-bold text-sm shadow-lg shadow-pink-600/25 transition flex items-center justify-center gap-2 cursor-pointer">
+          <span id="mainRecDot" class="w-3 h-3 rounded-full bg-white"></span>
+          <span id="mainRecText">録画スタート (Space)</span>
+        </button>
+        <button id="playPauseBtn" type="button" title="プレビュー再生 / 一時停止" class="py-2.5 px-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold transition cursor-pointer">
+          一時停止
+        </button>
+        <button id="resetBtn" type="button" title="配置と3D角度を再生成" class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold transition cursor-pointer">
+          再配置
+        </button>
+      </div>
+      <div class="flex items-center justify-between text-[11px] text-slate-400 px-1">
+        <span>出力仕様: <strong class="text-slate-200">1920×1920px / 30fps / .mp4</strong></span>
+        <span id="recStateSub" class="mono text-slate-400">待機中</span>
+      </div>
+    </div>
+
+    <!-- Scrollable Controls Body -->
+    <div class="flex-1 overflow-y-auto p-4 space-y-4 text-xs">
+
+      <!-- Section 1: 3D Orientation, Multi-Angle & Tumbling (NEW FEATURE HIGHLIGHT) -->
+      <section class="p-3.5 rounded-xl bg-gradient-to-b from-slate-900/95 to-slate-900/75 border border-pink-500/40 space-y-3 shadow-lg">
+        <div class="flex items-center justify-between">
+          <h2 class="font-bold text-white flex items-center gap-1.5 text-[13px]">
+            <span class="w-2.5 h-2.5 rounded-full bg-pink-400 shadow-[0_0_8px_#f472b6]"></span>
+            3D立体角度・全方位タンブリング
+          </h2>
+          <span class="text-[10px] px-2 py-0.5 rounded bg-pink-500/20 text-pink-200 border border-pink-500/30 font-semibold">360° 姿勢制御</span>
+        </div>
+
+        <!-- Orientation Presets -->
+        <div>
+          <label class="block text-slate-400 mb-1.5">姿勢プリセット (傾き・反転・回転スタイル)</label>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button type="button" data-orient="omni360" class="orient-btn py-2 px-2.5 rounded-lg font-semibold border border-pink-500 bg-pink-500/25 text-pink-100 text-left transition cursor-pointer">
+              🌐 全方位3Dランダム
+            </button>
+            <button type="button" data-orient="zeroG" class="orient-btn py-2 px-2.5 rounded-lg font-semibold border border-slate-700 bg-slate-800/70 text-slate-300 hover:bg-slate-800 text-left transition cursor-pointer">
+              🌀 無重力タンブリング
+            </button>
+            <button type="button" data-orient="sideFrontMix" class="orient-btn py-2 px-2.5 rounded-lg font-semibold border border-slate-700 bg-slate-800/70 text-slate-300 hover:bg-slate-800 text-left transition cursor-pointer">
+              🎭 正面・横向き・背面
+            </button>
+            <button type="button" data-orient="diagonalParade" class="orient-btn py-2 px-2.5 rounded-lg font-semibold border border-slate-700 bg-slate-800/70 text-slate-300 hover:bg-slate-800 text-left transition cursor-pointer">
+              📐 斜め俯瞰パレード
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <div class="flex justify-between text-slate-300 mb-1">
+            <span>角度の多様性 (3D傾き・反転幅)</span>
+            <span id="angleSpreadVal" class="mono text-pink-300 font-bold">100% (360°全方位)</span>
+          </div>
+          <input id="angleSpreadSlider" type="range" min="0" max="100" step="1" value="100" />
+        </div>
+
+        <div>
+          <div class="flex justify-between text-slate-300 mb-1">
+            <span>3D立体回転速度 (3軸タンブリング)</span>
+            <span id="tumbleSpeedVal" class="mono text-pink-300 font-bold">1.00x</span>
+          </div>
+          <input id="tumbleSpeedSlider" type="range" min="0.0" max="3.0" step="0.05" value="1.0" />
+        </div>
+
+        <div>
+          <div class="flex justify-between text-slate-300 mb-1">
+            <span>空間奥行き散布 (Z軸・上下広がり)</span>
+            <span id="depthSpreadVal" class="mono text-pink-300 font-bold">1.00x</span>
+          </div>
+          <input id="depthSpreadSlider" type="range" min="0.3" max="1.6" step="0.05" value="1.0" />
+        </div>
+      </section>
+
+      <!-- Section 2: Chroma Key & Green Component Exclusion -->
+      <section class="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="font-bold text-slate-200 flex items-center gap-1.5 text-[13px]">
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            クロマキー＆緑成分自動除外
+          </h2>
+          <span class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-medium">フリンジゼロ</span>
+        </div>
+
+        <!-- Background Mode Buttons -->
+        <div>
+          <label class="block text-slate-400 mb-1.5">背景モード</label>
+          <div class="grid grid-cols-3 gap-1.5">
+            <button type="button" data-bg="chromakey" class="bg-mode-btn py-2 px-2 rounded-lg font-semibold border border-emerald-500 bg-emerald-500/20 text-emerald-200 transition cursor-pointer">
+              クロマキー
+            </button>
+            <button type="button" data-bg="black" class="bg-mode-btn py-2 px-2 rounded-lg font-semibold border border-slate-700 bg-slate-800/70 text-slate-300 hover:bg-slate-800 transition cursor-pointer">
+              漆黒 (投影用)
+            </button>
+            <button type="button" data-bg="custom" class="bg-mode-btn py-2 px-2 rounded-lg font-semibold border border-slate-700 bg-slate-800/70 text-slate-300 hover:bg-slate-800 transition cursor-pointer">
+              カスタム色
+            </button>
+          </div>
+        </div>
+
+        <!-- Chroma Key Exact Hex & Custom Color -->
+        <div class="grid grid-cols-2 gap-2 pt-0.5">
+          <div>
+            <label class="block text-slate-400 mb-1">クロマキー基準色</label>
+            <select id="chromaPresetSelect" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-200 outline-none focus:border-pink-500">
+              <option value="#00ff00">Pure Green (#00FF00)</option>
+              <option value="#00b140">Broadcast Green (#00B140)</option>
+              <option value="#0000ff">Chroma Blue (#0000FF)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">カスタム背景色</label>
+            <div class="flex items-center gap-2 bg-slate-800 border border-slate-700 rounded-lg px-2 py-1">
+              <input id="customBgPicker" type="color" value="#050508" class="w-6 h-6 rounded cursor-pointer bg-transparent border-0" />
+              <span id="customBgHex" class="mono text-[11px] text-slate-300">#050508</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Automatic Green Exclusion & Color Remapping Shader Controls -->
+        <div class="pt-1 border-t border-slate-800/80 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <label for="greenExcludeToggle" class="text-slate-300 font-medium cursor-pointer">緑成分の自動除外＆カラー置換</label>
+            <input id="greenExcludeToggle" type="checkbox" checked class="w-4 h-4 accent-pink-500 rounded cursor-pointer" />
+          </div>
+
+          <div>
+            <div class="flex justify-between text-slate-400 mb-1">
+              <span>緑スピル除去・除外強度</span>
+              <span id="greenSuppressVal" class="mono text-pink-300">100%</span>
+            </div>
+            <input id="greenSuppressSlider" type="range" min="0" max="100" value="100" />
+          </div>
+
+          <div>
+            <label class="block text-slate-400 mb-1">検出された緑成分の置換カラー</label>
+            <select id="greenRemapMode" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-200 outline-none focus:border-pink-500">
+              <option value="gold">黄金・アンバーへ変換 (Gold Shift)</option>
+              <option value="magenta">極楽マゼンタ・紅へ変換 (Magenta Shift)</option>
+              <option value="cyan">神秘シアン・琉璃へ変換 (Cyan Shift)</option>
+              <option value="white">純白ハイライトへ変換 (Pure Luminance)</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 3: Lotus Theme & Projection Glow -->
+      <section class="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800 space-y-3">
+        <h2 class="font-bold text-slate-200 flex items-center gap-1.5 text-[13px]">
+          <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+          色彩テーマ＆花托・背面ディテール発光
+        </h2>
+
+        <div>
+          <label class="block text-slate-400 mb-1.5">カラーテーマ (緑成分ゼロ設計)</label>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button type="button" data-theme="goldCrimson" class="theme-btn py-2 px-2.5 rounded-lg font-semibold border border-pink-500 bg-pink-500/20 text-pink-200 text-left transition cursor-pointer">
+              🔥 黄金＆紅蓮
+            </button>
+            <button type="button" data-theme="sacredPink" class="theme-btn py-2 px-2.5 rounded-lg font-semibold border border-slate-700 bg-slate-800/70 text-slate-300 hover:bg-slate-800 text-left transition cursor-pointer">
+              🌸 桜＆紫苑
+            </button>
+            <button type="button" data-theme="platinumLapis" class="theme-btn py-2 px-2.5 rounded-lg font-semibold border border-slate-700 bg-slate-800/70 text-slate-300 hover:bg-slate-800 text-left transition cursor-pointer">
+              💎 白金＆琉璃
+            </button>
+            <button type="button" data-theme="cyberNeon" class="theme-btn py-2 px-2.5 rounded-lg font-semibold border border-slate-700 bg-slate-800/70 text-slate-300 hover:bg-slate-800 text-left transition cursor-pointer">
+              ✨ 極彩ネオン
+            </button>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between pt-1">
+          <span class="text-slate-400">カスタム花弁カラー (緑域は自動置換)</span>
+          <div class="flex items-center gap-2">
+            <button type="button" data-theme="custom" class="theme-btn px-2 py-1 rounded border border-slate-700 bg-slate-800 text-[11px] text-slate-300 cursor-pointer">適用</button>
+            <input id="customPetalColor" type="color" value="#ff3d8b" class="w-7 h-7 rounded cursor-pointer bg-transparent border-0" />
+          </div>
+        </div>
+
+        <div>
+          <div class="flex justify-between text-slate-400 mb-1">
+            <span>プロジェクション発光・透過輝度</span>
+            <span id="glowIntensityVal" class="mono text-pink-300">1.35</span>
+          </div>
+          <input id="glowIntensitySlider" type="range" min="0.4" max="2.5" step="0.05" value="1.35" />
+        </div>
+
+        <div class="flex items-center justify-between pt-1">
+          <label for="particlesToggle" class="text-slate-300 cursor-pointer">金粉パーティクル＆光の輪リング演出</label>
+          <input id="particlesToggle" type="checkbox" checked class="w-4 h-4 accent-pink-500 rounded cursor-pointer" />
+        </div>
+      </section>
+
+      <!-- Section 4: Motion, Flow & Blooming Dynamics -->
+      <section class="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800 space-y-3">
+        <h2 class="font-bold text-slate-200 flex items-center gap-1.5 text-[13px]">
+          <span class="w-2 h-2 rounded-full bg-fuchsia-400"></span>
+          開花サイクル＆右→左フロー制御
+        </h2>
+
+        <div>
+          <div class="flex justify-between text-slate-400 mb-1">
+            <span>蓮の花の総数</span>
+            <span id="lotusCountVal" class="mono text-amber-300">32 輪</span>
+          </div>
+          <input id="lotusCountSlider" type="range" min="8" max="64" step="1" value="32" />
+        </div>
+
+        <div>
+          <div class="flex justify-between text-slate-400 mb-1">
+            <span>右から左へ流れる速度</span>
+            <span id="flowSpeedVal" class="mono text-amber-300">1.00x</span>
+          </div>
+          <input id="flowSpeedSlider" type="range" min="0.0" max="3.0" step="0.05" value="1.0" />
+        </div>
+
+        <div>
+          <div class="flex justify-between text-slate-400 mb-1">
+            <span>花が咲く・閉じる速度</span>
+            <span id="bloomSpeedVal" class="mono text-amber-300">1.00x</span>
+          </div>
+          <input id="bloomSpeedSlider" type="range" min="0.0" max="3.0" step="0.05" value="1.0" />
+        </div>
+
+        <div>
+          <div class="flex justify-between text-slate-400 mb-1">
+            <span>開花度バイアス (つぼみ ⇄ 満開)</span>
+            <span id="bloomBiasVal" class="mono text-amber-300">自動サイクル</span>
+          </div>
+          <input id="bloomBiasSlider" type="range" min="-1.0" max="1.0" step="0.05" value="0.0" />
+        </div>
+
+        <div>
+          <div class="flex justify-between text-slate-400 mb-1">
+            <span>花サイズ全体スケール</span>
+            <span id="scaleMultVal" class="mono text-amber-300">1.00x</span>
+          </div>
+          <input id="scaleMultSlider" type="range" min="0.5" max="1.8" step="0.05" value="1.0" />
+        </div>
+      </section>
+
+      <!-- Section 5: Camera Perspective -->
+      <section class="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800 space-y-2.5">
+        <h2 class="font-bold text-slate-200 flex items-center gap-1.5 text-[13px]">
+          <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+          カメラアングル (プロジェクション視点)
+        </h2>
+        <div class="grid grid-cols-3 gap-1.5">
+          <button type="button" data-cam="front" class="cam-btn py-2 px-2 rounded-lg font-semibold border border-sky-500 bg-sky-500/20 text-sky-200 transition cursor-pointer">
+            正面立体
+          </button>
+          <button type="button" data-cam="angle" class="cam-btn py-2 px-2 rounded-lg font-semibold border border-slate-700 bg-slate-800/70 text-slate-300 hover:bg-slate-800 transition cursor-pointer">
+            斜め俯瞰
+          </button>
+          <button type="button" data-cam="top" class="cam-btn py-2 px-2 rounded-lg font-semibold border border-slate-700 bg-slate-800/70 text-slate-300 hover:bg-slate-800 transition cursor-pointer">
+            真上俯瞰
+          </button>
+        </div>
+        <div class="flex items-center justify-between pt-1">
+          <label for="guideToggle" class="text-slate-400 cursor-pointer">フレーム四隅ガイド表示 (録画には含まれません)</label>
+          <input id="guideToggle" type="checkbox" checked class="w-4 h-4 accent-sky-500 rounded cursor-pointer" />
+        </div>
+      </section>
+
+    </div>
+  </aside>
+
+  <script>
+    /**
+     * ============================================================================
+     * 3D LOTUS 360° PROJECTION MAPPING & FRINGELESS CHROMA-KEY STUDIO
+     * 1920x1920 @ 30fps H.264 .MP4 Export Engine
+     * ============================================================================
+     */
+
+    // ----------------------------------------------------------------------------
+    // 1. Application State & Configuration
+    // ----------------------------------------------------------------------------
+    const TARGET_WIDTH = 1920;
+    const TARGET_HEIGHT = 1920;
+    const TARGET_FPS = 30;
+    const FIXED_DT = 1 / TARGET_FPS;
+
+    const state = {
+      isPlaying: true,
+      isRecording: false,
+      recFrameCount: 0,
+      simTime: 0,
+
+      // 3D Multi-Angle & Tumbling Controls
+      orientationPreset: 'omni360', // 'omni360' | 'zeroG' | 'sideFrontMix' | 'diagonalParade'
+      angleSpread: 1.0,             // 0.0 (all upright) to 1.0 (full 360-degree 3D tilt/inversion)
+      tumbleSpeed: 1.0,             // 0.0 to 3.0x continuous 3-axis tumbling speed
+      depthSpread: 1.0,             // Z and Y spatial dispersion
+
+      // Background & Chroma Key
+      bgMode: 'chromakey',          // 'chromakey' | 'black' | 'custom'
+      chromaColorHex: '#00ff00',
+      customBgHex: '#050508',
+
+      // Automatic Green-Component Exclusion & Remapping
+      greenExcludeEnabled: true,
+      greenSuppressStrength: 1.0,
+      greenRemapMode: 'gold',       // 'gold' | 'magenta' | 'cyan' | 'white'
+
+      // Lotus Theme & Lighting
+      theme: 'goldCrimson',
+      customPetalHex: '#ff3d8b',
+      glowIntensity: 1.35,
+      showParticles: true,
+
+      // Animation Dynamics
+      lotusCount: 32,
+      flowSpeed: 1.0,
+      bloomSpeed: 1.0,
+      bloomBias: 0.0,
+      scaleMult: 1.0,
+
+      // Camera Preset (Default 'front' showcases 360-degree tilted flowers across full square frame)
+      cameraMode: 'front'           // 'front' | 'angle' | 'top'
+    };
+
+    const THEMES = {
+      goldCrimson: {
+        outerBase: '#9f1239',
+        outerTip: '#fb7185',
+        sepalBase: '#4c0519',
+        sepalTip: '#f59e0b',
+        stamen: '#fbbf24',
+        coreGlow: '#fef08a',
+        particle: '#fcd34d'
+      },
+      sacredPink: {
+        outerBase: '#be185d',
+        outerTip: '#f9a8d4',
+        sepalBase: '#581c87',
+        sepalTip: '#e879f9',
+        stamen: '#fbbf24',
+        coreGlow: '#fde047',
+        particle: '#f472b6'
+      },
+      platinumLapis: {
+        outerBase: '#1d4ed8',
+        outerTip: '#f8fafc',
+        sepalBase: '#312e81',
+        sepalTip: '#60a5fa',
+        stamen: '#fcd34d',
+        coreGlow: '#fef9c3',
+        particle: '#93c5fd'
+      },
+      cyberNeon: {
+        outerBase: '#86198f',
+        outerTip: '#ff2a85',
+        sepalBase: '#3b0764',
+        sepalTip: '#38bdf8',
+        stamen: '#fde047',
+        coreGlow: '#ffffff',
+        particle: '#f0abfc'
+      }
+    };
+
+    // ----------------------------------------------------------------------------
+    // 2. UI Toast Helper (No alert() used anywhere)
+    // ----------------------------------------------------------------------------
+    let toastTimeout = null;
+    function showToast(message, icon = '●') {
+      const banner = document.getElementById('toastBanner');
+      const textEl = document.getElementById('toastText');
+      const iconEl = document.getElementById('toastIcon');
+      textEl.textContent = message;
+      iconEl.textContent = icon;
+      banner.classList.remove('hidden');
+      banner.classList.add('flex');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        banner.classList.add('hidden');
+        banner.classList.remove('flex');
+      }, 3600);
+    }
+
+    // ----------------------------------------------------------------------------
+    // 3. Green-Component Protection & Color Remapping Utilities (CPU + GLSL)
+    // ----------------------------------------------------------------------------
+    function sanitizeColorFromGreen(hexColor, suppressStrength = 1.0, remapMode = 'gold') {
+      const c = new THREE.Color(hexColor);
+      if (!state.greenExcludeEnabled || suppressStrength <= 0) return c;
+
+      const maxRB = Math.max(c.r, c.b);
+      if (c.g > maxRB * 0.90) {
+        const excess = (c.g - maxRB * 0.90) * suppressStrength;
+        c.g -= excess;
+        if (remapMode === 'gold') {
+          c.r = Math.min(1.0, c.r + excess * 0.95);
+          c.g = Math.min(maxRB * 0.90, c.g + excess * 0.30);
+        } else if (remapMode === 'magenta') {
+          c.r = Math.min(1.0, c.r + excess * 0.85);
+          c.b = Math.min(1.0, c.b + excess * 0.85);
+        } else if (remapMode === 'cyan') {
+          c.b = Math.min(1.0, c.b + excess * 1.0);
+        } else {
+          c.r = Math.min(1.0, c.r + excess * 0.92);
+          c.b = Math.min(1.0, c.b + excess * 0.92);
+        }
+      }
+      return c;
+    }
+
+    // Shared GLSL snippet for Green-Component Auto-Exclusion
+    const GLSL_GREEN_GUARD = `
+      vec3 excludeGreenComponent(vec3 col, float enabled, float suppress, int mode) {
+        if (enabled < 0.5) return col;
+        float maxRB = max(col.r, col.b);
+        float threshold = maxRB * 0.88;
+        if (col.g > threshold) {
+          float excess = (col.g - threshold) * suppress;
+          col.g -= excess;
+          if (mode == 0) {
+            col.r = min(1.0, col.r + excess * 0.95);
+            col.g = min(threshold, col.g + excess * 0.28);
+          } else if (mode == 1) {
+            col.r = min(1.0, col.r + excess * 0.85);
+            col.b = min(1.0, col.b + excess * 0.85);
+          } else if (mode == 2) {
+            col.b = min(1.0, col.b + excess * 1.0);
+          } else {
+            col.r = min(1.0, col.r + excess * 0.92);
+            col.b = min(1.0, col.b + excess * 0.92);
+          }
+        }
+        return col;
+      }
+    `;
+
+    /**
+     * Custom GLSL Petal & Sepal ShaderMaterial:
+     * - Renders both inner and outer faces cleanly so upside-down/sideways flowers look sculptural
+     * - Guarantees zero green-channel dominance
+     */
+    function createLotusPetalShaderMaterial() {
+      return new THREE.ShaderMaterial({
+        uniforms: {
+          uBaseColor: { value: new THREE.Color('#9f1239') },
+          uTipColor: { value: new THREE.Color('#fb7185') },
+          uCoreGlowColor: { value: new THREE.Color('#fef08a') },
+          uGlowIntensity: { value: state.glowIntensity },
+          uTime: { value: 0 },
+          uGreenExclude: { value: 1.0 },
+          uGreenSuppress: { value: 1.0 },
+          uRemapMode: { value: 0 }
+        },
+        vertexShader: `
+          varying vec2 vUv;
+          varying vec3 vNormal;
+          varying vec3 vViewPosition;
+
+          void main() {
+            vUv = uv;
+            vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
+            vViewPosition = -mvPosition.xyz;
+            vNormal = normalize(normalMatrix * normal);
+            gl_Position = projectionMatrix * mvPosition;
+          }
+        `,
+        fragmentShader: `
+          uniform vec3 uBaseColor;
+          uniform vec3 uTipColor;
+          uniform vec3 uCoreGlowColor;
+          uniform float uGlowIntensity;
+          uniform float uTime;
+          uniform float uGreenExclude;
+          uniform float uGreenSuppress;
+          uniform int uRemapMode;
+
+          varying vec2 vUv;
+          varying vec3 vNormal;
+          varying vec3 vViewPosition;
+
+          ${GLSL_GREEN_GUARD}
+
+          void main() {
+            float grad = smoothstep(0.0, 0.95, vUv.y);
+            vec3 petalCol = mix(uBaseColor, uTipColor, grad);
+
+            // Delicate longitudinal petal veins & central keel ridge
+            float centerDist = abs(vUv.x - 0.5) * 2.0;
+            float veinPattern = sin(vUv.x * 44.0) * 0.5 + 0.5;
+            float centerRib = exp(-centerDist * 6.5) * 0.24;
+            petalCol += uTipColor * (veinPattern * 0.055 * (1.0 - centerDist) + centerRib);
+
+            // Backface vs Frontface subtle shading distinction for 3D depth when viewed from behind
+            float faceFactor = gl_FrontFacing ? 1.0 : 0.88;
+            float baseGlow = exp(-vUv.y * 4.2) * (gl_FrontFacing ? 0.68 : 0.35);
+            petalCol = petalCol * faceFactor + uCoreGlowColor * baseGlow;
+
+            // Rim lighting & translucent edge highlight
+            vec3 normal = normalize(vNormal);
+            if (!gl_FrontFacing) normal = -normal;
+            vec3 viewDir = normalize(vViewPosition);
+            float ndotv = abs(dot(normal, viewDir));
+            float rim = pow(1.0 - ndotv, 2.1);
+            float edgeHighlight = smoothstep(0.74, 1.0, centerDist) * 0.36;
+
+            // Multi-directional studio lighting so upside-down & sideways petals stay luminous
+            vec3 keyDir = normalize(vec3(0.35, 0.8, 0.55));
+            vec3 fillDir = normalize(vec3(-0.4, -0.75, 0.45));
+            float diffKey = max(dot(normal, keyDir), 0.0) * 0.42;
+            float diffFill = max(dot(normal, fillDir), 0.0) * 0.28;
+            float lightSum = 0.58 + diffKey + diffFill;
+
+            vec3 finalColor = petalCol * lightSum * uGlowIntensity;
+            finalColor += uTipColor * (rim * 0.58 + edgeHighlight) * uGlowIntensity;
+
+            finalColor = excludeGreenComponent(finalColor, uGreenExclude, uGreenSuppress, uRemapMode);
+
+            gl_FragColor = vec4(finalColor, 1.0);
+          }
+        `,
+        side: THREE.DoubleSide
+      });
+    }
+
+    /**
+     * Dedicated ShaderMaterial for Outer Sepals (ガク片) & Sculpted Receptacle Underside (花托の裏面)
+     * Ensures when flowers flip upside-down or sideways, the underside looks like ornate royal-purple & gold sculpture!
+     */
+    function createSepalReceptacleShaderMaterial() {
+      return new THREE.ShaderMaterial({
+        uniforms: {
+          uSepalBase: { value: new THREE.Color('#4c0519') },
+          uSepalTip: { value: new THREE.Color('#f59e0b') },
+          uGlowIntensity: { value: state.glowIntensity },
+          uGreenExclude: { value: 1.0 },
+          uGreenSuppress: { value: 1.0 },
+          uRemapMode: { value: 0 }
+        },
+        vertexShader: `
+          varying vec2 vUv;
+          varying vec3 vNormal;
+          varying vec3 vViewPosition;
+          void main() {
+            vUv = uv;
+            vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
+            vViewPosition = -mvPosition.xyz;
+            vNormal = normalize(normalMatrix * normal);
+            gl_Position = projectionMatrix * mvPosition;
+          }
+        `,
+        fragmentShader: `
+          uniform vec3 uSepalBase;
+          uniform vec3 uSepalTip;
+          uniform float uGlowIntensity;
+          uniform float uGreenExclude;
+          uniform float uGreenSuppress;
+          uniform int uRemapMode;
+
+          varying vec2 vUv;
+          varying vec3 vNormal;
+          varying vec3 vViewPosition;
+
+          ${GLSL_GREEN_GUARD}
+
+          void main() {
+            float grad = smoothstep(0.0, 1.0, vUv.y);
+            vec3 col = mix(uSepalBase, uSepalTip, grad);
+
+            // Ornamental radial ribs on the underside of the lotus calyx
+            float rib = pow(sin(vUv.x * 31.4159) * 0.5 + 0.5, 3.0) * 0.25;
+            col += uSepalTip * rib;
+
+            vec3 normal = normalize(vNormal);
+            if (!gl_FrontFacing) normal = -normal;
+            vec3 viewDir = normalize(vViewPosition);
+            float rim = pow(1.0 - abs(dot(normal, viewDir)), 2.0);
+
+            vec3 lightDir = normalize(vec3(0.2, -0.8, 0.6));
+            float diff = max(dot(normal, lightDir), 0.0) * 0.45 + 0.65;
+
+            vec3 finalColor = (col * diff + uSepalTip * rim * 0.5) * uGlowIntensity;
+            finalColor = excludeGreenComponent(finalColor, uGreenExclude, uGreenSuppress, uRemapMode);
+            gl_FragColor = vec4(finalColor, 1.0);
+          }
+        `,
+        side: THREE.DoubleSide
+      });
+    }
+
+    // ----------------------------------------------------------------------------
+    // 4. Three.js Renderer, Offscreen Alpha RenderTarget & Fringeless Chroma Compositor
+    // ----------------------------------------------------------------------------
+    const canvas = document.getElementById('renderCanvas');
+    const renderer = new THREE.WebGLRenderer({
+      canvas: canvas,
+      antialias: true,
+      alpha: true,
+      powerPreference: 'high-performance',
+      preserveDrawingBuffer: true
+    });
+    renderer.setPixelRatio(1);
+    renderer.setSize(TARGET_WIDTH, TARGET_HEIGHT, false);
+    renderer.outputEncoding = THREE.sRGBEncoding;
+
+    // 4x MSAA Offscreen RenderTarget at 1920x1920 with crisp RGBA buffer
+    // Rendering objects onto transparent alpha=0 and compositing onto solid chroma key eliminates green edge fringes!
+    const msaaSamples = renderer.capabilities.isWebGL2 ? 4 : 0;
+    const offscreenTarget = new THREE.WebGLRenderTarget(TARGET_WIDTH, TARGET_HEIGHT, {
+      minFilter: THREE.LinearFilter,
+      magFilter: THREE.LinearFilter,
+      format: THREE.RGBAFormat,
+      type: THREE.UnsignedByteType,
+      samples: msaaSamples
+    });
+
+    // Fullscreen Composite Quad to blend rendered RGBA scene cleanly onto Chroma-Key or Black background
+    const compScene = new THREE.Scene();
+    const compCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+    const compositeMaterial = new THREE.ShaderMaterial({
+      uniforms: {
+        tScene: { value: offscreenTarget.texture },
+        uBgColor: { value: new THREE.Color('#00ff00') },
+        uIsChroma: { value: 1.0 },
+        uGreenExclude: { value: 1.0 },
+        uGreenSuppress: { value: 1.0 },
+        uRemapMode: { value: 0 }
+      },
+      vertexShader: `
+        varying vec2 vUv;
+        void main() {
+          vUv = uv;
+          gl_Position = vec4(position.xy, 0.0, 1.0);
+        }
+      `,
+      fragmentShader: `
+        uniform sampler2D tScene;
+        uniform vec3 uBgColor;
+        uniform float uIsChroma;
+        uniform float uGreenExclude;
+        uniform float uGreenSuppress;
+        uniform int uRemapMode;
+        varying vec2 vUv;
+
+        ${GLSL_GREEN_GUARD}
+
+        void main() {
+          vec4 texel = texture2D(tScene, vUv);
+          float alpha = clamp(texel.a, 0.0, 1.0);
+
+          // Un-premultiply color if alpha > 0 so edges never darken or mix with green
+          vec3 fg = alpha > 0.001 ? clamp(texel.rgb / alpha, 0.0, 1.0) : vec3(0.0);
+
+          // Final pass green-channel guard on foreground pixels only
+          fg = excludeGreenComponent(fg, uGreenExclude, uGreenSuppress, uRemapMode);
+
+          // In Chroma-Key mode, harden near-opaque edges slightly to prevent semi-transparent green spill
+          float effectiveAlpha = uIsChroma > 0.5 ? smoothstep(0.12, 0.65, alpha) : alpha;
+
+          vec3 outColor = mix(uBgColor, fg, effectiveAlpha);
+          gl_FragColor = vec4(outColor, 1.0);
+        }
+      `,
+      depthTest: false,
+      depthWrite: false
+    });
+    compScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), compositeMaterial));
+
+    // Main 3D Scene (transparent clear color for offscreen target)
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(40, 1.0, 0.1, 200);
+    camera.position.set(0, 0, 26.5);
+    camera.lookAt(0, 0, 0);
+
+    // Studio Lights (strictly non-green warm & cool highlights from top AND bottom for 360-degree viewing)
+    const ambientLight = new THREE.AmbientLight(0xfff0f6, 0.9);
+    scene.add(ambientLight);
+
+    const keyLight = new THREE.DirectionalLight(0xfff5e4, 1.25);
+    keyLight.position.set(8, 18, 14);
+    scene.add(keyLight);
+
+    const underLight = new THREE.DirectionalLight(0xf472b6, 0.95);
+    underLight.position.set(-8, -18, 10);
+    scene.add(underLight);
+
+    // ----------------------------------------------------------------------------
+    // 5. Procedural 3D Lotus Geometry (Including Backside Sepals & Receptacle Cup)
+    // ----------------------------------------------------------------------------
+    function createSculptedPetalGeometry(length = 2.2, width = 1.05, cupDepth = 0.34, curlBack = 0.25) {
+      const segU = 14;
+      const segV = 20;
+      const geom = new THREE.BufferGeometry();
+      const positions = [];
+      const uvs = [];
+      const indices = [];
+
+      for (let iv = 0; iv <= segV; iv++) {
+        const v = iv / segV;
+        const profileWidth = Math.sin(Math.pow(v, 0.72) * Math.PI) * (1.0 - 0.18 * Math.pow(v, 3.0));
+        const tipPinch = v > 0.82 ? Math.cos(((v - 0.82) / 0.18) * Math.PI * 0.48) : 1.0;
+        const halfW = (width * 0.5) * profileWidth * tipPinch;
+
+        const y = v * length;
+        const outwardCurve = Math.sin(v * Math.PI * 0.78) * (length * 0.38) - Math.pow(v, 2.6) * curlBack;
+
+        for (let iu = 0; iu <= segU; iu++) {
+          const u = iu / segU;
+          const normU = (u - 0.5) * 2.0;
+          const x = normU * halfW;
+          const cup = (1.0 - normU * normU) * cupDepth * Math.sin(v * Math.PI);
+          const z = outwardCurve - cup;
+
+          positions.push(x, y, z);
+          uvs.push(u, v);
+        }
+      }
+
+      const rowStride = segU + 1;
+      for (let iv = 0; iv < segV; iv++) {
+        for (let iu = 0; iu < segU; iu++) {
+          const a = iv * rowStride + iu;
+          const b = a + 1;
+          const c = (iv + 1) * rowStride + iu;
+          const d = c + 1;
+          indices.push(a, b, d);
+          indices.push(a, d, c);
+        }
+      }
+
+      geom.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+      geom.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+      geom.setIndex(indices);
+      geom.computeVertexNormals();
+      return geom;
+    }
+
+    // Shared geometries for high-performance rendering at 1920x1920
+    const outerPetalGeom = createSculptedPetalGeometry(2.35, 1.18, 0.36, 0.28);
+    const midPetalGeom   = createSculptedPetalGeometry(2.05, 1.02, 0.34, 0.16);
+    const innerPetalGeom = createSculptedPetalGeometry(1.68, 0.84, 0.30, 0.05);
+    const sepalGeom      = createSculptedPetalGeometry(1.38, 0.76, 0.22, 0.35);
+
+    // Sculpted inverted-cone calyx/receptacle base so upside-down flowers have rich 3D form
+    const calyxBaseGeom  = new THREE.CylinderGeometry(0.62, 0.14, 0.68, 24, 4, false);
+    const stemStubGeom   = new THREE.CylinderGeometry(0.11, 0.08, 0.45, 14);
+    const stamenTipGeom  = new THREE.SphereGeometry(0.055, 8, 8);
+    const ringGeom       = new THREE.RingGeometry(1.75, 1.86, 48);
+
+    // Shared materials
+    const sharedPetalMaterial = createLotusPetalShaderMaterial();
+    const sharedSepalMaterial = createSepalReceptacleShaderMaterial();
+    const stamenMaterial = new THREE.MeshStandardMaterial({
+      color: 0xfbbf24,
+      emissive: 0xd97706,
+      emissiveIntensity: 0.8,
+      roughness: 0.3
+    });
+    const coreGlowMaterial = new THREE.MeshBasicMaterial({
+      color: 0xfef08a
+    });
+    const rippleMaterial = new THREE.MeshBasicMaterial({
+      color: 0xfb7185,
+      transparent: true,
+      opacity: 0.48,
+      side: THREE.DoubleSide
+    });
+
+    /**
+     * Builds a complete 360-degree viewable 3D Lotus Flower:
+     * - Top: Golden core, 28 stamen filaments, Inner/Middle/Outer sculpted petal tiers
+     * - Underside: Ornate flared sepals (ガク片), ribbed calyx cup (花托), and golden stem finial
+     */
+    function createLotusFlowerInstance() {
+      const root = new THREE.Group();
+
+      // 1. Sculpted Calyx / Receptacle Cup (visible from both top and upside-down angles)
+      const calyxCup = new THREE.Mesh(calyxBaseGeom, sharedSepalMaterial);
+      calyxCup.position.y = 0.06;
+      root.add(calyxCup);
+
+      // Ornate golden-tipped stem finial at the bottom pole so upside-down flowers look jewel-like
+      const stemFinial = new THREE.Mesh(stemStubGeom, stamenMaterial);
+      stemFinial.position.y = -0.42;
+      root.add(stemFinial);
+
+      const bottomJewel = new THREE.Mesh(new THREE.SphereGeometry(0.14, 12, 12), coreGlowMaterial);
+      bottomJewel.position.y = -0.66;
+      root.add(bottomJewel);
+
+      // 2. Top Luminous Core & Ring of Golden Stamens
+      const coreSphere = new THREE.Mesh(new THREE.SphereGeometry(0.34, 16, 16), coreGlowMaterial);
+      coreSphere.position.y = 0.45;
+      root.add(coreSphere);
+
+      const stamenCount = 26;
+      for (let i = 0; i < stamenCount; i++) {
+        const angle = (i / stamenCount) * Math.PI * 2;
+        const tip = new THREE.Mesh(stamenTipGeom, stamenMaterial);
+        const radius = 0.50 + (i % 2) * 0.09;
+        tip.position.set(Math.cos(angle) * radius, 0.50 + (i % 3) * 0.04, Math.sin(angle) * radius);
+        root.add(tip);
+      }
+
+      // 3. Flared Outer Sepals (ガク片 - 6 petals curving outward around the underside)
+      const sepalCount = 6;
+      const sepalPivots = [];
+      for (let i = 0; i < sepalCount; i++) {
+        const azimuth = (i / sepalCount) * Math.PI * 2 + 0.15;
+        const holder = new THREE.Group();
+        holder.rotation.y = azimuth;
+        holder.position.y = -0.06;
+
+        const pivot = new THREE.Group();
+        pivot.position.set(0, 0, 0.52);
+        const sepalMesh = new THREE.Mesh(sepalGeom, sharedSepalMaterial);
+        pivot.add(sepalMesh);
+        holder.add(pivot);
+        root.add(holder);
+
+        sepalPivots.push(pivot);
+      }
+
+      // 4. Three Concentric Main Petal Tiers (Inner: 6, Middle: 8, Outer: 10 petals)
+      const tiers = [
+        { count: 6,  geom: innerPetalGeom, radius: 0.36, closedTilt: 0.16, openTilt: 0.64, yOffset: 0.16, tierIndex: 0 },
+        { count: 8,  geom: midPetalGeom,   radius: 0.48, closedTilt: 0.26, openTilt: 0.98, yOffset: 0.10, tierIndex: 1 },
+        { count: 10, geom: outerPetalGeom, radius: 0.58, closedTilt: 0.38, openTilt: 1.34, yOffset: 0.03, tierIndex: 2 }
+      ];
+
+      const petalPivots = [];
+      tiers.forEach((tier) => {
+        for (let i = 0; i < tier.count; i++) {
+          const azimuth = (i / tier.count) * Math.PI * 2 + tier.tierIndex * 0.28;
+          const holder = new THREE.Group();
+          holder.rotation.y = azimuth;
+          holder.position.y = tier.yOffset;
+
+          const pivot = new THREE.Group();
+          pivot.position.set(0, 0, tier.radius);
+
+          const petalMesh = new THREE.Mesh(tier.geom, sharedPetalMaterial);
+          pivot.add(petalMesh);
+          holder.add(pivot);
+          root.add(holder);
+
+          petalPivots.push({
+            pivot,
+            closedTilt: tier.closedTilt,
+            openTilt: tier.openTilt,
+            tierIndex: tier.tierIndex
+          });
+        }
+      });
+
+      // 5. Luminous Equatorial Aura Ring (rotates with the flower's 3D tilt!)
+      const ripple = new THREE.Mesh(ringGeom, rippleMaterial);
+      ripple.rotation.x = -Math.PI / 2;
+      ripple.position.y = -0.04;
+      root.add(ripple);
+
+      return {
+        root,
+        petalPivots,
+        sepalPivots,
+        ripple,
+        // Position & Flow
+        x: 0,
+        y: 0,
+        z: 0,
+        baseY: 0,
+        baseZ: 0,
+        speed: 1.0,
+        baseScale: 1.0,
+        // Bloom animation
+        bloomPhase: 0,
+        bloomFreq: 1.0,
+        // 3D Multi-Axis Orientation & Tumbling
+        baseQuat: new THREE.Quaternion(),
+        tumbleAxis: new THREE.Vector3(0, 1, 0),
+        tumbleAngularVel: 0.3,
+        wobblePhase: 0,
+        bobPhase: 0
+      };
+    }
+
+    // ----------------------------------------------------------------------------
+    // 6. 360-Degree Orientation Generator & Lotus Swarm Management
+    // ----------------------------------------------------------------------------
+    const lotusGroup = new THREE.Group();
+    scene.add(lotusGroup);
+    let lotuses = [];
+
+    // Ambient floating light motes (flowing right-to-left across full 3D volume)
+    const PARTICLE_COUNT = 280;
+    const particleGeo = new THREE.BufferGeometry();
+    const particlePositions = new Float32Array(PARTICLE_COUNT * 3);
+    const particleSpeeds = new Float32Array(PARTICLE_COUNT);
+
+    for (let i = 0; i < PARTICLE_COUNT; i++) {
+      particlePositions[i * 3 + 0] = (Math.random() - 0.5) * 32;
+      particlePositions[i * 3 + 1] = (Math.random() - 0.5) * 20;
+      particlePositions[i * 3 + 2] = (Math.random() - 0.5) * 20;
+      particleSpeeds[i] = 0.6 + Math.random() * 1.4;
+    }
+    particleGeo.setAttribute('position', new THREE.BufferAttribute(particlePositions, 3));
+
+    const particleMat = new THREE.PointsMaterial({
+      color: 0xfcd34d,
+      size: 0.22,
+      transparent: true,
+      opacity: 0.9,
+      depthWrite: false
+    });
+    const particleSystem = new THREE.Points(particleGeo, particleMat);
+    scene.add(particleSystem);
+
+    /**
+     * Generates diverse 3D initial orientations (Base Quaternion) and 3-axis tumble vectors
+     * based on the selected Orientation Preset and Angle Spread slider.
+     */
+    function assignLotus3DOrientation(item, index, total) {
+      const spread = state.angleSpread; // 0.0 to 1.0
+      const preset = state.orientationPreset;
+
+      // Random normalized 3D rotation axis for continuous tumbling
+      const rx = (Math.random() - 0.5) * 2;
+      const ry = (Math.random() - 0.5) * 2;
+      const rz = (Math.random() - 0.5) * 2;
+      const axis = new THREE.Vector3(rx, ry, rz);
+      if (axis.lengthSq() < 0.001) axis.set(0.5, 0.8, 0.3);
+      axis.normalize();
+
+      const euler = new THREE.Euler(0, 0, 0, 'YXZ');
+      const yaw = Math.random() * Math.PI * 2;
+
+      if (preset === 'omni360') {
+        // Full 360-degree spherical distribution (front, side, upside-down, diagonal up/down, back)
+        // Using uniform spherical sampling for tilt angle so upside-down & sideways appear naturally
+        const u = Math.random() * 2 - 1; // -1 to +1
+        const fullTiltX = Math.acos(u);    // 0 to PI (0 = upright, PI/2 = sideways, PI = upside-down)
+        const rollZ = (Math.random() - 0.5) * Math.PI * 2;
+        euler.set(fullTiltX * spread, yaw, rollZ * spread, 'YXZ');
+        item.tumbleAxis.copy(axis);
+        item.tumbleAngularVel = (0.28 + Math.random() * 0.45) * (Math.random() < 0.5 ? -1 : 1);
+      } else if (preset === 'zeroG') {
+        // Weightless continuous 3-axis tumbling in space
+        const u = Math.random() * 2 - 1;
+        const fullTiltX = Math.acos(u);
+        const rollZ = (Math.random() - 0.5) * Math.PI * 2;
+        euler.set(fullTiltX * spread, yaw, rollZ * spread, 'YXZ');
+        item.tumbleAxis.copy(axis);
+        item.tumbleAngularVel = (0.65 + Math.random() * 0.75) * (Math.random() < 0.5 ? -1 : 1);
+      } else if (preset === 'sideFrontMix') {
+        // Curated theatrical angles: facing camera (~90deg), tilted 45deg, profile, 3/4 back, inverted
+        const curatedTilts = [
+          Math.PI * 0.48,  // Facing camera directly (shows full bloom face)
+          Math.PI * 0.32,  // 3/4 forward tilt
+          Math.PI * 0.68,  // Showing underside + petals
+          Math.PI * 0.92,  // Nearly inverted
+          Math.PI * 0.18   // Gentle top-front tilt
+        ];
+        const chosenTilt = curatedTilts[index % curatedTilts.length] + (Math.random() - 0.5) * 0.25;
+        const rollZ = (Math.random() - 0.5) * 1.4;
+        euler.set(chosenTilt * spread, yaw, rollZ * spread, 'YXZ');
+        // Gently precess around Y and Z while keeping theatrical faces visible
+        item.tumbleAxis.set((Math.random() - 0.5) * 0.5, 0.85, (Math.random() - 0.5) * 0.6).normalize();
+        item.tumbleAngularVel = (0.22 + Math.random() * 0.3) * (Math.random() < 0.5 ? -1 : 1);
+      } else {
+        // 'diagonalParade' - Dramatic diagonal 35°~75° angles
+        const diagTilt = (0.45 + Math.random() * 0.85) * spread;
+        const rollZ = (Math.random() - 0.5) * 0.9 * spread;
+        euler.set(diagTilt, yaw, rollZ, 'YXZ');
+        item.tumbleAxis.set(0.25, 0.9, 0.25).normalize();
+        item.tumbleAngularVel = (0.2 + Math.random() * 0.25) * (Math.random() < 0.5 ? -1 : 1);
+      }
+
+      item.baseQuat.setFromEuler(euler);
+    }
+
+    function rebuildLotusSwarm(count, randomizeX = true) {
+      while (lotusGroup.children.length > 0) {
+        lotusGroup.remove(lotusGroup.children[0]);
+      }
+      lotuses = [];
+
+      const spanX = 30;
+      for (let i = 0; i < count; i++) {
+        const item = createLotusFlowerInstance();
+
+        const t = i / count;
+        item.x = randomizeX
+          ? -spanX * 0.5 + t * spanX + (Math.random() - 0.5) * (spanX / count)
+          : spanX * 0.5 + Math.random() * 5;
+
+        // Full 3D vertical & depth dispersion so flowers fill the 1920x1920 square beautifully
+        item.baseY = (Math.random() - 0.5) * 14.5;
+        item.baseZ = (Math.random() - 0.5) * 13.0;
+        item.y = item.baseY;
+        item.z = item.baseZ;
+
+        item.speed = 1.65 + Math.random() * 1.45;
+        item.baseScale = 0.66 + Math.random() * 0.72;
+        item.bloomPhase = Math.random() * Math.PI * 2;
+        item.bloomFreq = 0.75 + Math.random() * 0.55;
+        item.wobblePhase = Math.random() * Math.PI * 2;
+        item.bobPhase = Math.random() * Math.PI * 2;
+
+        assignLotus3DOrientation(item, i, count);
+
+        item.root.position.set(item.x, item.y, item.z);
+        lotusGroup.add(item.root);
+        lotuses.push(item);
+      }
+    }
+
+    function refreshAllLotusOrientations() {
+      for (let i = 0; i < lotuses.length; i++) {
+        assignLotus3DOrientation(lotuses[i], i, lotuses.length);
+      }
+    }
+
+    // ----------------------------------------------------------------------------
+    // 7. Theme, Shader & Camera Sync Functions
+    // ----------------------------------------------------------------------------
+    function applyAllVisualSettings() {
+      // 1. Background Color & Chroma Flag in Composite Shader
+      let bgHex = state.chromaColorHex;
+      let isChroma = 1.0;
+      if (state.bgMode === 'black') {
+        bgHex = '#000000';
+        isChroma = 0.0;
+      } else if (state.bgMode === 'custom') {
+        bgHex = state.customBgHex;
+        isChroma = 0.0;
+      }
+      compositeMaterial.uniforms.uBgColor.value.set(bgHex);
+      compositeMaterial.uniforms.uIsChroma.value = isChroma;
+
+      // 2. Theme Colors with Automatic Green Exclusion
+      const remapIdx = { gold: 0, magenta: 1, cyan: 2, white: 3 }[state.greenRemapMode] ?? 0;
+      let palette;
+      if (state.theme === 'custom') {
+        const baseC = new THREE.Color(state.customPetalHex);
+        const tipC = baseC.clone().lerp(new THREE.Color('#ffffff'), 0.68);
+        const sepalC = baseC.clone().multiplyScalar(0.45);
+        palette = {
+          outerBase: '#' + baseC.getHexString(),
+          outerTip: '#' + tipC.getHexString(),
+          sepalBase: '#' + sepalC.getHexString(),
+          sepalTip: '#fbbf24',
+          stamen: '#fbbf24',
+          coreGlow: '#fef08a',
+          particle: '#' + tipC.getHexString()
+        };
+      } else {
+        palette = THEMES[state.theme] || THEMES.goldCrimson;
+      }
+
+      const safeOuterBase = sanitizeColorFromGreen(palette.outerBase, state.greenSuppressStrength, state.greenRemapMode);
+      const safeOuterTip  = sanitizeColorFromGreen(palette.outerTip, state.greenSuppressStrength, state.greenRemapMode);
+      const safeSepalBase = sanitizeColorFromGreen(palette.sepalBase, state.greenSuppressStrength, state.greenRemapMode);
+      const safeSepalTip  = sanitizeColorFromGreen(palette.sepalTip, state.greenSuppressStrength, state.greenRemapMode);
+      const safeCoreGlow  = sanitizeColorFromGreen(palette.coreGlow, state.greenSuppressStrength, state.greenRemapMode);
+      const safeParticle  = sanitizeColorFromGreen(palette.particle, state.greenSuppressStrength, state.greenRemapMode);
+
+      sharedPetalMaterial.uniforms.uBaseColor.value.copy(safeOuterBase);
+      sharedPetalMaterial.uniforms.uTipColor.value.copy(safeOuterTip);
+      sharedPetalMaterial.uniforms.uCoreGlowColor.value.copy(safeCoreGlow);
+      sharedPetalMaterial.uniforms.uGlowIntensity.value = state.glowIntensity;
+      sharedPetalMaterial.uniforms.uGreenExclude.value = state.greenExcludeEnabled ? 1.0 : 0.0;
+      sharedPetalMaterial.uniforms.uGreenSuppress.value = state.greenSuppressStrength;
+      sharedPetalMaterial.uniforms.uRemapMode.value = remapIdx;
+
+      sharedSepalMaterial.uniforms.uSepalBase.value.copy(safeSepalBase);
+      sharedSepalMaterial.uniforms.uSepalTip.value.copy(safeSepalTip);
+      sharedSepalMaterial.uniforms.uGlowIntensity.value = state.glowIntensity;
+      sharedSepalMaterial.uniforms.uGreenExclude.value = state.greenExcludeEnabled ? 1.0 : 0.0;
+      sharedSepalMaterial.uniforms.uGreenSuppress.value = state.greenSuppressStrength;
+      sharedSepalMaterial.uniforms.uRemapMode.value = remapIdx;
+
+      compositeMaterial.uniforms.uGreenExclude.value = state.greenExcludeEnabled ? 1.0 : 0.0;
+      compositeMaterial.uniforms.uGreenSuppress.value = state.greenSuppressStrength;
+      compositeMaterial.uniforms.uRemapMode.value = remapIdx;
+
+      particleMat.color.copy(safeParticle);
+      rippleMaterial.color.copy(safeOuterTip);
+      particleSystem.visible = state.showParticles;
+
+      // 3. Camera Perspective
+      if (state.cameraMode === 'top') {
+        camera.position.set(0, 26.5, 0.01);
+        camera.lookAt(0, 0, 0);
+      } else if (state.cameraMode === 'angle') {
+        camera.position.set(0, 14.5, 22.5);
+        camera.lookAt(0, 0, 0);
+      } else {
+        // 'front' - showcases full 360-degree tilted, inverted, and profile flowers across the square canvas
+        camera.position.set(0, 0, 26.5);
+        camera.lookAt(0, 0, 0);
+      }
+    }
+
+    // ----------------------------------------------------------------------------
+    // 8. Frame-Accurate Simulation Step (Fixed 30fps compatible)
+    // ----------------------------------------------------------------------------
+    const tmpTumbleQuat = new THREE.Quaternion();
+    const tmpWobbleQuat = new THREE.Quaternion();
+    const tmpWobbleEuler = new THREE.Euler();
+
+    function updateSimulation(dt) {
+      state.simTime += dt;
+      sharedPetalMaterial.uniforms.uTime.value = state.simTime;
+
+      const wrapLimitX = 16.0;
+      const totalSpanX = wrapLimitX * 2;
+
+      for (let i = 0; i < lotuses.length; i++) {
+        const f = lotuses[i];
+
+        // Right-to-Left drift
+        f.x -= f.speed * state.flowSpeed * dt;
+        if (f.x < -wrapLimitX) {
+          f.x += totalSpanX;
+        }
+
+        // 3D Position with spatial dispersion & organic floating wave
+        const bobY = Math.sin(state.simTime * 1.25 + f.bobPhase) * 0.45;
+        const posY = f.baseY * state.depthSpread + bobY;
+        const posZ = f.baseZ * state.depthSpread;
+        f.root.position.set(f.x, posY, posZ);
+
+        // Scale
+        const finalScale = f.baseScale * state.scaleMult;
+        f.root.scale.set(finalScale, finalScale, finalScale);
+
+        // 360-Degree 3-Axis Quaternion Orientation + Continuous Tumbling + Precession Wobble
+        const tumbleAngle = state.simTime * f.tumbleAngularVel * state.tumbleSpeed;
+        tmpTumbleQuat.setFromAxisAngle(f.tumbleAxis, tumbleAngle);
+
+        const wobbleAmt = 0.14 * state.angleSpread;
+        tmpWobbleEuler.set(
+          Math.sin(state.simTime * 0.95 + f.wobblePhase) * wobbleAmt,
+          Math.cos(state.simTime * 0.75 + f.wobblePhase) * wobbleAmt,
+          Math.sin(state.simTime * 0.85 + f.wobblePhase * 1.3) * wobbleAmt
+        );
+        tmpWobbleQuat.setFromEuler(tmpWobbleEuler);
+
+        // Compose: Base 3D Orientation -> Continuous 3-Axis Tumble -> Organic Wobble
+        f.root.quaternion.copy(f.baseQuat).multiply(tmpTumbleQuat).multiply(tmpWobbleQuat);
+
+        // Smooth Blooming & Closing Cycle (0 = closed bud, 1 = full bloom)
+        const wave = 0.5 - 0.5 * Math.cos(state.simTime * f.bloomFreq * state.bloomSpeed + f.bloomPhase);
+        const easedWave = wave * wave * (3 - 2 * wave);
+        const bloomAmount = THREE.MathUtils.clamp(easedWave + state.bloomBias, 0.0, 1.0);
+
+        for (let p = 0; p < f.petalPivots.length; p++) {
+          const pd = f.petalPivots[p];
+          const tierLead = pd.tierIndex * 0.08;
+          const localBloom = THREE.MathUtils.clamp((bloomAmount + tierLead) / (1.0 + tierLead), 0.0, 1.0);
+          pd.pivot.rotation.x = THREE.MathUtils.lerp(pd.closedTilt, pd.openTilt, localBloom);
+        }
+
+        // Sepals flare open gracefully in sync with bloom
+        for (let s = 0; s < f.sepalPivots.length; s++) {
+          f.sepalPivots[s].rotation.x = THREE.MathUtils.lerp(1.15, 1.85, bloomAmount);
+        }
+
+        // Aura ripple ring pulse synchronized with bloom
+        f.ripple.visible = state.showParticles;
+        if (state.showParticles) {
+          const rScale = 0.78 + bloomAmount * 0.78;
+          f.ripple.scale.set(rScale, rScale, 1);
+        }
+      }
+
+      // Drift ambient light particles from right to left
+      if (state.showParticles) {
+        const posArr = particleGeo.attributes.position.array;
+        for (let i = 0; i < PARTICLE_COUNT; i++) {
+          posArr[i * 3 + 0] -= particleSpeeds[i] * 1.45 * state.flowSpeed * dt;
+          posArr[i * 3 + 1] += Math.sin(state.simTime * 1.8 + i) * 0.01;
+          if (posArr[i * 3 + 0] < -16.5) {
+            posArr[i * 3 + 0] = 16.5;
+          }
+        }
+        particleGeo.attributes.position.needsUpdate = true;
+      }
+    }
+
+    // Two-Pass Fringeless Rendering:
+    // Pass 1: Render 3D Lotus scene onto transparent RGBA offscreen buffer
+    // Pass 2: Composite onto Chroma-Key or Black background with zero green edge bleed
+    function renderFrame() {
+      renderer.setRenderTarget(offscreenTarget);
+      renderer.setClearColor(0x000000, 0.0);
+      renderer.clear(true, true, true);
+      renderer.render(scene, camera);
+
+      renderer.setRenderTarget(null);
+      renderer.render(compScene, compCamera);
+    }
+
+    // ----------------------------------------------------------------------------
+    // 9. High-Definition 1920x1920 @ 30fps .MP4 Recording Engine
+    // ----------------------------------------------------------------------------
+    let mp4Muxer = null;
+    let videoEncoder = null;
+    let fallbackMediaRecorder = null;
+    let fallbackChunks = [];
+    let useWebCodecs = false;
+
+    function formatTimecode(totalSeconds) {
+      const mins = Math.floor(totalSeconds / 60);
+      const secs = Math.floor(totalSeconds % 60);
+      return String(mins).padStart(2, '0') + ':' + String(secs).padStart(2, '0');
+    }
+
+    function updateRecordingUI() {
+      const recBadge = document.getElementById('recBadge');
+      const recTimer = document.getElementById('recTimer');
+      const recFrames = document.getElementById('recFrames');
+      const hudLabel = document.getElementById('hudRecordLabel');
+      const mainText = document.getElementById('mainRecText');
+      const recSub = document.getElementById('recStateSub');
+
+      if (state.isRecording) {
+        recBadge.classList.remove('hidden');
+        recBadge.classList.add('flex');
+        const elapsedSec = state.recFrameCount / TARGET_FPS;
+        recTimer.textContent = formatTimecode(elapsedSec);
+        recFrames.textContent = state.recFrameCount;
+        hudLabel.textContent = '録画停止・保存';
+        mainText.textContent = '録画停止＆.mp4保存 (Space)';
+        recSub.textContent = `録画中 ${formatTimecode(elapsedSec)} (${state.recFrameCount}f)`;
+        recSub.classList.add('text-red-400', 'font-bold');
+      } else {
+        recBadge.classList.add('hidden');
+        recBadge.classList.remove('flex');
+        hudLabel.textContent = '録画開始 (.mp4)';
+        mainText.textContent = '録画スタート (Space)';
+        recSub.textContent = '待機中';
+        recSub.classList.remove('text-red-400', 'font-bold');
+      }
+    }
+
+    function triggerFileDownload(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.style.display = 'none';
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => {
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }, 1500);
+    }
+
+    async function startRecording() {
+      if (state.isRecording) return;
+
+      if (!state.isPlaying) {
+        state.isPlaying = true;
+        document.getElementById('playPauseBtn').textContent = '一時停止';
+      }
+
+      state.recFrameCount = 0;
+      useWebCodecs = (typeof VideoEncoder !== 'undefined' && typeof Mp4Muxer !== 'undefined');
+
+      if (useWebCodecs) {
+        try {
+          mp4Muxer = new Mp4Muxer.Muxer({
+            target: new Mp4Muxer.ArrayBufferTarget(),
+            video: {
+              codec: 'avc',
+              width: TARGET_WIDTH,
+              height: TARGET_HEIGHT
+            },
+            fastStart: 'in-memory',
+            firstTimestampBehavior: 'offset'
+          });
+
+          videoEncoder = new VideoEncoder({
+            output: (chunk, meta) => {
+              mp4Muxer.addVideoChunk(chunk, meta);
+            },
+            error: (err) => {
+              console.error('VideoEncoder error:', err);
+              showToast('エンコーダエラーが発生しました: ' + err.message, '⚠');
+            }
+          });
+
+          const encoderConfig = {
+            codec: 'avc1.640033', // High Profile Level 5.1 (1920x1920 @ 30fps)
+            width: TARGET_WIDTH,
+            height: TARGET_HEIGHT,
+            bitrate: 24_000_000,
+            framerate: TARGET_FPS,
+            avc: { format: 'avc' }
+          };
+
+          const support = await VideoEncoder.isConfigSupported(encoderConfig);
+          if (!support.supported) {
+            encoderConfig.codec = 'avc1.4d0033'; // Main Profile Level 5.1 fallback
+          }
+
+          videoEncoder.configure(encoderConfig);
+          state.isRecording = true;
+          updateRecordingUI();
+          showToast('1920×1920 / 30fps MP4 録画を開始しました (Spaceで停止)', '●');
+          return;
+        } catch (err) {
+          console.warn('WebCodecs initialization failed, falling back to MediaRecorder:', err);
+          useWebCodecs = false;
+        }
+      }
+
+      try {
+        const stream = canvas.captureStream(TARGET_FPS);
+        const mimeTypes = ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'];
+        const chosenMime = mimeTypes.find(m => MediaRecorder.isTypeSupported(m)) || '';
+        fallbackChunks = [];
+        fallbackMediaRecorder = new MediaRecorder(stream, {
+          mimeType: chosenMime,
+          videoBitsPerSecond: 20_000_000
+        });
+        fallbackMediaRecorder.ondataavailable = (e) => {
+          if (e.data && e.data.size > 0) fallbackChunks.push(e.data);
+        };
+        fallbackMediaRecorder.onstop = () => {
+          const blob = new Blob(fallbackChunks, { type: chosenMime || 'video/mp4' });
+          const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+          triggerFileDownload(blob, `lotus_360_1920x1920_30fps_${stamp}.mp4`);
+          document.getElementById('encodingOverlay').classList.add('hidden');
+          document.getElementById('encodingOverlay').classList.remove('flex');
+          showToast('MP4動画ファイルのダウンロードを開始しました', '✓');
+        };
+        fallbackMediaRecorder.start();
+        state.isRecording = true;
+        updateRecordingUI();
+        showToast('1920×1920 / 30fps 録画を開始しました (Spaceで停止)', '●');
+      } catch (e) {
+        showToast('お使いのブラウザは録画機能に対応していません', '⚠');
+      }
+    }
+
+    async function stopRecording() {
+      if (!state.isRecording) return;
+      state.isRecording = false;
+      updateRecordingUI();
+
+      const overlay = document.getElementById('encodingOverlay');
+      overlay.classList.remove('hidden');
+      overlay.classList.add('flex');
+
+      if (useWebCodecs && videoEncoder && mp4Muxer) {
+        try {
+          await videoEncoder.flush();
+          videoEncoder.close();
+          mp4Muxer.finalize();
+
+          const { buffer } = mp4Muxer.target;
+          const mp4Blob = new Blob([buffer], { type: 'video/mp4' });
+          const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+          const filename = `lotus_360_1920x1920_30fps_${stamp}.mp4`;
+
+          triggerFileDownload(mp4Blob, filename);
+          showToast(`書き出し完了: ${filename} (${state.recFrameCount}フレーム)`, '✓');
+        } catch (err) {
+          console.error('MP4 Finalize error:', err);
+          showToast('MP4書き出し中にエラーが発生しました', '⚠');
+        } finally {
+          videoEncoder = null;
+          mp4Muxer = null;
+          overlay.classList.add('hidden');
+          overlay.classList.remove('flex');
+        }
+      } else if (fallbackMediaRecorder) {
+        fallbackMediaRecorder.stop();
+        fallbackMediaRecorder = null;
+      }
+    }
+
+    function toggleRecording() {
+      if (state.isRecording) {
+        stopRecording();
+      } else {
+        startRecording();
+      }
+    }
+
+    function captureRecordedFrame() {
+      if (!state.isRecording) return;
+
+      if (useWebCodecs && videoEncoder && videoEncoder.state === 'configured') {
+        if (videoEncoder.encodeQueueSize > 8) return;
+
+        const timestampMicroseconds = Math.round(state.recFrameCount * (1_000_000 / TARGET_FPS));
+        const durationMicroseconds = Math.round(1_000_000 / TARGET_FPS);
+
+        const frame = new VideoFrame(canvas, {
+          timestamp: timestampMicroseconds,
+          duration: durationMicroseconds
+        });
+
+        const keyFrame = (state.recFrameCount % TARGET_FPS === 0);
+        videoEncoder.encode(frame, { keyFrame });
+        frame.close();
+      }
+
+      state.recFrameCount++;
+      updateRecordingUI();
+    }
+
+    // ----------------------------------------------------------------------------
+    // 10. Main Render Loop (Locked 30fps Pacing)
+    // ----------------------------------------------------------------------------
+    let lastFrameTime = 0;
+    let fpsSampleTime = 0;
+    let fpsSampleFrames = 0;
+
+    function animate(now) {
+      requestAnimationFrame(animate);
+
+      if (!lastFrameTime) {
+        lastFrameTime = now;
+        fpsSampleTime = now;
+      }
+
+      const elapsed = now - lastFrameTime;
+      if (elapsed >= 1000 / TARGET_FPS - 1.5) {
+        lastFrameTime = now - (elapsed % (1000 / TARGET_FPS));
+
+        if (state.isPlaying || state.isRecording) {
+          updateSimulation(FIXED_DT);
+        }
+
+        renderFrame();
+
+        if (state.isRecording) {
+          captureRecordedFrame();
+        }
+
+        fpsSampleFrames++;
+        if (now - fpsSampleTime >= 1000) {
+          const measuredFps = (fpsSampleFrames * 1000) / (now - fpsSampleTime);
+          document.getElementById('fpsCounter').textContent = Math.min(30.0, measuredFps).toFixed(1);
+          fpsSampleFrames = 0;
+          fpsSampleTime = now;
+        }
+      }
+    }
+
+    // ----------------------------------------------------------------------------
+    // 11. UI Event Bindings & Spacebar Shortcut Handler
+    // ----------------------------------------------------------------------------
+    function bindUIEvents() {
+      // Global Spacebar shortcut for Recording Start / Stop
+      window.addEventListener('keydown', (e) => {
+        if (e.code === 'Space') {
+          const tag = document.activeElement ? document.activeElement.tagName : '';
+          if (tag !== 'INPUT' || document.activeElement.type !== 'text') {
+            e.preventDefault();
+            if (document.activeElement && typeof document.activeElement.blur === 'function') {
+              document.activeElement.blur();
+            }
+            toggleRecording();
+          }
+        }
+      });
+
+      document.getElementById('hudRecordBtn').addEventListener('click', toggleRecording);
+      document.getElementById('mainRecordBtn').addEventListener('click', toggleRecording);
+
+      const playPauseBtn = document.getElementById('playPauseBtn');
+      playPauseBtn.addEventListener('click', () => {
+        if (state.isRecording) {
+          showToast('録画中は一時停止できません', '⚠');
+          return;
+        }
+        state.isPlaying = !state.isPlaying;
+        playPauseBtn.textContent = state.isPlaying ? '一時停止' : '再生';
+      });
+
+      document.getElementById('resetBtn').addEventListener('click', () => {
+        state.simTime = 0;
+        rebuildLotusSwarm(state.lotusCount, true);
+        showToast('蓮の3D角度・空間配置を再生成しました', '↺');
+      });
+
+      document.getElementById('toggleSidebarBtn').addEventListener('click', () => {
+        document.getElementById('controlSidebar').classList.toggle('hidden');
+      });
+
+      // Orientation Presets
+      document.querySelectorAll('.orient-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.orientationPreset = btn.dataset.orient;
+          document.querySelectorAll('.orient-btn').forEach(b => {
+            b.className = 'orient-btn py-2 px-2.5 rounded-lg font-semibold border border-slate-700 bg-slate-800/70 text-slate-300 hover:bg-slate-800 text-left transition cursor-pointer';
+          });
+          btn.className = 'orient-btn py-2 px-2.5 rounded-lg font-semibold border border-pink-500 bg-pink-500/25 text-pink-100 text-left transition cursor-pointer';
+          refreshAllLotusOrientations();
+        });
+      });
+
+      // Angle Spread Slider
+      document.getElementById('angleSpreadSlider').addEventListener('input', (e) => {
+        const val = parseInt(e.target.value, 10);
+        state.angleSpread = val / 100;
+        const label = val === 100 ? '100% (360°全方位)' : (val === 0 ? '0% (水平固定)' : `${val}%`);
+        document.getElementById('angleSpreadVal').textContent = label;
+        refreshAllLotusOrientations();
+      });
+
+      // Tumble Speed Slider
+      document.getElementById('tumbleSpeedSlider').addEventListener('input', (e) => {
+        state.tumbleSpeed = parseFloat(e.target.value);
+        document.getElementById('tumbleSpeedVal').textContent = `${state.tumbleSpeed.toFixed(2)}x`;
+      });
+
+      // Depth Spread Slider
+      document.getElementById('depthSpreadSlider').addEventListener('input', (e) => {
+        state.depthSpread = parseFloat(e.target.value);
+        document.getElementById('depthSpreadVal').textContent = `${state.depthSpread.toFixed(2)}x`;
+      });
+
+      // Background Mode Buttons
+      document.querySelectorAll('.bg-mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.bgMode = btn.dataset.bg;
+          document.querySelectorAll('.bg-mode-btn').forEach(b => {
+            b.className = 'bg-mode-btn py-2 px-2 rounded-lg font-semibold border border-slate-700 bg-slate-800/70 text-slate-300 hover:bg-slate-800 transition cursor-pointer';
+          });
+          btn.className = 'bg-mode-btn py-2 px-2 rounded-lg font-semibold border border-emerald-500 bg-emerald-500/20 text-emerald-200 transition cursor-pointer';
+          applyAllVisualSettings();
+        });
+      });
+
+      // Chroma Preset Select
+      document.getElementById('chromaPresetSelect').addEventListener('change', (e) => {
+        state.chromaColorHex = e.target.value;
+        state.bgMode = 'chromakey';
+        applyAllVisualSettings();
+      });
+
+      // Custom Background Picker
+      document.getElementById('customBgPicker').addEventListener('input', (e) => {
+        state.customBgHex = e.target.value;
+        document.getElementById('customBgHex').textContent = e.target.value.toUpperCase();
+        state.bgMode = 'custom';
+        applyAllVisualSettings();
+      });
+
+      // Green Auto-Exclusion Controls
+      document.getElementById('greenExcludeToggle').addEventListener('change', (e) => {
+        state.greenExcludeEnabled = e.target.checked;
+        document.getElementById('greenGuardStatus').textContent = state.greenExcludeEnabled
+          ? '緑成分除外＆フリンジ防止シェーダー: 有効'
+          : '緑成分除外＆フリンジ防止シェーダー: オフ';
+        applyAllVisualSettings();
+      });
+
+      document.getElementById('greenSuppressSlider').addEventListener('input', (e) => {
+        const val = parseInt(e.target.value, 10);
+        state.greenSuppressStrength = val / 100;
+        document.getElementById('greenSuppressVal').textContent = `${val}%`;
+        applyAllVisualSettings();
+      });
+
+      document.getElementById('greenRemapMode').addEventListener('change', (e) => {
+        state.greenRemapMode = e.target.value;
+        applyAllVisualSettings();
+      });
+
+      // Theme Preset Buttons
+      document.querySelectorAll('.theme-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.theme = btn.dataset.theme;
+          document.querySelectorAll('.theme-btn').forEach(b => {
+            if (b.dataset.theme !== 'custom') {
+              b.className = 'theme-btn py-2 px-2.5 rounded-lg font-semibold border border-slate-700 bg-slate-800/70 text-slate-300 hover:bg-slate-800 text-left transition cursor-pointer';
+            }
+          });
+          if (btn.dataset.theme !== 'custom') {
+            btn.className = 'theme-btn py-2 px-2.5 rounded-lg font-semibold border border-pink-500 bg-pink-500/20 text-pink-200 text-left transition cursor-pointer';
+          }
+          applyAllVisualSettings();
+        });
+      });
+
+      document.getElementById('customPetalColor').addEventListener('input', (e) => {
+        state.customPetalHex = e.target.value;
+        state.theme = 'custom';
+        applyAllVisualSettings();
+      });
+
+      document.getElementById('glowIntensitySlider').addEventListener('input', (e) => {
+        state.glowIntensity = parseFloat(e.target.value);
+        document.getElementById('glowIntensityVal').textContent = state.glowIntensity.toFixed(2);
+        applyAllVisualSettings();
+      });
+
+      document.getElementById('particlesToggle').addEventListener('change', (e) => {
+        state.showParticles = e.target.checked;
+        applyAllVisualSettings();
+      });
+
+      document.getElementById('lotusCountSlider').addEventListener('input', (e) => {
+        state.lotusCount = parseInt(e.target.value, 10);
+        document.getElementById('lotusCountVal').textContent = `${state.lotusCount} 輪`;
+        rebuildLotusSwarm(state.lotusCount, true);
+      });
+
+      document.getElementById('flowSpeedSlider').addEventListener('input', (e) => {
+        state.flowSpeed = parseFloat(e.target.value);
+        document.getElementById('flowSpeedVal').textContent = `${state.flowSpeed.toFixed(2)}x`;
+      });
+
+      document.getElementById('bloomSpeedSlider').addEventListener('input', (e) => {
+        state.bloomSpeed = parseFloat(e.target.value);
+        document.getElementById('bloomSpeedVal').textContent = `${state.bloomSpeed.toFixed(2)}x`;
+      });
+
+      document.getElementById('bloomBiasSlider').addEventListener('input', (e) => {
+        state.bloomBias = parseFloat(e.target.value);
+        const label = state.bloomBias === 0
+          ? '自動サイクル'
+          : (state.bloomBias > 0 ? `開花寄り (+${state.bloomBias.toFixed(2)})` : `つぼみ寄り (${state.bloomBias.toFixed(2)})`);
+        document.getElementById('bloomBiasVal').textContent = label;
+      });
+
+      document.getElementById('scaleMultSlider').addEventListener('input', (e) => {
+        state.scaleMult = parseFloat(e.target.value);
+        document.getElementById('scaleMultVal').textContent = `${state.scaleMult.toFixed(2)}x`;
+      });
+
+      document.querySelectorAll('.cam-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.cameraMode = btn.dataset.cam;
+          document.querySelectorAll('.cam-btn').forEach(b => {
+            b.className = 'cam-btn py-2 px-2 rounded-lg font-semibold border border-slate-700 bg-slate-800/70 text-slate-300 hover:bg-slate-800 transition cursor-pointer';
+          });
+          btn.className = 'cam-btn py-2 px-2 rounded-lg font-semibold border border-sky-500 bg-sky-500/20 text-sky-200 transition cursor-pointer';
+          applyAllVisualSettings();
+        });
+      });
+
+      document.getElementById('guideToggle').addEventListener('change', (e) => {
+        document.getElementById('gridOverlay').style.display = e.target.checked ? 'block' : 'none';
+      });
+    }
+
+    // ----------------------------------------------------------------------------
+    // 12. Initialization on Window Load
+    // ----------------------------------------------------------------------------
+    window.onload = function () {
+      if (typeof VideoEncoder === 'undefined' || typeof Mp4Muxer === 'undefined') {
+        document.getElementById('codecInfo').textContent = 'MediaRecorder';
+      }
+
+      rebuildLotusSwarm(state.lotusCount, true);
+      applyAllVisualSettings();
+      bindUIEvents();
+      requestAnimationFrame(animate);
+    };
+  </script>
+</body>
+</html>

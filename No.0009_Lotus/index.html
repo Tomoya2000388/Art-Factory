@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lotus 蓮 | Art Factory</title><link rel="stylesheet" href="../No.0000_Home/studio/studio.css">
+<style>
+/* 作品固有の部品だけを定義。色・余白は共通UIの変数とクラスに従う */
+.lo-grid{display:grid;grid-template-columns:repeat(var(--cols,3),minmax(0,1fr));gap:6px;margin-top:9px}
+.lo-grid button{padding:8px 4px;font-size:12px}
+.lo-grid .lo-look{display:flex;align-items:center;gap:8px;padding:8px 9px;text-align:left;font-size:12px;line-height:1.35}
+.lo-swatch{display:inline-block;width:18px;height:18px;flex:none;border-radius:50%;border:1px solid #fff5;vertical-align:middle}
+button[aria-pressed="true"]{border-color:var(--af-accent);background:#501b20;color:#ffd9da}
+.af-row button{padding:7px 10px;font-size:12px;white-space:nowrap}
+.lo-favs{display:grid;gap:5px;margin-top:9px;max-height:220px;overflow:auto}
+.lo-fav{display:flex;gap:5px}
+.lo-fav button:first-child{flex:1;min-width:0;display:flex;align-items:center;gap:8px;text-align:left;padding:6px 9px;font-size:12px}
+.lo-fav small{display:block;color:var(--af-muted);font:500 10px system-ui,sans-serif}
+.lo-fav button:last-child{padding:6px 10px;color:var(--af-muted)}
+#warning{color:#f0c36a;margin:0 0 9px}
+#toast{background:#000a;width:max-content;max-width:90%;margin:auto;padding:4px 12px;border-radius:20px}
+#guide{position:absolute;inset:0;pointer-events:none}
+#guide i{position:absolute;inset:5%;border:1px dashed #fffa;outline:1px solid #0004}
+#guide i+i{inset:10%;border-color:#fff7}
+#guide b{position:absolute;left:50%;top:50%;width:28px;height:28px;transform:translate(-50%,-50%);background:linear-gradient(#fff9,#fff9) center/100% 1px no-repeat,linear-gradient(#fff9,#fff9) center/1px 100% no-repeat}
+#guide span{position:absolute;top:3px;right:6px;font:10px var(--af-mono);color:#fff;text-shadow:0 0 3px #000}
+#canvas{cursor:grab}#canvas:active{cursor:grabbing}
+#af-preview{aspect-ratio:var(--ratio,1);width:min(100%,calc((100dvh - 110px)*var(--ratio,1)))}
+.af-stage:fullscreen #af-preview{width:min(100vw,calc(100vh*var(--ratio,1)))}
+@media(max-width:760px){#af-preview{width:100%}}
+</style></head>
+<body class="af-studio">
+<div class="af-workspace">
+<main class="af-left">
+<header class="af-bar"><a class="af-home" href="../No.0000_Home/">← ART FACTORY</a><div class="af-title">Lotus 蓮 <small>No.0009</small></div><div class="af-output">OUTPUT: 1920×1920px / 30 FPS</div><div id="af-codec" class="af-codec">MP4 · 確認中</div></header>
+<div id="af-stage" class="af-stage"><div id="af-preview" class="af-preview"><canvas id="canvas" width="1920" height="1920" aria-label="Lotus：3Dの蓮の花のプレビュー。ドラッグで視点を回せます"></canvas>
+<div id="guide" hidden><i><span>ACTION 90%</span></i><i><span>TITLE 80%</span></i><b></b></div>
+<div id="toast" class="af-hint" role="status"></div><div id="error" class="af-overlay" hidden><h2>描画を開始できませんでした</h2><p id="error-text"></p></div></div></div>
+</main>
+<aside id="af-console" class="af-console" aria-label="制作コンソール">
+<section class="af-rec"><div class="af-rec-heading">RECORDING CONSOLE <span id="af-state" class="af-badge" role="status">CHECKING</span></div><div class="af-clock"><div><small>ELAPSED TIME (SEC)</small><output id="af-time" class="af-time">00.00</output></div><div class="af-spec"><span>1920 × 1920</span><span>30 FPS / MP4</span></div></div><button id="af-record" class="af-record" type="button" disabled>● 録画開始 (SPACE)</button><p class="af-note">作品canvasのみ録画。UI・カーソルは映り込みません。</p><p id="af-status" class="af-status" role="status"></p></section>
+<div class="af-settings">
+
+<section class="af-section"><h2 class="af-section-title">見本から選ぶ</h2>
+<div class="af-control"><div class="af-row">見本 <span class="af-key">1–9・V</span><button id="random" type="button">おまかせ <span class="af-key">N</span></button></div><div id="looks" class="lo-grid" style="--cols:2"></div></div>
+</section>
+
+<section class="af-section"><h2 class="af-section-title">花の形・質感</h2>
+<div class="af-control"><div class="af-row">花の形</div><div id="forms" class="lo-grid" style="--cols:3"></div></div>
+<div class="af-control"><div class="af-row">質感</div><div id="finishes" class="lo-grid" style="--cols:4"></div></div>
+<div id="form-ranges"></div>
+<div class="af-control"><div class="af-row">花の中心</div><div id="cores" class="lo-grid" style="--cols:3"></div></div>
+<div class="af-control"><div class="lo-grid" style="--cols:1;margin-top:0"><button id="sepals" type="button"></button></div></div>
+</section>
+
+<section class="af-section"><h2 class="af-section-title">配置・流れ</h2>
+<div class="af-control"><div class="af-row">配置</div><div id="layouts" class="lo-grid" style="--cols:4"></div><p id="layout-note" class="af-note"></p></div>
+<div class="af-control" id="dir-box"><div class="af-row">流れる方向</div><div id="dirs" class="lo-grid" style="--cols:3"></div></div>
+<div id="layout-ranges"></div>
+<div class="af-control af-buttons"><button id="reseed" type="button">再配置 <span class="af-key">S</span></button></div>
+</section>
+
+<section id="pond-section" class="af-section"><h2 class="af-section-title">水面・茎</h2>
+<div id="pond-box"><div id="pond-ranges"></div>
+<div class="af-control"><div class="lo-grid" style="--cols:1;margin-top:0"><button id="reflect" type="button"></button></div></div>
+</div></section>
+
+<section class="af-section"><h2 class="af-section-title">3Dの向き・回転</h2>
+<div class="af-control"><div class="af-row">姿勢</div><div id="orients" class="lo-grid" style="--cols:2"></div></div>
+<div id="orient-ranges"></div>
+</section>
+
+<section class="af-section"><h2 class="af-section-title">咲き方</h2>
+<div class="af-control"><div class="af-row">動き</div><div id="blooms" class="lo-grid" style="--cols:4"></div></div>
+<div id="bloom-ranges"></div>
+<div class="af-control" id="order-box"><div class="af-row">咲く順番</div><div id="orders" class="lo-grid" style="--cols:4"></div></div>
+</section>
+
+<section class="af-section"><h2 class="af-section-title">演出</h2>
+<div class="af-control"><div class="lo-grid" style="--cols:1;margin-top:0"><button id="aura" type="button"></button></div></div>
+<div class="af-control"><div class="af-row">粒の形</div><div id="dust-shapes" class="lo-grid" style="--cols:4"></div></div>
+<div class="af-control"><div class="af-row">粒の動き</div><div id="dust-moves" class="lo-grid" style="--cols:5"></div></div>
+<div id="extra-ranges"></div>
+</section>
+
+<section class="af-section"><h2 class="af-section-title">仕上げ</h2>
+<div class="af-control"><div class="af-row">万華鏡</div><div id="kaleidos" class="lo-grid" style="--cols:5"></div></div>
+<div class="af-control"><div class="lo-grid" style="--cols:1;margin-top:0"><button id="mirror" type="button"></button></div></div>
+<div id="post-ranges"></div>
+<p class="af-note">グローは黒背景・透過PNGで光が外へ広がります。グリーン・ブルー背景では花の内側だけに効きます。</p></section>
+
+<section class="af-section"><h2 class="af-section-title">再生・書き出し</h2>
+<div class="af-control"><div class="af-row">再生のしかた</div><div id="plays" class="lo-grid" style="--cols:3"></div><p id="play-note" class="af-note"></p></div>
+<div id="play-ranges"></div>
+<div class="af-control" id="in-box"><div class="af-row">登場</div><div id="in-types" class="lo-grid" style="--cols:2"></div></div>
+<div class="af-control" id="out-box"><div class="af-row">退場</div><div id="out-types" class="lo-grid" style="--cols:2"></div></div>
+<div id="frame-box" class="af-control"><label for="frame">再生位置<output id="frame-value"></output></label><input id="frame" type="range" min="0" max="300" step="1" value="0"></div>
+<div class="af-control af-buttons"><button id="restart" type="button">最初から <span class="af-key">T</span></button><button id="pause" type="button"></button></div>
+<div id="export-box" class="af-control"><div class="lo-grid" style="--cols:1;margin-top:0"><button id="mp4-export" type="button"></button><button id="seq-export" type="button"></button></div><p class="af-note">透過PNG連番は背景なしで、After EffectsやPremiere Proにそのまま重ねられます。</p></div>
+</section>
+
+<section class="af-section"><h2 class="af-section-title">配色</h2>
+<div class="af-control"><div class="af-row">配色プリセット <span class="af-key">C</span></div><div id="themes" class="lo-grid" style="--cols:6"></div></div>
+<div id="colors" class="af-control"></div>
+<div id="sepal" class="af-control"></div>
+<div id="stamenC" class="af-control"></div>
+<div id="coreC" class="af-control"></div>
+<div id="dustC" class="af-control"></div>
+<div id="leafC" class="af-control"></div>
+<div id="color-ranges"></div>
+</section>
+
+<section class="af-section"><h2 class="af-section-title">背景・緑よけ</h2>
+<div id="background" class="af-control"></div>
+<div class="af-control"><div class="lo-grid" style="--cols:1;margin-top:0"><button id="guard" type="button"></button></div></div>
+<div id="guard-ranges"></div>
+<div class="af-control" id="remap-box"><div class="af-row">削った緑の置きかえ先</div><div id="remaps" class="lo-grid" style="--cols:4"></div></div>
+<p id="warning" class="af-note" role="status" hidden></p>
+</section>
+
+<section class="af-section"><h2 class="af-section-title">カメラ</h2>
+<div class="af-control"><div class="af-row">アングル</div><div id="cams" class="lo-grid" style="--cols:4"></div><p class="af-note">ドラッグ：回転 / ホイール：ズーム / 右ドラッグ：移動</p></div>
+<div class="af-control"><div class="af-row">自動カメラ</div><div id="auto-cams" class="lo-grid" style="--cols:4"></div></div>
+<div id="cam-ranges"></div>
+</section>
+
+<section class="af-section"><h2 class="af-section-title">出力</h2>
+<div class="af-control"><div class="af-row">サイズ</div><div id="sizes" class="lo-grid" style="--cols:2"></div></div>
+<div class="af-control"><div class="af-row">出力する素材 <span class="af-key">M</span></div><div id="outputs" class="lo-grid" style="--cols:3"></div><p class="af-note" id="output-note"></p></div>
+<div class="af-control af-buttons"><button id="alpha-png" type="button">透過PNG保存</button><button id="guide-toggle" type="button"></button></div>
+</section>
+
+<section class="af-section"><h2 class="af-section-title">お気に入り</h2>
+<div class="af-control"><div class="af-row">保存した設定 <output id="fav-count"></output></div><div class="lo-grid" style="--cols:1"><button id="save-fav" type="button">今の設定を保存</button></div><div id="favs" class="lo-favs"></div></div>
+<div class="af-control af-buttons"><button id="reset" type="button">初期値に戻す <span class="af-key">R</span></button></div>
+</section>
+
+<section class="af-section"><h2 class="af-section-title">表示・書き出し</h2><div class="af-control af-buttons"><button type="button" id="af-full">全画面 <span class="af-key">F</span></button><button type="button" id="af-png">PNG保存</button></div></section>
+</div></aside></div>
+<script src="./vendor/three.r128.min.js"></script>
+<script src="./vendor/OrbitControls.r128.js"></script>
+<script type="module" src="./app.js?v=20261228-1"></script>
+</body></html>
