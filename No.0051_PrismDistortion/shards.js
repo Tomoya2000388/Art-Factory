@@ -1,5 +1,5 @@
 // ガラスの割れ方。割れる点のまわりほど細かい破片になるように点をまき、近い点どうしで区切る
-import {rng} from './gl.js?v=20261229-2VER';
+import {rng} from './gl.js?v=20261230-1';
 export const STRIDE=16;
 export function shards(a,impacts,count,focus,style,thick,seed){
  const r=rng(seed),P=[],M=1.02,W=a*M,H=M,im=impacts.length?impacts:[[0,0]];

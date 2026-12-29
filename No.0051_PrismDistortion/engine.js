@@ -1,6 +1,6 @@
 // ガラスとプリズムの屈折。色ごとに曲がり方を変えて元の映像を何度も読み、重ねて虹のにじみを作る
-import {lin,camera,distanceField} from './gl.js?v=20261229-2VER';
-import {shards,STRIDE} from './shards.js?v=20261229-2VER';
+import {lin,camera,distanceField} from './gl.js?v=20261230-1';
+import {shards,STRIDE} from './shards.js?v=20261230-1';
 const TAU=Math.PI*2,CAM={yaw:0,pitch:0,dist:3.0777,fov:36};
 const SRC=`in vec2 uv;out vec4 o;uniform sampler2D img,shape;uniform vec2 view,fit,mv;uniform float phase,dens,zoom,spd;uniform int kind,nc;uniform vec3 cols[6];const float TAU=6.2831853;
 vec3 ramp(float t){t=fract(t)*float(nc);int i=int(t);return nc==1?cols[0]:mix(cols[i%nc],cols[(i+1)%nc],smoothstep(0.,1.,fract(t)));}
@@ -12,14 +12,15 @@ void main(){vec2 p=(uv*2.-1.)*view/zoom;float a=1.;vec3 c=vec3(0);float P=phase*
  else if(kind==4){float t=TAU*phase*floor(spd);float s=0.;for(int i=0;i<3;i++){float f=float(i);float an=.35*sin(t+f*2.1)+f*.5-.5;float d=abs(dot(p-vec2((f-1.)*.55*view.x+.15*sin(t+f),0.),vec2(cos(an),sin(an))));s+=smoothstep(.022*dens*.5+.006,.012*dens*.5,d)*1.6+.05/(1.+d*d*900.);}c=mix(vec3(1),cols[0],.0)*s;}
  else{vec2 q=p/vec2(2.2/1.24,1.2375/1.24)*.5+.5;float d=texture(shape,clamp(q,.002,.998)).r;float m=smoothstep(.6,-.6,d);c=ramp(p.x*.22*dens*.3-P)*m*1.2;a=m;}
  o=vec4(c,a);}`;
+// WindowsのChrome・Edge（Direct3D）での変換の失敗を避けるため、ループの回数は定数にして途中で抜け、ループの中の読み取りはtextureLodにする
 const GLASS=`uniform sampler2D src;uniform vec2 view;uniform float ior,disp,depth,frost,refl,tintK,clear;uniform vec3 tint;uniform int ns;uniform vec3 cw[24];
 float hsh(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
-vec4 look(vec2 p){return texture(src,p/view*.5+.5);}
+vec4 look(vec2 p){return textureLod(src,p/view*.5+.5,0.);}
 float sb(vec3 d,vec3 c,vec2 s,float e){c=normalize(c);vec3 u=normalize(cross(vec3(0,1,0),c)),v=cross(c,u);float z=dot(d,c);if(z<=0.)return 0.;vec2 q=abs(vec2(dot(d,u),dot(d,v))/z);vec2 a=smoothstep(s+e,s-e,q);return a.x*a.y;}
 vec3 env(vec3 d){return vec3(.05,.06,.08)+vec3(.25,.3,.38)*smoothstep(0.,1.,d.y)+3.*sb(d,vec3(-.7,.8,.75),vec2(.35,.6),.05)+1.8*sb(d,vec3(.95,.2,.5),vec2(.14,.9),.05)+.9*sb(d,vec3(.2,-.9,.6),vec2(.7,.12),.04);}
 // n1：手前の面、n2：奥の面。2つの面で曲げた先の映像を色ごとに読む
 vec4 glass(vec2 p,vec3 n1,vec3 n2,float th,float amt,float a0){vec3 V=vec3(0,0,-1),c=vec3(0);float al=0.,j=hsh(gl_FragCoord.xy+.5)-.5;vec2 fr=(vec2(hsh(gl_FragCoord.xy*1.3+7.),hsh(gl_FragCoord.yx*1.7+3.))-.5)*frost*.16;
- for(int i=0;i<ns;i++){float s=ns==1?0.:(float(i)+.5+j*.9)/float(ns)-.5,k=ior+disp*s*.4;vec3 r=refract(V,n1,1./k);vec2 q=r.xy/max(-r.z,.2)*th;vec3 r2=refract(r,n2,k);if(dot(r2,r2)<.01)r2=reflect(r,-n2);q+=r2.xy/max(abs(r2.z),.25)*depth;q+=fr*(.4+float(i%3)*.5);vec4 t=look(p+q*amt);c+=t.rgb*cw[i];al+=t.a;}
+ for(int i=0;i<24;i++){if(i>=ns)break;float s=ns==1?0.:(float(i)+.5+j*.9)/float(ns)-.5,k=ior+disp*s*.4;vec3 r=refract(V,n1,1./k);vec2 q=r.xy/max(-r.z,.2)*th;vec3 r2=refract(r,n2,k);if(dot(r2,r2)<.01)r2=reflect(r,-n2);q+=r2.xy/max(abs(r2.z),.25)*depth;q+=fr*(.4+float(i%3)*.5);vec4 t=look(p+q*amt);c+=t.rgb*cw[i];al+=t.a;}
  al/=float(ns);float F=.04+.96*pow(1.-clamp(n1.z,0.,1.),5.);vec3 e=env(reflect(V,n1))*F*refl*2.2*amt;c=c*mix(vec3(1),tint,tintK*amt)+e;return vec4(c,clamp(max(al,max(e.r,e.b))*1.,0.,1.));}`;
 const FS=`in vec2 uv;out vec4 o;${GLASS}
 uniform sampler2D shape,wall;uniform float phase,scale,tilt,round_,turn,edge,amount,angle,seed,wob,lineK,sweep,mixK;uniform int form,np,inv;uniform vec4 pts[12];const float TAU=6.2831853;
@@ -34,7 +35,7 @@ vec4 field(vec2 p,float layer){vec2 g=vec2(0);float ln=0.,in_=1.;p=rot(angle+lay
  else if(form==2){vec2 q=p*S*2.2-vec2(phase*floor(wob+.5),0),f=fract(q)*2.-1.;vec2 py=abs(f.x)>abs(f.y)?vec2(sign(f.x),0):vec2(0,sign(f.y));g=mix(py*.8,f*1.2,round_);ln=max(smoothstep(.94,1.,max(abs(f.x),abs(f.y))),(1.-round_)*.5*smoothstep(.05,0.,abs(abs(f.x)-abs(f.y))));}
  else if(form==3){vec2 q=p*S*2.4-vec2(phase*floor(wob+.5),0),s=vec2(1,1.7320508),a=mod(q,s)-s*.5,b=mod(q-s*.5,s)-s*.5,f=dot(a,a)<dot(b,b)?a:b;float k=atan(f.y,f.x),z=floor((k+TAU/12.)/(TAU/6.))*TAU/6.;vec2 u=vec2(cos(z),sin(z));float e=dot(f,u);g=mix(u*.8,f*2.4,round_);ln=max(smoothstep(.47,.5,e),(1.-round_)*.4*smoothstep(.03,0.,abs(abs(fract((k+TAU/12.)/(TAU/6.))-.5)-.5)*e));}
  else if(form==4){float r=length(p)*S,k=atan(p.y,p.x)+TAU*phase*floor(turn+.5)/8.,N=8.;float ring=r<.35?0.:r<.85?1.:2.;float z=(floor(k/TAU*N+ring*.5)+.5-ring*.5)/N*TAU-TAU*phase*floor(turn+.5)/8.;vec2 u=vec2(cos(z),sin(z));float f=dot(p*S,u);g=ring==0.?vec2(0):u*(ring==1.?.45:.95);in_=smoothstep(1.42,1.40,f);float w=fract(k/TAU*N+ring*.5);ln=ring==0.?0.:smoothstep(.02,0.,min(w,1.-w)*r);ln=max(ln,max(smoothstep(.02,0.,abs(r-.35)),smoothstep(.02,0.,abs(r-.85))));}
- else if(form==5){in_=0.;for(int i=0;i<np;i++){vec4 c=pts[i];vec2 q=p-c.xy;float R=c.z/scale;float l=length(q)/R;if(l<1.){in_=smoothstep(1.,.985,l);float z=sqrt(max(1.-l*l,.02));g=q/R/z*mix(.5,1.,round_);ln=smoothstep(.93,1.,l)*.6;}}}
+ else if(form==5){in_=0.;for(int i=0;i<12;i++){if(i>=np)break;vec4 c=pts[i];vec2 q=p-c.xy;float R=c.z/scale;float l=length(q)/R;if(l<1.){in_=smoothstep(1.,.985,l);float z=sqrt(max(1.-l*l,.02));g=q/R/z*mix(.5,1.,round_);ln=smoothstep(.93,1.,l)*.6;}}}
  else if(form==6){vec2 q=p*S;float t=TAU*phase*floor(wob+.5);for(int i=1;i<5;i++){float f=float(i);vec2 d=vec2(cos(f*2.4+seed),sin(f*2.4+seed));g+=d*cos(dot(q,d)*f*2.1+t+f*3.+1.5*sin(dot(q,d.yx)*f*1.1-t))*.42;}}
  else{float e=.007,d=hgt(p);vec2 q=vec2(hgt(p+vec2(e,0))-hgt(p-vec2(e,0)),hgt(p+vec2(0,e))-hgt(p-vec2(0,e)))/(2.*e);float E=edge*.12,x=clamp(d/E,0.,1.);g=-q*mix(step(x,.999)*.9,(1.-x)/max(sqrt(1.-(1.-x)*(1.-x)),.25)*.8,round_);in_=smoothstep(-.002,.002,d);ln=smoothstep(.006,0.,abs(d))*.7;return vec4(g*.0+g,ln,in_);}
  return vec4(rot(-(angle+layer*.9))*g,ln,in_);}
@@ -53,7 +54,7 @@ void main(){vec2 c=cen.xy,d=c-cen.zw;float l=length(d),t=max(0.,T-(l*.55+rd.x*.2
  float s=smoothstep(0.,.25,t);mat3 R=ax(normalize(vec3(rd.y-.5,rd.z-.5,(rd.w-.5)*.5)+1e-3),an);vec3 w=R*p+vec3(c,0.)+mv;N=R*n;O=c+p.xy;E=ex.x;M=s;W=w;gl_Position=E<-.5&&T<=0.?vec4(2,2,2,1):vp*vec4(w,1);}`;
 const SFS=`in vec3 N,W;in vec2 O;in float E,M;out vec4 o;${GLASS}
 uniform float crack,lineK,tilt,bevel;uniform int stick;uniform vec4 imp[12];uniform int ni;
-void main(){vec3 n=normalize(N);bool side=E<-.5;if(n.z<0.&&!side)n=-n;float e=max(E,0.),w=fwidth(e)+1e-5;float near=0.;for(int i=0;i<ni;i++)near=max(near,smoothstep(crack,crack-.25,length(O-imp[i].xy)));float on=max(M,near);
+void main(){vec3 n=normalize(N);bool side=E<-.5;if(n.z<0.&&!side)n=-n;float e=max(E,0.),w=fwidth(e)+1e-5;float near=0.;for(int i=0;i<12;i++)if(i<ni)near=max(near,smoothstep(crack,crack-.25,length(O-imp[i].xy)));float on=max(M,near);
  vec2 g=vec2(dFdx(e),dFdy(e));g=length(g)>0.?normalize(g):g;float bv=side?0.:smoothstep(bevel*.25+w*2.,0.,e)*on;n=normalize(n+vec3(-g*bv*.55,0.));
  vec2 scr=W.xy*(3.0777/(3.0777-W.z)),base=stick==1?O:scr;vec4 c=glass(base,normalize(vec3(n.xy*tilt,max(n.z,.12))),vec3(0,0,1),depth*.5,side?1.:on,1.);
  if(side){c.rgb=c.rgb*tint*.8+env(reflect(vec3(0,0,-1),n))*.5+tint*.12;c.a=1.;}
