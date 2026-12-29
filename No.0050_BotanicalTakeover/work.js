@@ -1,7 +1,7 @@
-import {runWork,R,C,K,N,f,THREE,TAU,EASE,clamp,lerp,smooth} from './base/kit.js';
-import {growVines} from './grow.js';
-import {LEAVES,FLOWERS,leaf,flower,vineGeometry,assetGeometry} from './plants.js';
-import {loadModel,isModel} from './models.js';
+import {runWork,R,C,K,N,f,THREE,TAU,EASE,clamp,lerp,smooth} from './base/kit.js?v=20261231-1';
+import {growVines} from './grow.js?v=20261231-1';
+import {LEAVES,FLOWERS,leaf,flower,vineGeometry,assetGeometry} from './plants.js?v=20261231-1';
+import {loadModel,isModel} from './models.js?v=20261231-1';
 const T=(name,note,look,thumb=.55)=>({name,note,look,thumb}),V3=THREE.Vector3;
 const types={
  ivy:T('蔦が覆う','下から蔦が這い上がり、建物を緑で覆います。',{from:'up',starts:20,leaf:'ivy',leaves:1.25,density:1.7,follow:.05,cover:.9,moss:.7,flowers:0}),
@@ -29,7 +29,7 @@ runWork({no:'0050',slug:'BotanicalTakeover',title:'Botanical Takeover 植物の�
   {title:'光と苔',items:[R('lightV','蔓の先が光る',0,2,.05,0,f.off(f.pct),{live:true}),R('lightF','花が光る',0,2,.05,0,f.off(f.pct),{live:true}),R('moss','壁に広がる苔',0,2,.05,.4,f.off(f.pct),{live:true}),K('mossColor','苔の色','#4F6B2E',{live:true,when:s=>s.moss>0}),C('wallShow','壁',{show:'見せる',hide:'植物だけ'},'show',{cols:2,note:'「植物だけ」は、実際の建物の壁に植物だけを映すときに使います。'})]}
  ],
  setup(a){
-  api=a;const {$}=a,sec=document.querySelectorAll('#custom .af-section')[3],d=document.createElement('div');d.className='af-control';d.innerHTML='<div class="ff-grid" style="--cols:1;margin-top:0"><button type="button" id="model-pick">植物の3Dモデルを読み込む（GLB・FBX・OBJ）</button></div><input id="model-file" type="file" accept=".glb,.gltf,.bin,.fbx,.obj,.png,.jpg,.jpeg" multiple hidden><p id="model-name" class="af-note">花や葉のモデルを、花の代わりに増やして咲かせます。下が付け根になる向きで、2万面まで。ファイルは外部に送信しません。</p>';sec.append(d);
+  api=a;const {$}=a,d=document.createElement('div');d.className='af-control';d.innerHTML='<div class="ff-grid" style="--cols:1;margin-top:0"><button type="button" id="model-pick">植物の3Dモデルを読み込む（GLB・FBX・OBJ）</button></div><input id="model-file" type="file" accept=".glb,.gltf,.bin,.fbx,.obj,.png,.jpg,.jpeg" multiple hidden><p id="model-name" class="af-note">花や葉のモデルを、花の代わりに増やして咲かせます。下が付け根になる向きで、2万面まで。ファイルは外部に送信しません。</p>';a.panel('植物の3Dモデル').append(d);
   a.openModel=async files=>{if(a.locked())return;a.setBusy(true,'モデルを読み込んでいます…');try{const m=await loadModel(files);own=assetGeometry(m);$('model-name').textContent=m.name+' を読み込みました';a.rebuildScene();a.set({flower:'own',flowers:a.state.flowers||.6})}catch(e){a.toast(e.message||'このモデルは読み込めませんでした')}a.setBusy(false)};
   $('model-pick').onclick=()=>$('model-file').click();$('model-file').onchange=e=>{const x=[...e.target.files];e.target.value='';if(x.length)void a.openModel(x)};
  },

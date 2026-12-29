@@ -1,6 +1,6 @@
 // 虹色の薄膜。膜の厚さのむらを流し、見る角度と合わせて色を決める
-import {lin,rng} from './gl.js?v=20261229-1VER';
-import {filmLUT,LW,LH,TMAX} from './film.js?v=20261229-1VER';
+import {lin,rng} from './gl.js?v=20261231-1';
+import {filmLUT,LW,LH,TMAX} from './film.js?v=20261231-1';
 const TAU=Math.PI*2;
 const FS=`in vec2 uv;out vec4 o;
 uniform vec3 eye,fwd,right,up,baseCol,envCol,cols[6];uniform vec2 lens,view,flowV;uniform float phase,thick,vary,grad,scale,evo,swirl,bump,bumpS,strength,vivid,rough,base,edge,shapeD,cover,ground,angleK,grating,seed,crease,beat,spin,blobK,rim;
@@ -62,4 +62,4 @@ export function createEngine(G,api){
  }};
  function wallField(b){if(!b)return zero;if(wallField.v===b.version&&wallField.t)return wallField.t;if(wallField.t)gl.deleteTexture(wallField.t.tex);const w=768,h=Math.round(768*b.h/b.w),m=new Float32Array(w*h);for(let j=0;j<h;j++)for(let i=0;i<w;i++)m[(h-1-j)*w+i]=b.wall[Math.floor((j+.5)/h*b.h)*b.w+Math.floor((i+.5)/w*b.w)];const d=field(m,w,h);const k=2*api.size[0]/api.size[1]/w*100;for(let i=0;i<d.length;i++)d[i]*=k;wallField.v=b.version;return wallField.t=G.texture(w,h,{fmt:'r32f',data:d})}
 }
-import {distanceField as field} from './gl.js?v=20261229-1VER';
+import {distanceField as field} from './gl.js?v=20261231-1';

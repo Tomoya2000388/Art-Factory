@@ -1,5 +1,5 @@
-import {createLab,fmt} from '../No.0000_Home/studio/lab/lab.js?v=20261229-6';
-import {createEngine} from './engine.js?v=20261229-6';
+import {createLab,fmt} from '../No.0000_Home/studio/lab/lab.js?v=20261231-1';
+import {createEngine} from './engine.js?v=20261231-1';
 const blade=s=>s.model==='blade',ring=s=>s.model==='ring',line=s=>blade(s)||ring(s),area=s=>!line(s);
 const LOOKS={
  turbine:['ねじれる花',{model:'blade',fold:12,perFold:2,rings:9,unit:'petal',couple:.7,colors:['#17408B','#E8E4D8','#E0452F']}],
@@ -17,6 +17,7 @@ const LOOKS={
 };
 export const lab=createLab({
  no:'0034',name:'Symmetry Breaking',file:'SymmetryBreaking',
+ rates:{spin:'rate',courseSec:'period'},acts:true,
  defaults:{look:'turbine',model:'blade',course:'cycle',courseSec:16,muMin:-.5,muMax:1,rate:1,perturb:1,noise:.1,bias:0,couple:.7,lag:.35,drive:.3,shift:.4,quad:0,compete:1.6,fold:12,perFold:2,rings:9,stagger:true,unit:'petal',len:1.5,wid:1,twist:1.1,lean:.6,rise:.25,bend:.35,hole:.14,lines:60,lobes:5,lineW:1.8,waves:22,template:'wave',res:'540',style:'relief',relief:1,gloss:.6,edge:.25,hue:.85,disc:0,clearLow:false,spin:0,plot:false,
   colors:['#17408B','#E8E4D8','#E0452F'],bloom:.35,cam:{yaw:0,pitch:0,dist:2.7},fov:44},
  looks:LOOKS,jitter:['fold','couple','lag','twist','lean','unit','waves'],camera:line,drag:s=>line(s)?'camera':'paint',colorsLabel:'作品の配色（左 → 対称 → 右）',
@@ -28,7 +29,7 @@ export const lab=createLab({
    {k:'muMin',label:'μの始まり（負で対称が安定）',min:-2,max:0,step:.05,fmt:fmt.f2},{k:'muMax',label:'μの終わり（大きいほど強く破れる）',min:0,max:1.8,step:.05,fmt:fmt.f2},{k:'rate',label:'非対称化の進む速さ',min:.1,max:4,step:.05,fmt:fmt.x},
    {k:'perturb',label:'最初の微小なゆらぎ',min:0,max:10,step:.1,fmt:fmt.x,reset:true},{k:'noise',label:'続くゆらぎ',min:0,max:3,step:.05,fmt:fmt.off(fmt.f2)},{k:'bias',label:'左右の偏り h',min:-1,max:1,step:.02,fmt:fmt.f2},
    {k:'couple',label:'隣とのそろい方',min:-1,max:1,step:.02,fmt:v=>v<0?'逆向き '+v.toFixed(2):v.toFixed(2),show:s=>s.model!=='wave'},{k:'lag',label:'内から外への時間差',min:0,max:1,step:.05,fmt:fmt.off(fmt.pct),show:line},{k:'drive',label:'対称な型の強さ',min:0,max:1.5,step:.05,fmt:fmt.f2,show:area},{k:'shift',label:'波長の変化（崩れやすさ）',min:0,max:1.2,step:.05,fmt:fmt.pct,show:s=>s.model==='wave'},{k:'quad',label:'点と縞の偏り',min:-1,max:1,step:.05,fmt:fmt.f2,show:s=>s.model==='wave'},{k:'compete',label:'変形どうしの競争',min:1,max:3,step:.05,fmt:fmt.f2,show:ring},
-   {buttons:[['今すぐゆらぎを与える',l=>l.kick()]]},{note:'画面をなぞると、その場所だけを押せます（Shiftで逆向き）。',show:area}]},
+   {buttons:[['今すぐゆらぎを与える',l=>l.act('kick')]]},{note:'画面をなぞると、その場所だけを押せます（Shiftで逆向き）。',show:area}]},
   {title:'秩序変数',items:[{custom:(b,l)=>{l.panelBox=b}},{k:'plot',toggle:true,label:'グラフを映像の中にも入れる'}]},
   {title:'形',items:[
    {k:'fold',label:'対称の回数（n回対称）',min:2,max:36,step:1,fmt:v=>v+' 回',reset:true,show:s=>!ring(s)},{k:'perFold',label:'1区画の枚数',min:1,max:6,step:1,reset:true,show:blade},{k:'rings',label:'輪の数',min:1,max:32,step:1,reset:true,show:blade},{k:'stagger',toggle:true,label:'輪ごとに互い違い',show:blade,reset:true},

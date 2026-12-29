@@ -1,7 +1,8 @@
-import {runWork,R,C,N,f,THREE,TAU,EASE,clamp,lerp,smooth} from '../No.0000_Home/studio/architecture/kit.js?v=20261229-1';
-import {Sim} from './sim.js';
-import {loadModel,isModel} from './models.js';
-const V3=THREE.Vector3,FPS=30,store={own:null},points={list:[],placing:false};let api=null;
+import {runWork,R,C,N,f,THREE,TAU,EASE,clamp,lerp,smooth,DATA} from '../No.0000_Home/studio/architecture/kit.js?v=20261231-1';
+import {Sim} from './sim.js?v=20261231-1';
+import {loadModel,isModel} from './models.js?v=20261231-1';
+const V3=THREE.Vector3,FPS=30,store={own:null},points={get list(){return api?.state.points||[]},set list(v){api.state.points=v},placing:false};let api=null;
+const stored=(()=>{try{const v=JSON.parse(localStorage.getItem('gravity_points_v1'));if(Array.isArray(v))return v.filter(p=>Array.isArray(p)&&p.every(Number.isFinite)).slice(0,20)}catch{}return []})();
 const T=(name,note,look,thumb=.5)=>({name,note,look,thumb});
 const BASE={rig:'none',src:'top',win:'sill',gmode:'steady',count:140,size:1,mix:'ball',bounce:.55,mutual:'on',play:'fwd',trail:0,slide:'off',again:'off',beam:'solid'};
 const types={
@@ -33,7 +34,7 @@ runWork({no:'0061',slug:'ArchitecturalGravity',title:'Architectural Gravity 建�
    R('count','数',0,800,5,140,v=>v+' 個',{rnd:[60,260],note:'多いほど計算に時間がかかります。'}),R('size','大きさ',.2,4,.02,1,f.pct,{rnd:[.7,1.6]}),R('sizeVar','大きさのばらつき',0,1,.05,.4,f.off(f.pct)),
    C('mix','形',{ball:'球',box:'箱',gem:'六角形',mix:'まぜる',own:'自分のモデル'},'ball',{cols:3}),C('skin','質感',SKIN,'toy',{cols:3,rnd:true}),
    R('bounce','はね返り',0,1,.01,.55,f.pct),R('friction','すべりにくさ',0,1,.02,.4,f.pct),C('mutual','物どうしの衝突',{on:'する',off:'しない'},'on',{cols:2})]},
-  {title:'発生点',items:[
+  {title:'発生点',items:[DATA('points',stored),
    C('src','どこから',{top:'上から',windows:'窓から',all:'全体に',left:'左から',right:'右から',points:'置いた点から'},'top',{cols:3,rnd:['top','windows','left']}),
    R('emitT','出し続ける時間',0,1,.02,.6,v=>v===0?'一度に':'全体の '+f.pct(v)),R('power','飛び出す勢い',0,3,.05,.4,f.off(f.pct)),R('emitA','飛び出す向き',-180,180,5,0,v=>v===0?'標準':f.deg(v))]},
   {title:'建物の当たり方',items:[
@@ -49,19 +50,18 @@ runWork({no:'0061',slug:'ArchitecturalGravity',title:'Architectural Gravity 建�
   {title:'再生のしかた',items:[C('play','向き',{fwd:'ふつう',rev:'逆再生',ping:'行って戻る'},'fwd',{cols:3,note:'「行って戻る」は、最後のコマが最初のコマにつながります。'}),C('out','終わり方',{fade:'小さくなって消える',cut:'そのまま'},'fade',{cols:2,when:s=>s.play==='fwd'})]}
  ],
  setup(a){
-  api=a;const {$}=a,H=[...document.querySelectorAll('#custom .af-section')],d=document.createElement('div');d.className='af-control';d.innerHTML='<div class="ff-grid" style="--cols:2;margin-top:0"><button type="button" id="pt-add" aria-pressed="false">画面を押して点を置く</button><button type="button" id="pt-clear">点を全部消す</button></div><p id="pt-note" class="af-note"></p>';H[2].append(d);
+  api=a;const {$}=a,d=document.createElement('div');d.className='af-control';d.innerHTML='<div class="ff-grid" style="--cols:2;margin-top:0"><button type="button" id="pt-add" aria-pressed="false">画面を押して点を置く</button><button type="button" id="pt-clear">点を全部消す</button></div><p id="pt-note" class="af-note"></p>';a.panel('発生点を画面に置く').append(d);
   const save=()=>{try{localStorage.setItem('gravity_points_v1',JSON.stringify(points.list))}catch{}$('pt-note').textContent=`置いた点：${points.list.length}（最大20）。点の上を押すと消えます。`;$('pt-add').setAttribute('aria-pressed',points.placing);$('af-preview').style.cursor=points.placing?'crosshair':'';draw()};
   const g=document.createElementNS('http://www.w3.org/2000/svg','g');const draw=()=>{const b=a.b;if(!b)return;if(!g.isConnected)a.guide.append(g);g.replaceChildren();const see=points.placing||a.state.src==='points';a.guide.classList.toggle('on',see);a.guide.style.pointerEvents=points.placing?'':'none';if(!see)return;if(!points.placing&&a.state.src!=='points')return;for(const p of points.list){const e=document.createElementNS('http://www.w3.org/2000/svg','circle');for(const [k,v] of Object.entries({cx:p[0]*b.W,cy:p[1]*b.H,r:b.H*.022,fill:'#ff2d3e',stroke:'#fff','stroke-width':b.H*.006}))e.setAttribute(k,v);g.append(e)}};a.drawPoints=draw;a.savePoints=save;
-  try{const v=JSON.parse(localStorage.getItem('gravity_points_v1'));if(Array.isArray(v))points.list=v.filter(p=>Array.isArray(p)&&p.every(Number.isFinite)).slice(0,20)}catch{}
-  $('pt-add').onclick=()=>{if(a.locked())return;points.placing=!points.placing;save();if(points.placing&&a.state.src!=='points')a.set({src:'points'})};$('pt-clear').onclick=()=>{if(a.locked())return;points.list=[];save();a.rebuildScene()};
-  $('af-preview').addEventListener('pointerdown',e=>{if(!points.placing||a.studio.active())return;e.preventDefault();e.stopPropagation();const [x,y]=a.toPixel(e),b=a.b,p=[x/b.W,y/b.H];if(!p.every(v=>v>=0&&v<=1))return;const i=points.list.findIndex(q=>Math.hypot((q[0]-p[0])*b.W,(q[1]-p[1])*b.H)<b.H*.025);if(i>=0)points.list.splice(i,1);else if(points.list.length<20)points.list.push(p);save();a.rebuildScene()},true);save();
-  const m=document.createElement('div');m.className='af-control';m.innerHTML='<div class="ff-grid" style="--cols:1;margin-top:0"><button type="button" id="model-pick">落とす物に3Dモデルを使う（GLB・FBX・OBJ）</button></div><input id="model-file" type="file" accept=".glb,.gltf,.bin,.fbx,.obj,.png,.jpg,.jpeg" multiple hidden><p id="model-name" class="af-note">当たり判定は、モデルを囲む箱で行います。外部には送信しません。</p>';H[1].append(m);
+  $('pt-add').onclick=()=>{if(a.locked())return;points.placing=!points.placing;save();if(points.placing&&a.state.src!=='points')a.set({src:'points'})};$('pt-clear').onclick=()=>{if(a.locked())return;points.list=[];save()};
+  $('af-preview').addEventListener('pointerdown',e=>{if(!points.placing||a.studio.active())return;e.preventDefault();e.stopPropagation();const [x,y]=a.toPixel(e),b=a.b,p=[x/b.W,y/b.H];if(!p.every(v=>v>=0&&v<=1))return;const i=points.list.findIndex(q=>Math.hypot((q[0]-p[0])*b.W,(q[1]-p[1])*b.H)<b.H*.025);if(i>=0)points.list=points.list.filter((_,j)=>j!==i);else if(points.list.length<20)points.list=[...points.list,p];save()},true);save();
+  const m=document.createElement('div');m.className='af-control';m.innerHTML='<div class="ff-grid" style="--cols:1;margin-top:0"><button type="button" id="model-pick">落とす物に3Dモデルを使う（GLB・FBX・OBJ）</button></div><input id="model-file" type="file" accept=".glb,.gltf,.bin,.fbx,.obj,.png,.jpg,.jpeg" multiple hidden><p id="model-name" class="af-note">当たり判定は、モデルを囲む箱で行います。外部には送信しません。</p>';a.panel('3Dモデル').append(m);
   a.openModel=async files=>{if(a.locked())return;a.setBusy(true,'モデルを読み込んでいます…');try{store.own=await loadModel(files);$('model-name').textContent=store.own.name;a.rebuildScene();a.set({mix:'own'})}catch(e){a.toast(e.message||'このモデルは読み込めませんでした')}a.setBusy(false)};$('model-pick').onclick=()=>$('model-file').click();$('model-file').onchange=e=>{const x=[...e.target.files];e.target.value='';if(x.length)void a.openModel(x)};
  },
- refresh(a){if(this.dur&&this.dur!==a.state.dur)a.rebuildScene();this.dur=a.state.dur;a.drawPoints?.()},
+ rebuild:['dur'],
+ refresh(a){a.savePoints?.()},
  onBuilding(a){a.drawPoints?.()},
  drop(files,a){if(!files.some(isModel))return false;void a.openModel(files);return true},
- saveFav(v){v.points=points.list},loadFav(v){if(Array.isArray(v.points)){points.list=v.points.filter(p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite)).slice(0,20);api.savePoints()}},
  regionPanel(el,regions,a){
   if(!regions.length){el.innerHTML='<p class="af-note">領域を選ぶと、1つずつ当たり方を変えられます。</p>';return}const v=regions[0].data?.gravity||{},items={'':'全体と同じ',...ROLE};
   el.innerHTML=`<div class="af-row">選んだ領域（${regions.length}）の当たり方</div><div class="ff-grid" style="--cols:3">${Object.entries(items).map(([k,l])=>`<button type="button" data-as="${k}" aria-pressed="${(v.as||'')===k}">${l}</button>`).join('')}</div>`;for(const e of el.querySelectorAll('[data-as]'))e.onclick=()=>{if(a.locked())return;const g=e.dataset.as?{as:e.dataset.as}:null;a.setRegionData(regions.map(r=>r.id),{gravity:g});for(const r of regions)r.data={...r.data,gravity:g};this.regionPanel(el,regions,a)};

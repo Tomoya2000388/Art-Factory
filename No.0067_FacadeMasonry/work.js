@@ -1,6 +1,6 @@
-import {runWork,R,C,K,N,f,THREE,TAU,EASE,clamp,lerp,smooth} from '../No.0000_Home/studio/architecture/kit.js?v=20261229-1';
-import {createStones,MATS} from './stones.js';
-import {createBack,maskTexture} from './back.js';
+import {runWork,R,C,K,N,f,THREE,TAU,EASE,clamp,lerp,smooth} from '../No.0000_Home/studio/architecture/kit.js?v=20261231-1';
+import {createStones,MATS} from './stones.js?v=20261231-1';
+import {createBack,maskTexture} from './back.js?v=20261231-1';
 const T=(name,group,note,look,thumb=.5)=>({name,group,note,look,thumb}),A='積まれる・育つ',B='波が伝わる',D='材質が変わる',G='幾何学模様';
 const types={
  build:T('積み上がる石',A,'下の段から順に石が降りてきて、窓を避けながら壁になります。',{rule:'ashlar',enter:'drop',flow:'from',order:'bottom',stagger:3},.55),
@@ -23,7 +23,7 @@ const types={
 };
 const RULE={course:'段積み',ashlar:'切石（長さ不揃い）',ring:'窓に沿う輪',rubble:'乱石',hex:'六角',herring:'矢筈',diamond:'菱',mandala:'同心円',zigzag:'山形',scale:'うろこ'},NAMES=Object.fromEntries(Object.entries(MATS).map(([k,v])=>[k,v[0]]));
 const L={live:true},has=(k,z=0)=>({live:true,when:s=>s[k]!==z}),adapt=s=>!['ring','zigzag','scale'].includes(s.rule);
-runWork({no:'0067',slug:'FacadeMasonry',title:'Facade Masonry Engine 石積みエンジン',typeTitle:'石の動き',types,media:{A:'石に貼る映像',B:'石の後ろの映像'},hide:['wall','wallColor'],
+runWork({no:'0067',rates:{cycles:'rate'},slug:'FacadeMasonry',title:'Facade Masonry Engine 石積みエンジン',typeTitle:'石の動き',types,media:{A:'石に貼る映像',B:'石の後ろの映像'},hide:['wall','wallColor'],
  defaults:{persp:.75,eyeY:.05,lightX:-.6,lightY:.75,amb:.22,winGlow:.9,glow:.8,env:.6},colors:['#FFE2A8','#FF9A3C'],
  timeNote:'波は、最後のコマが最初のコマにつながる速さに自動でそろえます。',
  sections:[
@@ -45,10 +45,8 @@ runWork({no:'0067',slug:'FacadeMasonry',title:'Facade Masonry Engine 石積み�
   {title:'石の後ろ',items:[C('behind','後ろに見えるもの',{black:'黒',light:'光',frame:'光る骨組み',media:'読み込んだ映像'},'black',{cols:4,...L}),R('backPow','後ろの明るさ',0,3,.05,1,f.off(f.pct),has('behind','black')),R('glassZ','窓の奥行き',0,.3,.01,.05,f.off(f.pct),L)]}
  ],
  live:['colA','colB'],
- setup(a){
-  // 材質を選んだら、その材質らしい色にする
-  for(const [m,k] of [['matA','colA'],['matB','colB']])a.$('c-'+m).addEventListener('click',e=>{const v=e.target.closest('button')?.dataset.value;if(v&&a.state[m]===v)a.apply({...a.state,[k]:MATS[v][1].c})});
- },
+ // 材質を選んだら、その材質らしい色にする
+ companion(c,s){const o={};for(const [m,k] of [['matA','colA'],['matB','colB']])if(m in c&&!(k in c)&&c[m]!==s[m]&&MATS[c[m]])o[k]=MATS[c[m]][1].c;return o},
  build(c,s){
   const {wall:w}=c,O=createStones(c,{...s,drums:s.drums==='true'}),{stones,U}=O,H=w.h,Wd=w.w,half=Math.hypot(Wd,H)/2;
   // 窓。壁の絵から窓の部分だけを抜き、奥に置く

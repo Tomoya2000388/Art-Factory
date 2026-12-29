@@ -1,9 +1,9 @@
-import {runWork,R,C,K,N,f,THREE,TAU,EASE,clamp,lerp,smooth} from '../No.0000_Home/studio/architecture/kit.js?v=20261229-1';
-import {Solid,makeAir,solidMaterial,stencil} from './solid.js';
-import {WORLDS} from './worlds.js';
-import {POP,SUITS} from './poppers.js';
-import {ring,inset,face,holedWall,outlineWall,reveal,frame,merge,barsTexture,patchPanel,shape} from './frames.js';
-import {loadModel,isModel} from './models.js';
+import {runWork,R,C,K,N,f,THREE,TAU,EASE,clamp,lerp,smooth} from '../No.0000_Home/studio/architecture/kit.js?v=20261231-1';
+import {Solid,makeAir,solidMaterial,stencil} from './solid.js?v=20261231-1';
+import {WORLDS} from './worlds.js?v=20261231-1';
+import {POP,SUITS} from './poppers.js?v=20261231-1';
+import {ring,inset,face,holedWall,outlineWall,reveal,frame,merge,barsTexture,patchPanel,shape} from './frames.js?v=20261231-1';
+import {loadModel,isModel} from './models.js?v=20261231-1';
 import {clone} from '../No.0000_Home/studio/architecture/vendor/SkeletonUtils.js';
 const V3=THREE.Vector3,names=Object.keys(WORLDS),store={own:null};let api=null;
 const T=(name,note,look,thumb=.5)=>({name,note,look,thumb});
@@ -26,7 +26,7 @@ const PWORLD={auto:'おまかせ',...Object.fromEntries(names.map(k=>[k,WORLDS[k
 const own=r=>r.data?.portal||{};
 // 並び順。0〜1で返す
 function orders(list,how,rand,wall){const v=list.map((w,i)=>how==='ltr'?w.cx:how==='rtl'?-w.cx:how==='center'?Math.hypot((w.cx-wall.cx)/wall.w,(w.cy-wall.cy)/wall.w):how==='up'?w.cy:how==='down'?-w.cy:how==='random'?rand():0),a=Math.min(...v),b=Math.max(...v);return v.map(x=>b-a<1e-6?0:(x-a)/(b-a))}
-runWork({no:'0059',slug:'WindowPortal',title:'Window Portal 異世界への窓',types,typeTitle:'演出',defaults:{persp:.55,eyeY:-.1,winGlow:.08,glow:.8,dur:10,light:.9,amb:.12,lightX:-.6,lightY:.7},colors:['#8FF6FF','#7A5CFF'],colorLabel:'世界の光の色',keep:[],
+runWork({no:'0059',rates:{popC:'rate',mSpin:'rate'},slug:'WindowPortal',title:'Window Portal 異世界への窓',types,typeTitle:'演出',defaults:{persp:.55,eyeY:-.1,winGlow:.08,glow:.8,dur:10,light:.9,amb:.12,lightX:-.6,lightY:.7},colors:['#8FF6FF','#7A5CFF'],colorLabel:'世界の光の色',keep:[],
  timeNote:'「開いて閉じる」と「開いたまま」は、最後のコマが最初のコマにつながります。',
  sections:[
   {title:'窓の奥の世界',items:[
@@ -53,11 +53,11 @@ runWork({no:'0059',slug:'WindowPortal',title:'Window Portal 異世界への窓',
   {title:'自分のモデル',when:()=>true,items:[R('mSize','モデルの大きさ',.1,3,.05,1,f.pct,{live:true}),R('mTurn','向き',-180,180,1,0,f.deg,{live:true}),R('mSpin','回転',0,6,1,0,f.off(v=>v+' 周'),{live:true}),R('mClip','モデルの動き',1,20,1,1,v=>v+' 番目')]}
  ],
  setup(a){
-  api=a;const {$}=a,sec=[...document.querySelectorAll('#custom .af-section')].at(-1),d=document.createElement('div');d.className='af-control';d.innerHTML='<div class="ff-grid" style="--cols:1;margin-top:0"><button type="button" id="model-pick">3Dモデルを読み込む（GLB・FBX・OBJ）</button></div><input id="model-file" type="file" accept=".glb,.gltf,.bin,.fbx,.obj,.png,.jpg,.jpeg" multiple hidden><p id="model-name" class="af-note">部屋の中や、飛び出す物に使えます。画面へのドロップでも読み込めます。外部には送信しません。</p>';sec.querySelector('h2').after(d);
+  api=a;const {$}=a,d=document.createElement('div');d.className='af-control';d.innerHTML='<div class="ff-grid" style="--cols:1;margin-top:0"><button type="button" id="model-pick">3Dモデルを読み込む（GLB・FBX・OBJ）</button></div><input id="model-file" type="file" accept=".glb,.gltf,.bin,.fbx,.obj,.png,.jpg,.jpeg" multiple hidden><p id="model-name" class="af-note">部屋の中や、飛び出す物に使えます。画面へのドロップでも読み込めます。外部には送信しません。</p>';a.panel('3Dモデル').append(d);
   a.openModel=async files=>{if(a.locked())return;a.setBusy(true,'モデルを読み込んでいます…');try{store.own=await loadModel(files);$('model-name').textContent=`${store.own.name}（動き ${store.own.clips.length} 種類）`;a.rebuildScene();a.set(a.state.world==='own'||a.state.pop==='own'?{}:{pop:'own'})}catch(e){a.toast(e.message||'このモデルは読み込めませんでした')}a.setBusy(false)};
   $('model-pick').onclick=()=>$('model-file').click();$('model-file').onchange=e=>{const x=[...e.target.files];e.target.value='';if(x.length)void a.openModel(x)};
  },
- refresh(a){const k=a.state.colors.join();if(this.last&&this.last!==k)a.rebuildScene();this.last=k},
+ rebuild:['colors'],
  drop(files,a){if(!files.some(isModel))return false;void a.openModel(files);return true},
  // 選んだ窓だけの設定
  regionPanel(el,regions,a){

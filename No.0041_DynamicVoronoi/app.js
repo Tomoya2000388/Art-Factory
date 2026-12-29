@@ -1,9 +1,10 @@
-import {createWorkbench,range,choice,toggle,palette,color,media,note,fmt,samplePicture} from '../No.0000_Home/studio/workbench.js?v=20261229-3';
-import {createEngine} from './engine.js?v=20261229-3';
+import {createWorkbench,range,choice,toggle,palette,color,media,note,fmt,samplePicture} from '../No.0000_Home/studio/workbench.js?v=20261231-1';
+import {createEngine} from './engine.js?v=20261231-1';
 import {FINISHES} from '../No.0000_Home/studio/stage3d.js?v=20261229-3';
 const flat=s=>s.form==='flat',panel=s=>s.form==='panel',solid=s=>s.form==='solid',deep=s=>!flat(s);
 createWorkbench({
- no:'0041',file:'DynamicVoronoi',title:'Dynamic Voronoi',engine:createEngine,camera:{min:2,max:20},vary:['arrange','count','motion','gap','height','heightVar','wave','sizeVar','look','metric','finish','order'],
+ no:'0041',file:'DynamicVoronoi',title:'Dynamic Voronoi',engine:createEngine,
+ rates:{speed:'rate',waveSpeed:'rate',colorFlow:'rate',mergeSec:'period'},camera:{min:2,max:20},vary:['arrange','count','motion','gap','height','heightVar','wave','sizeVar','look','metric','finish','order'],
  defaults:{form:'panel',arrange:'random',count:180,windows:false,motion:'drift',move:.6,speed:.8,sizeVar:.3,pulse:0,metric:'euclid',pw:4,solid:'ball',explode:.2,
   gap:.35,height:.6,heightVar:.5,bevel:.6,pyramid:0,tilt:0,look:'glass',line:3,edgeAmt:.8,edgeGlow:18,edgeColor:'#FFFFFF',shine:.5,relief:.6,fill:1,wave:'center',waveSpeed:1,merge:0,mergeAuto:false,mergeSec:10,vanish:0,appear:'rise',order:'center',stagger:1.5,
   colors:['#14213D','#3A6EA5','#F2B84B','#FFF3D6'],colorBy:'cellid',colorFlow:0,colorLoop:false,finish:1,neon:0,rough:.3,shadow:.75,lightYaw:-40,lightPitch:40,dist:5.48},

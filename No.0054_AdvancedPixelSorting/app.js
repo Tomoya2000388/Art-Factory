@@ -1,8 +1,9 @@
-import {createWorkbench,range,choice,toggle,palette,media,note,action,fmt,samplePicture,sampleBuilding} from '../No.0000_Home/studio/workbench.js?v=20261229-3';
-import {createEngine} from './engine.js?v=20261229-3';
+import {createWorkbench,range,choice,toggle,palette,media,note,action,fmt,samplePicture,sampleBuilding} from '../No.0000_Home/studio/workbench.js?v=20261231-1';
+import {createEngine} from './engine.js?v=20261231-1';
 const is=(...k)=>s=>k.includes(s.lines),field=s=>s.lines==='field';
 createWorkbench({
- no:'0054',file:'AdvancedPixelSorting',title:'Advanced Pixel Sorting',engine:createEngine,building:false,keep:['path','fine','fit','zoom','shiftX','shiftY'],vary:['sortBy','lines','angle','low','high','length','jitter','cut','reverse','pingpong','move','moveSize','field','fieldFreq'],
+ no:'0054',file:'AdvancedPixelSorting',title:'Advanced Pixel Sorting',engine:createEngine,
+ rates:{speed:'rate'},points:{path:{label:'描いたパス',group:'並べ替える線',min:2,max:90,step:.01,digits:3,when:is('path')}},building:false,keep:['path','fine','fit','zoom','shiftX','shiftY'],vary:['sortBy','lines','angle','low','high','length','jitter','cut','reverse','pingpong','move','moveSize','field','fieldFreq'],
  defaults:{demo:'0',fit:'cover',zoom:1,shiftX:0,shiftY:0,lines:'linear',angle:90,wave:0,waveFreq:2,cx:0,cy:0,twist:0,arms:6,field:'noise',fieldFreq:2,fieldTurn:1,path:[[.02,.6],[.2,.35],[.4,.45],[.55,.7],[.75,.6],[.98,.25]],
   sortBy:'luma',reverse:false,pingpong:false,gateBy:'luma',low:.25,high:.85,gateInvert:false,length:45,jitter:.4,cut:'gate',edge:.12,move:'patch',speed:1,moveDepth:1,moveSize:1.5,moveAngle:0,areaInvert:false,onlyMoved:false,fine:'full',mapAmt:0,colors:['#0B0E2E','#5B2BFF','#FF4FA3','#FFF3C4'],play:'loop'},
  sections:[

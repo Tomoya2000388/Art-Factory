@@ -1,10 +1,11 @@
-import {createLab,fmt} from '../No.0000_Home/studio/lab/lab.js?v=20261229-6';
-import {LOOKS} from './looks.js?v=20261229-6';
-import {createEngine} from './engine.js?v=20261229-6';
+import {createLab,fmt} from '../No.0000_Home/studio/lab/lab.js?v=20261231-1';
+import {LOOKS} from './looks.js?v=20261231-1';
+import {createEngine} from './engine.js?v=20261231-1';
 const three=s=>['mesh','dots'].includes(s.view),points=s=>['line','ring','random'].includes(s.src),osc=s=>s.src!=='rain'&&s.src!=='none',has=s=>s.obst!=='none'||s.wallUse!=='pass',lit=s=>['liquid','mesh'].includes(s.view);
 let engine=null;
 export const lab=createLab({
  no:'0046',name:'Wave Field',file:'WaveField',usesBeat:true,
+ rates:{pulseSec:'period'},still:s=>s.pen!=='wave',tools:['pen','penW','touch','dropSize'],acts:true,
  defaults:{look:'pair',src:'line',count:2,gap:.7,turn:90,srcX:0,srcY:0,ringR:.7,srcShape:'WAVE',phase:0,detune:0,power:1,mode:'steady',pulseSec:2.5,pulseBeats:2,waves:2,move:'none',moveR:.4,moveV:.5,drops:6,dropSize:.05,
   wave:.16,speedC:.8,damp:.1,bound:'absorb',res:'540',obst:'none',obstShape:'WAVE',obstX:0,obstSize:.4,slits:2,slitGap:.4,slitW:.09,pillars:6,kind:'hard',slow:.6,wallUse:'pass',wallShow:.3,wallColor:'#8A93A6',pen:'wave',penW:.05,touch:.8,
   view:'glow',gainV:1,trailE:1.2,relief:1,gloss:.8,light:120,lineW:1,height:1,mesh:30,dotRows:200,jit:.8,size:1,alpha:.35,colors:['#2FA8E0','#0B3C6F','#7A1206','#FF5A1F'],bloom:.5,cam:{yaw:.4,pitch:.55,dist:3}},
@@ -30,7 +31,7 @@ export const lab=createLab({
    {k:'obstX',label:'左右の位置',min:-1.6,max:1.6,step:.01,fmt:fmt.f2,fixed:true,show:s=>['slits','disc','pillars','wedge','lens'].includes(s.obst)},{k:'obstSize',label:'大きさ',min:.05,max:.95,step:.01,fmt:fmt.f2,fixed:true,show:s=>['disc','pillars','wedge','lens','ellipse'].includes(s.obst)},{k:'obstShape',shape:true,label:'障害物にする文字・画像',show:s=>s.obst==='shape'},
    {k:'kind',label:'当たった波は',cols:2,opts:{hard:'跳ね返る（自由端）',fixed:'裏返って跳ね返る（固定端）',soak:'吸い込まれる',slow:'速さが変わる（屈折）'}},{k:'slow',label:'中での速さ',min:.2,max:1.8,step:.02,fmt:fmt.x,show:s=>s.kind==='slow'},
    {k:'wallUse',label:'建物の画像',cols:3,opts:{pass:'使わない',avoid:'黒を障害物に',only:'黒の中だけ'}},{k:'wallShow',label:'障害物の見え方',min:0,max:1,step:.02,fmt:fmt.off(fmt.pct,'見せない')},
-   {k:'pen',label:'画面をなぞると',cols:3,opts:{wave:'波を起こす',draw:'障害物を描く',erase:'描いた所を消す'},show:s=>!three(s)},{k:'touch',label:'手で起こす波の強さ',min:.1,max:3,step:.05,fmt:fmt.x,show:s=>s.pen==='wave'&&!three(s)},{k:'penW',label:'ペンの太さ',min:.02,max:.4,step:.01,fmt:fmt.f2,show:s=>s.pen!=='wave'&&!three(s)},{buttons:[['描いた障害物をすべて消す',()=>engine.clearPaint()]],show:s=>!three(s)}
+   {k:'pen',label:'画面をなぞると',cols:3,opts:{wave:'波を起こす',draw:'障害物を描く',erase:'描いた所を消す'},show:s=>!three(s)},{k:'touch',label:'手で起こす波の強さ',min:.1,max:3,step:.05,fmt:fmt.x,show:s=>s.pen==='wave'&&!three(s)},{k:'penW',label:'ペンの太さ',min:.02,max:.4,step:.01,fmt:fmt.f2,show:s=>s.pen!=='wave'&&!three(s)},{buttons:[['描いた障害物をすべて消す',l=>l.act('clearPaint')]],show:s=>!three(s)}
   ]},
   {title:'見え方',items:[
    {k:'view',label:'表し方',cols:4,opts:{glow:'山と谷の光',color:'色の面',liquid:'水面',lines:'波の線',energy:'強さ（平均）',mesh:'立体の面・網',dots:'光の粒'}},{k:'gainV',label:'見え方の強さ',min:.1,max:6,step:.05,fmt:fmt.x},{k:'trailE',label:'平均する時間',min:.05,max:5,step:.05,fmt:fmt.sec,show:s=>s.view==='energy'},

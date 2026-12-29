@@ -1,9 +1,10 @@
-import {createLab,fmt} from '../No.0000_Home/studio/lab/lab.js?v=20261229-6';
-import {MODELS,LOOKS,VARS} from './models.js?v=20261229-6';
-import {createEngine} from './engine.js?v=20261229-6';
+import {createLab,fmt} from '../No.0000_Home/studio/lab/lab.js?v=20261231-1';
+import {MODELS,LOOKS,VARS} from './models.js?v=20261231-1';
+import {createEngine} from './engine.js?v=20261231-1';
 const custom=s=>s.model==='custom',gs=s=>s.model==='gs',shaded=s=>['relief','metal','solid'].includes(s.style);
 export const lab=createLab({
  no:'0010',name:'Reaction Diffusion',file:'ReactionDiffusion',
+ rates:{lightSpin:'rate'},
  defaults:{look:'coral',model:'gs',a:.0545,b:.062,du:1,dv:.5,rate:1,iters:24,fText:MODELS.gs.f,gText:MODELS.gs.g,u0:1,v0:0,u1:.5,v1:.5,lo:.06,hi:.36,showWhat:'v',vary:'none',varyAmt:.5,varyShape:'',aniso:0,ang:0,wind:0,noise:0,boundary:'wrap',res:'540',
   init:'spots',seedCount:36,seedSize:1,seedShape:'ART',brush:.03,wallUse:'pass',style:'relief',level:0,contrast:1,relief:1,gloss:.6,light:130,lightSpin:0,front:0,lineW:1,height:.3,clearLow:false,colors:['#071018','#0E5E6F','#FF7A6B','#FFE6D5'],bloom:.35,cam:{yaw:.35,pitch:.75,dist:2.6}},
  looks:LOOKS,jitter:['style','aniso','ang','light','seedCount'],
@@ -15,8 +16,8 @@ export const lab=createLab({
    {k:'fText',text:true,vars:VARS,label:'uの反応 f =',show:custom,reset:true},{k:'gText',text:true,vars:VARS,label:'vの反応 g =',show:custom,reset:true},
    {note:'使える変数：u v a b x y t。関数：sin cos exp log sqrt abs tanh min max pow など。式は計算の記号としてだけ読み取り、プログラムとしては実行しません。',show:custom},
    {buttons:[['今のモデルの式を編集する',lab=>{const s=lab.state,m=MODELS[s.model];const rest=s.model==='gs'?[1,0]:s.model==='bru'?[s.a,s.b/s.a]:s.model==='sch'?[s.a+s.b,s.b/(s.a+s.b)**2]:[-.6,-.3];lab.set({model:'custom',fText:m.f,gText:m.g,u0:rest[0],v0:rest[1],u1:m.seed[0],v1:m.seed[1],lo:m.lo,hi:m.hi,showWhat:m.show});lab.restart()}]],show:s=>!custom(s)},
-   {k:'a',label:'a（Gray-Scottでは供給 feed）',min:0,max:6,step:.0005,fmt:fmt.f4,show:s=>!gs(s)&&s.model!=='fhn'},
-   {k:'b',label:'b（Gray-Scottでは除去 kill）',min:0,max:12,step:.0005,fmt:fmt.f4,show:s=>!gs(s)&&s.model!=='fhn'},
+   {k:'a',label:'a（Gray-Scottでは供給 feed）',min:0,max:6,step:.0005,fmt:fmt.f4},
+   {k:'b',label:'b（Gray-Scottでは除去 kill）',min:0,max:12,step:.0005,fmt:fmt.f4},
    {k:'rate',label:'反応の速さ（小さいほど模様が大きい）',min:.0005,max:1.5,step:.0005,fmt:fmt.f4},
    {k:'du',label:'uの拡散係数',min:0,max:1,step:.005,fmt:fmt.f3},{k:'dv',label:'vの拡散係数',min:0,max:1,step:.005,fmt:fmt.f3},
    {k:'iters',label:'1コマの計算回数（進む速さ）',min:1,max:60,step:1,fmt:v=>v+' 回'},

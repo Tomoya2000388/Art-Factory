@@ -1,7 +1,7 @@
 // 流体のエンジン（WebGL2）。液体は粒子と格子を行き来するFLIP法、煙・インク・炎は格子だけで計算する
 // 1コマごとの時間は固定。最初のコマから順に計算するので、同じ設定なら毎回同じ映像になる
-import {orderKeys,rnd} from './building.js?v=20261228-2';
-import * as S from './shaders.js?v=20261228-2';
+import {orderKeys,rnd} from './building.js?v=20261231-1';
+import * as S from './shaders.js?v=20261231-1';
 export const FPS=30,CELLS={fast:42000,normal:95000,fine:190000};
 export const LOOKS={water:0,lava:1,paint:2,fire:3,glow:4,smoke:5};
 const hex=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)/255),PPC=4,COLS=1024,TAU=Math.PI*2;
@@ -41,7 +41,9 @@ export function createEngine({canvas,onLost}){
  const points=(name,out,set,n,mode=gl.POINTS)=>{to(out);use(name,set);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.drawArrays(mode,0,n);gl.disable(gl.BLEND)};
 
  // ---------- 建物を格子に写す ----------
- let b=null,photo=null,mask=null,G=null,grid=null,sim=null,frameBuf=null,made='',maskKey='',simFrame=-1,startKey='',srcKey='',emit=null,cursor=0,outKey='',buffers='',behind=false;
+ let b=null,photo=null,mask=null,G=null,grid=null,sim=null,frameBuf=null,made='',maskKey='',simFrame=-1,startKey='',srcKey='',emit=null,cursor=0,outKey='',buffers='';
+ // キーフレームで速さが変わっても飛ばないよう、時間は1コマずつ足していく
+ let clock=0,swing=0,beats=0;
  function setMedia(_,src,w,h){if(photo)gl.deleteTexture(photo.t);const t=texture(1,1,gl.RGBA8,true,new Uint8Array([0,0,0,255]));if(src){gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,gl.RGBA,gl.UNSIGNED_BYTE,src)}photo={t,w,h}}
  setMedia('tex',null,1,1);
  function setBuilding(next){b=next;made='';maskKey='';canvas.width=b.W;canvas.height=b.H}
@@ -84,7 +86,7 @@ export function createEngine({canvas,onLost}){
  }
  function outlets(s){
   const key=JSON.stringify(s.outs);if(key===outKey)return;outKey=key;const {fx,fy,kind,sd}=grid,d=new Float32Array(fx*fy*2);
-  for(let y=0;y<fy;y++)for(let x=0;x<fx;x++){const i=y*fx+x,cx=x>>1,cy=y>>1;let k=kind[cy*G.x+cx];if(k===0)for(const o of s.outs)if(Math.hypot(cx+.5-o.x*G.x,cy+.5-o.y*G.y)<o.r*G.y)k=3;d[i*2]=sd[i];d[i*2+1]=k}
+  for(let y=0;y<fy;y++)for(let x=0;x<fx;x++){const i=y*fx+x,cx=x>>1,cy=y>>1;let k=kind[cy*G.x+cx];if(k===0)for(const o of s.outs)if(Math.hypot(cx+.5-o[0]*G.x,cy+.5-o[1]*G.y)<o[2]*G.y)k=3;d[i*2]=sd[i];d[i*2+1]=k}
   gl.bindTexture(gl.TEXTURE_2D,grid.solid);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,fx,fy,gl.RG,gl.FLOAT,d);
  }
  // ---------- 流入 ----------
@@ -105,12 +107,12 @@ export function createEngine({canvas,onLost}){
     if(c.length)list.push({cells:c,v:[0,v0*step],key:keys[i],at:keys[i],width:c.length/thick});
    });
   }
-  s.points.forEach((p,i)=>{const r=Math.max(1,p.r*G.y),cx=p.x*G.x,cy=p.y*G.y,c=[];for(let y=Math.floor(cy-r);y<=cy+r;y++)for(let x=Math.floor(cx-r);x<=cx+r;x++)if(Math.hypot(x+.5-cx,y+.5-cy)<=r&&free0(x,y))c.push([x+.5,y+.5]);if(c.length)list.push({cells:c,v:[Math.cos(p.a)*v0,Math.sin(p.a)*v0],key:s.points.length>1?i/(s.points.length-1):.5,at:0,width:Math.min(c.length,r*2)})});
+  s.points.forEach(([px,py,pa,pr],i)=>{const r=Math.max(1,pr*G.y),cx=px*G.x,cy=py*G.y,c=[];for(let y=Math.floor(cy-r);y<=cy+r;y++)for(let x=Math.floor(cx-r);x<=cx+r;x++)if(Math.hypot(x+.5-cx,y+.5-cy)<=r&&free0(x,y))c.push([x+.5,y+.5]);if(c.length)list.push({cells:c,v:[Math.cos(pa)*v0,Math.sin(pa)*v0],key:s.points.length>1?i/(s.points.length-1):.5,at:0,width:Math.min(c.length,r*2)})});
   return list;
  }
  const blend=(cols,t)=>{const p=Math.min(1,Math.max(0,t))*(cols.length-1),i=Math.min(Math.floor(p),Math.max(0,cols.length-2)),f=p-i,q=cols[Math.min(i+1,cols.length-1)];return cols[i].map((v,k)=>v+(q[k]-v)*f)};
  function sources(s,t){
-  const real=t,on=(s.stop>=s.length||real<s.stop+s.pre)&&(s.pulse!=='beat'||(real*s.bpm/60)%1<.5);
+  const real=t,on=(s.stop>=s.length||real<s.stop+s.pre)&&(s.pulse!=='beat'||beats%1<.5);
   const base=JSON.stringify([s.inlet,s.inCount,s.inWidth,s.inPos,s.inFill,s.speed,s.order,s.seed,s.points,s.colors,s.gravDir>90&&s.gravDir<270]);if(emit?.base!==base||srcKey===''){emit={base,all:inlets(s)}}
   const live=emit.all.filter(e=>on&&real>=e.at*s.stagger),key=base+live.map(e=>e.at.toFixed(3)).join();if(key===srcKey)return;srcKey=key;const cols=s.colors.map(hex);
   if(grid.liquid){
@@ -123,7 +125,7 @@ export function createEngine({canvas,onLost}){
  }
  // ---------- 最初の状態 ----------
  function reset(s){
-  simFrame=0;cursor=0;srcKey='';for(const o of [...grid.vs,...grid.press,...grid.trail,grid.old,grid.sum,...(grid.liquid?[]:grid.field)])clear(o);
+  simFrame=0;cursor=0;srcKey='';clock=swing=beats=0;for(const o of [...grid.vs,...grid.press,...grid.trail,grid.old,grid.sum,...(grid.liquid?[]:grid.field)])clear(o);
   const n=grid.total,pos=new Float32Array(n*4).fill(-1),aux=new Float32Array(n*4),cols=s.colors.map(hex);let k=0;
   if(grid.liquid&&s.start!=='empty'){
    const {sd,fx,fy}=grid,h=G.h1-G.h0,w=G.w1-G.w0,q=Math.sqrt(PPC),lim=s.level;
@@ -143,9 +145,9 @@ export function createEngine({canvas,onLost}){
   for(let i=0;i<times;i++){w=i===0?1:i===1?1/(1-r2/2):1/(1-r2*w/4);pass('pressure',press[2],{...common,uP:press[0].a,uPrev:i?press[1].a:press[0].a,uD:div.a,uW:w,uLiquid:liquid});press.unshift(press.pop())}
  }
  function step(s){
-  const t0=simFrame/FPS,liquid=grid.liquid,sub=liquid?Math.max(2,Math.min(6,Math.ceil(3*s.rate))):Math.max(1,Math.ceil(s.rate*(s.speed>1.2?2:1))),dt=s.rate/FPS/sub,hc=G.h1-G.h0;sources(s,t0);
+  const liquid=grid.liquid,sub=liquid?Math.max(2,Math.min(6,Math.ceil(3*s.rate))):Math.max(1,Math.ceil(s.rate*(s.speed>1.2?2:1))),dt=s.rate/FPS/sub,hc=G.h1-G.h0;sources(s,simFrame/FPS);
   for(let i=0;i<sub;i++){
-   const t=t0*s.rate+i*dt,rock=s.rock*Math.sin(t/s.rockSec*TAU),a=(s.gravDir+rock)*Math.PI/180,g=s.gravity*hc*(liquid?.65:.35),common={uG:[G.x,G.y],uSolid:grid.solid,uCell:grid.sum.b,uDt:dt,uT:t+s.seed%1000,uGrav:[Math.sin(a)*g,Math.cos(a)*g],uWind:[s.wind*hc*.4,0],uTurb:s.turb*hc*(liquid?.5:1.1),uScale:1/(G.y*(.03+.22*s.eddy))};
+   const t=clock+i*dt,rock=s.rock*Math.sin((swing+i*dt/s.rockSec)*TAU),a=(s.gravDir+rock)*Math.PI/180,g=s.gravity*hc*(liquid?.65:.35),common={uG:[G.x,G.y],uSolid:grid.solid,uCell:grid.sum.b,uDt:dt,uT:t+s.seed%1000,uGrav:[Math.sin(a)*g,Math.cos(a)*g],uWind:[s.wind*hc*.4,0],uTurb:s.turb*hc*(liquid?.5:1.1),uScale:1/(G.y*(.03+.22*s.eddy))};
    const kill=[.3,.3,G.x-.3,G.y-.3];
    if(liquid){
     const {parts,vs,old,sum}=grid;clear(sum);points('p2g',sum,{uPos:parts[0].a,uAux:parts[0].b,uCols:COLS,uG:common.uG},grid.total);
@@ -154,7 +156,7 @@ export function createEngine({canvas,onLost}){
     pass('diverge',grid.div,{...common,uV:vs[0].a,uLiquid:true,uRest:PPC,uPack:3/PPC/(dt*FPS)*.35});solve(common,46,true);
     pass('project',vs[1],{...common,uV:vs[0].a,uP:grid.press[0].a,uLiquid:true});swap(vs);for(let k=0;k<4;k++){pass('spread',vs[1],{...common,uV:vs[0].a});swap(vs)}
     const fresh=emit.count?Math.min(grid.total>>3,Math.max(1,Math.round(emit.width*s.speed*hc*PPC*s.amount*dt+rnd(simFrame*7+i,s.seed)-.5))):0;
-    const c=s.colors.map(hex).flat();pass('move',parts[1],{...common,uV:vs[0].a,uOld:old.a,uPos:parts[0].a,uAux:parts[0].b,uList:grid.list,uCols:COLS,uFlip:s.visc>.02?Math.max(0,.97-s.visc*2):.985,uSeed:s.seed%997,uSlip:1-s.visc*.5,uSpeed:s.speed*hc,uJit:s.spread,uFrom:cursor%grid.total,uNew:fresh,uTotal:grid.total,uListN:emit.count,uOuts:s.outs.length,uOut:s.outs.length?s.outs.flatMap(o=>[o.x*G.x,o.y*G.y,o.r*G.y]):[0,0,0],uKill:kill,uCol:c,uColN:s.colors.length});swap(parts);cursor+=fresh;
+    const c=s.colors.map(hex).flat();pass('move',parts[1],{...common,uV:vs[0].a,uOld:old.a,uPos:parts[0].a,uAux:parts[0].b,uList:grid.list,uCols:COLS,uFlip:s.visc>.02?Math.max(0,.97-s.visc*2):.985,uSeed:s.seed%997,uSlip:1-s.visc*.5,uSpeed:s.speed*hc,uJit:s.spread,uFrom:cursor%grid.total,uNew:fresh,uTotal:grid.total,uListN:emit.count,uOuts:s.outs.length,uOut:s.outs.length?s.outs.flatMap(o=>[o[0]*G.x,o[1]*G.y,o[2]*G.y]):[0,0,0],uKill:kill,uCol:c,uColN:s.colors.length});swap(parts);cursor+=fresh;
    }else{
     const {vs,field}=grid;pass('advect',vs[1],{...common,uV:vs[0].a,uDye:field[0].a,uSrc:grid.src,uDrag:s.drag,uCurl:s.curl*1.6});swap(vs);
     pass('diverge',grid.div,{...common,uV:vs[0].a,uLiquid:false,uRest:1,uPack:0});solve(common,40,false);pass('project',vs[1],{...common,uV:vs[0].a,uP:grid.press[0].a,uLiquid:false});swap(vs);
@@ -166,7 +168,7 @@ export function createEngine({canvas,onLost}){
    const {trail,parts}=grid;pass('fade',trail[1],{uA:trail[0].a,uK:Math.pow(.02,1/FPS/Math.max(.03,s.dotTail))});swap(trail);
    points('dot',trail[0],{uPos:parts[0].a,uAux:parts[0].b,uCols:COLS,uG:[G.x,G.y],uLife:s.dotLife,uK:hc*.12,uEvery:1,uCol:s.colors.map(hex).flat(),uColN:s.colors.length},Math.round(grid.total*s.dotCount)*2,gl.LINES);
   }
-  simFrame++;
+  simFrame++;clock+=s.rate/FPS;swing+=s.rate/FPS/s.rockSec;beats+=s.bpm/60/FPS;
  }
  // ---------- 表示 ----------
  function draw(s,output,out,alpha){
@@ -178,22 +180,18 @@ export function createEngine({canvas,onLost}){
    pass('blur',f[1],{uA:f[0].a,uB:f[0].b,uStep:[s.blob/f[0].w,0]});pass('blur',f[0],{uA:f[1].a,uB:f[1].b,uStep:[0,s.blob/f[0].h]});f.rest=PPC/px/px*Math.PI*R*R/3;
   }
   const m=photo.w>1?Math.max(W/photo.w,H/photo.h):1,fit=[(W-photo.w*m)/2,(H-photo.h*m)/2,photo.w*m,photo.h*m],cols=s.colors.map(hex).flat(),guard=s.block==='none'?0:s.block==='inside'?2:1,backOn=s.backdrop==='photo'&&photo.w>1&&!alpha;
-  pass('shade',full,{uG:[G.x,G.y],uSolid:grid.solid,uV:grid.vs[0].a,uField:f[0].a,uTint:liquid?f[0].b:f[0].a,uDots:grid.trail[0].a,uPhoto:photo.t,uMask:mask,uRes:[W,H],uFit:fit,uCol:cols,uColN:s.colors.length,uFoamCol:hex(s.foamColor),uLook:LOOKS[s.skin],uBy:{amount:0,speed:1,age:2,source:3}[s.colorBy],uGuard:guard,uLiquid:liquid,uT:simFrame/FPS*s.rate,uRest:liquid?f.rest:1,uShine:s.shine,uFoam:s.foam,uDeep:s.deep,uSoft:s.dense,uOpaque:s.backdrop==='photo'?0:1,uDotGain:s.dots==='on'&&!liquid?s.dotLight:0,uWaveK:s.ripple,uHeat:s.heat,uSeed:s.seed%97,uBackOn:backOn,uBackLight:s.backLight});
+  pass('shade',full,{uG:[G.x,G.y],uSolid:grid.solid,uV:grid.vs[0].a,uField:f[0].a,uTint:liquid?f[0].b:f[0].a,uDots:grid.trail[0].a,uPhoto:photo.t,uMask:mask,uRes:[W,H],uFit:fit,uCol:cols,uColN:s.colors.length,uFoamCol:hex(s.foamColor),uLook:LOOKS[s.skin],uBy:{amount:0,speed:1,age:2,source:3}[s.colorBy],uGuard:guard,uLiquid:liquid,uT:clock,uRest:liquid?f.rest:1,uShine:s.shine,uFoam:s.foam,uDeep:s.deep,uSoft:s.dense,uOpaque:s.backdrop==='photo'?0:1,uDotGain:s.dots==='on'&&!liquid?s.dotLight:0,uWaveK:s.ripple,uHeat:s.heat,uSeed:s.seed%97,uBackOn:backOn,uBackLight:s.backLight});
   pass('glow',g1,{uA:full.b,uStep:[1.5/bw,0]});pass('glow',g2,{uA:g1.a,uStep:[0,1.5/bh]});pass('glow',h1,{uA:g2.a,uStep:[1.6/cw,0]});pass('glow',h2,{uA:h1.a,uStep:[0,1.6/ch]});
   pass('final',out,{uA:full.a,uG1:g2.a,uG2:h2.a,uMask:mask,uPhoto:photo.t,uVel:grid.vs[0].a,uBloom:s.glow,uBackLight:s.backLight,uSpeed:(G.h1-G.h0)*1.2,uFit:fit,uRes:[W,H],uBack:hex(s.back),uWin:hex(s.blockColor),uBackOn:backOn,uMode:output==='matte'?1:output==='flow'?2:0,uGuard:guard,uAlpha:alpha?1:0});
  }
- // コマ番号に合わせて計算を進める。前に戻るときは最初からやり直す
- function advance(frame,s,most=Infinity){
-  if(!b)return false;const shape=[s.solver,s.quality,s.block,s.sides,s.top,s.floor,s.solver==='gas'?s.dots:''].join();if(shape!==made){build(s);made=shape}
-  outlets(s);const want=frame+Math.round(s.pre*FPS),{output,...rest}=s,key=JSON.stringify(rest);
-  if(simFrame<0||simFrame>want+1||(frame===0&&key!==startKey)){reset(s);startKey=key}
-  for(let n=0;simFrame<want+1&&n<most;n++)step(s);behind=simFrame<want+1;return true;
- }
- // mostは1回に進めるコマ数の上限。再生中は、流しておく時間も少しずつ早送りで見せて画面を止めない
- function render(frame,s,output='normal',most=Infinity){if(advance(frame,s,most))draw(s,output,null,false)}
- function transparentImage(frame,s){
-  advance(frame,s);const {W,H}=b,o=target(W,H,[gl.RGBA8,false]);draw(s,'normal',o,true);const d=new Uint8Array(W*H*4);gl.bindFramebuffer(gl.FRAMEBUFFER,o.f);gl.readPixels(0,0,W,H,gl.RGBA,gl.UNSIGNED_BYTE,d);free(o);
+ // 設定がキーフレームで変わることもあるので、1コマごとに今の値で計算する。水槽の形が変わった時は、その時点から始め直す
+ function prepare(s){const shape=[s.solver,s.quality,s.block,s.sides,s.top,s.floor,s.solver==='gas'?s.dots:''].join(),fresh=shape!==made;if(fresh){build(s);made=shape}outlets(s);return fresh}
+ function begin(s){if(!b)return;prepare(s);reset(s);for(let n=Math.round(s.pre*FPS)+1;n>0;n--)step(s)}
+ function advance(s){if(!b)return;if(prepare(s))reset(s);step(s)}
+ const show=(s,output='normal')=>{if(b&&simFrame>=0){if(maskKey!==s.block){makeMask(s.block);maskKey=s.block}draw(s,output,null,false)}};
+ function transparentImage(_,s){
+  const {W,H}=b,o=target(W,H,[gl.RGBA8,false]);draw(s,'normal',o,true);const d=new Uint8Array(W*H*4);gl.bindFramebuffer(gl.FRAMEBUFFER,o.f);gl.readPixels(0,0,W,H,gl.RGBA,gl.UNSIGNED_BYTE,d);free(o);
   const img=new ImageData(W,H);for(let y=0;y<H;y++)img.data.set(d.subarray((H-1-y)*W*4,(H-y)*W*4),y*W*4);return img;
  }
- return {render,setBuilding,setMedia,transparentImage,get behind(){return behind}};
+ return {begin,step:advance,show,setBuilding,setMedia,transparentImage};
 }

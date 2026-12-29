@@ -1,10 +1,10 @@
-import {runWork,R,C,K,N,f,THREE,TAU,EASE,clamp,lerp,smooth} from './base/kit.js';
-import {Membrane,NOISE} from './membrane.js';
-import {hand,handObject,serpent,scales,beast,BEAST_IDS} from './shapes.js';
-import {loadHead,facet} from './heads.js';
-import {FINISH,GLOSSY,finishId,finish,CALL,MATL_U,matlUniforms,modelMaterial} from './materials.js';
-import {BREAK,PIECE_VS,pieces} from './pieces.js';
-import {loadModel,loadUrl,isModel} from './models.js';
+import {runWork,R,C,K,N,f,THREE,TAU,EASE,clamp,lerp,smooth,TEXT} from './base/kit.js?v=20261231-1';
+import {Membrane,NOISE} from './membrane.js?v=20261231-1';
+import {hand,handObject,serpent,scales,beast,BEAST_IDS} from './shapes.js?v=20261231-1';
+import {loadHead,facet} from './heads.js?v=20261231-1';
+import {FINISH,GLOSSY,finishId,finish,CALL,MATL_U,matlUniforms,modelMaterial} from './materials.js?v=20261231-1';
+import {BREAK,PIECE_VS,pieces} from './pieces.js?v=20261231-1';
+import {loadModel,loadUrl,isModel} from './models.js?v=20261231-1';
 import {clone} from './vendor/SkeletonUtils.js';
 const V3=THREE.Vector3,OBJ={face:'眠る顔',grin:'笑う顔',laugh:'大笑いの顔',angry:'怒る顔',scream:'叫ぶ顔',shock:'驚く顔',pout:'すねた顔',old:'老人の顔',faces:'いろいろな顔',wolf:'狼',bull:'牛',lion:'獅子',eagle:'鷲',skull:'どくろ',hand:'手',human:'人',robot:'ロボット',serpent:'大蛇',ball:'球',own:'自分のモデル',none:'なし'},
  FACE={face:'calm',grin:'grin',laugh:'laugh',angry:'angry',scream:'scream',shock:'shock',pout:'pout',old:'calm',faces:''},MIXED=['scream','grin','angry','calm','shock','laugh','pout'];
@@ -44,10 +44,10 @@ const need=async(k,s)=>{if(store[k]||store[k+'?'])return;store[k+'?']=true;try{s
 function textTexture(c){
  const W=1536,H=Math.round(W*10/c.w),cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d'),k=W/c.w,w=c.wall.w*k,h=c.wall.h*k,X=(c.wall.cx+c.w/2)*k,Y=(5-c.wall.cy)*k;g.fillStyle='#000';g.fillRect(0,0,W,H);
  if(text.logo){const p=text.logo,s=Math.min(w*.86/p.width,h*.74/p.height),t=document.createElement('canvas');t.width=W;t.height=H;const q=t.getContext('2d',{willReadFrequently:true});q.drawImage(p,X-p.width*s/2,Y-p.height*s/2,p.width*s,p.height*s);const d=q.getImageData(0,0,W,H);let clear=false;for(let i=3;i<d.data.length;i+=4)if(d.data[i]<128){clear=true;break}for(let i=0;i<d.data.length;i+=4){const a=d.data[i+3]/255;d.data[i]=d.data[i+1]=d.data[i+2]=text.solid?255*a:a*(255-(d.data[i]+d.data[i+1]+d.data[i+2])/3);d.data[i+3]=255}q.putImageData(d,0,0);g.drawImage(t,0,0)}
- else{const L=text.value.split('\n').slice(0,4),font=s=>`900 ${s}px "Arial Black","Hiragino Kaku Gothic StdN","Noto Sans JP","Yu Gothic",sans-serif`;let s=h*.8/L.length;g.font=font(s);const m=Math.max(...L.map(t=>g.measureText(t).width),1);s*=Math.min(1,w*.88/m);g.font=font(s);g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';L.forEach((t,i)=>g.fillText(t,X,Y+(i-(L.length-1)/2)*s*1.12+s*.04))}
+ else{const L=String(c.state.text||' ').split(/[\n\/／]/).slice(0,4),font=s=>`900 ${s}px "Arial Black","Hiragino Kaku Gothic StdN","Noto Sans JP","Yu Gothic",sans-serif`;let s=h*.8/L.length;g.font=font(s);const m=Math.max(...L.map(t=>g.measureText(t).width),1);s*=Math.min(1,w*.88/m);g.font=font(s);g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';L.forEach((t,i)=>g.fillText(t,X,Y+(i-(L.length-1)/2)*s*1.12+s*.04))}
  const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.NoColorSpace;return t;
 }
-runWork({no:'0028',slug:'LivingWall',title:'Living Wall 生きている壁',types,defaults:{persp:.6,eyeY:0,light:1.1,lightX:-.75,lightY:.6,amb:.12,winGlow:.35,env:.3},colors:['#FF7A2A','#FFD9A0'],colorLabel:'裂け目と接触の光の色',typeTitle:'動きの種類',keep:[],
+runWork({no:'0028',rates:{cycles:'rate',clipSpeed:'rate',swellTurn:'rate'},slug:'LivingWall',title:'Living Wall 生きている壁',types,defaults:{persp:.6,eyeY:0,light:1.1,lightX:-.75,lightY:.6,amb:.12,winGlow:.35,env:.3},colors:['#FF7A2A','#FFD9A0'],colorLabel:'裂け目と接触の光の色',typeTitle:'動きの種類',keep:[],
  timeNote:'最後のコマは最初のコマにつながります。',
  sections:[
   {title:'壁の裏にいるもの',items:[
@@ -66,18 +66,17 @@ runWork({no:'0028',slug:'LivingWall',title:'Living Wall 生きている壁',type
   {title:'破れる壁',items:[R('tear','破れる高さ',0,3,.05,0,f.off(v=>v.toFixed(2)+(v<.6?'（すぐ破れる）':'')),{live:true,rnd:[0,0]}),R('rough','裂け目のぎざぎざ',0,1,.02,.6,f.pct,{live:true,when:s=>s.tear>0&&s.brk==='skin'}),R('crack','ひび',0,1,.02,.7,f.off(f.pct),{live:true,when:s=>s.tear>0&&s.brk==='skin'}),R('debris','飛び散る破片',0,3,.1,0,f.off(f.pct),{when:s=>s.tear>0}),
    C('omat','中のモデルの質感',MAT,'wall',{cols:3,when:s=>s.tear>0}),R('inner','裂け目の奥の光',0,3,.05,1,f.off(f.pct),{live:true,when:s=>s.tear>0||s.brk!=='skin'})]},
   {title:'表面の光',items:[R('touch','触れた部分が光る',0,2,.05,0,f.off(f.pct),{live:true}),R('contour','等高線',0,2,.05,0,f.off(f.pct),{live:true}),R('contourN','等高線の細かさ',2,40,1,12,f.int,{live:true,when:s=>s.contour>0}),C('skin','壁の質感',FINISH,'wall',{live:true,cols:3,note:'溶岩・光の網目・光るは「光の色」で染まります。'})]},
-  {title:'文字・ロゴ',items:[R('textH','浮き出す高さ',0,2,.02,0,f.off(f.pct),{live:true}),R('wave','左から順に出す',0,1,.05,.6,f.off(f.pct,'一斉に'),{live:true,when:s=>s.textH>0})]}
+  {title:'文字・ロゴ',items:[TEXT('text','文字（/ で改行・4行まで）',text.value,{max:60}),R('textH','浮き出す高さ',0,2,.02,0,f.off(f.pct),{live:true}),R('wave','左から順に出す',0,1,.05,.6,f.off(f.pct,'一斉に'),{live:true,when:s=>s.textH>0})]}
  ],
  setup(a){
-  api=a;void need('head');void need('human');void need('robot');const {$}=a,sec=[...document.querySelectorAll('#custom .af-section')],d=document.createElement('div');d.className='af-control';d.innerHTML='<div class="ff-grid" style="--cols:1;margin-top:0"><button type="button" id="model-pick">3Dモデルを読み込む（GLB・FBX・OBJ）</button></div><input id="model-file" type="file" accept=".glb,.gltf,.bin,.fbx,.obj,.png,.jpg,.jpeg" multiple hidden><p id="model-name" class="af-note">人体・顔・手・動物など、動きの付いたモデルも使えます。画面へのドロップでも読み込めます。ファイルは外部に送信しません。</p>';sec[0].append(d);
+  api=a;void need('head');void need('human');void need('robot');const {$}=a,d=document.createElement('div');d.className='af-control';d.innerHTML='<div class="ff-grid" style="--cols:1;margin-top:0"><button type="button" id="model-pick">3Dモデルを読み込む（GLB・FBX・OBJ）</button></div><input id="model-file" type="file" accept=".glb,.gltf,.bin,.fbx,.obj,.png,.jpg,.jpeg" multiple hidden><p id="model-name" class="af-note">人体・顔・手・動物など、動きの付いたモデルも使えます。画面へのドロップでも読み込めます。ファイルは外部に送信しません。</p>';a.panel('3Dモデル').append(d);
   a.openModel=async files=>{if(a.locked())return;a.setBusy(true,'モデルを読み込んでいます…');try{const m=await loadModel(files);store.own=m;$('model-name').textContent=`${m.name}（動き ${m.clips.length} 種類）`;a.rebuildScene();a.set({obj:'own',clip:1})}catch(e){a.toast(e.message||'このモデルは読み込めませんでした')}a.setBusy(false)};
   $('model-pick').onclick=()=>$('model-file').click();$('model-file').onchange=e=>{const x=[...e.target.files];e.target.value='';if(x.length)void a.openModel(x)};
-  const q=document.createElement('div');q.className='af-control';q.innerHTML='<label for="text-in">文字（改行で4行まで）</label><textarea id="text-in" rows="2" maxlength="60" style="width:100%;box-sizing:border-box;font:inherit;padding:8px;border-radius:8px;border:1px solid #cbd0d8;background:#fff;color:#111;resize:vertical"></textarea><div class="ff-grid" style="--cols:2"><button type="button" id="logo-pick">ロゴ画像を使う</button><button type="button" id="logo-clear">文字に戻す</button></div><input id="logo-file" type="file" accept="image/*,.svg" hidden><p class="af-note">ロゴは背景が透明のPNGか、白地に黒の画像が使えます。</p>';sec[6].append(q);
-  $('text-in').value=text.value;$('text-in').oninput=e=>{if(a.locked()){e.target.value=text.value;return}text.value=e.target.value||' ';text.logo=null;a.rebuildScene();if(!a.state.textH)a.set({textH:.7})};
+  const q=document.createElement('div');q.className='af-control';q.innerHTML='<div class="ff-grid" style="--cols:2"><button type="button" id="logo-pick">ロゴ画像を使う</button><button type="button" id="logo-clear">文字に戻す</button></div><input id="logo-file" type="file" accept="image/*,.svg" hidden><p class="af-note">ロゴは背景が透明のPNGか、白地に黒の画像が使えます。</p>';a.panel('ロゴ画像').append(q);
   $('logo-pick').onclick=()=>$('logo-file').click();$('logo-file').onchange=async e=>{const x=e.target.files[0];e.target.value='';if(!x||a.locked())return;try{const p=await a.readImage(x),d=p.getContext('2d').getImageData(0,0,p.width,p.height).data;let n=0;for(let i=3;i<d.length;i+=4)if(d[i]<40)n++;text.solid=n>d.length/4*.03;text.logo=p;a.rebuildScene();a.set({textH:a.state.textH||.7})}catch{a.toast('この画像は読み込めませんでした')}};$('logo-clear').onclick=()=>{if(!a.locked()){text.logo=null;a.rebuildScene()}};
  },
+ companion:(c,s)=>c.text!==undefined&&c.textH===undefined&&!s.textH?{textH:.7}:{},
  drop(files,a){if(!files.some(isModel))return false;void a.openModel(files);return true},
- saveFav(v){v.text=text.value},loadFav(v){if(typeof v.text==='string'){text.value=v.text.slice(0,60);text.logo=null;api.$('text-in').value=text.value;api.rebuildScene()}},
  build(c,s){
   const {wall,scene}=c,r=c.rand,H=wall.h,W=c.thumb?512:1280,mem=new Membrane(c.renderer,c.w,W);
   // ---------- 壁 ----------
@@ -126,7 +125,7 @@ if(cont.x>0.){float q=vH*cont.y;totalEmissiveRadiance+=mix(c0,c1,clamp(vH/3.,0.,
   let img=null;if(s.textH>0||s.id==='title'){img=textTexture(c)}
   const env=(a,p)=>{if(s.act==='stay'||s.act==='walk')return 1;const off={all:0,ltr:(a.x-wall.x0)/wall.w*.6,center:Math.abs(a.x-wall.cx)/wall.w*1.2*.6,random:a.k}[s.order],u=(((p*s.cycles-off)%1)+1)%1;return smooth(.02,.3,u)*(1-smooth(.62,.9,u))};
   // 1コマぶん、モデルを動かす
-  const pose=p=>{const S=s.size*H,unit=H*.3;for(const a of acts){
+  const pose=(p,t)=>{const S=s.size*H,unit=H*.3;for(const a of acts){
    if(a.o.userData.path){const R=S*.17,span=wall.w*1.25,dir=s.dir,L=.62,ph=p*s.cycles+a.i/acts.length;a.o.userData.shape(k=>{const u=(((ph-k*L*.5)%1)+1)%1,v=u/.8;if(u>.8){const w=(u-.8)/.2,e=w*w*(3-2*w);return [wall.cx+dir*(.5-e)*span,wall.cy,-60*Math.sin(Math.PI*w)-R*2]}const x=(v-.5)*span,y=H*.27*Math.sin(v*TAU*1.5+a.i*2.1)+H*.05*Math.sin(v*TAU*4),z=-R*1.05+s.push*unit*(.55+1.0*(1-smooth(.04,.2,k))+.75*Math.sin(v*TAU*2.5+.6+a.i*1.7))*smooth(0,.12,v)*(1-smooth(.88,1,v))-R*2*(1-smooth(0,.1,v)*(1-smooth(.9,1,v)));return [wall.cx+dir*x,wall.cy+y,z]},R);continue}
    const e=env(a,p),sz=S*(a.big||1),sw=Math.sin(TAU*(p*s.cycles+a.q)),sw2=Math.sin(TAU*(p*s.cycles*2+a.v));let x=a.x,y=a.y,k=e;
    if(s.act==='walk'){const span=wall.w+S*1.6,n=acts.length;x=wall.x0-S*.8+(((a.i/n+s.dir*p*s.cycles/Math.max(1,n)*Math.max(1,Math.round(n*.4)))%1)+1)%1*span}
@@ -135,7 +134,7 @@ if(cont.x>0.){float q=vH*cont.y;totalEmissiveRadiance+=mix(c0,c1,clamp(vH/3.,0.,
    a.g.rotation.set(sw2*s.sway*.18,ry+sw*s.sway,(a.v-.5)*s.lean*(kind==='hand'?2.6:1.2)+sw2*s.sway*.12);
    if(kind==='hand')a.o.userData.pose(j=>clamp(s.curl*(.75+.5*Math.sin(TAU*(p*s.cycles*2+a.k)-j*.7))+(1-e)*.15),s.arm,.16+.1*sw);
    if(a.face>=0){const v=a.o.morphTargetInfluences;v[a.face]=s.expr*(s.act==='press'?smooth(.25,1,e):.55+.45*sw2)}
-   if(a.mx){const n=Math.round(s.dur*s.clipSpeed/a.len)||(s.clipSpeed?1:0);a.mx.setTime(((p*n+a.k)%1)*a.len*.9999)}}G.updateMatrixWorld(true)};
+   if(a.mx){const n=s.clipSpeed?t.whole('clipSpeed',s.dur*s.clipSpeed/a.len):0;a.mx.setTime(((p*n+a.k)%1)*a.len*.9999)}}G.updateMatrixWorld(true)};
   // ---------- 破片 ----------
   let deb=null;const dots=[];if(s.debris>0&&s.tear>0&&!c.thumb&&acts.length){
    // 1本ぶんを先に動かして、どこがいつ破れるかを調べる
@@ -144,7 +143,7 @@ if(cont.x>0.){float q=vH*cont.y;totalEmissiveRadiance+=mix(c0,c1,clamp(vH/3.,0.,
   function patchless(){return modelMaterial(new THREE.MeshStandardMaterial({color:s.wallColor,roughness:.9}),'debris',U,.12)}
   const M=new THREE.Matrix4,Q=new THREE.Quaternion,p3=new V3,s3=new V3;
   return {update(t){
-   pose(t.p);const u=mem.combine.uniforms;u.img.value=img;u.sw.value.set(s.swell*H*.42,1.45/(H*.42)/s.swellSize/2.4,.55*s.swellTurn**.5,0);u.cyc.value=t.p*TAU*Math.max(1,Math.round(s.swellTurn/2));
+   pose(t.p,t);const u=mem.combine.uniforms;u.img.value=img;u.sw.value.set(s.swell*H*.42,1.45/(H*.42)/s.swellSize/2.4,.55*s.swellTurn**.5,0);u.cyc.value=t.p*TAU*t.whole('swellTurn',s.swellTurn/2);
    {const e=t.p<.5?smooth(.06,.42,t.p):1-smooth(.62,.94,t.p);u.im.value.set(s.textH*H*.2,e,s.wave)}
    const show=s.tear>0&&!(hard&&!hard.PU.rigid.value);for(const a of acts)a.o.traverse(n=>{if(n.isMesh)n.layers.mask=show?3:2});
    mem.solve(scene,s.tension*H*.12,s.soft,c.thumb);

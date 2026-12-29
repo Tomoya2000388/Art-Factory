@@ -1,5 +1,5 @@
 // 架空の生き物を、設定の数値だけから組み立てる（形・触手・器官・毛）。長さの単位は、体の半径＝1
-import {random} from '../No.0000_Home/studio/workbench.js?v=20261229-3';
+import {random} from '../No.0000_Home/studio/workbench.js?v=20261231-1';
 import {put} from '../No.0000_Home/studio/stage3d.js?v=20261229-3';
 const TAU=Math.PI*2,mixc=(c,t)=>{if(c.length===1)return c[0];const x=Math.min(1,Math.max(0,t))*(c.length-1),i=Math.min(c.length-2,x|0),f=x-i;return c[i].map((v,k)=>v+(c[i+1][k]-v)*f)};
 export const GENES={bell:[0,1],long:[.35,3],segments:[0,14],segDepth:[0,.35],lobes:[0,14],lobeDepth:[0,.5],twist:[-3,3],lump:[0,.5],arms:[0,60],armLen:[.2,5],armThick:[.01,.16],armCurl:[0,2],cilia:[0,1600],ciliaLen:[.03,.6],organs:[0,60],spots:[0,200]};

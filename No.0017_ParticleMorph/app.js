@@ -1,7 +1,7 @@
 // No.0017 Particle Morphing: 3Dモデル・画像・SVG・文字の間を、粒子が連続して変形する
-import {createApp,fmt} from './kit/ui.js';
-import {samplePoints,pointAt,makeVat,vatUniforms,setVat,vatGLSL,bake,loadFiles,octPack,rng} from './kit/model.js';
-import {pickSamples} from './kit/samples.js';
+import {createApp,fmt} from './kit/ui.js?v=20261231-1';
+import {samplePoints,pointAt,makeVat,vatUniforms,setVat,vatGLSL,bake,loadFiles,octPack,rng} from './kit/model.js?v=20261231-1';
+import {pickSamples} from './kit/samples.js?v=20261231-1';
 
 const MODELS=pickSamples('human','fox','robot','building','heart','sphere','knot','diamond','bird','butterfly');
 const CLIP_OF={human:[['human','人：ダンス',0],['human:1','人：ターン',1],['human:2','人：歩く',2],['human:3','人：走る',3]]};
@@ -92,26 +92,27 @@ function create({stage,state,app,THREE}){
  const U=uni();U.uP.value=new THREE.Vector4;U.uFlow.value=new THREE.Vector2;U.uIO.value=new THREE.Vector4(1,1,1,0);
  for(const add of [true,false])mats[add]=stage.material({vertex:VS,fragment:FS,uniforms:U,add,depthWrite:!add});
  points=new THREE.Points(new THREE.BufferGeometry,mats.true);points.frustumCulled=false;scene.add(points);
- async function source(id){
-  if(id==='text'||id==='text2')return {points:pointsFromCanvas(textCanvas(state[id]),state.depth)};
+ async function source(id,v){
+  if(id==='text'||id==='text2')return {points:pointsFromCanvas(textCanvas(v[id]),v.depth)};
   if(files.has(id))return files.get(id);
   const s=SHAPES[id];if(!bakedCache.has(id)){const m=await MODELS[s.model].load();bakedCache.set(id,{baked:bake(m,{clip:s.clip,inPlace:true,frames:220})})}return bakedCache.get(id);
  }
  // 形ごとに「粒子番号→表面の点」の表を作る
- function build(src,n){
-  let b=src.baked,s;if(src.points)({baked:b,samples:s}=samplesFromPoints(src.points,n,state.seed));else s=samplePoints(b,n,state.seed);
-  const ix=order(b,s,state.match),W=2048,H=Math.ceil(n/1024),d=new Float32Array(W*H*4);
+ function build(src,n,v){
+  let b=src.baked,s;if(src.points)({baked:b,samples:s}=samplesFromPoints(src.points,n,v.seed));else s=samplePoints(b,n,v.seed);
+  const ix=order(b,s,v.match),W=2048,H=Math.ceil(n/1024),d=new Float32Array(W*H*4);
   for(let i=0;i<n;i++){const j=ix[i],o=i*8;d[o]=s.tri[j*3];d[o+1]=s.tri[j*3+1];d[o+2]=s.tri[j*3+2];d[o+3]=s.bary[j*2];const c=k=>Math.round(Math.min(1,s.color[j*3+k])*255);d[o+4]=c(0)*65536+c(1)*256+c(2);d[o+5]=s.bary[j*2+1];d[o+6]=s.part[j]}
-  const t=new THREE.DataTexture(d,W,H,THREE.RGBAFormat,THREE.FloatType);t.needsUpdate=true;const v=src.vat&&!src.points?src.vat:makeVat(b);if(!src.points)src.vat=v;
-  return {baked:b,vat:v,tex:t,dispose(){t.dispose();if(src.points)v.dispose()}};
+  const t=new THREE.DataTexture(d,W,H,THREE.RGBAFormat,THREE.FloatType);t.needsUpdate=true;const q=src.vat&&!src.points?src.vat:makeVat(b);if(!src.points)src.vat=q;
+  return {baked:b,vat:q,tex:t,dispose(){t.dispose();if(src.points)q.dispose()}};
  }
- async function rebuild(){
-  const id=++job,n=state.count,list=[...new Set(state.shapes)],keyOf=s=>[s,n,state.match,state.seed,s.startsWith('text')?state[s]+state.depth:''].join('|');
+ const keyOf=(s,v)=>[s,v.count,v.match,v.seed,s.startsWith('text')?v[s]+v.depth:''].join('|');
+ async function rebuild(v={...state}){
+  const id=++job,n=v.count,list=[...new Set(v.shapes)];
   busy=true;try{
    const next=new Map;
-   for(const s of list){const k=keyOf(s);if(built.has(k)){next.set(k,built.get(k));continue}const src=await source(s);if(id!==job){for(const [q,v] of next)if(!built.has(q))v.dispose();return}next.set(k,build(src,n));await new Promise(r=>setTimeout(r))}
-   if(id!==job){for(const [q,v] of next)if(!built.has(q))v.dispose();return}
-   for(const [k,v] of built)if(!next.has(k))v.dispose();built=next;api.slots=state.shapes.map(s=>next.get(keyOf(s)));
+   for(const s of list){const k=keyOf(s,v);if(built.has(k)){next.set(k,built.get(k));continue}const src=await source(s,v);if(id!==job){for(const [q,o] of next)if(!built.has(q))o.dispose();return}next.set(k,build(src,n,v));await new Promise(r=>setTimeout(r))}
+   if(id!==job){for(const [q,o] of next)if(!built.has(q))o.dispose();return}
+   for(const [k,o] of built)if(!next.has(k))o.dispose();built=next;api.slots=v.shapes.map(s=>next.get(keyOf(s,v)));
    if(geo?.n!==n){geo?.g.dispose();const g=new THREE.BufferGeometry,a=new Float32Array(n);for(let i=0;i<n;i++)a[i]=i;g.setAttribute('aI',new THREE.BufferAttribute(a,1));g.setDrawRange(0,n);g.boundingSphere=new THREE.Sphere(new THREE.Vector3,1e6);points.geometry=g;geo={g,n}}
   }catch(e){console.error(e);app.toast('形を準備できませんでした：'+(e.message||e))}
   finally{if(id===job){busy=false;app.refresh()}}
@@ -120,6 +121,8 @@ function create({stage,state,app,THREE}){
  const api={slots:[],
   ready:()=>api.slots.length>0,rebuild,
   cameraModel:()=>api.slots.find(s=>s?.baked.camera)?.baked,
+  // 文字やシードがキーで変わる時は、そのフレームの形ができるまで書き出しを待つ
+  prepare(v){return !busy&&v.shapes.every((s,i)=>built.has(keyOf(s,v))&&api.slots[i]===built.get(keyOf(s,v)))?null:rebuild({...v})},
   change(keys){if(keys.some(k=>['shapes','count','match','seed','text','text2','depth'].includes(k)))void rebuild()},
   total(s){const n=s.shapes.length;if(s.play==='endless')return Infinity;if(s.play==='loop')return Math.max(1,Math.round(n*len()*fps));return Math.max(1,Math.round((s.inSec+n*s.holdSec2+(n-1)*s.morphSec+s.outSec)*fps))},
   frame(T){
@@ -133,26 +136,26 @@ function create({stage,state,app,THREE}){
    return scene;
   },
   renderOpts:()=>({noShadow:true})};
- api.isBusy=()=>busy;setTimeout(rebuild);return api;
+ api.isBusy=()=>busy;setTimeout(()=>void rebuild());return api;
 }
 
 // ---------- 形の並びの編集 ----------
 function shapeEditor(d,app){
- const {el,state}=app,list=el('div','pm-list'),row=el('div','kx-grid'),add=el('button','','＋ 形を追加'),open=el('button','','ファイルから追加'),f=el('input');
- d.append(el('div','af-row','変わる形の順番'),list,row,f,el('p','af-note','上から順に変形し、最後は1番目に戻ります。GLB・FBX・OBJ、透過PNG・SVG・写真を追加できます（画面へのドロップも可）。'));
+ const {el,state}=app,list=el('div','v2-stack'),row=el('div','v2-grid'),add=el('button','','＋ 形を追加'),open=el('button','','ファイルから追加'),f=el('input');
+ d.append(el('p','v2-help','変わる形の順番'),list,row,f,el('p','v2-help','上から順に変形し、最後は1番目に戻ります。GLB・FBX・OBJ、透過PNG・SVG・写真を追加できます（画面へのドロップも可）。'));
  row.style.setProperty('--cols',2);row.append(add,open);add.type=open.type='button';add.id='shape-add';f.type='file';f.multiple=true;f.hidden=true;f.accept='.glb,.gltf,.bin,.fbx,.obj,.mtl,.svg,image/*';
  const put=a=>app.set({shapes:a});
  add.onclick=()=>{if(app.busy())return;if(state.shapes.length>=MAX_SHAPES)return app.toast(`形は${MAX_SHAPES}個までです`);const rest=Object.keys(SHAPES).filter(k=>!state.shapes.includes(k));put([...state.shapes,rest[0]||'human'])};
  open.onclick=()=>{if(!app.busy())f.click()};f.onchange=()=>{void app.openFiles([...f.files]);f.value=''};
- shapeEditor.show=()=>{
-  list.replaceChildren(...state.shapes.map((s,i)=>{
-   const r=el('div','pm-row'),sel=el('select'),b=(t,l,fn,dis)=>{const x=el('button','',t);x.type='button';x.ariaLabel=l;x.title=l;x.disabled=dis;x.onclick=()=>{if(!app.busy())fn()};return x};sel.ariaLabel=(i+1)+'番目の形';
+ let shown='';shapeEditor.show=()=>{
+  const key=[...state.shapes,files.size].join();if(key===shown)return;shown=key;list.replaceChildren(...state.shapes.map((s,i)=>{
+   const r=el('div','v2-line'),sel=el('select'),b=(t,l,fn,dis)=>{const x=el('button','',t);x.type='button';x.ariaLabel=l;x.title=l;x.disabled=dis;x.onclick=()=>{if(!app.busy())fn()};return x};sel.ariaLabel=(i+1)+'番目の形';
    for(const [k,v] of [...Object.entries(SHAPES),...[...files].map(([k,v])=>[k,{label:v.label}])]){const o=el('option','',v.label);o.value=k;sel.append(o)}sel.value=s;
    sel.onchange=()=>{const a=[...state.shapes];a[i]=sel.value;put(a)};const mv=j=>{const a=[...state.shapes];[a[i],a[j]]=[a[j],a[i]];put(a)};
-   r.append(el('span','af-key',String(i+1)),sel,b('↑','上へ',()=>mv(i-1),i===0),b('↓','下へ',()=>mv(i+1),i===state.shapes.length-1),b('−','削除',()=>put(state.shapes.filter((_,j)=>j!==i)),state.shapes.length<=1));return r}));
+   r.append(sel,b('↑','上へ',()=>mv(i-1),i===0),b('↓','下へ',()=>mv(i+1),i===state.shapes.length-1),b('−','削除',()=>put(state.shapes.filter((_,j)=>j!==i)),state.shapes.length<=1));return r}));
  };
 }
-function textInput(key,label){return {custom:(d,app)=>{const l=app.el('div','af-row',label),i=app.el('input','kx-text');i.type='text';i.maxLength=40;i.id='txt-'+key;i.style.marginTop='8px';let t=0;i.oninput=()=>{clearTimeout(t);t=setTimeout(()=>app.set({[key]:i.value}),350)};d.append(l,i);textInput[key]=()=>{if(document.activeElement!==i)i.value=app.state[key]}},show:s=>{textInput[key]?.();return s.shapes.includes(key)}}}
+const textInput=(text,label)=>({text,label,max:40,show:s=>s.shapes.includes(text)});
 let fileNo=0;
 async function onFiles(list,app){
  const name=list[0].name,isModel=list.some(f=>/\.(glb|gltf|fbx|obj|blend)$/i.test(f.name)),items=[];
@@ -168,11 +171,11 @@ async function onFiles(list,app){
  }catch(e){console.error(e);app.toast(e.message||String(e))}
  return true;
 }
-createApp({slug:'ParticleMorph',looks,themes,models:null,create,onFiles,frameBox:[3.4,2.1],
+createApp({no:'0017',title:'Particle Morphing',fixedIds:['shapes','count','match','depth','holdSec2','morphSec'],media:()=>[...files.values()].map(f=>f.label.slice(3)),slug:'ParticleMorph',looks,themes,models:null,create,onFiles,frameBox:[3.4,2.1],
  defaults:{shapes:['human','fox','building'],text:'ART',text2:'光',depth:.25,count:120000,match:'space',delay:'noise',spread:.5,ease:1,burst:.5,swirl:.3,lift:0,arc:0,turb:.9,flowScale:.8,idle:.015,shape:'glow',size:.017,relief:.7,hideBack:.6,alpha:.7,twinkle:.35,boost:1,blend:'add',holdSec2:1.6,morphSec:3,glow:.6,glowKey:.3,colorBy:1,cam:[1.6,.5,15.4]},
  hide:['shadow'],
  sections:[
-  {title:'形',items:[{custom:shapeEditor,show:()=>{shapeEditor.show?.();return true}},textInput('text','文字'),textInput('text2','文字2'),{range:'depth',label:'文字の厚み',min:0,max:1.5,step:.05,fmt:fmt.f2,show:s=>s.shapes.some(x=>x.startsWith('text'))},{range:'animSpeed',label:'モデルの動きの速さ',min:0,max:3,step:.05,fmt:fmt.or0(fmt.x,'停止'),fixed:true},{range:'mScale',label:'全体の大きさ',min:.2,max:3,step:.01,fmt:fmt.x,fixed:true},{range:'mRotY',label:'向き（左右）',min:-180,max:180,step:1,fmt:fmt.deg,fixed:true},{range:'spin',label:'自転（1分あたりの回転数）',min:-30,max:30,step:1,fmt:fmt.or0(v=>v+' 回'),fixed:true}]},
+  {title:'形',items:[{custom:shapeEditor,update:()=>shapeEditor.show()},textInput('text','文字'),textInput('text2','文字2'),{range:'depth',label:'文字の厚み',min:0,max:1.5,step:.05,fmt:fmt.f2,show:s=>s.shapes.some(x=>x.startsWith('text'))},{range:'animSpeed',label:'モデルの動きの速さ',min:0,max:3,step:.05,fmt:fmt.or0(fmt.x,'停止'),fixed:true},{range:'mScale',label:'全体の大きさ',min:.2,max:3,step:.01,fmt:fmt.x,fixed:true},{range:'mRotY',label:'向き（左右）',min:-180,max:180,step:1,fmt:fmt.deg,fixed:true},{range:'spin',label:'自転（1分あたりの回転数）',min:-30,max:30,step:1,fmt:fmt.or0(v=>v+' 回'),fixed:true}]},
   {title:'変わり方',items:[
    {range:'holdSec2',label:'形を見せる時間',min:0,max:10,step:.1,fmt:fmt.sec},{range:'morphSec',label:'変わる時間',min:.3,max:12,step:.1,fmt:fmt.sec},
    {choice:'match',label:'粒子の結び付け方',options:{space:'近い所どうし',height:'高さ順',side:'左右の順',radial:'中心から',random:'ばらばら'},notes:{space:'似た場所の粒子が移るので、流れがまとまります。',random:'粒子が大きく入り乱れます。'}},

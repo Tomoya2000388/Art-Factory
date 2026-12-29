@@ -1,11 +1,11 @@
-import {createTool,fmt} from './kit.js?v=20261229-1';
-import {createEngine} from './engine.js?v=20261229-1';
-import {loadModel} from './models.js?v=20261229-1';
+import {createTool,fmt} from './kit.js?v=20261231-1';
+import {createEngine} from './engine.js?v=20261231-1';
+import {loadModel} from './models.js?v=20261231-1';
 const col=s=>s.scene==='collapse',pour=s=>s.scene==='pour'||s.scene==='facade',wall=s=>s.scene==='facade'||col(s)&&s.shape==='wall',sec=v=>v.toFixed(1)+' 秒';
 const SAND=['#8A5A2B','#D9A860','#F3D9A0'];
 const SHAPES={text:'文字・ロゴ',sphere:'球',cube:'立方体',torus:'輪',human:'人',castle:'砂の城',model:'3Dモデル',wall:'建物の壁'};
 createTool({
- no:'0023',name:'Granular Matter',file:'GranularMatter',engine:createEngine,shape:true,stateful:true,building:true,camera:{min:1.5,max:10},minPitch:-10,lite:true,sec:8,keep:['amount'],
+ no:'0023',name:'Granular Matter',file:'GranularMatter',engine:createEngine,rates:{slow:'rate'},shape:true,stateful:true,building:true,camera:{min:1.5,max:10},minPitch:-10,lite:true,sec:8,keep:['amount'],
  loaders:{async model(f,api,set){api.model=await loadModel(f);set({shape:'model',scene:'collapse'})}},dropSlot:f=>/\.(obj|glb)$/i.test(f.name)?'model':null,
  cams:[['正面',{yaw:0,pitch:6}],['斜め',{yaw:-32,pitch:20}],['真上',{yaw:0,pitch:80}],['低く',{yaw:14,pitch:1}]],
  defaults:{scene:'collapse',shape:'text',goalShape:'same',shapeSrc:'text',text:'SAND',text2:'DUST',depth:.4,amount:64,sub:6,slow:1,start:.6,spread:1.8,order:'left',rebuild:false,backAt:5,backDur:1.6,backSpread:.8,backOrder:'bottom',

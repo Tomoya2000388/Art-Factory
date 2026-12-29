@@ -3,25 +3,27 @@
 //  begin(values)          0フレーム目の状態を作る
 //  advance(values,frame)  1フレーム（1/30秒）進める
 //  show(values,frame)     時間を進めずに、今の設定で描く
-//  save() / load(state)   途中の状態の保存と復元（戻るシークを速くする）
-export function createTransport({kf,sim,simIds,onFrame=()=>{},onBusy=()=>{},onPlay=()=>{},onError=e=>{throw e}}){
+//  save() / load(state)   途中の状態の保存と復元（戻るシークを速くする）。saveが無い作品は、戻るたびに0フレーム目から計算する
+// stateless:true の作品は、どのフレームもすぐ描ける（begin・advanceは使わない）。simIdsは一覧か、一覧を返す関数
+export function createTransport({kf,sim,simIds=[],stateless=false,onFrame=()=>{},onBusy=()=>{},onPlay=()=>{},onError=e=>{throw e}}){
  const SLICE=14,MAX_POINTS=120;
  let frame=0,at=-1,playing=false,loop=true,gap=30,points=new Map(),job=0,busy=false,settle=0,t0=0,f0=0,stale=false,waiting=false;
  const values=f=>kf.values(f);
  const range=()=>kf.range;
  function setBusy(v,progress=0){if(v||busy){busy=v;onBusy(v,progress)}}
  function keep(){
-  if(stale||at===0||points.has(at)||!(at%gap===0||at===range()[0]))return;
+  if(stateless||!sim.save||stale||at===0||points.has(at)||!(at%gap===0||at===range()[0]))return;
   points.set(at,sim.save());
   if(points.size>MAX_POINTS){gap*=2;for(const f of points.keys())if(f%gap&&f!==range()[0])points.delete(f)}
  }
  // targetに一番近い途中状態から始める
  function prepare(target){
+  if(stateless){at=target;return}
   let best=-1;for(const f of points.keys())if(f<=target&&f>best)best=f;
   if(at>=0&&at<=target&&at>=best)return;
   if(best>=0){sim.load(points.get(best),values(best));at=best}else{sim.begin(values(0));at=0}
  }
- function step(){at++;sim.advance(values(at),at);keep()}
+ function step(){at++;if(!stateless)sim.advance(values(at),at);keep()}
  function draw(){sim.show(values(frame),frame);onFrame(frame)}
  // 戻り値：着いたらtrue、途中で別の操作に置き換わったらfalse
  function seek(target,{limit=true}={}){
@@ -76,7 +78,7 @@ export function createTransport({kf,sim,simIds,onFrame=()=>{},onBusy=()=>{},onPl
  // 設定が変わった時。過去にさかのぼって影響する変更だけ計算し直す
  kf.on((doc,before)=>{
   if(frame>=doc.durationFrames){invalidate(-1);void seek(doc.durationFrames-1);return}
-  const first=kf.firstChange(before,doc,simIds);
+  const first=stateless?Infinity:kf.firstChange(before,doc,typeof simIds==='function'?simIds():simIds);
   if(first<Infinity)invalidate(first);
   else if(!waiting&&!busy&&!playing&&at===frame)draw();
  });

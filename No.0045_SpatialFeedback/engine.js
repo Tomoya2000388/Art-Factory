@@ -57,7 +57,7 @@ export function createEngine(api){
  }
  // f=コマ番号。ループでは1周で必ず元の角度に戻る
  function advance(s,f,enter=1,exit=0){
-  const n=total(s),ph=v=>{if(!v)return 0;if(!n)return v*f/30;const t=Math.round(v*s.loopSec/TAU)||Math.sign(v);return TAU*t*f/n},a=ph(s.moveSpeed*1.2),R=s.moveSize*.02,asp=W/H,base=[s.posX/50*asp,-s.posY/50];
+  const n=total(s),ph=v=>{if(!v)return 0;if(!n)return v*f/30;const t=Math.round(v*s.loopSec/TAU)||Math.sign(v);return TAU*t*(f<0?f/n:api.progress(f,n))},a=ph(s.moveSpeed*1.2),R=s.moveSize*.02,asp=W/H,base=[s.posX/50*asp,-s.posY/50];
   const mv=s.move==='circle'?[Math.cos(a),Math.sin(a)]:s.move==='eight'?[Math.sin(a)*1.4,Math.sin(a*2)*.7]:s.move==='line'?[Math.sin(a)*asp,0]:s.move==='wander'?[Math.sin(a)*.9+Math.sin(a*3+1)*.5,Math.cos(a*2+.5)*.6+Math.sin(a*5)*.25]:[0,0];
   const b=ph(s.beat*TAU),beat=s.beat?Math.pow(.5+.5*Math.cos(b),12):1,osc=Math.sin(ph(s.swaySpeed*1.2)),d=k=>ring[(head-k+1+ring.length*4)%ring.length],size=s.srcSize*.01,src=api.sources.picture,ia=src?src.w/src.h:1,g=ph(.9);
   kit.pass(meter,{t:d(1)},one);head=(head+1)%ring.length;const back=k=>ring[(head-k+ring.length*4)%ring.length];
@@ -66,10 +66,10 @@ export function createEngine(api){
    soft:s.soft,hue:s.hue*RAD,sat:s.sat,gain:s.gain,contrast:s.contrast,fade:s.fade*.02,limit:s.limit,autoLevel:s.autoLevel,target:s.target,
    shape:Object.keys(SHAPES).indexOf(s.shape),mode:{over:0,add:1,max:2,under:3,diff:4}[s.mode],src:[base[0]+mv[0]*R,base[1]+mv[1]*R],size,thick:s.thick,sides:s.sides,spin:ph(s.spin*1.2),fill:s.fill?1:0,pulse:(s.beat?1-s.beatDepth+s.beatDepth*beat:1)*enter*(1-Math.min(1,exit*3)),colPh:ph(s.colorSpeed*.8)/TAU,colSpread:s.colorSpread,srcGain:s.srcGain,picFit:ia>1?[1/1,ia]:[1/ia,1],dustSeed:Math.floor((n?f%n:f)/2)%997+s.seed%89,keep:1-exit*.12},ring[head]);
  }
- // 書き出しでは、すでに1周ぶん続いていたかのような絵から始める（プレビューは空から始め、2周目からつながる）
- function warm(s,m){load(s);clear();const n=total(s);if(n&&s.seamless&&m.recording)for(let f=-Math.min(n,360)+1;f<=0;f++)advance(s,f);else advance(s,0,s.play==='once'?(s.inSec?0:1):1);last=0;ready=true}
+ // ループでは、すでに1周ぶん続いていたかのような絵から始めて、終わりと頭をつなげる
+ function warm(s,m){load(s);clear();const n=total(s);if(n&&s.seamless)for(let f=-Math.min(n,360)+1;f<=0;f++)advance(s,f);else advance(s,0,s.play==='once'?(s.inSec?0:1):1);last=0;ready=true}
  return {canvas:kit.canvas,resize(w,h){W=w;H=h;key='';kit.resize(w,h)},
- reset(s){const n=total(s);if(n&&ready&&last===n-1&&s.seamless){load(s);advance(s,n);last=0;return}ready=false},
+ reset(s,m){allocate(s);warm(s,m)},
  step(s,m){allocate(s);load(s);if(!ready)warm(s,m);advance(s,m.frame,m.enter,m.exit);last=m.frame},
  render(s,m){allocate(s);if(!ready)warm(s,m);kit.pass(shown,{...paletteUniform(s.mapColors),t:ring[head],expo:s.expo,mapAmt:s.mapAmt,black:s.black,alphaMode:s.solid?1:0,show:1-Math.max(0,m.exit*2-1)});return kit.canvas},
  pointer(type,x,y,s){if(type!=='up')api.set({posX:Math.round((x-.5)*100),posY:Math.round((y-.5)*100)})}};

@@ -1,5 +1,5 @@
-import {createTool,fmt} from './kit.js?v=20261229-1';
-import {createEngine} from './engine.js?v=20261229-1';
+import {createTool,fmt} from './kit.js?v=20261231-1';
+import {createEngine} from './engine.js?v=20261231-1';
 const F=(...a)=>s=>a.includes(s.form),front={yaw:0,pitch:0,dist:3.0777,fov:36,panX:0,panY:0,autoCam:'none'};
 const KIND={
  smoke:{lit:1,emit:0,absorb:1,aniso:.4,amb:.35,soft:.55,dens:4,stretch:1,flicker:0,stars:0,core:0,colBy:0},
@@ -9,7 +9,7 @@ const KIND={
  ink:{lit:.8,emit:.12,absorb:1,aniso:.2,amb:.9,soft:.35,dens:6,stretch:.9,flicker:0,stars:0,core:0,colBy:3}
 };
 createTool({
- no:'0049',name:'Volumetric Vortex',file:'VolumetricVortex',engine:createEngine,shape:true,building:true,camera:{min:1.2,max:9},sec:12,pulse:'濃さの反応',
+ no:'0049',name:'Volumetric Vortex',file:'VolumetricVortex',engine:createEngine,rates:{flowN:'rate',armN:'rate'},shape:true,building:true,camera:{min:1.2,max:9},sec:12,pulse:'濃さの反応',
  defaults:{form:'fill',kind:'smoke',points:[[560,560],[1360,500]],vR:.75,vSpin:1.4,vDir:'alt',suck:.3,wander:.4,scale:1.3,turb:.9,detail:.45,cover:.86,thick:.55,size:1,taper:1.6,rise:1.6,windK:0,arms:2,armT:2.6,armN:1,
   flow:.5,flowDir:90,flowZ:0,flowN:2,appear:'stay',hold:.4,burst:.6,...KIND.smoke,light:1.8,lightYaw:-55,lightPitch:40,lightCol:'#FFF1DC',coreCol:'#4FA8FF',shadowN:4,steps:56,res:50,shapeSrc:'text',text:'SMOKE',colors:['#8E99AB','#F2F5FA'],...front,glow:.25},
  looks:{

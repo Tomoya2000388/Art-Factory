@@ -1,8 +1,8 @@
 // No.0036 Crowd Morphing: たくさんの人や生き物が、群れになって動き、文字や形に集まる
-import {createApp,fmt} from './kit/ui.js';
-import {loadFiles,bake,makeVat,vatUniforms,setVat,vatGLSL,meshGeometry,layerTexture,samplePoints,pointAt} from './kit/model.js';
-import {SAMPLES} from './kit/samples.js';
-import {simulate,random,STEP,K} from './sim.js';
+import {createApp,fmt} from './kit/ui.js?v=20261231-1';
+import {loadFiles,bake,makeVat,vatUniforms,setVat,vatGLSL,meshGeometry,layerTexture,samplePoints,pointAt} from './kit/model.js?v=20261231-1';
+import {SAMPLES} from './kit/samples.js?v=20261231-1';
+import {simulate,random,STEP,K} from './sim.js?v=20261231-1';
 
 const themes=[['白い群衆',['#F4F1EA','#C9D2E0','#8FA3BF'],'#FF5A36',0],['夕焼け',['#FF6A3D','#FFB347','#FFE9B0'],'#FFD27A'],['海',['#0E5CBF','#29B6F6','#D9F8FF'],'#7FF3FF'],['花畑',['#FF5C93','#FFC2DA','#FFF1A8','#8EE3C8'],'#FFFFFF'],['金',['#8A5A14','#E0A93B','#FFF0B8'],'#FFE0A0'],['夜',['#3B2BFF','#A24DFF','#FF4FB0'],'#6EF3FF'],['虹',['#FF4D4D','#FFC24D','#5BE37A','#4DB8FF','#A24DFF'],'#FFFFFF'],['赤と黒',['#E0201B','#2A2E36','#F2F2F2'],'#FF4A2B']];
 const th=i=>({colors:themes[i][1],accent:themes[i][2]});
@@ -96,10 +96,10 @@ const FLOOR=[`in vec3 position;out vec3 vP;void main(){vec4 w=uM*vec4(position,1
 
 function create({stage,state,app,THREE}){
  const scene=new THREE.Scene,groups=[],floorU={uFloorK:{value:0}},floor=new THREE.Mesh(new THREE.PlaneGeometry(60,60).rotateX(-Math.PI/2),stage.material({vertex:FLOOR[0],fragment:FLOOR[1],uniforms:floorU}));floor.position.y=-.01;floor.renderOrder=-1;floor.frustumCulled=false;scene.add(floor);
- let sim=null,busy=false,job=0,cur='';const models=new Map;
+ let sim=null,busy=true,job=0,cur='',kf=null;const first=()=>kf?kf.values(0):state;const models=new Map;
  // 種類ごとに「動くとき」「止まるとき」の動きを焼き込む
  async function species(id){
-  const sp=id==='file'?files.get('species'):SPECIES[id];if(!sp)return null;const fast=state.speed>=2.4&&sp.run!==undefined,stand=state.stayMove==='stand',key=[id,sp.no||0,fast,stand].join();
+  const sp=id==='file'?files.get('species'):SPECIES[id];if(!sp)return null;const s0=first(),fast=s0.speed>=2.4&&sp.run!==undefined,stand=s0.stayMove==='stand',key=[id,sp.no||0,fast,stand].join();
   if(models.has(key))return models.get(key);
   const m=sp.model||await SAMPLES[sp.src].load(),A=bake(m,{clip:fast?sp.run:sp.move||0,inPlace:true,frames:90}),freeze=stand&&sp.stand===undefined&&!sp.fly;
   const B=sp.fly?A:freeze?A:bake(m,{clip:stand?sp.stand:Math.min(sp.dance,Math.max(0,m.clips.length-1)),inPlace:true,frames:260,fit:A.fit});
@@ -110,11 +110,11 @@ function create({stage,state,app,THREE}){
   o.turn=new THREE.DataTexture(turn,tw,2,THREE.RedFormat,THREE.FloatType);o.turn.needsUpdate=true;models.set(key,o);return o;
  }
  const clearGroups=()=>{for(const g of groups.splice(0)){scene.remove(g.mesh);g.mesh.geometry.dispose();g.mesh.material.dispose()}};
- const timeline=n=>{ // 形の順番から、待つ・動く・集まるの並びを作る
-  const s=state,L=s.shapes,once=s.play==='once',seg=[];L.forEach((id,i)=>{if(i||!once)seg.length&&seg.push({type:'roam',dur:s.roamT},{type:'gather',dur:s.gatherT,slot:i});else seg.push({type:'gather',dur:s.gatherT,slot:0});seg.push({type:'hold',dur:s.holdT,slot:i})});if(once)seg.push({type:'leave',dur:s.gatherT});else seg.push({type:'roam',dur:s.roamT},{type:'gather',dur:s.gatherT,slot:0,same:true});return seg};
- const length=s=>Math.max(2,Math.round(timeline().reduce((a,x)=>a+x.dur,0)*30));
+ const timeline=(s=first())=>{ // 形の順番から、待つ・動く・集まるの並びを作る
+  const L=s.shapes,once=s.play==='once',seg=[];L.forEach((id,i)=>{if(i||!once)seg.length&&seg.push({type:'roam',dur:s.roamT},{type:'gather',dur:s.gatherT,slot:i});else seg.push({type:'gather',dur:s.gatherT,slot:0});seg.push({type:'hold',dur:s.holdT,slot:i})});if(once)seg.push({type:'leave',dur:s.gatherT});else seg.push({type:'roam',dur:s.roamT},{type:'gather',dur:s.gatherT,slot:0,same:true});return seg};
+ const length=s=>Math.max(2,Math.round(timeline(s).reduce((a,x)=>a+x.dur,0)*30));
  async function rebuild(){
-  const s=state,id=++job;busy=true;app.refresh();
+  const s=first(),id=++job;busy=true;app.refresh();
   try{
    const list=[['spA',1],['spB',s.mixB],['spC',s.mixC]].filter(([k])=>s[k]!=='none'&&(s[k]!=='file'||files.has('species'))).map(([k,w])=>({id:s[k],w}));if(!list.length)list.push({id:'human',w:1});
    const ms=[];for(const x of list){const m=await species(x.id);if(id!==job)return;ms.push(m)}
@@ -125,7 +125,7 @@ function create({stage,state,app,THREE}){
    for(let i=0;i<n;i++){const a=rnd()*Math.PI*2,r=9.5+rnd()*3;out.set(s.place==='ground'?[Math.cos(a)*r,0,Math.sin(a)*r]:[(rnd()<.5?-1:1)*(8.5+rnd()*4),(rnd()-.5)*5,(rnd()-.5)*3],i*3)}
    seg.forEach(x=>{if(x.type==='leave')x.slots=out});
    if(id!==job)return;
-   const r=await simulate({n,ground:s.place==='ground',foot,segs:seg,start:once?out:slots[0].P,once,loop:!once,speed:s.speed,align:s.align,cohere:s.cohere,avoid:s.avoid,wander:s.wander,path:s.path,groups:s.groups,R,dir:s.reverse?-1:1,face:s.face,seed:s.seed},()=>id===job);
+   const r=await simulate({n,ground:s.place==='ground',foot,segs:seg,start:once?out:slots[0].P,once,loop:!once,speed:s.speed,align:s.align,cohere:s.cohere,avoid:s.avoid,wander:s.wander,path:s.path,groups:s.groups,R,dir:s.reverse?-1:1,face:s.face,seed:s.seed,...(kf&&LIVE.some(k=>kf.isAnimated(k))?{at:f=>{const v=kf.values(f);return Object.fromEntries(LIVE.map(k=>[k,v[k]]))}}:{})},()=>id===job);
    if(!r||id!==job)return;
    // 種類を割り当て、種類ごとに1回の描画にまとめる
    clearGroups();const kind=new Uint8Array(n),q=random(s.seed+29);for(let i=0;i<n;i++){let x=q(),k=0;for(let j=1;j<list.length;j++){if(x<share[j]){k=j;break}x-=share[j]}kind[i]=k}
@@ -152,34 +152,36 @@ function create({stage,state,app,THREE}){
     if(useCol&&(from.col||to.col)){const h=(s,k)=>s.col?s.col[(s.map?s.map[i]:i)*3+k]:.8,ka=from.col?1:0,kb=to.col?1:0;for(let k=0;k<3;k++)c[m+k]=h(from,k)+(h(to,k)-h(from,k))*mix;c[m+3]=ka+(kb-ka)*mix}else c[m+3]=0;
    });for(const k of ['iPos','iRot','iTone'])g.a[k].needsUpdate=true}
  }
- const KEYS=['shapes','count','seed','text','text2','place','wide','jitter','depth','body','spA','spB','spC','mixB','mixC','stayMove','holdT','roamT','gatherT','speed','align','cohere','avoid','wander','path','groups','roamR','reverse','face','colorMode'];
- let timer=0;const api={
+ const KEYS=['shapes','count','seed','text','text2','place','wide','jitter','depth','body','spA','spB','spC','mixB','mixC','stayMove','holdT','roamT','gatherT','speed','align','cohere','avoid','wander','path','groups','roamR','reverse','face','colorMode','play'],LIVE=['speed','align','cohere','avoid','wander','reverse','face'];
+ let timer=0,sig='';const api={
   total:s=>s.play==='endless'?Infinity:length(s),isBusy:()=>busy,ready:()=>!!sim,
-  change(k){if(k.some(x=>KEYS.includes(x)||(x==='play')||x==='look')){clearTimeout(timer);busy=true;timer=setTimeout(rebuild,60)}},rebuild,
+  // 群れの動きは全コマを先に計算しておく。計算に使う設定か、そのキーが変わった時だけ計算し直す
+  edited(k){kf=k;const {base,tracks}=kf.doc,now=JSON.stringify(KEYS.map(x=>[base[x],tracks[x]]));if(now===sig)return;sig=now;clearTimeout(timer);job++;busy=true;timer=setTimeout(rebuild,sim?120:0)},
+  prepare(){return busy?new Promise(ok=>{const t=setInterval(()=>{if(!busy){clearInterval(t);ok()}},20)}):null},rebuild,
   frame(T){
    const s=state,f=T.f%sim.total;fill(f);floorU.uFloorK.value=s.place==='ground'?s.floor:0;floor.visible=s.place==='ground'&&s.floor>0;
    for(const g of groups){const {U,m}=g;setVat(U,m.vA,'A');setVat(U,m.vB,'B');U.uClipA.value=m.A.dur?T.cycle(s.animSpeed/m.A.dur,'a'+m.A.dur):0;U.uClipB.value=m.B.dur?T.cycle(s.animSpeed/m.B.dur,'b'+m.B.dur):0;U.uRandom.value=s.randomK;U.uRipple.value=s.ripple;U.uIdle.value=s.idle*4;U.uSizeVar.value=s.sizeVar;U.uGroupCol.value=s.colorMode==='random'?0:1}
    return scene;
   },renderOpts:()=>({range:7,shadowR:6.6})};
- app.crowd=api;setTimeout(rebuild);return api;
+ app.crowd=api;return api;
 }
 
 // ---------- 形の並びの編集 ----------
 function shapeEditor(d,app){
- const {el,state}=app,list=el('div','pm-list'),add=el('button','','＋ 形を追加'),open=el('button','','画像・モデルから追加'),f=el('input'),row=el('div','kx-grid');row.style.setProperty('--cols',2);add.type=open.type='button';add.id='shape-add';f.type='file';f.multiple=true;f.hidden=true;f.accept='.glb,.gltf,.bin,.fbx,.obj,.mtl,.svg,image/*';row.append(add,open);
- d.append(el('div','af-row','集まる形の順番'),list,row,f,el('p','af-note','上から順に集まり、最後は1番目に戻ります。透過PNG・SVGのロゴのほか、3Dモデルも形にできます。'));
+ const {el,state}=app,list=el('div','v2-stack'),add=el('button','','＋ 形を追加'),open=el('button','','画像・モデルから追加'),f=el('input'),row=el('div','v2-grid');row.style.setProperty('--cols',2);add.type=open.type='button';add.id='shape-add';f.type='file';f.multiple=true;f.hidden=true;f.accept='.glb,.gltf,.bin,.fbx,.obj,.mtl,.svg,image/*';row.append(add,open);
+ d.append(el('p','v2-help','集まる形の順番'),list,row,f,el('p','v2-help','上から順に集まり、最後は1番目に戻ります。透過PNG・SVGのロゴのほか、3Dモデルも形にできます。'));
  const put=a=>app.set({shapes:a});add.onclick=()=>{if(app.busy())return;if(state.shapes.length>=MAX)return app.toast(`形は${MAX}個までです`);put([...state.shapes,Object.keys(SHAPES).find(k=>!state.shapes.includes(k))||'heart'])};
  open.onclick=()=>{if(!app.busy())f.click()};f.onchange=()=>{wantSpecies=false;void app.openFiles([...f.files]);f.value=''};
- shapeEditor.show=()=>list.replaceChildren(...state.shapes.map((s,i)=>{
-  const r=el('div','pm-row'),sel=el('select'),b=(t,l,fn,dis)=>{const x=el('button','',t);x.type='button';x.ariaLabel=x.title=l;x.disabled=dis;x.onclick=()=>{if(!app.busy())fn()};return x};sel.ariaLabel=(i+1)+'番目の形';
+ let shown='';shapeEditor.show=()=>{const key=[...state.shapes,files.size].join();if(key===shown)return;shown=key;list.replaceChildren(...state.shapes.map((s,i)=>{
+  const r=el('div','v2-line'),sel=el('select'),b=(t,l,fn,dis)=>{const x=el('button','',t);x.type='button';x.ariaLabel=x.title=l;x.disabled=dis;x.onclick=()=>{if(!app.busy())fn()};return x};sel.ariaLabel=(i+1)+'番目の形';
   for(const [k,v] of [...Object.entries(SHAPES),...[...files].filter(([k])=>k!=='species').map(([k,v])=>[k,'📄 '+v.name])]){const o=el('option','',v);o.value=k;sel.append(o)}sel.value=s;sel.onchange=()=>{const a=[...state.shapes];a[i]=sel.value;put(a)};
-  const mv=j=>{const a=[...state.shapes];[a[i],a[j]]=[a[j],a[i]];put(a)};r.append(el('span','af-key',String(i+1)),sel,b('↑','上へ',()=>mv(i-1),i===0),b('↓','下へ',()=>mv(i+1),i===state.shapes.length-1),b('−','削除',()=>put(state.shapes.filter((_,j)=>j!==i)),state.shapes.length<=1));return r}));
+  const mv=j=>{const a=[...state.shapes];[a[i],a[j]]=[a[j],a[i]];put(a)};r.append(sel,b('↑','上へ',()=>mv(i-1),i===0),b('↓','下へ',()=>mv(i+1),i===state.shapes.length-1),b('−','削除',()=>put(state.shapes.filter((_,j)=>j!==i)),state.shapes.length<=1));return r}))};
 }
-function textInput(key,label){return {custom:(d,app)=>{const l=app.el('div','af-row',label),i=app.el('input','kx-text');i.type='text';i.maxLength=30;i.id='txt-'+key;i.style.marginTop='8px';let t=0;i.oninput=()=>{clearTimeout(t);t=setTimeout(()=>app.set({[key]:i.value}),400)};d.append(l,i);textInput[key]=()=>{if(document.activeElement!==i)i.value=app.state[key]}},show:s=>{textInput[key]?.();return s.shapes.includes(key)}}}
+const textInput=(text,label)=>({text,label,max:40,show:s=>s.shapes.includes(text)});
 let wantSpecies=true,fileNo=0;
 function speciesFile(d,app){
- const {el}=app,b=el('button','kx-full','自分のモデルを群れにする（GLB / FBX / OBJ）'),f=el('input');b.type='button';b.id='species-open';f.type='file';f.multiple=true;f.hidden=true;f.accept='.glb,.gltf,.bin,.fbx,.obj,.mtl,.blend,image/*';b.onclick=()=>{if(!app.busy())f.click()};f.onchange=()=>{wantSpecies=true;void app.openFiles([...f.files]);f.value=''};
- const i=el('p','af-note');i.id='cr-info';d.append(b,f,i,el('p','af-note','モデルは前（画面の手前側）を向けて書き出してください。動きが2つ以上あれば、1番目を移動、2番目を止まっているときに使います。1体1,000〜3,000面くらいが目安です。'));
+ const {el}=app,b=el('button','v2-full','自分のモデルを群れにする（GLB / FBX / OBJ）'),f=el('input');b.type='button';b.id='species-open';f.type='file';f.multiple=true;f.hidden=true;f.accept='.glb,.gltf,.bin,.fbx,.obj,.mtl,.blend,image/*';b.onclick=()=>{if(!app.busy())f.click()};f.onchange=()=>{wantSpecies=true;void app.openFiles([...f.files]);f.value=''};
+ const i=el('p','v2-help');i.id='cr-info';d.append(b,f,i,el('p','v2-help','モデルは前（画面の手前側）を向けて書き出してください。動きが2つ以上あれば、1番目を移動、2番目を止まっているときに使います。1体1,000〜3,000面くらいが目安です。'));
 }
 async function onFiles(list,app){
  const model=list.some(f=>/\.(glb|gltf|fbx|obj|blend)$/i.test(f.name));
@@ -200,11 +202,11 @@ async function onFiles(list,app){
  wantSpecies=!0;return true;
 }
 const sp=o=>({...Object.fromEntries(Object.entries(SPECIES).map(([k,v])=>[k,v.label])),...o});
-createApp({slug:'CrowdMorphing',looks,themes,models:null,create,onFiles,frameBox:[3.6,2.3],
+createApp({no:'0036',title:'Crowd Morphing',fixedIds:['shapes','count','text','text2','place','wide','jitter','depth','body','spA','spB','spC','mixB','mixC','stayMove','holdT','roamT','gatherT','roamR','colorMode','groups','path'],media:()=>[...files.values()].map(f=>f.name),slug:'CrowdMorphing',looks,themes,models:null,create,onFiles,frameBox:[3.6,2.3],
  defaults:{place:'ground',spA:'human',spB:'none',spC:'none',mixB:.3,mixC:.2,count:420,body:1.05,shapes:['heart','text'],text:'ART',text2:'光',wide:1,jitter:.15,depth:.5,holdT:2.5,roamT:4,gatherT:3.5,stayMove:'dance',face:'front',path:'circle',groups:3,speed:2,align:1,cohere:.5,avoid:1,wander:.5,roamR:1,reverse:false,randomK:1,ripple:0,idle:.06,sizeVar:.15,colorMode:'random',imageColor:true,floor:0,cam:TOP,shadow:.75,lightA:-35,lightE:52,glow:.25,glowKey:.7,finish:0,colorBy:2,camPeriod:12},
  sections:[
   {title:'群れの種類',items:[{choice:'place',label:'動く場所',options:{ground:'地面を歩く',air:'空中・水中'},cols:2},{choice:'spA',label:'1種類目',options:sp(),cols:3},{choice:'spB',label:'2種類目',options:sp({none:'なし'}),cols:4},{range:'mixB',label:'2種類目の割合',min:.02,max:.9,step:.02,fmt:fmt.pct,show:s=>s.spB!=='none'},{choice:'spC',label:'3種類目',options:sp({none:'なし'}),cols:4,show:s=>s.spB!=='none'},{range:'mixC',label:'3種類目の割合',min:.02,max:.9,step:.02,fmt:fmt.pct,show:s=>s.spC!=='none'},{custom:speciesFile},{range:'count',label:'数',min:20,max:3000,step:20,fmt:fmt.int,fixed:true},{range:'body',label:'1体の大きさ（間隔に対して）',min:.3,max:2.5,step:.05,fmt:fmt.x},{range:'sizeVar',label:'大きさのばらつき',min:0,max:1,step:.05,fmt:fmt.or0(fmt.pct)}]},
-  {title:'集まる形',items:[{custom:shapeEditor,show:()=>{shapeEditor.show?.();return true}},textInput('text','文字'),textInput('text2','文字2'),{range:'wide',label:'形の大きさ',min:.3,max:2,step:.05,fmt:fmt.x,fixed:true},{range:'jitter',label:'並びの乱れ',min:0,max:1,step:.05,fmt:fmt.or0(fmt.pct,'整列')},{range:'depth',label:'奥行きの散らばり',min:0,max:3,step:.1,fmt:fmt.or0(fmt.f2),show:s=>s.place==='air'},{choice:'face',label:'集まったときの向き',options:{front:'正面',side:'横',up:'背中を見せる',out:'外向き',in:'中心向き',random:'ばらばら'}},{toggle:'imageColor',label:'画像の色を使う',show:s=>s.shapes.some(x=>x.startsWith('file:'))}]},
+  {title:'集まる形',items:[{custom:shapeEditor,update:()=>shapeEditor.show()},textInput('text','文字'),textInput('text2','文字2'),{range:'wide',label:'形の大きさ',min:.3,max:2,step:.05,fmt:fmt.x,fixed:true},{range:'jitter',label:'並びの乱れ',min:0,max:1,step:.05,fmt:fmt.or0(fmt.pct,'整列')},{range:'depth',label:'奥行きの散らばり',min:0,max:3,step:.1,fmt:fmt.or0(fmt.f2),show:s=>s.place==='air'},{choice:'face',label:'集まったときの向き',options:{front:'正面',side:'横',up:'背中を見せる',out:'外向き',in:'中心向き',random:'ばらばら'}},{toggle:'imageColor',label:'画像の色を使う',show:s=>s.shapes.some(x=>x.startsWith('file:'))}]},
   {title:'群れの動き',items:[{range:'holdT',label:'形で止まる時間',min:.5,max:12,step:.5,fmt:fmt.sec},{range:'roamT',label:'散って動く時間',min:.5,max:12,step:.5,fmt:fmt.sec},{range:'gatherT',label:'集まる時間',min:1,max:10,step:.5,fmt:fmt.sec},{choice:'path',label:'移動のしかた',options:{circle:'円を回る',vortex:'渦',eight:'8の字',sweep:'左右へ流れる',split:'分裂する',free:'自由に歩く'}},{range:'groups',label:'分かれる数',min:2,max:8,step:1,show:s=>s.path==='split'||s.colorMode==='group'},{range:'roamR',label:'動く範囲',min:.3,max:2,step:.05,fmt:fmt.x},{toggle:'reverse',label:'逆回り',show:s=>['circle','vortex','split'].includes(s.path)},{range:'speed',label:'移動の速さ',min:.4,max:6,step:.1,fmt:fmt.f2,note:'人・狐・ロボットは、2.4以上で走ります。'},{range:'align',label:'向きをそろえる',min:0,max:3,step:.1,fmt:fmt.or0(fmt.f2)},{range:'cohere',label:'寄り集まる',min:0,max:3,step:.1,fmt:fmt.or0(fmt.f2)},{range:'avoid',label:'ぶつからないよう避ける',min:0,max:3,step:.1,fmt:fmt.or0(fmt.f2)},{range:'wander',label:'寄り道',min:0,max:2,step:.05,fmt:fmt.or0(fmt.f2)}]},
   {title:'1体ごとの動き',items:[{choice:'stayMove',label:'止まっているとき',options:{dance:'踊る・動く',stand:'静かに立つ'},cols:2,show:s=>s.place==='ground'},{range:'animSpeed',label:'動きの速さ',min:0,max:3,step:.05,fmt:fmt.or0(fmt.x,'停止')},{range:'randomK',label:'動きのずれ',min:0,max:1,step:.05,fmt:fmt.or0(fmt.pct,'全員同時')},{range:'ripple',label:'動きを波のように伝える',min:0,max:4,step:.1,fmt:fmt.or0(fmt.f2)},{range:'idle',label:'空中のゆらぎ',min:0,max:.5,step:.01,fmt:fmt.or0(fmt.f2),show:s=>s.place==='air'}]},
   {title:'色分け・床',items:[{choice:'colorMode',label:'「ばらばら」の配り方',options:{random:'1体ずつ',kind:'種類ごと',group:'グループごと'}},{range:'floor',label:'床の光（影が落ちる）',min:0,max:1,step:.02,fmt:fmt.or0(fmt.pct),show:s=>s.place==='ground'},{choice:'finish',label:'質感',options:{0:'標準',1:'金属',2:'陶器',3:'発光',4:'ガラス',5:'アニメ',6:'ホログラム'},cols:4}]}],

@@ -1,9 +1,9 @@
-import {createTool,fmt} from './kit.js?v=20261230-1';
-import {createEngine} from './engine.js?v=20261230-1';
+import {createTool,fmt} from './kit.js?v=20261231-1';
+import {createEngine} from './engine.js?v=20261231-1';
 const frost=s=>s.mode==='frost',gem=s=>s.mode==='gem',sec=v=>v.toFixed(1)+' 秒',ICE=['#2E6BD6','#8FD0FF','#FFFFFF'];
 const wallCam={yaw:0,pitch:0,dist:3.0777,fov:36,panX:0,panY:0};
 createTool({
- no:'0025',name:'Crystal Growth',file:'CrystalGrowth',engine:createEngine,shape:true,stateful:true,building:true,camera:{min:1.5,max:10},lite:true,sec:12,pulse:'光ときらめきの反応',keep:['fine'],
+ no:'0025',name:'Crystal Growth',file:'CrystalGrowth',engine:createEngine,rates:{envSpin:'rate'},live:s=>s.mode==='gem',shape:true,stateful:true,building:true,camera:{min:1.5,max:10},lite:true,sec:12,pulse:'光ときらめきの反応',keep:['fine'],
  defaults:{mode:'frost',area:'all',nucleus:'points',points:[[960,540]],count:8,align:false,stagger:.5,sym:6,aniso:.05,latent:1.6,branch:.02,speed:24,fine:960,growSec:9,
   shapeSrc:'text',text:'ICE',relief:1.4,milk:.35,sparkle:.5,fresh:.25,gloss:1,colorBy:0,colors:ICE,lights:['#FFFFFF','#A8C8FF','#5A6CFF'],lightDir:-40,
   end:'none',endAt:9.5,endDur:2,layout:'cluster',kind:'quartz',gems:90,length:1.5,width:.17,vary:.8,tilt:.7,spreadR:1,band:.12,growDur:2.2,ior:1.55,disp:.6,density:.5,core:0,rough:.1,metal:false,bounces:4,envSpin:0,gravity:2.5,

@@ -1,6 +1,6 @@
-import {runWork,R,C,K,N,f,THREE,TAU,clamp,lerp,smooth} from '../No.0000_Home/studio/architecture/kit.js?v=20261229-1';
-import {createRelief} from '../No.0000_Home/studio/architecture/relief.js?v=20261229-1';
-import {createFigure,ORDERS,SHAPES,LINES,ENC} from './figure.js?v=20261229-1';
+import {runWork,R,C,K,N,f,THREE,TAU,clamp,lerp,smooth} from '../No.0000_Home/studio/architecture/kit.js?v=20261231-1';
+import {createRelief} from '../No.0000_Home/studio/architecture/relief.js?v=20261231-1';
+import {createFigure,ORDERS,SHAPES,LINES,ENC} from './figure.js?v=20261231-1';
 const T=(name,note,look,thumb=.12,group)=>({name,note,look,thumb,group}),A='実体が空間になる',B='図と地',D='だまし絵の縞',BW=['#FFFFFF','#050505'];
 const types={
  swap:T('へこみと出っ張りの交代','窓が奥から手前へせり出し、柱が壁の中へ沈みます。白い模型の陰影だけで見せます。',{make:'relief',enc:'fill',mono:1,dNeg:1.4,dPos:1.2,dur:8},.62,A),
@@ -30,7 +30,7 @@ const roleOf=s=>r=>({window:s.rWin,door:s.rWin,column:s.rCol,wall:s.rWall,beam:s
 let guides=true;
 function vp(s,p){const a=p*TAU,m=s.vpAmp;let x=s.vpX,y=s.vpY;if(s.vpMove==='orbit'){x+=Math.cos(a)*m;y+=Math.sin(a)*m}if(s.vpMove==='sway')x+=Math.sin(a)*m;if(s.vpMove==='eight'){x+=Math.sin(a)*m;y+=Math.sin(a*2)*m*.5}return [x,y]}
 function light(s,p){const a=(s.lightA+(s.lightMove==='turn'?p*360:s.lightMove==='sway'?Math.sin(p*TAU)*60:0))*Math.PI/180,k=Math.cos(s.lightE*Math.PI/180);return [Math.sin(a)*k,Math.cos(a)*k,Math.sin(s.lightE*Math.PI/180)]}
-runWork({no:'0065',slug:'NegativeSpace',title:'Negative Space 実体と空間の反転',types,typeTitle:'反転のタイプ',colors:['#F4EFE6','#0A0C14'],colorLabel:'色（1つめ：実体・明るい側／2つめ：空間・暗い側／3つめから：差し色）',
+runWork({no:'0065',rates:{turns:'rate',bandV:'rate',lineV:'rate',shapeV:'rate'},slug:'NegativeSpace',title:'Negative Space 実体と空間の反転',types,typeTitle:'反転のタイプ',colors:['#F4EFE6','#0A0C14'],colorLabel:'色（1つめ：実体・明るい側／2つめ：空間・暗い側／3つめから：差し色）',
  hide:['light','lightX','lightY','amb','shadow','env','persp','eyeX','eyeY','eyeMove','eyeAmp','winGlow','winColor','wallColor'],defaults:{glow:0,wall:'stone'},media:{A:'壁に貼る映像'},rawOutputs:['figure','depth','mask'],
  outputs:{normal:'完成',figure:'図と地のマット',shade:'影だけ（白い壁）',depth:'奥行き',mask:'窓のマット',matte:'建物のマット'},
  outputNotes:{normal:'建物の形に切り抜いた完成映像です。',figure:'その瞬間に「実体」に見える所が白、「空間」に見える所が黒になります。Aeでルミナンスマットに使えます。',shade:'白い模型の陰影です。Aeで「乗算」で重ねます。図と地・縞のタイプでは真っ白になります。',depth:'手前ほど白い奥行きマップです。平らなタイプでは1色になります。',mask:'窓と入口が白になります。反転しません。'},
@@ -67,7 +67,7 @@ runWork({no:'0065',slug:'NegativeSpace',title:'Negative Space 実体と空間の
    r.draw(rt,q);
   },dispose(){r.dispose();fig.dispose()}};
  },
- setup(a){const d=document.createElement('div');d.className='af-control';d.innerHTML='<div class="ff-grid" style="--cols:1;margin-top:0"><button id="guides" type="button" aria-pressed="true">消失点の目印を表示 <span class="af-key">H</span></button></div>';document.querySelector('#custom .af-section').append(d);a.$('guides').onclick=()=>{guides=!guides;a.refresh()};
+ setup(a){const d=document.createElement('div');d.className='af-control';d.innerHTML='<div class="ff-grid" style="--cols:1;margin-top:0"><button id="guides" type="button" aria-pressed="true">消失点の目印を表示 <span class="af-key">H</span></button></div>';a.panel('目印').append(d);a.$('guides').onclick=()=>{guides=!guides;a.refresh()};
   const g=a.guide;let drag=null;g.addEventListener('pointerdown',e=>{const h=e.target.dataset.h;if(h===undefined||a.locked())return;drag=h;g.setPointerCapture(e.pointerId)});
   g.addEventListener('pointermove',e=>{if(drag===null)return;const [x,y]=a.toPixel(e),b=a.b,p=[(x-b.wall.x0)/b.w*2-1,1-(y-b.wall.y0)/b.h*2].map(v=>+clamp(v,-2,2).toFixed(2));if(drag==='vp')a.set({vpX:p[0],vpY:p[1]});else a.set({shapeX:clamp(p[0],-1,1),shapeY:clamp(p[1],-1,1)})});g.addEventListener('pointerup',()=>{drag=null})},
  key(e,a){if(e.code==='KeyH'){guides=!guides;a.refresh()}},

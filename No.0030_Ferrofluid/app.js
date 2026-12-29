@@ -1,8 +1,8 @@
-import {createTool,fmt} from './kit.js?v=20261229-1';
-import {createEngine} from './engine.js?v=20261229-1';
+import {createTool,fmt} from './kit.js?v=20261231-1';
+import {createEngine} from './engine.js?v=20261231-1';
 const flat=s=>s.form!=='ball',c=[[960,540]];
 createTool({
- no:'0030',name:'Ferrofluid',file:'Ferrofluid',engine:createEngine,shape:true,stateful:true,building:true,camera:{min:1.2,max:8},lite:true,sec:12,pulse:'とげの伸びの反応',
+ no:'0030',name:'Ferrofluid',file:'Ferrofluid',engine:createEngine,rates:{moveSpeed:'rate'},shape:true,stateful:true,building:true,camera:{min:1.2,max:8},lite:true,sec:12,pulse:'とげの伸びの反応',
  cams:[['正面',{yaw:0,pitch:0}],['斜め下から',{yaw:0,pitch:-48}],['斜め',{yaw:-35,pitch:-25}],['真横',{yaw:0,pitch:-74}]],
  defaults:{form:'plane',region:'puddle',shapeSrc:'text',poles:c,reach:.8,strength:1.1,move:'wander',moveAmt:.25,moveSpeed:.8,breath:.15,density:30,spike:1,swell:.7,sharp:.35,lean:.6,wobble:.4,speed:12,warm:true,env:'studio',shine:1,rough:.12,film:0,envTurn:0,body:'#0A0A0D',colors:['#1E90FF','#FF2D6F','#FFC46B'],yaw:0,pitch:-48,dist:3.2,fov:36,glow:.25},
  looks:{

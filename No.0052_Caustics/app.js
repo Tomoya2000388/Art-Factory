@@ -1,8 +1,8 @@
-import {createTool,fmt} from './kit.js?v=20261229-1';
-import {createEngine} from './engine.js?v=20261229-1';
+import {createTool,fmt} from './kit.js?v=20261231-1';
+import {createEngine} from './engine.js?v=20261231-1';
 const F=(...a)=>s=>a.includes(s.surf),G=s=>s.goal!=='none';
 createTool({
- no:'0052',name:'Caustics Generator',file:'Caustics',engine:createEngine,shape:true,building:true,sec:10,pulse:'波の高さの反応',
+ no:'0052',name:'Caustics Generator',file:'Caustics',engine:createEngine,rates:{evo:'rate',ringN:'rate',turn:'rate',lightTurn:'rate'},shape:true,building:true,sec:10,pulse:'波の高さの反応',
  defaults:{surf:'water',scale:1,amount:1,evo:3,choppy:1,waves:18,dir:35,spread:.7,rough:.52,facet:1,lens:.5,turn:1,depth:.75,ior:1.33,disp:.35,spec:7,
   ring:0,ringMode:'drop',ringN:2,ringF:1.2,ringD:1.1,points:[[960,540]],shapeK:0,shapeSrc:'text',text:'LIGHT',goal:'none',goalAnim:'inout',goalHold:.4,goalK:1,goalKeep:.06,goalSoft:2,goalBack:.12,
   lightTilt:0,lightYaw:30,lightMove:0,lightTurn:0,soft:.35,peak:40,cut:.55,gain:1,sharp:1.15,base:.25,rainbow:1,colors:['#1587B8','#7FE6FF','#FFFFFF'],deepCol:'#03263A',floorOn:true,refr:1,glint:0,mesh:900,glow:.4,glowSize:.8},

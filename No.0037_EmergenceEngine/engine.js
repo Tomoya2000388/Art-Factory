@@ -1,6 +1,6 @@
 // 創発エンジン。目標の形はどこにも与えず、粒どうし・粒と場の「近所だけのやりとり」から構造を生む。
 // 粒：位置・速度・向き・位相・種。場：化学物質c、反応拡散のu・v、相分離の濃度φ。
-import {HEAD,LIB,rng} from '../No.0000_Home/studio/lab/lab.js?v=20261229-6';
+import {HEAD,LIB,rng} from '../No.0000_Home/studio/lab/lab.js?v=20261231-1';
 import {TW,rows,AT,GRID_GLSL,createGrid,maskSdf} from '../No.0000_Home/studio/lab/particles.js?v=20261229-6';
 export const MAX_SPECIES=5;
 
@@ -130,7 +130,7 @@ export function createEngine(lab){
    let g={gK:0,gDim:[1,1,1],gAt:[1,1],gLo:e.map(v=>-v),gCell:[1,1,1],gWrap:0};
    if(pairs)g=grid.build(sim.read.texs[0],N,{lo:e.map(v=>-v),hi:e,radius:R,K:{fast:10,normal:20,fine:40}[p.quality],wrap,salt:frame*8+q});
    const w=lab.pointer,poke=w.down?[(w.x*2-1)*e[0],(w.y*2-1)*e[1],(w.button===2||w.shift?-1:1)*2.5,.18]:[0,0,0,1];
-   kit.draw(kit.program(STEP),{...lab.common(),...g,...fu(p),pos:sim.read.texs[0],vel:sim.read.texs[1],aux:sim.read.texs[2],sdf,hasSdf:!!sdf,N,S:s,frame:(frame*8+q)%16777000,pairs,three:T,R,dt,fric:p.fric,v0:p.v0,noise:p.noise,chir:p.chir,rep:p.rep*3,repR:Math.min(R,p.repR*R),beta:Math.min(.9,p.repR*.8),life:p.life*4,ali:p.ali,coh:p.coh,chemo:p.chemo,slime:p.slime,sA:p.senseA*Math.PI/180,sD:p.senseD,turn:p.turn,sync:p.sync,syncJ:p.syncJ*2,rdPull:p.rdOn?p.rdPull:0,chPull:p.phiOn?p.phiPull:0,nref,ratio:lab.size[0]/lab.size[1],vmax:p.vmax,kick:q?0:kick,blast:q?0:blast,M:Float32Array.from({length:25},(_,i)=>p.matrix[i]||0),poke},sim.write);sim.swap();kick=blast=0;
+   kit.draw(kit.program(STEP),{...lab.common(),...g,...fu(p),pos:sim.read.texs[0],vel:sim.read.texs[1],aux:sim.read.texs[2],sdf,hasSdf:!!sdf,N,S:s,frame:(frame*8+q)%16777000,pairs,three:T,R,dt,fric:p.fric,v0:p.v0,noise:p.noise,chir:p.chir,rep:p.rep*3,repR:Math.min(R,p.repR*R),beta:Math.min(.9,p.repR*.8),life:p.life*4,ali:p.ali,coh:p.coh,chemo:p.chemo,slime:p.slime,sA:p.senseA*Math.PI/180,sD:p.senseD,turn:p.turn,sync:p.sync,syncJ:p.syncJ*2,rdPull:p.rdOn?p.rdPull:0,chPull:p.phiOn?p.phiPull:0,nref,ratio:lab.size[0]/lab.size[1],vmax:p.vmax,kick:q?0:kick,blast:q?0:blast,M:Float32Array.from({length:25},(_,i)=>p[`m${Math.floor(i/5)+1}${i%5+1}`]||0),poke},sim.write);sim.swap();kick=blast=0;
   }
   if(p.view==='trail'){const w=lab.size[0],h=lab.size[1];if(!acc||acc.w!==w){acc?.free();acc=kit.pair(w,h,'rgba16f',{linear:true})}kit.draw(kit.program(FADE),{t:acc.read.tex,k:Math.pow(.02,1/(30*p.trailSec))},acc.write);particles(acc.write,p,{shape:0,blend:'add',alpha:p.trailA*.35,size:p.size});acc.swap()}
  }

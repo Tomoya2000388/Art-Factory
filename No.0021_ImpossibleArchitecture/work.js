@@ -1,6 +1,6 @@
-import {runWork,R,C,N,f} from './base/kit.js';
-import {TONES,sky,stairs,tribar,columns,cubes} from './scenes.js';
-import {gravity,vanish,city,droste,shards,lattice} from './rooms.js';
+import {runWork,R,C,N,f} from './base/kit.js?v=20261231-1';
+import {TONES,sky,stairs,tribar,columns,cubes} from './scenes.js?v=20261231-1';
+import {gravity,vanish,city,droste,shards,lattice} from './rooms.js?v=20261231-1';
 const SCENES={stairs,tribar,columns,cubes,gravity,vanish,city,droste,shards,lattice},ISO=['stairs','tribar','columns','cubes'],WALLED=['gravity','vanish','droste','shards'];
 const T=(name,note,look,thumb=.2)=>({name,note,look,thumb});
 const types={
@@ -16,7 +16,7 @@ const types={
  lattice:T('無限の梁','縦横に組まれた梁の空間を、どこまでも進みます。',{tone:'dusk',persp:.4,eyeY:0,disc:0})
 };
 const is=(...a)=>s=>a.includes(s.id);
-runWork({no:'0021',slug:'ImpossibleArchitecture',title:'Impossible Architecture 不可能建築',typeTitle:'だまし絵',types,defaults:{eyeY:-.1,glow:.7,winGlow:.9,persp:.7},colors:['#FFE2A8','#FF9A3C'],
+runWork({no:'0021',rates:{laps:'rate'},slug:'ImpossibleArchitecture',title:'Impossible Architecture 不可能建築',typeTitle:'だまし絵',types,defaults:{eyeY:-.1,glow:.7,winGlow:.9,persp:.7},colors:['#FFE2A8','#FF9A3C'],
  timeNote:'最後のコマは、最初のコマにつながります。',keep:[],
  sections:[
   {title:'だまし絵の設定',items:[

@@ -40,8 +40,8 @@ body.af-studio.af-v2{background:var(--bg);color:var(--text);font:12px/1.4 system
 
 /* コンポジション */
 .v2-comp .af-stage{padding:0;background:#141414;container-type:size;overflow:auto;display:grid;place-items:safe center}
-.v2-comp .af-preview{width:var(--zoom-w,min(100cqw,177.77778cqh));border:0;border-radius:0;box-shadow:none}
-.af-v2 .af-stage:fullscreen .af-preview{width:min(100vw,177.77778vh)}
+.v2-comp .af-preview{aspect-ratio:var(--ratio,1.77778);height:auto;max-height:none;width:var(--zoom-w,min(100cqw,calc(100cqh*var(--ratio,1.77778))));border:0;border-radius:0;box-shadow:none}
+.af-v2 .af-stage:fullscreen .af-preview{width:min(100vw,calc(100vh*var(--ratio,1.77778)))}
 .v2-compbar{flex:none;display:flex;align-items:center;gap:5px;min-height:27px;padding:2px 8px;border-top:1px solid var(--line);overflow-x:auto;scrollbar-width:none;white-space:nowrap}
 .af-v2 .v2-compbar button{padding:1px 8px}.v2-compbar>*{flex:none}
 .v2-compbar .v2-info{margin-left:auto;font:11px var(--af-mono);color:var(--dim)}
@@ -68,6 +68,25 @@ body.af-studio.af-v2{background:var(--bg);color:var(--text);font:12px/1.4 system
 .v2-twirl:before{content:"";flex:none;border:4px solid transparent;border-left:6px solid #999;margin-right:-2px;transform-origin:3px 50%;transition:transform .1s}
 .v2-twirl[aria-expanded="true"]:before{transform:rotate(90deg)}
 .v2-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+
+/* suite.js の部品（見本・配色・お気に入り・ガイド） */
+.v2-stack.four{grid-template-columns:repeat(4,1fr)}.v2-stack.three{grid-template-columns:repeat(auto-fit,minmax(62px,1fr))}
+.v2-dot{width:15px;height:15px;flex:none;display:inline-block;border-radius:50%;border:1px solid #fff5}
+.af-v2 .v2-look,.af-v2 .v2-fav button:first-child{display:flex;align-items:center;gap:8px;padding:4px 8px;text-align:left;font-size:11px}
+.v2-fav{display:flex;gap:4px}.af-v2 .v2-fav button:first-child{flex:1;min-width:0}.v2-fav span:not(.v2-dot){min-width:0;overflow:hidden;text-overflow:ellipsis}.v2-fav small{display:block;color:var(--dim);font-size:10px}
+.v2-themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(34px,1fr));gap:4px}.af-v2 .v2-themes button{padding:4px 0;line-height:0}
+.v2-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:5px}.af-v2 .v2-card{display:grid;gap:3px;padding:3px 3px 4px;font-size:10.5px;line-height:1.3;text-align:center;align-content:start}.v2-card canvas,.v2-card img{display:block;width:100%;background:#0006;border-radius:2px}.v2-sub{grid-column:1/-1;margin-top:5px;color:var(--dim)}
+.v2-toast{background:#000c;width:max-content;max-width:90%;margin:auto;padding:4px 12px;border-radius:3px;z-index:5}
+.v2-guide{position:absolute;inset:0;pointer-events:none}.v2-guide i{position:absolute;inset:5%;border:1px dashed #fffa;outline:1px solid #0004}.v2-guide i+i{inset:10%;border-color:#fff7}.v2-guide b{position:absolute;left:50%;top:50%;width:28px;height:28px;transform:translate(-50%,-50%);background:linear-gradient(#fff9,#fff9) center/100% 1px no-repeat,linear-gradient(#fff9,#fff9) center/1px 100% no-repeat}.v2-guide span{position:absolute;top:3px;right:6px;font:10px var(--af-mono);color:#fff;text-shadow:0 0 3px #000}
+.af-v2 .v2-text{width:100%;height:19px;padding:0 5px;background:#151515;border:1px solid #444;color:#fff;user-select:text;-webkit-user-select:text}.af-v2 .v2-text[aria-invalid="true"]{border-color:var(--af-accent)}
+.v2-row-text .v2-value,.v2-row-points .v2-value{width:100%}.v2-row-text{grid-template-columns:17px minmax(0,.7fr) minmax(0,1.6fr)}.v2-value-points{flex-wrap:wrap}.v2-value-points small{color:var(--dim)}
+.v2-block .af-control,.v2-extra .af-control{padding:0;margin:0 0 9px;background:none;border:0;border-radius:0}.v2-block .af-control:last-child,.v2-extra .af-control:last-child{margin-bottom:0}
+.v2-block .af-row,.v2-block .af-control>label,.v2-extra .af-control>label{font-weight:400;font-size:11px;color:var(--dim)}.v2-block .af-note,.v2-extra .af-note{margin:5px 0 0;color:var(--dim)}
+.v2-block .af-buttons,.v2-extra .af-buttons{display:grid;grid-template-columns:repeat(auto-fit,minmax(70px,1fr));gap:4px}.af-v2 .v2-block button,.af-v2 .v2-extra button{font-size:11px}
+.v2-drop{outline:2px dashed var(--hot);outline-offset:-6px}
+.v2-line{display:flex;gap:3px}.v2-line select{flex:1;min-width:0}.v2-line button{padding:3px 7px}.v2-full{width:100%}
+.v2-grid{display:grid;grid-template-columns:repeat(var(--cols,2),minmax(0,1fr));gap:4px;margin-top:5px}
+.v2-handle{position:absolute;z-index:2;width:22px;height:22px;padding:0!important;transform:translate(-50%,-50%);border-radius:50%!important;border:2px solid #fff!important;background:#0007!important;color:#fff!important;font:700 11px/1 var(--af-mono)!important;cursor:grab;touch-action:none;box-shadow:0 0 4px #000}.v2-handle.sel,.v2-handle:hover{background:#2c6cb0!important}
 
 /* エフェクトコントロール */
 .v2-fx-head{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:6px;padding:4px 8px;background:#2b2b2b;border-bottom:1px solid var(--line)}
@@ -161,7 +180,7 @@ body.af-studio.af-v2{background:var(--bg);color:var(--text);font:12px/1.4 system
  body.af-studio.af-v2{height:100dvh;overflow:hidden;grid-template:32px auto minmax(0,1fr) 42px/minmax(0,1fr);grid-template-areas:"bar" "comp" "main" "tabs"}
  .v2-split{display:none}.v2-left,.v2-right,.v2-time{grid-area:main}
  .v2-comp .v2-tabs,.v2-codec-wrap{display:none}
- .v2-comp .af-stage{container-type:normal;flex:none}.v2-comp .af-preview{width:min(100vw,calc(40dvh*1.77778))}
+ .v2-comp .af-stage{container-type:normal;flex:none}.v2-comp .af-preview{width:min(100vw,calc(40dvh*var(--ratio,1.77778)))}
  .af-v2:not([data-mobile="time"]) .v2-time,.af-v2:not([data-mobile="right"]) .v2-right,.af-v2:not([data-mobile="left"]) .v2-left{display:none}
  .v2-mobile-tabs{grid-area:tabs;display:grid;grid-template-columns:repeat(3,1fr);background:#2a2a2a;border-top:1px solid var(--line)}.af-v2 .v2-mobile-tabs button{border:0;border-radius:0;background:none}.af-v2 .v2-mobile-tabs button[aria-selected="true"]{color:#fff;box-shadow:inset 0 2px var(--hot)}
  .tl-head{grid-template-columns:50px 17px minmax(0,1fr);gap:4px;padding:0 5px}.tl-head>.v2-value{display:none}.tl-cols{grid-template-columns:56px 1fr;padding:0 5px 3px}.tl-cols span:last-child{display:none}.tl-group .tl-head{padding-left:20px}

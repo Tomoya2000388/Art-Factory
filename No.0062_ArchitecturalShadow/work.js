@@ -1,6 +1,6 @@
-import {runWork,R,C,K,N,f,THREE,TAU,clamp,lerp,smooth,rng} from '../No.0000_Home/studio/architecture/kit.js?v=20261229-1';
-import {createRelief,kelvin} from '../No.0000_Home/studio/architecture/relief.js?v=20261229-1';
-import {FIGURES,createFigures,loadSheets} from './figures.js?v=20261229-1';
+import {runWork,R,C,K,N,f,THREE,TAU,clamp,lerp,smooth,rng,POINTS} from '../No.0000_Home/studio/architecture/kit.js?v=20261231-1';
+import {createRelief,kelvin} from '../No.0000_Home/studio/architecture/relief.js?v=20261231-1';
+import {FIGURES,createFigures,loadSheets} from './figures.js?v=20261231-1';
 const T=(name,note,look,thumb=.5,group)=>({name,note,look,thumb,group}),A='光が動く',B='人や動物の影',D='影そのものを変える';
 const types={
  cross:T('巨大な光が横切る','大きな光の玉が建物の前を通り過ぎ、柱と窓枠の影が光を追って伸び縮みします。',{path:'cross',lampZ:.42,lampY:.45,power:1.5,showLamp:1,dur:8},.36,A),
@@ -29,7 +29,7 @@ const rank=(c,q,o,seed)=>o==='all'?0:o==='ltr'?(q.r.cx-c.b.wall.x0)/c.b.w:o==='r
 let guides=true;
 // 1本の中の位置pでの、i番目の光（壁の中心から半幅・半高さを1とした位置と、明るさ）
 function lamp(s,i,p,seed){
- const n=s.count,o=n>1?i/n:0,k=Math.max(1,Math.round(s.turns)),u=((p*k+o*s.spread)%1+1)%1,a=u*TAU;let x=s.lampX,y=s.lampY,g=1;
+ const n=s.count,o=n>1?i/n:0,k=Math.max(1,s.turns),u=((p*k+o*s.spread)%1+1)%1,a=u*TAU;let x=s.lampX,y=s.lampY,g=1;
  if(s.path==='still')x+=n>1?(i/(n-1)*2-1)*s.ampX:0;
  if(s.path==='cross'){x=lerp(-1.45,1.45,u);if(s.back==='swap'&&Math.floor(p*k+o)%2)x=-x;y+=Math.sin(u*Math.PI)*s.ampY*.3;g=smooth(0,.08,u)*(1-smooth(.92,1,u))}
  if(s.path==='rise'){y=lerp(-1.7,1.7,u);g=smooth(0,.08,u)*(1-smooth(.92,1,u))}
@@ -44,12 +44,12 @@ function lamp(s,i,p,seed){
  return {x,y,g,u};
 }
 const hexLin=h=>{const c=new THREE.Color(h);return [c.r,c.g,c.b]};
-loadSheets().catch(e=>console.warn(e)).finally(()=>{runWork({no:'0062',slug:'ArchitecturalShadow',title:'Architectural Shadow 建築の影',types,typeTitle:'光と影のタイプ',colors:['#FFB45C','#3E7BFF'],colorLabel:'光の色（「光の色」が「配色」のとき）',
+loadSheets().catch(e=>console.warn(e)).finally(()=>{runWork({no:'0062',rates:{turns:'rate',figSpeed:'rate',figLaps:'rate'},slug:'ArchitecturalShadow',title:'Architectural Shadow 建築の影',types,typeTitle:'光と影のタイプ',colors:['#FFB45C','#3E7BFF'],colorLabel:'光の色（「光の色」が「配色」のとき）',
  hide:['light','lightX','lightY','amb','shadow','env'],defaults:{glow:.7,persp:1.1,eyeY:-.25,wall:'stone',winGlow:0,wallColor:'#E4DACB',expo:1},media:{A:'壁に貼る映像',B:'影にする画像・映像'},rawOutputs:['depth','mask','shadow'],keep:['wall','wallColor'],live:['points'],
  outputs:{normal:'完成',shade:'影だけ（白い壁）',light:'光だけ',shadow:'影のマット',depth:'奥行き',mask:'窓のマット',matte:'建物のマット'},
  outputNotes:{normal:'建物の形に切り抜いた完成映像です。',shade:'白い模型の陰影です。Aeで建物の映像に「乗算」で重ねます。',light:'暗い部分の下地を抜いた、光が当たった所と窓明かりだけです。Aeで「加算」か「スクリーン」で重ねます。',shadow:'影の濃い所ほど白くなります。ルミナンスマットに使えます。',depth:'手前ほど白い奥行きマップです。',mask:'窓と入口が白になります。'},
  sections:[
-  {title:'光源',items:[C('kind','光源の種類',KIND,'point',{cols:3,live:true}),C('path','光の動き',PATH,'cross',{cols:3,live:true}),R('turns','1本の中の回数',1,16,1,1,v=>v+' 回',{live:true,when:moving}),R('count','光の数',1,4,1,1,v=>v+' 個',L),R('spread','光どうしのずれ',0,1,.02,1,f.pct,{live:true,when:s=>s.count>1&&moving(s)}),
+  {title:'光源',items:[POINTS('points','自分で描く道の点（-1〜1）',PATHS,{live:true,min:4,max:4,step:.01,digits:2,when:s=>s.path==='draw'}),C('kind','光源の種類',KIND,'point',{cols:3,live:true}),C('path','光の動き',PATH,'cross',{cols:3,live:true}),R('turns','1本の中の回数',1,16,1,1,v=>v+' 回',{live:true,when:moving}),R('count','光の数',1,4,1,1,v=>v+' 個',L),R('spread','光どうしのずれ',0,1,.02,1,f.pct,{live:true,when:s=>s.count>1&&moving(s)}),
    R('lampX','光の左右',-1.5,1.5,.01,0,f.side,{...L,rnd:[-.6,.6]}),R('lampY','光の高さ',-1.6,1.6,.01,.4,f.tall,{...L,rnd:[-.4,.9]}),R('lampZ','壁からの距離（近いほど影が長い）',.06,3,.01,.6,v=>'壁の高さの '+f.pct(v),{...L,rnd:[.25,.9]}),R('ampX','動く幅（左右）',0,1.5,.02,.6,f.pct,L),R('ampY','動く幅（上下）',0,1.5,.02,.6,f.pct,L),C('back','次の回',{same:'同じ向き',swap:'逆向き'},'same',{cols:2,live:true,when:s=>s.path==='cross'&&s.turns>1}),
    R('power','光の強さ',0,4,.05,1.3,f.pct,L),C('colorBy','光の色の決め方',{temp:'色温度',palette:'配色',day:'時刻で変わる'},'temp',{live:true}),R('tempK','色温度',1500,12000,100,4000,v=>v+' K',{...L,rnd:[2200,9000],when:s=>s.colorBy==='temp'}),R('fall','遠くを暗く',0,1,.02,.85,f.off(f.pct,'均一'),L),R('range','光の届く距離',.2,4,.05,1,v=>'壁の高さの '+f.pct(v),{live:true,when:s=>s.fall>0&&s.kind!=='sun'}),R('cone','スポットの広さ',5,60,1,22,f.deg,{live:true,when:s=>s.kind==='spot'}),R('flicker','炎のゆらぎ',0,1,.02,0,f.off(f.pct),L),R('flash','点滅（回数に合わせる）',0,1,.02,0,f.off(f.pct),L),R('showLamp','光そのものを見せる',0,2,.05,0,f.off(f.pct),L),
    N('画面の「光」の目印はドラッグで動かせます。「自分で描く」では1〜4の点を動かすと、光の通り道になります。目印は録画に映りません。')]},
@@ -75,10 +75,9 @@ loadSheets().catch(e=>console.warn(e)).finally(()=>{runWork({no:'0062',slug:'Arc
    q={lights,eye:c.eye.toArray(),amb:s.amb,ambColor:hexLin(s.ambColor).map(v=>v*1.6),ao:s.ao,shadow:s.shadow,fall:s.fall,spec:s.spec,rough:s.rough,metal:s.metal,albedo:maps.map,tex:s.tex,bump:maps.bumpMap,bumpK:s.bump,lamp:maps.emissiveMap,pane:.85,spill:s.spill,line:s.line,shift:sh,invert:inv,quality:s.calc,frame:t.frame,mode:{normal:0,shade:1,light:2,depth:3,mask:4,shadow:5,matte:0}[s.output],occluder:hasFig(s)?fig.draw(t,s):null,occluderZ:s.figZ*S};
   },draw(rt,cam){r.draw(rt,q);if(sprites.some(o=>o.visible)){c.renderer.setRenderTarget(rt);c.renderer.render(c.scene,cam)}},dispose(){r.dispose();fig.dispose()}};
  },
- setup(a){a.state.points=structuredClone(PATHS);const d=document.createElement('div');d.className='af-control';d.innerHTML='<div class="ff-grid" style="--cols:1;margin-top:0"><button id="guides" type="button" aria-pressed="true">光の目印を表示 <span class="af-key">H</span></button></div>';document.querySelector('#custom .af-section').append(d);a.$('guides').onclick=()=>{guides=!guides;a.refresh()};a.guideKey='';
+ setup(a){const d=document.createElement('div');d.className='af-control';d.innerHTML='<div class="ff-grid" style="--cols:1;margin-top:0"><button id="guides" type="button" aria-pressed="true">光の目印を表示 <span class="af-key">H</span></button></div>';a.panel('目印').append(d);a.$('guides').onclick=()=>{guides=!guides;a.refresh()};a.guideKey='';
   const g=a.guide;let drag=null;g.addEventListener('pointerdown',e=>{const h=e.target.dataset.h;if(h===undefined||a.locked())return;drag=h;g.setPointerCapture(e.pointerId)});
-  g.addEventListener('pointermove',e=>{if(drag===null)return;const [x,y]=a.toPixel(e),b=a.b,p=[clamp((x-b.wall.x0)/b.w*2-1,-1.5,1.5),clamp(1-(y-b.wall.y0)/b.h*2,-1.6,1.6)].map(v=>+v.toFixed(2));if(drag==='lamp')a.set({lampX:p[0],lampY:p[1]});else{a.state.points=a.state.points.map((q,i)=>i===+drag?p:q);a.refresh()}});g.addEventListener('pointerup',()=>{drag=null})},
- loadFav(v){const p=v.points;if(Array.isArray(p)&&p.length===4&&p.every(q=>Array.isArray(q)&&q.every(Number.isFinite)))window.artwork.state.points=p.map(q=>[clamp(q[0],-1.5,1.5),clamp(q[1],-1.6,1.6)])},
+  g.addEventListener('pointermove',e=>{if(drag===null)return;const [x,y]=a.toPixel(e),b=a.b,p=[clamp((x-b.wall.x0)/b.w*2-1,-1.5,1.5),clamp(1-(y-b.wall.y0)/b.h*2,-1.6,1.6)].map(v=>+v.toFixed(2));if(drag==='lamp')a.set({lampX:p[0],lampY:p[1]});else{a.state.points=a.state.points.map((q,i)=>i===+drag?p:q)}});g.addEventListener('pointerup',()=>{drag=null})},
  key(e,a){if(e.code==='KeyH'){guides=!guides;a.refresh()}},
  refresh(a){
   const g=a.guide,s=a.state,b=a.b;a.$('guides').setAttribute('aria-pressed',String(guides));if(!b)return;const on=guides&&!a.editing();g.classList.toggle('on',on);if(!on)return;const u=b.W/1000*(b.W/b.H>2.5?1.3:1),px=p=>[clamp(b.wall.x0+(p[0]+1)/2*b.w,u*12,b.W-u*12),clamp(b.wall.y0+(1-p[1])/2*b.h,u*12,b.H-u*12)],dot=(p,l,h,c)=>{const [x,y]=px(p);return `<g><circle cx="${x}" cy="${y}" r="${u*11}" fill="#000b" stroke="${c}" stroke-width="${u*2}" data-h="${h}" style="cursor:grab"/><text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" fill="#fff" font-size="${u*10}" font-weight="700" pointer-events="none">${l}</text></g>`};

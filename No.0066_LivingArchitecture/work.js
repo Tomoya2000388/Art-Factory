@@ -1,10 +1,11 @@
-import {runWork,R,C,K,f,THREE,TAU,EASE,clamp,lerp,smooth} from '../No.0000_Home/studio/architecture/kit.js?v=20261229-1';
-import {ring,area,face,holedWall,outlineWall,reveal,merge,barsTexture,patchPanel} from './frames.js';
-import {loadModel,loadUrl,isModel} from './models.js';
-import {puppet,neko,ghost,modelActor,inPlace,clipFor,windowClip,POSE_OF} from './actors.js';
-import {world,SCENES,Plan,sample,visits,rowsOf} from './plan.js';
-import {hand,handObject} from './hands.js';
-const V3=THREE.Vector3,PI=Math.PI,store={own:null,robot:null,human:null,picks:{},wait:{}},route={list:[],placing:false};let api=null,handGeo=null;
+import {runWork,R,C,K,f,THREE,TAU,EASE,clamp,lerp,smooth,DATA} from '../No.0000_Home/studio/architecture/kit.js?v=20261231-1';
+import {ring,area,face,holedWall,outlineWall,reveal,merge,barsTexture,patchPanel} from './frames.js?v=20261231-1';
+import {loadModel,loadUrl,isModel} from './models.js?v=20261231-1';
+import {puppet,neko,ghost,modelActor,inPlace,clipFor,windowClip,POSE_OF} from './actors.js?v=20261231-1';
+import {world,SCENES,Plan,sample,visits,rowsOf} from './plan.js?v=20261231-1';
+import {hand,handObject} from './hands.js?v=20261231-1';
+const V3=THREE.Vector3,PI=Math.PI,store={own:null,robot:null,human:null,get picks(){return api?.state.picks||{}},set picks(v){api.state.picks=v},wait:{}},route={get list(){return api?.state.route||[]},set list(v){api.state.route=v},placing:false};let api=null,handGeo=null;
+const stored=(()=>{try{const v=JSON.parse(localStorage.getItem('living_route_v1'));if(Array.isArray(v))return v.filter(p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite)).slice(0,24)}catch{}return []})();
 const T=(name,note,look,thumb=.5)=>({name,note,look,thumb});
 const BASE={scene:'peek',cast:'mix',count:6,size:.8,open:'always',hideCol:'on',step:'walk',gap:1};
 const types={
@@ -35,7 +36,7 @@ runWork({no:'0066',slug:'LivingArchitecture',title:'Living Architecture 建物�
    C('cast','だれが出るか',CAST,'mix',{cols:3,rnd:['mix','ninja','kid','monkey','neko','nyan','ghost','robot'],when:no('hands')}),
    R('count','人数',1,60,1,6,v=>v+' 人',{rnd:[3,12],when:no('hands','giant')}),R('size','大きさ',.3,2.5,.02,.8,v=>'窓の高さの '+f.pct(v),{rnd:[.6,1.1],when:no('hands')}),R('sizeVar','大きさのばらつき',0,.6,.02,.12,f.off(f.pct),{when:no('hands','giant')}),
    C('skin','見た目',{real:'そのまま',shadow:'影絵',color:'明かりの色で塗る'},'real',{cols:3})]},
-  {title:'経路と動き',items:[
+  {title:'経路と動き',items:[DATA('route',stored),DATA('picks',{}),
    C('scene','動き方',SCN,'peek',{cols:3}),R('speed','速さ',.3,3,.05,1,f.pct,{rnd:[.8,1.4],note:'速くすると、同じ長さの中で通る窓が増えます。',when:no('hands')}),R('sync','そろい具合',0,1,.05,.4,v=>v===0?'ばらばら':v===1?'そろう':f.pct(v),{rnd:true}),
    R('leap','ジャンプの高さ',.2,3,.05,1,f.pct,{rnd:[.7,1.5],when:no('hands','giant','roof','dance')}),C('step','歩き方',{walk:'歩く',sneak:'忍び足',run:'走る'},'walk',{cols:3,rnd:true,when:is('roof','ledge','cats','giant')}),R('gap','前の人との間',.3,4,.05,1,f.pct,{when:is('chase')}),
    C('puff','着地の土けむり',{on:'出す',off:'なし'},'on',{cols:2,live:true,when:no('hands','ghosts','dance')})]},
@@ -50,29 +51,28 @@ runWork({no:'0066',slug:'LivingArchitecture',title:'Living Architecture 建物�
    R('handN','手の組',1,6,1,2,v=>v+' 組',{when:is('hands')}),R('handS','手の大きさ',.4,2.5,.05,1,f.pct,{when:is('hands')}),K('handC','手の色','#d9a07c',{when:is('hands')}),C('eyeShow','目',{on:'のぞく',off:'なし'},'on',{cols:2,when:is('hands')}),R('grip','力の入れ具合',0,1,.05,.6,f.pct,{live:true,when:is('hands')})]}
  ],
  setup(a){
-  api=a;const {$}=a,H=[...document.querySelectorAll('#custom .af-section')];
-  const m=document.createElement('div');m.className='af-control';m.innerHTML='<div class="ff-grid" style="--cols:1;margin-top:0"><button type="button" id="model-pick">自分の3Dモデルを使う（GLB・FBX・OBJ）</button></div><input id="model-file" type="file" accept=".glb,.gltf,.bin,.fbx,.obj,.png,.jpg,.jpeg" multiple hidden><p id="model-name" class="af-note">MixamoのFBXは、歩く・跳ぶなど複数のファイルをまとめて選ぶと、動きを全部読み込みます。外部には送信しません。</p><div id="picks"></div>';H[0].append(m);
-  a.drawPicks=()=>{const el=$('picks'),k=a.state.cast,src=['own','robot','human'].includes(k)?store[k]:null;el.replaceChildren();if(!src)return;const p=store.picks[k]||(store.picks[k]={});if(!src.clips.length){el.innerHTML='<p class="af-note">このモデルには動きが入っていないため、形のまま移動します。</p>';return}
-   for(const [act,l] of Object.entries(PICK)){const r=document.createElement('label'),s=document.createElement('select');r.className='af-row';r.style.marginTop='6px';r.append(l+' ');const auto=clipFor(src.clips,act,0);s.append(new Option('自動（'+(auto?.name||'なし').slice(0,24)+'）','0'));src.clips.forEach((c,i)=>s.append(new Option(c.name.slice(0,40)||'動き'+(i+1),i+1)));s.value=String(p[act]||0);s.dataset.act=act;s.onchange=()=>{if(a.locked()){s.value=String(p[act]||0);return}p[act]=+s.value;a.rebuildScene()};r.append(s);el.append(r)}
-   const r=document.createElement('label'),s=document.createElement('select');r.className='af-row';r.style.marginTop='6px';r.append('正面の向き ');for(const v of [0,90,180,270])s.append(new Option(v+'°',v));s.value=p.turn||0;s.onchange=()=>{if(a.locked()){s.value=p.turn||0;return}p.turn=+s.value;a.rebuildScene()};r.append(s);el.append(r)};
+  api=a;const {$}=a;
+  const m=document.createElement('div');m.className='af-control';m.innerHTML='<div class="ff-grid" style="--cols:1;margin-top:0"><button type="button" id="model-pick">自分の3Dモデルを使う（GLB・FBX・OBJ）</button></div><input id="model-file" type="file" accept=".glb,.gltf,.bin,.fbx,.obj,.png,.jpg,.jpeg" multiple hidden><p id="model-name" class="af-note">MixamoのFBXは、歩く・跳ぶなど複数のファイルをまとめて選ぶと、動きを全部読み込みます。外部には送信しません。</p><div id="picks"></div>';a.panel('3Dモデル').append(m);
+  a.drawPicks=()=>{const el=$('picks'),k=a.state.cast,src=['own','robot','human'].includes(k)?store[k]:null;el.replaceChildren();if(!src)return;const p=store.picks[k]||{},put=(q,v)=>{store.picks={...store.picks,[k]:{...store.picks[k],[q]:v}}};if(!src.clips.length){el.innerHTML='<p class="af-note">このモデルには動きが入っていないため、形のまま移動します。</p>';return}
+   for(const [act,l] of Object.entries(PICK)){const r=document.createElement('label'),s=document.createElement('select');r.className='af-row';r.style.marginTop='6px';r.append(l+' ');const auto=clipFor(src.clips,act,0);s.append(new Option('自動（'+(auto?.name||'なし').slice(0,24)+'）','0'));src.clips.forEach((c,i)=>s.append(new Option(c.name.slice(0,40)||'動き'+(i+1),i+1)));s.value=String(p[act]||0);s.dataset.act=act;s.onchange=()=>{if(a.locked()){s.value=String(p[act]||0);return}put(act,+s.value)};r.append(s);el.append(r)}
+   const r=document.createElement('label'),s=document.createElement('select');r.className='af-row';r.style.marginTop='6px';r.append('正面の向き ');for(const v of [0,90,180,270])s.append(new Option(v+'°',v));s.value=p.turn||0;s.onchange=()=>{if(a.locked()){s.value=p.turn||0;return}put('turn',+s.value)};r.append(s);el.append(r)};
   a.openModel=async files=>{if(a.locked())return;a.setBusy(true,'モデルを読み込んでいます…');try{
     const main=files.filter(f=>/\.(fbx|glb|gltf)$/i.test(f.name)),name=f=>f.name.replace(/\.[^.]+$/,'');let o;
     if(main.length>1){const rest=files.filter(f=>!main.includes(f)),L=[];for(const f of main.sort((a,b)=>b.size-a.size)){try{L.push([f,await loadModel([f,...rest])])}catch(e){if(!L.length&&f===main.at(-1))throw e}}if(!L.length)throw Error('このモデルは読み込めませんでした');o=L[0][1];o.clips=L.flatMap(([f,m])=>m.clips.map((c,i)=>{const d=c.clone();d.name=/mixamo|^take|^armature|^animation|^layer/i.test(c.name)||!c.name?name(f)+(i?i+1:''):c.name;return d}));o.name=main.map(f=>f.name).join('、')}
     else{o=await loadModel(files);if(o.clips.length===1&&/mixamo|^take/i.test(o.clips[0].name))o.clips[0].name=name(main[0]||files[0])}
-    o.clips.forEach(c=>inPlace(c,o.root));store.own=o;store.picks.own={};$('model-name').textContent=`${o.name}（動き ${o.clips.length} 種類）`;a.rebuildScene();a.set({cast:'own'});a.drawPicks()}catch(e){a.toast(e.message||'このモデルは読み込めませんでした')}a.setBusy(false)};
+    o.clips.forEach(c=>inPlace(c,o.root));store.own=o;store.picks={...store.picks,own:{}};$('model-name').textContent=`${o.name}（動き ${o.clips.length} 種類）`;a.rebuildScene();a.set({cast:'own'});a.drawPicks()}catch(e){a.toast(e.message||'このモデルは読み込めませんでした')}a.setBusy(false)};
   $('model-pick').onclick=()=>$('model-file').click();$('model-file').onchange=e=>{const x=[...e.target.files];e.target.value='';if(x.length)void a.openModel(x)};
-  const d=document.createElement('div');d.className='af-control';d.innerHTML='<div class="ff-grid" style="--cols:3;margin-top:0"><button type="button" id="rt-add" aria-pressed="false">道を登録する</button><button type="button" id="rt-back">1つ戻す</button><button type="button" id="rt-clear">全部消す</button></div><p id="rt-note" class="af-note"></p>';H[1].append(d);
+  const d=document.createElement('div');d.className='af-control';d.innerHTML='<div class="ff-grid" style="--cols:3;margin-top:0"><button type="button" id="rt-add" aria-pressed="false">道を登録する</button><button type="button" id="rt-back">1つ戻す</button><button type="button" id="rt-clear">全部消す</button></div><p id="rt-note" class="af-note"></p>';a.panel('歩く道').append(d);
   const g=document.createElementNS('http://www.w3.org/2000/svg','g'),el=(n,o,t)=>{const e=document.createElementNS('http://www.w3.org/2000/svg',n);for(const k in o)e.setAttribute(k,o[k]);if(t)e.textContent=t;g.append(e)};
   a.drawRoute=()=>{const b=a.b;if(!b)return;if(!g.isConnected)a.guide.append(g);g.replaceChildren();const see=route.placing;a.guide.classList.toggle('on',see);a.guide.style.pointerEvents='none';if(!see)return;const P=route.list.map(p=>[p[0]*b.W,p[1]*b.H]);if(P.length>1)el('polyline',{points:P.map(p=>p.join()).join(' '),fill:'none',stroke:'#ff2d3e','stroke-width':b.H*.006,'stroke-dasharray':b.H*.015});P.forEach((p,i)=>{el('circle',{cx:p[0],cy:p[1],r:b.H*.026,fill:'#ff2d3e',stroke:'#fff','stroke-width':b.H*.005});el('text',{x:p[0],y:p[1]+b.H*.012,fill:'#fff','font-size':b.H*.034,'font-weight':700,'text-anchor':'middle'},i+1)})};
   a.saveRoute=()=>{try{localStorage.setItem('living_route_v1',JSON.stringify(route.list))}catch{}$('rt-note').textContent=route.placing?`画面の窓や足場を、通る順に押してください（${route.list.length} か所）。`:route.list.length>1?`登録した道：${route.list.length} か所。動き方を「登録した道」にすると使います。`:'道が未登録のときは、おまかせの道を通ります。';$('rt-add').setAttribute('aria-pressed',route.placing);$('rt-add').textContent=route.placing?'登録を終わる':'道を登録する';$('af-preview').style.cursor=route.placing?'crosshair':'';a.drawRoute()};
-  try{const v=JSON.parse(localStorage.getItem('living_route_v1'));if(Array.isArray(v))route.list=v.filter(p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite)).slice(0,24)}catch{}
-  $('rt-add').onclick=()=>{if(a.locked())return;route.placing=!route.placing;a.saveRoute();if(a.state.scene!=='route')a.set({scene:'route'})};$('rt-back').onclick=()=>{if(a.locked())return;route.list.pop();a.saveRoute();a.rebuildScene()};$('rt-clear').onclick=()=>{if(a.locked())return;route.list=[];a.saveRoute();a.rebuildScene()};
-  $('af-preview').addEventListener('pointerdown',e=>{if(!route.placing||a.studio.active())return;e.preventDefault();e.stopPropagation();const [x,y]=a.toPixel(e),p=[x/a.b.W,y/a.b.H];if(!p.every(v=>v>=0&&v<=1)||route.list.length>=24)return;route.list.push(p);a.saveRoute();a.rebuildScene()},true);a.saveRoute();
+  $('rt-add').onclick=()=>{if(a.locked())return;route.placing=!route.placing;a.saveRoute();if(a.state.scene!=='route')a.set({scene:'route'})};$('rt-back').onclick=()=>{if(a.locked())return;route.list=route.list.slice(0,-1);a.saveRoute()};$('rt-clear').onclick=()=>{if(a.locked())return;route.list=[];a.saveRoute()};
+  $('af-preview').addEventListener('pointerdown',e=>{if(!route.placing||a.studio.active())return;e.preventDefault();e.stopPropagation();const [x,y]=a.toPixel(e),p=[x/a.b.W,y/a.b.H];if(!p.every(v=>v>=0&&v<=1)||route.list.length>=24)return;route.list=[...route.list,p];a.saveRoute()},true);a.saveRoute();
  },
- refresh(a){const s=a.state,k=s.dur;if(this.dur&&this.dur!==k)a.rebuildScene();this.dur=k;if(this.cast!==s.cast){this.cast=s.cast;a.drawPicks?.()}a.drawRoute?.()},
+ rebuild:['dur'],
+ refresh(a){const s=a.state,k=s.cast+JSON.stringify(s.picks);if(this.cast!==k){this.cast=k;a.drawPicks?.()}a.saveRoute?.()},
  onBuilding(a){a.drawRoute?.()},
  drop(files,a){if(!files.some(isModel))return false;void a.openModel(files);return true},
- saveFav(v){v.route=route.list;v.picks=store.picks},loadFav(v){if(Array.isArray(v.route)){route.list=v.route.filter(p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite)).slice(0,24);api.saveRoute()}if(v.picks&&typeof v.picks==='object')store.picks=v.picks},
  regionPanel(el,regions,a){
   if(!regions.length){el.innerHTML='<p class="af-note">窓・柱・ひさしを選ぶと、キャラクターの通り方を1つずつ決められます。</p>';return}
   const t=regions[0].type,items=t==='window'||t==='door'?{'':'ふつう',must:'よく通る',peek:'のぞくだけ',none:'使わない'}:t==='column'?{'':'全体と同じ',climb:'登る柱',hide:'裏に隠れる',none:'使わない'}:{'':'全体と同じ',path:'足場にする',hide:'裏に隠れる',none:'使わない'},v=regions[0].data?.live?.role||'',same=regions.filter(r=>r.type===t||(['window','door'].includes(t)&&['window','door'].includes(r.type)));

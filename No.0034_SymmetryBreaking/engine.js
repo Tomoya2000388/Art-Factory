@@ -3,7 +3,7 @@
 //  ring ：円の変形モードの振幅方程式 dz/dt = (μ - c(m-m0)^2 - |z|^2 - gΣ|z'|^2) z
 //  field：ランダウ型の場 ∂φ/∂t = μφ - φ^3 + h + D∇²φ
 //  wave ：有限の波長が不安定になる場（Swift-Hohenberg型）∂u/∂t = (μ - L(k))u + g u² - u³
-import {HEAD,LIB,rng} from '../No.0000_Home/studio/lab/lab.js?v=20261229-6';
+import {HEAD,LIB,rng} from '../No.0000_Home/studio/lab/lab.js?v=20261231-1';
 const smooth=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
 
 const BLADEV=`#version 300 es
@@ -63,7 +63,7 @@ export function createEngine(lab){
  const plot=document.createElement('canvas');plot.width=720;plot.height=300;
  const gauss=()=>{let a=0;for(let i=0;i<6;i++)a+=r();return (a-3)*1.41};
  // 分岐パラメータμの時間変化
- function muAt(p,frame){const t=frame/30*p.speed;if(p.course==='hold')return p.muMax;if(p.course==='ramp')return p.muMin+(p.muMax-p.muMin)*smooth(0,p.courseSec*.6,t);const s=(t%p.courseSec)/p.courseSec;return p.muMin+(p.muMax-p.muMin)*smooth(.08,.3,s)*(1-smooth(.72,.9,s))}
+ function muAt(p,frame){const t=lab.run('speed',frame);if(p.course==='hold')return p.muMax;if(p.course==='ramp')return p.muMin+(p.muMax-p.muMin)*smooth(0,p.courseSec*.6,t);const s=(t%p.courseSec)/p.courseSec;return p.muMin+(p.muMax-p.muMin)*smooth(.08,.3,s)*(1-smooth(.72,.9,s))}
  function uploadX(){gl.bindTexture(gl.TEXTURE_2D,tex);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,nu,nr,gl.RED,gl.FLOAT,x)}
  function gridSetup(p){const nh=+p.res,nw=Math.round(nh*lab.size[0]/lab.size[1]);if(!sim||W!==nw||H!==nh){for(const t of [sim,view,blurA,blurB])t?.free();W=nw;H=nh;sim=kit.pair(W,H,'r32f');view=kit.target(W,H,'rgba16f',{linear:true});blurA=kit.target(W,H,'rg32f');blurB=kit.target(W,H,'rg32f')}measure??=kit.target(256,256,'rgba32f')}
  const sigma=p=>Math.max(1.2,H/p.waves*.19);

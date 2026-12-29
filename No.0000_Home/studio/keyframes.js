@@ -10,11 +10,12 @@ export const EASES=Object.freeze({
  out:{label:'イージーイーズアウト',at:u=>1-(1-u)*(1-u)}
 });
 // 次のキーに届いた時に切り替わる型。補間は選べない
-const HOLD=new Set(['bool','enum','seed']);
+const HOLD=new Set(['bool','enum','seed','text','data']);
 export const isHold=p=>HOLD.has(p.type);
+// static:true の設定（出力サイズ・1周の長さなど）は、保存と取り消しの対象だが、キーフレームは打てない
 export const MAX_FRAMES=18000;
 
-const same=(a,b)=>a===b||(Array.isArray(a)&&Array.isArray(b)&&a.length===b.length&&a.every((v,i)=>v===b[i]));
+export const same=(a,b)=>a===b||(typeof a==='object'&&typeof b==='object'&&!!a&&!!b&&(Array.isArray(a)&&Array.isArray(b)&&typeof a[0]!=='object'&&typeof b[0]!=='object'?a.length===b.length&&a.every((v,i)=>v===b[i]):JSON.stringify(a)===JSON.stringify(b)));
 const channels=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 const mixColor=(a,b,e)=>{const p=channels(a),q=channels(b);return '#'+p.map((v,i)=>Math.round(v+(q[i]-v)*e).toString(16).padStart(2,'0')).join('').toUpperCase()};
 const clamp=(v,p)=>Math.min(p.max??Infinity,Math.max(p.min??-Infinity,v));
@@ -27,6 +28,8 @@ export function interpolate(param,a,b,ease,u){
   case 'color':return mixColor(a,b,e);
   case 'colors':return a.length===b.length?a.map((c,i)=>mixColor(c,b[i],e)):u>=1?b:a;
   case 'vec':return a.map((v,i)=>v+(b[i]-v)*e);
+  // 点の並び（[[x,y],…]）。数が同じ時だけ、間を動かす
+  case 'points':return a.length===b.length?a.map((q,i)=>q.map((v,j)=>v+(b[i][j]-v)*e)):u>=1?b:a;
   default:return a+(b-a)*e;
  }
 }
@@ -36,7 +39,10 @@ export function sanitize(param,v){
   case 'number':return typeof v==='number'&&Number.isFinite(v)?clamp(v,param):undefined;
   case 'int':case 'seed':return typeof v==='number'&&Number.isFinite(v)?clamp(Math.round(v),param):undefined;
   case 'bool':return typeof v==='boolean'?v:undefined;
-  case 'enum':return param.options.some(o=>o[0]===v)?v:undefined;
+  case 'enum':return param.options.find(o=>o[0]===v)?.[0]??param.options.find(o=>String(o[0])===String(v))?.[0];
+  case 'text':return typeof v==='string'?v.slice(0,param.max||200):undefined;
+  case 'data':return v===undefined?undefined:param.check?param.check(v):structuredClone(v);
+  case 'points':return Array.isArray(v)&&v.length>=(param.min??0)&&v.length<=(param.max??64)&&v.every(q=>Array.isArray(q)&&q.length===(param.size||2)&&q.every(Number.isFinite))?v.map(q=>[...q]):undefined;
   case 'color':return typeof v==='string'?normalizeHex(v)||undefined:undefined;
   case 'colors':{if(!Array.isArray(v)||!v.length||v.length>(param.max||6))return;const c=v.map(x=>typeof x==='string'?normalizeHex(x):null);return c.every(Boolean)?c:undefined}
   case 'vec':return Array.isArray(v)&&v.length===param.labels.length&&v.every(Number.isFinite)?v.map(x=>clamp(x,param)):undefined;
@@ -86,8 +92,10 @@ export function createKeyframes({work,params,fps=30,durationFrames=300}){
  // frame以前で最後のキーの位置。無ければ-1
  function indexAt(keys,frame){let a=0,b=keys.length;while(a<b){const m=a+b>>1;if(keys[m].frame<=frame)a=m+1;else b=m}return a-1}
  function valueIn(d,id,frame){
-  const keys=d.tracks[id];
-  if(!keys)return d.base[id];
+  const keys=d.tracks[id];return keys?valueOf(id,keys,frame):d.base[id];
+ }
+ // キーの並びから、そのフレームの値を求める
+ function valueOf(id,keys,frame){
   const i=indexAt(keys,frame);
   if(i<0)return keys[0].value;
   const a=keys[i],b=keys[i+1];
@@ -97,6 +105,7 @@ export function createKeyframes({work,params,fps=30,durationFrames=300}){
  function values(frame){const out={...doc.base};for(const id in doc.tracks)out[id]=value(id,frame);return out}
  const put=(keys,key)=>{const i=indexAt(keys,key.frame),out=keys.slice();if(i>=0&&keys[i].frame===key.frame)out[i]=key;else out.splice(i+1,0,key);return out};
  const at=(keys,frame)=>{const i=keys?indexAt(keys,frame):-1;return i>=0&&keys[i].frame===frame?keys[i]:null};
+ const fixed=id=>!!map.get(id)?.static;
  const inside=f=>Number.isInteger(f)&&f>=0&&f<doc.durationFrames;
  // 新しいキーの補間は、同じ場所にあったキーのものを引き継ぐ。初期値はリニア
  const makeKey=(id,frame,v,ease)=>({frame,value:v,ease:isHold(map.get(id))||!EASES[ease]?'linear':ease});
@@ -106,18 +115,26 @@ export function createKeyframes({work,params,fps=30,durationFrames=300}){
   for(const [id,keys] of Object.entries(changes))if(keys?.length)tracks[id]=keys;else{if(doc.tracks[id])base[id]=doc.tracks[id].at(-1).value;delete tracks[id]}
   return {...doc,tracks,base};
  }
+ // 全体がワークエリアだった時は、新しい長さに合わせて伸ばす
+ function resized(d,n){const [a,b]=d.range,whole=a===0&&b===d.durationFrames,start=whole?0:Math.min(a,n-1);return {...d,durationFrames:n,range:[start,whole?n:Math.max(start+1,Math.min(b,n))]}}
  const byId=list=>{const m=new Map();for(const [id,f] of list){if(!m.has(id))m.set(id,new Set());m.get(id).add(f)}return m};
 
  const api={
   params,map,fps,
   get doc(){return doc},get locked(){return locked},set locked(v){locked=v},
   get duration(){return doc.durationFrames},get range(){return doc.range},
-  value,values,isAnimated:id=>!!doc.tracks[id],keys:id=>doc.tracks[id]||[],keyAt:(id,f)=>at(doc.tracks[id],f),
+  value,values,valueOf,
+  // 複数のデータをまとめて組み替える（クリップの選び直しなど）。change(doc)→{base,tracks}。lengthは変更後の尺
+  update(change,t=null,length=0){const c=change(doc),next={...doc,base:{...doc.base,...c.base},tracks:c.tracks||doc.tracks};return commit(length&&length!==doc.durationFrames?resized(next,length):next,t)},
+  isAnimated:id=>!!doc.tracks[id],keys:id=>doc.tracks[id]||[],keyAt:(id,f)=>at(doc.tracks[id],f),
   on(f){listeners.add(f);return()=>listeners.delete(f)},
   undo:()=>travel(past,future),redo:()=>travel(future,past),canUndo:()=>past.length>0,canRedo:()=>future.length>0,
   // 値の変更はすべてここを通る。ONの項目は今のフレームのキーを追加・更新し、OFFの項目は固定値を変える
-  edit(changes,frame,t=null){
+  // lengthを渡すと、尺も同時に変える（キーがはみ出す長さは渡さない）
+  // remapは {id:値→値}。出力サイズを変えた時に、すべてのキーの座標を合わせる、といった一括の変換に使う
+  edit(changes,frame,t=null,length=0,remap=null){
    const base={...doc.base},tracks={...doc.tracks};let changed=false;
+   for(const [id,f] of Object.entries(remap||{})){if(!map.has(id))continue;const to=v=>sanitize(map.get(id),f(v))??v;base[id]=to(base[id]);if(tracks[id])tracks[id]=tracks[id].map(k=>({...k,value:to(k.value)}));changed=true}
    for(const [id,raw] of Object.entries(changes)){
     const p=map.get(id),v=p&&sanitize(p,raw);
     if(v===undefined)continue;
@@ -127,10 +144,12 @@ export function createKeyframes({work,params,fps=30,durationFrames=300}){
      tracks[id]=put(tracks[id],makeKey(id,frame,v,old?.ease));changed=true;
     }else if(!same(base[id],v)){base[id]=v;changed=true}
    }
-   return changed&&commit({...doc,base,tracks},t&&`${t}@${frame}`);
+   let next={...doc,base,tracks};
+   if(length&&length!==doc.durationFrames){changed=true;next=resized(next,length)}
+   return changed&&commit(next,t&&`${t}@${frame}`);
   },
   enable(ids,frame){
-   const add={};for(const id of [ids].flat())if(map.has(id)&&!doc.tracks[id])add[id]=[makeKey(id,frame,doc.base[id])];
+   const add={};for(const id of [ids].flat())if(map.has(id)&&!fixed(id)&&!doc.tracks[id])add[id]=[makeKey(id,frame,doc.base[id])];
    return Object.keys(add).length>0&&commit(withTracks(add));
   },
   // OFF：キーを消し、今のフレームの値を固定値にする
@@ -141,7 +160,7 @@ export function createKeyframes({work,params,fps=30,durationFrames=300}){
   // 今の値のままキーを打つ。OFFの項目はONになる
   addKeys(ids,frame){
    const add={};
-   for(const id of [ids].flat())if(map.has(id)&&!at(doc.tracks[id],frame))add[id]=put(doc.tracks[id]||[],makeKey(id,frame,value(id,frame)));
+   for(const id of [ids].flat())if(map.has(id)&&!fixed(id)&&!at(doc.tracks[id],frame))add[id]=put(doc.tracks[id]||[],makeKey(id,frame,value(id,frame)));
    return Object.keys(add).length>0&&commit(withTracks(add));
   },
   removeKeys(list){
@@ -186,7 +205,7 @@ export function createKeyframes({work,params,fps=30,durationFrames=300}){
   paste(clip,frame){
    const out={},list=[];
    for(const k of clip){
-    const f=frame+k.offset;if(!map.has(k.id)||!inside(f))continue;
+    const f=frame+k.offset;if(!map.has(k.id)||fixed(k.id)||!inside(f))continue;
     out[k.id]=put(out[k.id]||doc.tracks[k.id]||[],makeKey(k.id,f,k.value,k.ease));list.push([k.id,f]);
    }
    if(list.length)commit(withTracks(out));
@@ -198,15 +217,14 @@ export function createKeyframes({work,params,fps=30,durationFrames=300}){
    const cut={};for(const [id,keys] of Object.entries(doc.tracks))if(keys.at(-1).frame>=n){
     const left=keys.filter(k=>k.frame<n);cut[id]=left.length?left:[makeKey(id,0,keys[0].value)];
    }
-   // 全体がワークエリアだった時は、新しい長さに合わせて伸ばす
-   const [a,b]=doc.range,whole=a===0&&b===doc.durationFrames,start=whole?0:Math.min(a,n-1);
-   return commit({...withTracks(cut),durationFrames:n,range:[start,whole?n:Math.max(start+1,Math.min(b,n))]});
+   return commit(resized(withTracks(cut),n));
   },
   setRange(a,b,t=null){
    a=Math.max(0,Math.min(doc.durationFrames-1,Math.round(a)));b=Math.max(a+1,Math.min(doc.durationFrames,Math.round(b)));
    return (a!==doc.range[0]||b!==doc.range[1])&&commit({...doc,range:[a,b]},t);
   },
-  reset:()=>commit({...doc,base:defaults(),tracks:{}}),
+  // valuesを渡すと、初期値の代わりにその値へ戻す。lengthは戻した後の尺
+  reset(values={},length=0){const base=defaults();for(const [id,v] of Object.entries(values)){const p=map.get(id),x=p&&sanitize(p,v);if(x!==undefined)base[id]=x}const next={...doc,base,tracks:{}};return commit(length?resized(next,length):next)},
   serialize:()=>structuredClone(doc),
   // 壊れた・古いデータでも、使える値だけを取り出す。作品が違う時は例外
   load(data){
@@ -217,6 +235,7 @@ export function createKeyframes({work,params,fps=30,durationFrames=300}){
    const base=defaults(),tracks={};let skipped=0;
    for(const p of params){
     if(data.base&&Object.hasOwn(data.base,p.id)){const v=sanitize(p,data.base[p.id]);if(v===undefined)skipped++;else base[p.id]=v}
+    if(p.static)continue;
     const list=data.tracks&&Object.hasOwn(data.tracks,p.id)?data.tracks[p.id]:null;if(!Array.isArray(list))continue;
     let keys=[];
     for(const k of list){

@@ -1,6 +1,6 @@
-import {runWork,R,C,K,N,f,THREE,TAU,clamp,lerp,smooth,rng} from '../No.0000_Home/studio/architecture/kit.js?v=20261229-1';
-import {createRelief,shader,fullscreen} from '../No.0000_Home/studio/architecture/relief.js?v=20261229-1';
-import {simulate,value,drive} from './sim.js?v=20261229-1';
+import {runWork,R,C,K,N,f,THREE,TAU,clamp,lerp,smooth,rng} from '../No.0000_Home/studio/architecture/kit.js?v=20261231-1';
+import {createRelief,shader,fullscreen} from '../No.0000_Home/studio/architecture/relief.js?v=20261231-1';
+import {simulate,value,drive} from './sim.js?v=20261231-1';
 const T=(name,note,look,thumb=.3,group)=>({name,note,look,thumb,group}),A='左右がそろう',B='対称が壊れる',D='つながりと同調',E='軸が動く';
 const types={
  unison:T('左右そろって開く','中心の軸から外へ、左右の窓が同じ動きで開いて光ります。',{story:'sym',wave:'sine',cycles:2,lag:.6,hAmt:1,glowW:1.3,dur:8},.2,A),
@@ -37,7 +37,7 @@ void main(){vec2 p=(vUv-.5)*uWorld,q=p-uAxis;float c=cos(uAng),s=sin(uAng);q=mat
   if(uKind==1)v=length(g-vec2(0,-.5*uFreq))*1.2-a;else if(uKind==2)v=(g.x*.75+g.y)*1.1-a;else if(uKind==3)v=atan(r.x,r.y+S*.5)/3.14159*uFreq*2.+length(g)*.35-a;else if(uKind==4)v=max(abs(fract(g.x-a)-.5),abs(fract(g.y)-.5))*2.+uP*uSpeed;else v=ns(g*1.3+vec2(cos(uP*6.2832),sin(uP*6.2832))*.6)*3.+ns(g*3.)*.8-a;
   float n=float(uN),x=fract(v/n)*n,w=clamp(fwidth(v)*.9,.002,.5),k=floor(x),m=smoothstep(1.-w,1.,fract(x));int i=int(mod(k,n)),j=int(mod(k+1.,n));if(fwidth(v)>.9)m=.5;col=mix(uCol[i],uCol[j],m);}
  o=vec4(col,1.);}`;
-runWork({no:'0063',slug:'FacadeSymmetry',title:'Facade Symmetry 建築の対称性',types,typeTitle:'対称と崩れのタイプ',colors:['#FFE3B8','#FF7A3C','#5EA8FF'],colorLabel:'色（1つめ：そろっている時／2つめ：左がずれた時／3つめ：右がずれた時）。折り返し模様では全部の色を使います',
+runWork({no:'0063',rates:{cycles:'rate',tradeN:'rate',axisN:'rate',foldV:'rate',beamN:'rate'},slug:'FacadeSymmetry',title:'Facade Symmetry 建築の対称性',types,typeTitle:'対称と崩れのタイプ',colors:['#FFE3B8','#FF7A3C','#5EA8FF'],colorLabel:'色（1つめ：そろっている時／2つめ：左がずれた時／3つめ：右がずれた時）。折り返し模様では全部の色を使います',
  hide:['light','lightX','lightY','amb','shadow','env','winGlow','winColor'],defaults:{glow:.6,persp:1.4,eyeY:0,wall:'stone',wallColor:'#D9D4CC'},media:{A:'壁に貼る映像'},rawOutputs:['diff','depth','mask'],keep:['wall','wallColor'],
  outputs:{normal:'完成',light:'光だけ',shade:'影だけ（白い壁）',diff:'崩れのマット',depth:'奥行き',mask:'窓のマット',matte:'建物のマット'},
  outputNotes:{normal:'建物の形に切り抜いた完成映像です。',light:'光が当たった所と窓の光だけです。Aeで「加算」か「スクリーン」で重ねます。',shade:'白い模型の陰影です。Aeで「乗算」で重ねます。',diff:'左右の対がずれている所ほど白くなります。Aeで、崩れた所だけに効果を掛けるときに使えます。',depth:'手前ほど白い奥行きマップです。',mask:'窓と入口が白になります。'},
@@ -86,7 +86,7 @@ runWork({no:'0063',slug:'FacadeSymmetry',title:'Facade Symmetry 建築の対称�
   },draw(rt,cam){if(useFold&&out!=='diff'&&out!=='mask'){if(!sheet||sheet.width!==rt.width||sheet.height!==rt.height){sheet?.dispose();sheet=new THREE.WebGLRenderTarget(rt.width,rt.height,{type:THREE.HalfFloatType,depthBuffer:false,colorSpace:THREE.LinearSRGBColorSpace});sheet.texture.keep=true}fullscreen(c.renderer,fold,sheet);q.albedo=sheet.texture}r.draw(rt,q);if(lines.visible){c.renderer.setRenderTarget(rt);c.renderer.render(c.scene,cam)}},
   dispose(){r.dispose();fold.dispose();mask.dispose();white.dispose();sheet?.dispose();geo.dispose();mat.dispose();lines.dispose()}};
  },
- setup(a){const d=document.createElement('div');d.className='af-control';d.innerHTML='<div class="ff-grid" style="--cols:1;margin-top:0"><button id="guides" type="button" aria-pressed="true">軸の目印を表示 <span class="af-key">H</span></button></div><p id="sym-note" class="af-note"></p>';document.querySelector('#custom .af-section').append(d);a.$('guides').onclick=()=>{guides=!guides;a.refresh()};
+ setup(a){const d=document.createElement('div');d.className='af-control';d.innerHTML='<div class="ff-grid" style="--cols:1;margin-top:0"><button id="guides" type="button" aria-pressed="true">軸の目印を表示 <span class="af-key">H</span></button></div><p id="sym-note" class="af-note"></p>';a.panel('目印').append(d);a.$('guides').onclick=()=>{guides=!guides;a.refresh()};
   const g=a.guide;let drag=false;g.addEventListener('pointerdown',e=>{if(e.target.dataset.h===undefined||a.locked())return;drag=true;g.setPointerCapture(e.pointerId)});
   g.addEventListener('pointermove',e=>{if(!drag)return;const [x]=a.toPixel(e),b=a.b;a.set({axisX:+clamp((x-b.axis.x)/b.w*2,-1,1).toFixed(2)})});g.addEventListener('pointerup',()=>{drag=false})},
  key(e,a){if(e.code==='KeyH'){guides=!guides;a.refresh()}},

@@ -1,5 +1,5 @@
 // 群れの計算と描画。1羽ずつが、近くの仲間だけを見て分離・整列・結合の3つの規則で動く（Boidsモデル）。
-import {HEAD,LIB,rng} from '../No.0000_Home/studio/lab/lab.js?v=20261229-6';
+import {HEAD,LIB,rng} from '../No.0000_Home/studio/lab/lab.js?v=20261231-1';
 import {TW,rows,GRID_GLSL,createGrid,createRibbons,samplePoints,maskSdf} from '../No.0000_Home/studio/lab/particles.js?v=20261229-6';
 
 const STEP=HEAD+GRID_GLSL+LIB+`
@@ -82,7 +82,7 @@ export function createEngine(lab){
  }
  // 捕食者・障害物・群れの目印は、時刻だけで決まる道すじを動く
  function actors(p,frame){
-  const t=frame/30*p.speed,e=ext(p),r=rng(p.seed+99),wave=(a,b,c)=>Math.sin(t*a*p.predSpeed+b)*.6+Math.sin(t*a*p.predSpeed*1.7+c)*.4;
+  const t=lab.run('speed',frame),e=ext(p),r=rng(p.seed+99),wave=(a,b,c)=>Math.sin(t*a*p.predSpeed+b)*.6+Math.sin(t*a*p.predSpeed*1.7+c)*.4;
   for(let i=0;i<5;i++){const a=.5+r()*.35,q=[r()*9,r()*9,r()*9,r()*9,r()*9,r()*9];preds.set([wave(a,q[0],q[1])*e[0]*.85,wave(a*1.23,q[2],q[3])*e[1]*.8,wave(a*.8,q[4],q[5])*e[2]*.6,p.predRange],i*4)}
   if(lab.pointer.down&&p.mouse!=='camera'){const c=pointerWorld(p);preds.set([...c,p.predRange*1.3],0)}
   for(let i=0;i<6;i++){const k=Math.round(p.obsCount),a=(i+.5)/Math.max(k,1),s=p.obsSize*(.7+r()*.6),y=(r()*2-1)*.45;obst.set([(a*2-1)*e[0]*.85,(k===1?0:y)*e[1]+Math.sin(t*.3+i*2)*.08*p.obsMove,Math.sin(t*.23+i)*.1*p.obsMove,s],i*4)}
@@ -90,7 +90,7 @@ export function createEngine(lab){
   for(let i=0;i<8;i++){const k=Math.max(1,Math.round(p.flocks)),a=i/k*Math.PI*2+t*.12*p.orbit,c=[Math.sin(t*.31*p.orbit)*e[0]*.2,Math.sin(t*.43*p.orbit+1)*e[1]*.2,0],w=k>1?p.spread*sp:0;flocks.set([c[0]+Math.cos(a)*e[0]*w,c[1]+Math.sin(a)*e[1]*w,Math.sin(a*2)*e[2]*.3*w],i*3)}
  }
  function pointerWorld(p){const c=lab.matrices(),x=(lab.pointer.x*2-1)*lab.size[0]/lab.size[1]/c.focal,y=(lab.pointer.y*2-1)/c.focal,d=[0,1,2].map(i=>c.right[i]*x+c.up[i]*y-c.back[i]),k=-c.eye[2]/(d[2]||1e-3);const s=k>0&&k<30?k:lab.state.cam.dist;return d.map((v,i)=>c.eye[i]+v*s)}
- function gatherAt(p,frame){if(p.goalMode==='off')return 0;if(p.goalMode==='on')return Math.min(1,frame/45);const t=(frame/30*p.speed)%p.goalSec/p.goalSec,s=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};return s(.32,.5,t)*(1-s(.88,.97,t))}
+ function gatherAt(p,frame){if(p.goalMode==='off')return 0;if(p.goalMode==='on')return Math.min(1,frame/45);const t=(lab.run('speed',frame))%p.goalSec/p.goalSec,s=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};return s(.32,.5,t)*(1-s(.88,.97,t))}
  return {
   reset,resize(){},changed(k){if(k==='building'||k==='wallAvoid')makeSdf(lab.live);if(['goalShape','goalFrom','goalSize','building'].includes(k)&&N)makeGoal(lab.live)},
   step(p,frame){

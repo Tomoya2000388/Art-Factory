@@ -1,5 +1,5 @@
-import {runWork,R,C,K,N,f,THREE,TAU,EASE,clamp,lerp,smooth,rng} from './base/kit.js';
-import {sequence,hinge,tree,box,at,CRANE} from './folds.js';
+import {runWork,R,C,K,N,f,THREE,TAU,EASE,clamp,lerp,smooth,rng,DATA} from './base/kit.js?v=20261231-1';
+import {sequence,hinge,tree,box,at,CRANE} from './folds.js?v=20261231-1';
 const M4=THREE.Matrix4,PI=Math.PI;
 const T=(name,note,look,thumb=.32)=>({name,note,look,thumb});
 const types={
@@ -17,15 +17,15 @@ const types={
  free:T('自由折り','画面に折り目を引いて、好きな形に折ります。',{},.5)
 };
 const CELLS=['crane','pinwheel'],FOLDS=['half','blintz','screen','plane','free'],PLEAT=['bellows','ripple','miura'];
-let api=null,drawing=false,drag=null;const lines=[]; // 自由折りの折り目［x1,y1,x2,y2,反対側か,向こうへか］（画面に対する割合）
+let api=null,drawing=false,drag=null;const lines=()=>api?.state.lines||[]; // 自由折りの折り目［x1,y1,x2,y2,反対側か,向こうへか］（画面に対する割合）
 const defaultLines=[[.36,1,.2,0,0,0],[.64,1,.8,0,1,0],[0,.62,1,.62,1,0]];
-const freeLines=()=>lines.length?lines:defaultLines;
+const freeLines=()=>lines().length?lines():defaultLines;
 
-runWork({no:'0020',slug:'FacadeOrigami',title:'Facade Origami 建物折り紙',typeTitle:'折り方',types,media:{A:'壁に貼る映像',B:'折ると見える面'},
+runWork({no:'0020',rates:{spin:'rate',flap:'rate'},slug:'FacadeOrigami',title:'Facade Origami 建物折り紙',typeTitle:'折り方',types,media:{A:'壁に貼る映像',B:'折ると見える面'},
  defaults:{lightX:-.8,lightY:.7,amb:.2,persp:.7,glow:.7,winGlow:.7},colors:['#FFE2A8','#FF9A3C'],
  timeNote:'「折って、戻す」では、最後のコマが最初のコマにつながります。',
  sections:[
-  {title:'折り目を引く',when:s=>s.id==='free',items:[N('「折り目を引く」を押して画面をドラッグすると、折った紙の上に次の折り目を足せます。小さい側が折れます。')]},
+  {title:'折り目を引く',when:s=>s.id==='free',items:[DATA('lines',[]),N('左の「素材・プロジェクト」にある「折り目を引く」を押して画面をドラッグすると、折った紙の上に次の折り目を足せます。小さい側が折れます。')]},
   {title:'折り方の設定',items:[
    C('flow','始まりと終わり',{both:'折って、戻す',fold:'折り畳む',open:'開いて建物になる',loop:'動き続ける'},'both',{cols:2,live:true}),
    R('hold','止まっている時間',0,.6,.01,.2,f.off(f.pct),{live:true,when:s=>s.flow!=='loop'}),
@@ -46,8 +46,6 @@ runWork({no:'0020',slug:'FacadeOrigami',title:'Facade Origami 建物折り紙',t
    C('behind','紙の向こう側',{black:'黒',color:'光のグラデーション',shoji:'障子の灯り',wall:'もう1枚の壁',media:'読み込んだ映像'},'color',{cols:2}),
    R('crease','折り目の光',0,3,.05,.8,f.off(f.pct),{live:true}),R('creaseW','折り目の太さ',.02,.3,.01,.05,f.pct,{live:true})]}
  ],
- saveFav(v){if(v.id==='free')v.lines=lines.map(l=>l.slice())},
- loadFav(v){if(v.id==='free'&&Array.isArray(v.lines)){lines.splice(0,lines.length,...v.lines.filter(l=>Array.isArray(l)&&l.length===6&&l.every(Number.isFinite)).slice(0,10));api?.rebuildScene()}},
  build(c,s){
   const {wall,scene}=c,W=wall.w,H=wall.h,sheet=box(wall.x0,wall.y0,wall.x1,wall.y1),U=(x,y)=>[lerp(wall.x0,wall.x1,x),lerp(wall.y0,wall.y1,y)],eps=.012,cx=wall.cx,cy=wall.cy;let pose,maxFaces=0,wants=true;
   const F=(p,q,side,step,angle=PI,up=1)=>({p,q,side,step,angle,up});
@@ -131,16 +129,16 @@ runWork({no:'0020',slug:'FacadeOrigami',title:'Facade Origami 建物折り紙',t
   }};
  },
  setup(a){
-  api=a;const root=[...document.querySelectorAll('.af-section')].find(e=>e.querySelector('h2').textContent==='折り目を引く'),d=document.createElement('div');d.className='af-control';d.innerHTML='<div class="ff-grid" style="--cols:2;margin-top:0"><button id="draw" type="button" aria-pressed="false">折り目を引く</button><button id="undo" type="button">1つ消す</button><button id="swap" type="button">最後の折り目：反対側を折る</button><button id="under" type="button">最後の折り目：向こう側へ折る</button></div><p id="fold-count" class="af-note"></p>';root.append(d);
-  const g=a.guide,own=()=>{if(!lines.length)lines.push(...defaultLines.map(l=>l.slice()))},done=()=>{a.rebuildScene();show()},show=()=>{a.$('fold-count').textContent=lines.length?`折り目 ${lines.length} 本`:'見本の折り目を使っています。引き始めると、新しい紙になります。';a.$('draw').setAttribute('aria-pressed',String(drawing));g.classList.toggle('on',drawing);if(!drawing)g.replaceChildren()};
-  a.$('draw').onclick=()=>{if(a.locked())return;drawing=!drawing;show();a.refresh()};a.$('undo').onclick=()=>{if(a.locked())return;own();lines.pop();if(!lines.length)a.toast('折り目がなくなったので、見本に戻りました');done()};
-  a.$('swap').onclick=()=>{if(a.locked())return;own();const l=lines.at(-1);l[4]=l[4]?0:1;done()};a.$('under').onclick=()=>{if(a.locked())return;own();const l=lines.at(-1);l[5]=l[5]?0:1;done()};
+  api=a;const root=a.panel('折り目を引く'),d=document.createElement('div');d.className='af-control';d.innerHTML='<div class="ff-grid" style="--cols:2;margin-top:0"><button id="draw" type="button" aria-pressed="false">折り目を引く</button><button id="undo" type="button">1つ消す</button><button id="swap" type="button">最後の折り目：反対側を折る</button><button id="under" type="button">最後の折り目：向こう側へ折る</button></div><p id="fold-count" class="af-note"></p>';root.append(d);
+  const g=a.guide,own=()=>structuredClone(freeLines()),done=l=>{a.state.lines=l;show()},show=()=>{a.$('fold-count').textContent=lines().length?`折り目 ${lines().length} 本`:'見本の折り目を使っています。引き始めると、新しい紙になります。';a.$('draw').setAttribute('aria-pressed',String(drawing));g.classList.toggle('on',drawing);if(!drawing)g.replaceChildren()};
+  a.$('draw').onclick=()=>{if(a.locked())return;drawing=!drawing;show();a.refresh()};a.$('undo').onclick=()=>{if(a.locked())return;const l=own();l.pop();if(!l.length)a.toast('折り目がなくなったので、見本に戻りました');done(l)};
+  a.$('swap').onclick=()=>{if(a.locked())return;const L=own(),l=L.at(-1);l[4]=l[4]?0:1;done(L)};a.$('under').onclick=()=>{if(a.locked())return;const L=own(),l=L.at(-1);l[5]=l[5]?0:1;done(L)};
   g.addEventListener('pointerdown',e=>{if(a.locked())return;drag=a.toPixel(e);g.setPointerCapture(e.pointerId)});
   g.addEventListener('pointermove',e=>{if(!drag)return;const q=a.toPixel(e),k=20,x=q[0]-drag[0],y=q[1]-drag[1];g.innerHTML=`<line x1="${drag[0]-x*k}" y1="${drag[1]-y*k}" x2="${q[0]+x*k}" y2="${q[1]+y*k}" stroke="#ffffff" stroke-width="${a.b.H/250}" stroke-dasharray="${a.b.H/50}"/>`});
-  g.addEventListener('pointerup',e=>{if(!drag)return;const q=a.toPixel(e),p=drag;drag=null;g.replaceChildren();if(Math.hypot(q[0]-p[0],q[1]-p[1])<a.b.H*.03)return;if(lines.length>=10){a.toast('折り目は10本までです');return}lines.push([p[0]/a.b.W,p[1]/a.b.H,q[0]/a.b.W,q[1]/a.b.H,0,0]);done()});
-  show();
+  g.addEventListener('pointerup',e=>{if(!drag)return;const q=a.toPixel(e),p=drag;drag=null;g.replaceChildren();if(Math.hypot(q[0]-p[0],q[1]-p[1])<a.b.H*.03)return;if(lines().length>=10){a.toast('折り目は10本までです');return}done([...lines(),[p[0]/a.b.W,p[1]/a.b.H,q[0]/a.b.W,q[1]/a.b.H,0,0]])});
+  a.showLines=show;show();
  },
- refresh(a){if(a.state.id!=='free'&&drawing){drawing=false;a.guide.classList.remove('on');a.$('draw')?.setAttribute('aria-pressed','false')}}
+ refresh(a){a.showLines?.();if(a.state.id!=='free'&&drawing){drawing=false;a.guide.classList.remove('on');a.$('draw')?.setAttribute('aria-pressed','false')}}
 });
 // 裏に刷る和柄（白地に淡い線）
 function pattern(kind){

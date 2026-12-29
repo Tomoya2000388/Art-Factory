@@ -1,5 +1,5 @@
 // 折り紙の計算。面は「平らなときの多角形」と「折り線まわりの回転」で表すため、紙は伸び縮みしない
-import {THREE,TAU,clamp,lerp,rng} from './base/kit.js';
+import {THREE,TAU,clamp,lerp,rng} from './base/kit.js?v=20261231-1';
 const M4=THREE.Matrix4,V3=THREE.Vector3;
 export const hinge=(p,q,a,out=new M4)=>{const d=new V3(q[0]-p[0],q[1]-p[1],0).normalize();out.makeRotationAxis(d,a);const e=out.elements,x=p[0],y=p[1];e[12]=x-(e[0]*x+e[4]*y);e[13]=y-(e[1]*x+e[5]*y);e[14]=-(e[2]*x+e[6]*y);return out};
 // 直線の左側（side=1）・右側（-1）を切り出す

@@ -1,7 +1,7 @@
 // No.0056 Reality Scanner: 点群→線→面→素材→完成と、スキャンの面が通るたびに物体が組み上がる
-import {createApp,fmt} from './kit/ui.js';
-import {vatUniforms,setVat,vatGLSL,layerTexture,samplePoints} from './kit/model.js';
-import {pickSamples} from './kit/samples.js';
+import {createApp,fmt} from './kit/ui.js?v=20261231-1';
+import {vatUniforms,setVat,vatGLSL,layerTexture,samplePoints} from './kit/model.js?v=20261231-1';
+import {pickSamples} from './kit/samples.js?v=20261231-1';
 
 const themes=[['計測の青',['#1E6BFF','#4FD8FF','#D8F6FF'],'#7FF3FF',0],['緑の端末',['#0E7A4A','#3BFF9C','#E6FFD9'],'#B7FFCB'],['琥珀',['#B5651D','#FFB347','#FFF0C4'],'#FFD98A'],['赤いレーザー',['#8A1020','#FF3B4E','#FFC2C2'],'#FF5A5A'],['紫と水色',['#6A3DFF','#C04DFF','#6EF3FF'],'#F2A6FF'],['白',['#AEB7C6','#FFFFFF'],'#FFFFFF'],['虹',['#FF4D4D','#FFC24D','#5BE37A','#4DB8FF','#A24DFF'],'#FFFFFF']];
 const th=i=>({colors:themes[i][1],accent:themes[i][2]});
@@ -102,13 +102,13 @@ function create({stage,state,app,THREE}){
 }
 let playInfo;
 const len=s=>{const n=ST.filter(k=>s[k]).length||1,st=Math.max(s.sweep*.06,s.sweep+s.gap);return st*(n-1)+s.sweep+s.hold+(s.exit==='reverse'?st*s.exitK*(n-1)+s.sweep*s.exitK:s.exit==='wipe'||s.play!=='once'?s.sweep*s.exitK:0)+.4-(s.play==='once'&&s.exit==='stay'?.25:0)};
-createApp({slug:'RealityScanner',looks,themes,models:pickSamples('building','human','fox','robot','heart','knot','diamond','sphere'),create,
+createApp({no:'0056',title:'Reality Scanner',fixedIds:['stPoint','stWire','stPoly','stMat','stFinal','sweep','gap','hold','exit','exitK'],slug:'RealityScanner',looks,themes,models:pickSamples('building','human','fox','robot','heart','knot','diamond','sphere'),create,
  defaults:{model:'building',cam:[2.6,1.1,16],stPoint:true,stWire:true,stPoly:true,stMat:true,stFinal:true,axis:'up',alternate:false,sweep:1.8,gap:.3,hold:2,exit:'reverse',exitK:.5,soft:.12,edge:1,edgeW:.02,plane:.7,box:0,pointN:110000,pointSize:.014,pointA:.8,burst:.5,wireW:1,wireA:.9,wireMode:'all',keepPoint:0,keepWire:0,hideBack:true,facet:.6,skin:'model',finish:0,colorBy:1,glow:.5,glowKey:.5,shadow:.8,lightA:-35,lightE:45},
  sections:[
   {title:'見せる段',items:[{toggle:'stPoint',label:'1. 点群'},{toggle:'stWire',label:'2. 線（ワイヤーフレーム）'},{toggle:'stPoly',label:'3. 面（ポリゴン）'},{toggle:'stMat',label:'4. 素材の色'},{toggle:'stFinal',label:'5. 完成（画像・質感）'}]},
   {title:'スキャン',items:[{choice:'axis',label:'進む向き',options:{up:'下から',down:'上から',right:'左から',left:'右から',front:'手前から',center:'中心から',noise:'まだら'},cols:4},{toggle:'alternate',label:'1段ごとに向きを逆にする',show:s=>['up','down','left','right'].includes(s.axis)},{range:'sweep',label:'1段にかける時間',min:.3,max:8,step:.1,fmt:fmt.sec},{range:'gap',label:'次の段までの間',min:-6,max:4,step:.1,fmt:fmt.f2,note:'マイナスにすると、前の段が終わる前に次の段が追いかけます。'},{range:'hold',label:'完成を見せる時間',min:0,max:12,step:.1,fmt:fmt.sec},{choice:'exit',label:'終わり方',options:{reverse:'逆に戻る',wipe:'一気に消える',stay:'完成のまま'},notes:{stay:'「登場→退場」のときだけ、完成したまま終わります。ほかの再生では一気に消えます。'}},{range:'exitK',label:'終わりの速さ（短いほど速い）',min:.1,max:2,step:.05,fmt:fmt.x},{range:'soft',label:'切り替わりのなめらかさ',min:.01,max:1,step:.01,fmt:fmt.pct},{range:'edge',label:'境目の光',min:0,max:4,step:.05,fmt:fmt.or0(fmt.f2)},{range:'edgeW',label:'境目の光の幅',min:.004,max:.15,step:.002,fmt:v=>v.toFixed(3),show:s=>s.edge>0},{range:'plane',label:'スキャンの面',min:0,max:2,step:.05,fmt:fmt.or0(fmt.f2),show:s=>!['center','noise'].includes(s.axis)},{range:'box',label:'囲みの枠',min:0,max:1,step:.05,fmt:fmt.or0(fmt.pct)}]},
   {title:'点と線',items:[{range:'pointN',label:'点の数',min:5000,max:300000,step:5000,fmt:fmt.int,fixed:true},{range:'pointSize',label:'点の大きさ',min:.004,max:.06,step:.001,fmt:v=>v.toFixed(3)},{range:'pointA',label:'点の濃さ',min:.05,max:2,step:.05,fmt:fmt.f2},{range:'burst',label:'点が集まってくる距離',min:0,max:3,step:.05,fmt:fmt.or0(fmt.f2)},{choice:'wireMode',label:'線の種類',options:{all:'すべての辺',edge:'角だけ'},cols:2},{range:'wireW',label:'線の太さ',min:.4,max:5,step:.1,fmt:v=>v.toFixed(1)+' px'},{range:'wireA',label:'線の濃さ',min:.1,max:1,step:.05,fmt:fmt.pct},{range:'keepPoint',label:'後の段にも点を残す',min:0,max:1,step:.05,fmt:fmt.or0(fmt.pct)},{range:'keepWire',label:'後の段にも線を残す',min:0,max:1,step:.05,fmt:fmt.or0(fmt.pct)},{toggle:'hideBack',label:'裏側を隠す'}]},
   {title:'面と完成形',items:[{range:'facet',label:'面が飛んでくる量',min:0,max:3,step:.05,fmt:fmt.or0(fmt.f2)},{choice:'skin',label:'素材の色',options:{model:'モデルの色',palette:'配色を使う'},cols:2},{choice:'finish',label:'完成の質感',options:{0:'標準',1:'金属',2:'陶器',3:'発光',4:'ガラス',5:'アニメ',6:'ホログラム'},cols:4}]}],
- playItems:[{custom:(d,app)=>{const p=app.el('p','af-note');d.append(p);playInfo=()=>{p.textContent=`点群から完成、終わりまでで約${len(app.state).toFixed(1)}秒です。長さは「スキャン」の時間で変わります。`}},show:()=>{playInfo?.();return true}}],
+ playItems:[{custom:(d,app)=>{const p=app.el('p','af-note');d.append(p);playInfo=()=>{p.textContent=`点群から完成、終わりまでで約${len(app.state).toFixed(1)}秒です。長さは「スキャン」の時間で変わります。`}},update:()=>playInfo?.()}],
  playNotes:{endless:'同じ流れをくり返します。好きな長さで録画できます。',loop:'点群から完成し、また何もない所へ戻るまでを、つながる1本にします。',once:'1回だけ完成させます。「完成のまま」を選ぶと、消えずに終わります。'}
 });

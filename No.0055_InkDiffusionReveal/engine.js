@@ -1,6 +1,6 @@
 // 画素ごとに「渦の流れをさかのぼると、最初どこにあったか」を求め、そこが広がるインクの円の内側なら染める。
 // 時刻だけで決まるので、何度書き出しても同じになり、最後は必ず画面全体が染まる
-import {samplePicture} from '../No.0000_Home/studio/workbench.js?v=20261229-3';
+import {samplePicture} from '../No.0000_Home/studio/workbench.js?v=20261231-1';
 import {createGL,NOISE,PALETTE,paletteUniform,rgb} from '../No.0000_Home/studio/glkit.js?v=20261229-3';
 import {readMask} from '../No.0000_Home/studio/mask.js?v=20261229-3';
 const MAX=24,clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),H=(n,k)=>{const v=Math.sin(n*12.9898+k*78.233)*43758.5453;return v-Math.floor(v)};

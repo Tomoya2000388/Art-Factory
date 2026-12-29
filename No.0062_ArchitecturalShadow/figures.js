@@ -1,5 +1,5 @@
 // 光をさえぎる人や動物の影絵。壁の手前に立つ「切り絵」として1枚に描き、影の計算に渡す
-import {THREE,TAU,clamp,rng} from '../No.0000_Home/studio/architecture/kit.js?v=20261229-1';
+import {THREE,TAU,clamp,rng} from '../No.0000_Home/studio/architecture/kit.js?v=20261231-1';
 export const FIGURES={none:'なし',walk:'歩く人',run:'走る人',dance:'踊る人',turn:'ゆっくり舞う人',crowd:'行き交う人々',birds:'鳥の群れ',butterfly:'蝶',beast:'鹿',cat:'猫',fish:'泳ぐ魚',leaves:'木の枝と葉',media:'読み込んだ画像・映像'};
 const SHEET={walk:[24,1.1,1.42],run:[16,.73,2.6],dance:[80,6.63,0],turn:[64,5.7,0]},CELL=192,sheets={};
 export const loadSheets=()=>Promise.all(Object.keys(SHEET).map(async k=>{const i=new Image;i.src=new URL(`./figures/${k}.png`,import.meta.url).href;await i.decode();const c=document.createElement('canvas');c.width=i.width;c.height=i.height;const g=c.getContext('2d');g.drawImage(i,0,0);const d=g.getImageData(0,0,c.width,c.height);for(let n=0;n<d.data.length;n+=4){d.data[n+3]=d.data[n];d.data[n]=d.data[n+1]=d.data[n+2]=255}g.putImageData(d,0,0);sheets[k]=c}));
@@ -29,11 +29,11 @@ export function createFigures(c){
  function draw(t,s){
   g.setTransform(1,0,0,1,0,0);g.fillStyle='#000';g.fillRect(0,0,cv.width,cv.height);g.fillStyle='#fff';const k=s.figure,w=c.wall,S=w.h,size=s.figSize*S,n=Math.round(s.figCount),R=rng(s.seed+5),base=w.y0+s.figY*S,dir=s.figDir==='rtl'?-1:1,span=w.w+size*2.4;
   // 1本でちょうどk周する位置（0〜1）
-  const lap=(i,v=1)=>{const q=(i/n+t.p*Math.max(1,Math.round(s.figLaps*v)))%1;return dir>0?q:1-q},cyc=(d)=>Math.max(1,Math.round(t.dur*s.figSpeed/d))*t.p*d;
+  const lap=(i,v=1)=>{const q=(i/n+t.p*t.whole('figLaps',s.figLaps*v))%1;return dir>0?q:1-q},cyc=(d)=>t.whole('figSpeed',t.dur*s.figSpeed/d)*t.p*d;
   if(k==='walk'||k==='run'||k==='beast'||k==='cat'){for(let i=0;i<n;i++){const h=size*(1-.16*(R()-.3)*s.figVary),o=R(),x=w.x0-size*1.2+lap(i)*span,d=SHEET[k]?.[1]||(k==='cat'?.95:1.15);put(x,base,h,dir<0,()=>SHEET[k]?sheet(k,cyc(d)+o*d):beast(g,cyc(d)/d+o,k==='cat'))}}
   else if(k==='dance'||k==='turn'){const d=SHEET[k][1];for(let i=0;i<n;i++){const o=s.figVary*R()*d,x=w.x0+w.w*(i+.5)/n;put(x,base,size,i%2===1,()=>sheet(k,cyc(d)+o))}}
   else if(k==='crowd'){for(let i=0;i<n*2;i++){const a=i%2?-1:1,h=size*(1-.35*R()*s.figVary),o=R(),v=1+Math.floor(R()*1.6),q=(R()+t.p*v*s.figLaps)%1,x=w.x0-size+(a>0?q:1-q)*(w.w+size*2);put(x,base,h,a<0,()=>sheet('walk',cyc(1.1)+o))}}
-  else if(k==='birds'){for(let i=0;i<n*3;i++){const q=(i/(n*3)*.55+R()*.35+t.p*Math.max(1,Math.round(s.figLaps)))%1,h=size*(.55+.6*R()),y=w.y0+S*(.2+s.figY+.7*R())+Math.sin(q*TAU+R()*9)*S*.08,x=w.x0-size*2+(dir>0?q:1-q)*(w.w+size*4);put(x,y,h,dir<0,()=>{g.rotate(-Math.cos(q*TAU)*.1);bird(g,cyc(.6)/.6+R(),i%5===4)})}}
+  else if(k==='birds'){for(let i=0;i<n*3;i++){const q=(i/(n*3)*.55+R()*.35+t.p*Math.max(1,s.figLaps))%1,h=size*(.55+.6*R()),y=w.y0+S*(.2+s.figY+.7*R())+Math.sin(q*TAU+R()*9)*S*.08,x=w.x0-size*2+(dir>0?q:1-q)*(w.w+size*4);put(x,y,h,dir<0,()=>{g.rotate(-Math.cos(q*TAU)*.1);bird(g,cyc(.6)/.6+R(),i%5===4)})}}
   else if(k==='butterfly'){for(let i=0;i<n*2;i++){const a=R()*TAU,m=1+Math.floor(R()*2),x=w.cx+(R()-.5)*w.w*.85+Math.sin(t.p*TAU*m+a)*S*.35,y=w.y0+S*(.25+.6*R())+Math.sin(t.p*TAU*(m+1)+a*2)*S*.16;put(x,y,size*(.4+.5*R()),false,()=>{g.rotate(Math.cos(t.p*TAU*m+a)*.7);butterfly(g,cyc(.5)/.5+R())})}}
   else if(k==='fish'){for(let i=0;i<n;i++){const q=lap(i),h=size*(.7+.6*R()),x=w.x0-size*1.5+q*(w.w+size*3),y=w.y0+S*(.18+s.figY+.62*R())+Math.sin(q*TAU*2+R()*9)*S*.05;put(x,y,h,dir<0,()=>fish(g,cyc(1.4)/1.4+R()))}}
   else if(k==='leaves')leaves(t,s);
@@ -45,7 +45,7 @@ export function createFigures(c){
  // 枝は上の左右から伸び、1周でちょうど戻る風に揺れる
  function leaves(t,s){
   if(!tree){const R=rng(s.seed+77);tree=[];const w=c.wall,S=w.h;const grow=(x,y,a,l,d,ph)=>{const n={x,y,a,l,d,ph,kids:[]};if(d>0)for(let i=0;i<(d>2?3:2);i++)n.kids.push(grow(0,0,(i-.5-(d>2?.5:0))*.62+(R()-.5)*.5,l*(.62+.22*R()),d-1,R()*TAU));else n.leaf=1;return n};for(let i=0;i<Math.max(2,Math.round(w.w/S*1.1));i++){const side=i%2,x=w.x0+w.w*(i+.5*R())/(w.w/S*1.1);tree.push(grow(x,w.y1+S*(.25+.15*R()),-Math.PI/2+(R()-.5)*1.1+(side?.3:-.3),S*.3,5,R()*TAU))}}
-  const k=s.figSpeed,lp=Math.max(1,Math.round(t.dur*k/4)),wind=(ph,d)=>(Math.sin(t.p*TAU*lp+ph*.3)*.05+Math.sin(t.p*TAU*lp*3+ph)*.022*(6-d)*.4),size=s.figSize/.8;g.strokeStyle='#fff';g.lineCap='round';
+  const k=s.figSpeed,lp=t.whole('figSpeed',t.dur*k/4),wind=(ph,d)=>(Math.sin(t.p*TAU*lp+ph*.3)*.05+Math.sin(t.p*TAU*lp*3+ph)*.022*(6-d)*.4),size=s.figSize/.8;g.strokeStyle='#fff';g.lineCap='round';
   const go=(n,x,y,a,d)=>{const q=a+n.a+wind(n.ph,n.d),X2=x+Math.cos(q)*n.l*size,Y2=y+Math.sin(q)*n.l*size;g.lineWidth=Math.max(1,U*.035*(n.d+.6)*size);g.beginPath();g.moveTo(X(x),Y(y));g.lineTo(X(X2),Y(Y2));g.stroke();if(n.d<4){for(let i=0;i<(n.d<2?3:2);i++){const f=(i+1)/3,lx=x+(X2-x)*f,ly=y+(Y2-y)*f,r=c.wall.h*.034*size,la=q+(i%2?.9:-.9)+wind(n.ph+i,0)*3;g.save();g.translate(X(lx),Y(ly));g.rotate(-la);g.beginPath();g.moveTo(0,0);g.quadraticCurveTo(r*U*.9,-r*U*.75,r*U*2.1,0);g.quadraticCurveTo(r*U*.9,r*U*.75,0,0);g.fill();g.restore()}}for(const m of n.kids)go(m,X2,Y2,q,d+1)};
   for(const n of tree)go(n,n.x,n.y,0,0);
  }

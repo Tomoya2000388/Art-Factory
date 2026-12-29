@@ -1,6 +1,6 @@
-import {createLab,fmt} from '../No.0000_Home/studio/lab/lab.js?v=20261229-6';
-import {SYSTEMS,VARS} from './systems.js?v=20261229-6';
-import {createEngine} from './engine.js?v=20261229-6';
+import {createLab,fmt} from '../No.0000_Home/studio/lab/lab.js?v=20261231-1';
+import {SYSTEMS,VARS} from './systems.js?v=20261231-1';
+import {createEngine} from './engine.js?v=20261231-1';
 const sys=(k,o)=>({system:k,...Object.fromEntries('abcdef'.split('').map((n,i)=>[n,SYSTEMS[k].p[i]])),...o}),custom=s=>s.system==='custom';
 const LOOKS={
  butterfly:['蝶の羽（Lorenz）',sys('lorenz',{count:700,length:220,colors:['#17408B','#6CF6FF','#FFF4F6','#FF7A6B']})],
@@ -30,7 +30,7 @@ export const lab=createLab({
    {buttons:[['係数を元に戻す',l=>{l.set(Object.fromEntries('abcdef'.split('').map((n,i)=>[n,SYSTEMS[l.state.system].p[i]])))}]]},{note:'係数は「自動変化・音楽連動」で、時間や曲に合わせて動かせます。'}]},
   {title:'軌跡',items:[
    {k:'view',label:'表し方',cols:3,reset:true,opts:{line:'光の線',ribbon:'立体の帯',dots:'粒子'},pick:(v,l)=>l.set({line:{count:700,length:220,width:1.3,alpha:.2},ribbon:{count:24,length:1000,width:2.6,detail:1},dots:{count:160000,width:1.3,alpha:.4}}[v])},
-   {k:'count',label:'本数・粒の数',min:1,max:300000,step:1,fmt:fmt.int,fixed:true,show:s=>s.view==='dots',reset:true},{custom:countSlider,show:s=>s.view!=='dots'},
+   {k:'count',label:'本数・粒の数',min:1,max:300000,step:1,fmt:fmt.int,fixed:true,reset:true},{custom:countSlider,show:s=>s.view!=='dots'},
    {k:'length',label:'軌跡の長さ',min:10,max:2000,step:10,fmt:v=>v+' 点',fixed:true,reset:true,show:s=>s.view!=='dots'},{note:'本数が多いほど、使える長さは短くなります。',show:s=>s.view!=='dots'},{k:'detail',label:'線のなめらかさ（小さいほど細かい）',min:1,max:10,step:1,show:s=>s.view!=='dots'},{k:'flow',label:'進む速さ',min:.25,max:16,step:.25,fmt:fmt.x},
    {k:'start',label:'出発点',cols:3,reset:true,opts:{on:'アトラクターの上',near:'ほぼ同じ1点',cloud:'広く散らす'}},{k:'spread',label:'出発点のずれ',min:.001,max:3,step:.001,fmt:fmt.f3,show:s=>s.start==='near',reset:true},{k:'draw',toggle:true,label:'何もない所から描き始める',reset:true,show:s=>s.start==='on'&&s.view!=='dots'}]},
   {title:'見え方',items:[{k:'width',label:'太さ・粒の大きさ',min:.2,max:12,step:.1,fmt:fmt.f1},{k:'taper',label:'先細り',min:0,max:1,step:.05,fmt:fmt.off(fmt.pct),show:s=>s.view!=='dots'},{k:'alpha',label:'濃さ',min:.01,max:1,step:.01,fmt:fmt.pct,show:s=>s.view!=='ribbon'},{k:'fade',label:'尾の消え方',min:0,max:4,step:.1,fmt:fmt.f1,show:s=>s.view==='line'},{k:'pulse',label:'線を走る光',min:0,max:4,step:.05,fmt:fmt.off(fmt.x),show:s=>s.view!=='dots'},{k:'head',label:'先頭の光',min:0,max:5,step:.1,fmt:fmt.off(fmt.x),show:s=>s.view!=='dots'},{k:'colorBy',label:'色の付け方',cols:4,opts:{speed:'速さ',height:'高さ',index:'1本ずつ',age:'新しさ'}},{k:'vref',label:'色が変わる速さの基準',min:.2,max:4,step:.05,fmt:fmt.x,show:s=>s.colorBy==='speed'},{k:'fog',label:'遠くを暗くする',min:0,max:3,step:.05,fmt:fmt.off(fmt.f2)}]}

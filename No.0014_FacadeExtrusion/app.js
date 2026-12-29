@@ -1,21 +1,22 @@
-import {createTool,f1,f2,pct,sec,px,or0} from './kit.js?v=20261228-2';
-import {ORDERS,WALLS} from './building.js?v=20261228-2';
-import {MOTIONS} from './motion.js?v=20261228-2';
-import {createEngine} from './engine.js?v=20261228-2';
-import {DEFAULTS,STYLES,THEMES} from './looks.js?v=20261228-2';
+import {createTool,f1,f2,pct,sec,px,or0} from './kit.js?v=20261231-1';
+import {ORDERS,WALLS} from './building.js?v=20261231-1';
+import {MOTIONS} from './motion.js?v=20261231-1';
+import {createEngine} from './engine.js?v=20261231-1';
+import {DEFAULTS,STYLES,THEMES} from './looks.js?v=20261231-1';
 
 let tool;
 const duration=s=>s.timeBy==='bpm'?s.beats*60/s.bpm:s.cycle;
-const out=v=>v?(v>0?'手前へ ':'奥へ ')+Math.round(Math.abs(v)*100)+'%':'動かさない',moves=s=>s.motion!=='still',lit=(a,b,c)=>v=>v<.5?a+pct(1-v*2):v>.5?b+pct(v*2-1):c;
+const out=v=>v?(v>0?'手前へ ':'奥へ ')+Math.round(Math.abs(v)*100)+'%':'動かさない',moves=s=>s.motion!=='still',centered=s=>moves(s)&&['center','edges','spiral'].includes(s.order),lit=(a,b,c)=>v=>v<.5?a+pct(1-v*2):v>.5?b+pct(v*2-1):c;
 createTool({
  no:'0014',name:'FacadeExtrusion',title:'Facade Extrusion',duration,defaults:DEFAULTS,styles:STYLES,themes:THEMES,
- engine:o=>{const e=createEngine(o);return {...e,render:(f,s,output)=>e.render(f,s,output,Math.round(duration(s)*30))}},
+ fixed:['timeBy','cycle','bpm','beats'],rates:{repeat:'rate',lampTurns:'rate'},engine:createEngine,
  media:{tex:{label:'壁に貼る写真・動画',note:'画像はCompare（建物写真）など。まとめて読み込むとき、名前にCompareがあれば自動でここに入ります。動画はH.264のMP4です。',onload:s=>{s.skin='photo'}}},
  ranges:{
   winOut:['窓を動かす量',-.45,.45,.01,out],wallOut:['壁を動かす量',-.3,.3,.01,out],base:['窓の基準の位置',-.2,.2,.01,v=>v?out(v):'壁と同じ'],
   tilt:['傾き',0,75,1,or0(v=>v+'°')],wallTilt:['壁も傾ける',0,1,.05,or0(pct),s=>s.tilt>0],tile:['タイルの細かさ',3,16,1,v=>'高さを '+v+' 分割',s=>s.walls==='tile'],
   cycle:['1周の長さ',1,30,.1,sec,s=>s.timeBy==='sec'],bpm:['BPM',60,200,1,String,s=>s.timeBy==='bpm'],beats:['1周の拍数',2,64,2,v=>v+' 拍',s=>s.timeBy==='bpm'],
   repeat:['1周でくり返す回数',1,8,1,v=>v+' 回',moves],stagger:['順番のずれ',0,1,.01,or0(pct,'一斉に'),moves],hard:['動きのキレ',0,1,.05,pct,moves],
+  originX:['順番の中心（左右）',0,1,.01,pct,centered],originY:['順番の中心（上下）',0,1,.01,pct,centered],
   persp:['視点の距離（近いほど迫力）',.3,2.5,.05,v=>'横幅の '+f2(v)+' 倍'],eyeX:['視点の左右',0,1,.01,lit('左 ','右 ','中央')],eyeY:['視点の高さ',0,1.3,.01,v=>v>1?'画面の下':'上から '+pct(v)],sway:['視点を揺らす',0,1,.05,or0(pct)],
   lampX:['光源の左右',-.5,1.5,.01,pct],lampY:['光源の高さ（上から）',-.8,1.8,.01,pct],lampZ:['光源と壁の距離（近いほど影が長い）',.15,3,.05,v=>'高さの '+f2(v)+' 倍'],lampTurns:['1周で光源が動く回数',1,4,1,v=>v+' 回',s=>s.lampMove!=='still'],
   light:['陰影の強さ',0,1,.01,or0(pct)],ambient:['全体の明るさ（影の中）',0,1,.01,pct],gain:['仕上がりの明るさ',.2,2,.05,pct],shadow:['落ちる影',0,1,.01,or0(pct)],soft:['影のぼけ',0,1,.01,or0(pct,'くっきり')],ao:['すみの陰',0,1.5,.05,or0(pct)],fall:['光の届き方（遠くを暗く）',0,1,.05,or0(pct,'均一')],
@@ -31,7 +32,7 @@ createTool({
  colors:{faces:['壁の色',{},s=>s.skin!=='photo'],side:['側面の色'],winColor:['窓の色',{presets:[{label:'夜の窓',value:'#10141C'},{label:'青空',value:'#7FB6E8'},{label:'白',value:'#FFFFFF'}]},s=>s.winSkin==='color'],back:['いちばん奥の色'],lampColor:['光源の色',{presets:[{label:'電球',value:'#FFF1DC'},{label:'白',value:'#FFFFFF'},{label:'月光',value:'#BFD4FF'}]}],colors:['光の色（順番に変わる）']},
  play:['c:timeBy','r:cycle','r:bpm','r:beats','c:once'],
  sections:[
-  ['押し出し',['c:motion','r:winOut','r:wallOut','r:base','c:walls','r:tile','c:order','r:stagger','r:repeat','r:hard']],
+  ['押し出し',['c:motion','r:winOut','r:wallOut','r:base','c:walls','r:tile','c:order','r:originX','r:originY','r:stagger','r:repeat','r:hard']],
   ['傾き',['r:tilt','c:tiltDir','r:wallTilt','n:押し出しに合わせて傾きます。大きな面ほど、めり込まないよう角度を抑えます。']],
   ['光源と影',['c:lampMove','r:lampX','r:lampY','r:lampZ','r:lampTurns','r:light','r:ambient','r:gain','r:shadow','r:soft','r:ao','r:fall']],
   ['壁と窓の見た目',['themes:','c:skin','m:tex','c:fit','p:faces','c:winSkin','col:winColor','col:side','col:back','col:lampColor']],

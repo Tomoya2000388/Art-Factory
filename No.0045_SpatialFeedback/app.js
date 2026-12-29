@@ -1,8 +1,9 @@
-import {createWorkbench,range,choice,toggle,palette,media,note,text,fmt,samplePicture} from '../No.0000_Home/studio/workbench.js?v=20261229-3';
-import {createEngine,SHAPES,WARPS} from './engine.js?v=20261229-3';
+import {createWorkbench,range,choice,toggle,palette,media,note,text,fmt,samplePicture} from '../No.0000_Home/studio/workbench.js?v=20261231-1';
+import {createEngine,SHAPES,WARPS} from './engine.js?v=20261231-1';
 const is=(...k)=>s=>k.includes(s.shape),deg1=v=>v.toFixed(1)+'°';
 createWorkbench({
- no:'0045',file:'SpatialFeedback',title:'Spatial Feedback',engine:createEngine,sim:true,keep:['text'],vary:['zoom','angle','hue','warp','warpAmt','warpFreq','fold','shape','sides','spin','delay','split','move','soft'],
+ no:'0045',file:'SpatialFeedback',title:'Spatial Feedback',engine:createEngine,
+ rates:{moveSpeed:'rate',beat:'rate',swaySpeed:'rate',spin:'rate',colorSpeed:'rate'},sim:true,keep:['text'],vary:['zoom','angle','hue','warp','warpAmt','warpFreq','fold','shape','sides','spin','delay','split','move','soft'],
  defaults:{shape:'poly',srcSize:45,thick:.2,sides:4,fill:false,text:'LOOP',bold:true,posX:0,posY:0,move:'none',moveSize:20,moveSpeed:1,spin:.5,beat:0,beatDepth:1,srcGain:1,mode:'max',
   zoom:104,angle:2,shiftX:0,shiftY:0,centerX:0,centerY:0,swayZoom:0,swayAngle:0,swaySpeed:1,delay:1,split:0,warp:'none',warpAmt:1,warpFreq:2,fold:1,edge:'black',
   hue:3,sat:1,gain:.97,contrast:0,soft:0,fade:.05,limit:1,autoLevel:.5,target:.35,colors:['#FF2E63','#FFC46B','#38D9FF','#6A5CFF'],colorSpeed:.5,colorSpread:1,expo:1.2,black:0,mapAmt:0,mapColors:['#050514','#5B2BFF','#FF4FA3','#FFF3C4'],solid:false,fine:'full',seamless:true},
@@ -19,7 +20,7 @@ createWorkbench({
    note('残す割合が100%を超えても、下の2つが白飛びと発散を止めます。'),range('autoLevel','自動で明るさを抑える',0,1,.05,fmt.or0(fmt.pct)),range('target','抑え始める平均の明るさ',.05,1,.05,fmt.pct,s=>s.autoLevel>0),range('limit','明るさの上限',.2,1,.05,fmt.pct),range('expo','仕上げの明るさ',.2,3,.05,fmt.x),range('black','黒を締める',0,.5,.01,fmt.or0(fmt.pct)),range('mapAmt','明るさを配色に置き換える',0,1,.05,fmt.or0(fmt.pct)),toggle('solid','素材の形を不透明にする'),choice('fine','計算の細かさ',{full:'ふつう',half:'軽い'},2)]]],
  themes:[['虹',{colors:['#FF2E63','#FFC46B','#38D9FF','#6A5CFF'],mapColors:['#050514','#5B2BFF','#FF4FA3','#FFF3C4']}],['炎',{colors:['#FF3D00','#FFB300','#FFF3C4'],mapColors:['#120202','#A31400','#FF8A00','#FFF3C4']}],['氷',{colors:['#1746FF','#38D9FF','#F2FBFF'],mapColors:['#020616','#0B3B9C','#38D9FF','#F2FBFF']}],['金',{colors:['#8A4A0A','#FFC46B','#FFF3C4'],mapColors:['#0A0501','#7A3E08','#F2B33D','#FFF6D8']}],['草',{colors:['#0F8F78','#B6F36A','#F4FFF1'],mapColors:['#010D0A','#0F6B4A','#B6F36A','#F4FFF1']}],['白',{colors:['#FFFFFF'],mapColors:['#000000','#FFFFFF']}]],
  colorKey:'colors',colorItems:[palette('colors','素材の配色'),range('colorSpeed','色が流れる速さ',-4,4,.1,fmt.or0(fmt.x)),range('colorSpread','色のくり返し',0,6,1,fmt.or0(String)),palette('mapColors','置き換える配色',6,s=>s.mapAmt>0)],
- playItems:[range('loopSec','1周の長さ',2,30,1,fmt.sec,s=>s.play==='loop'),toggle('seamless','ループの継ぎ目をなくす',s=>s.play==='loop'),note('書き出すときは、頭のコマより前に1周ぶん計算して、終わりと頭をつなげます。残す割合がとても高いと、わずかにずれることがあります。',s=>s.play==='loop'&&s.seamless),range('inSec','現れる時間',0,10,.1,fmt.sec,s=>s.play==='once'),range('holdSec','見せる時間',0,20,.5,fmt.sec,s=>s.play==='once'),range('outSec','消える時間',0,10,.1,fmt.sec,s=>s.play==='once')],
+ playItems:[range('loopSec','1周の長さ',2,30,1,fmt.sec,s=>s.play==='loop'),toggle('seamless','ループの継ぎ目をなくす',s=>s.play==='loop'),note('頭のコマより前に1周ぶん計算して、終わりと頭をつなげます。残す割合がとても高いと、わずかにずれることがあります。',s=>s.play==='loop'&&s.seamless),range('inSec','現れる時間',0,10,.1,fmt.sec,s=>s.play==='once'),range('holdSec','見せる時間',0,20,.5,fmt.sec,s=>s.play==='once'),range('outSec','消える時間',0,10,.1,fmt.sec,s=>s.play==='once')],
  looks:{
   tunnel:['四角のトンネル',{beat:3,thick:.5,zoom:105,angle:2.5,colorSpeed:1.5,autoLevel:.3}],
   bloom:['光の花',{shape:'dots',sides:9,srcSize:20,thick:.4,zoom:104.5,angle:7,beat:3,hue:4,spin:1,gain:.99,mode:'add',colorSpeed:1,autoLevel:.3}],

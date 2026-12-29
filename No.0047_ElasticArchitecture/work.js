@@ -1,6 +1,6 @@
-import {runWork,R,C,K,N,f,THREE,TAU,clamp,lerp,smooth} from './base/kit.js';
-import {buildingGeometry,elasticMaterial} from './elastic.js';
-import {analyzeSound} from './sound.js';
+import {runWork,R,C,K,N,f,THREE,TAU,clamp,lerp,smooth} from './base/kit.js?v=20261231-1';
+import {buildingGeometry,elasticMaterial} from './elastic.js?v=20261231-1';
+import {analyzeSound} from './sound.js?v=20261231-1';
 const T=(name,note,look,thumb=.5)=>({name,note,look,thumb}),SN=1024,EN=32;
 const types={
  jelly:T('ゼリーのビル','拍に合わせて、建物がぷるぷると左右に揺れます。',{sway:1,squash:.35,drive:'beat',bpm:100},.09),
@@ -53,13 +53,13 @@ runWork({no:'0047',slug:'ElasticArchitecture',title:'Elastic Architecture 弾む
    R('stress','ひずみを光らせる',0,2,.05,0,f.off(f.pct),{live:true}),R('mesh','格子線',0,2,.05,0,f.off(f.pct),{live:true}),R('gridN','格子の細かさ',4,40,1,14,f.int,{live:true,when:s=>s.mesh>0})]}
  ],
  setup(a){
-  const {$}=a,sec=document.querySelector('#custom .af-section'),d=document.createElement('div');d.className='af-control';d.innerHTML='<div class="ff-grid" style="--cols:2;margin-top:0"><button type="button" id="snd-pick">音楽を読み込む</button><button type="button" id="snd-play">音を鳴らす</button></div><input id="snd-file" type="file" accept="audio/*,video/mp4" hidden><p id="snd-name" class="af-note">MP3・WAV・M4Aが使えます。書き出す動画に音は入りません。音楽ファイルは外部に送信しません。</p>';sec.append(d);
+  const {$}=a,d=document.createElement('div');d.className='af-control';d.innerHTML='<div class="ff-grid" style="--cols:2;margin-top:0"><button type="button" id="snd-pick">音楽を読み込む</button><button type="button" id="snd-play">音を鳴らす</button></div><input id="snd-file" type="file" accept="audio/*,video/mp4" hidden><p id="snd-name" class="af-note">MP3・WAV・M4Aが使えます。書き出す動画に音は入りません。音楽ファイルは外部に送信しません。</p>';a.panel('音楽').append(d);
   a.openSound=async x=>{if(a.locked())return;a.setBusy(true,'音楽を解析しています…');try{sound=await analyzeSound(x);if(player){player.pause();URL.revokeObjectURL(player.src)}player=new Audio(URL.createObjectURL(x));$('snd-name').textContent=`${sound.name}（${sound.duration.toFixed(1)}秒）`;a.sigKey='';a.set({drive:'audio',start:0,dur:clamp(Math.round(sound.duration*2)/2,2,Math.min(60,Math.max(a.state.dur,20)))})}catch{a.toast('この音楽は読み込めませんでした')}a.setBusy(false)};
   $('snd-pick').onclick=()=>$('snd-file').click();$('snd-file').onchange=e=>{const x=e.target.files[0];e.target.value='';if(x)void a.openSound(x)};$('snd-play').onclick=()=>{if(!player){a.toast('先に音楽を読み込んでください');return}sounding=!sounding;$('snd-play').textContent=sounding?'音を止める':'音を鳴らす';$('snd-play').setAttribute('aria-pressed',String(sounding));if(!sounding)player.pause()};
   setInterval(()=>{if(player&&!player.paused&&(performance.now()-lastDraw>400||a.studio.active()))player.pause()},200);
  },
  drop(files,a){const x=files.find(q=>q.type.startsWith('audio/'));if(!x)return false;void a.openSound(x);return true},
- after(a){if(!player||!sounding||a.studio.active()||a.state.drive!=='audio')return;const now=performance.now(),moving=a.frame!==a.lastF;a.lastF=a.frame;if(!moving)return;lastDraw=now;const t=a.frame/30+a.state.start;if(t>=player.duration)return;if(Math.abs(player.currentTime-t)>.18)player.currentTime=t;if(player.paused)player.play().catch(()=>{})},
+ after(a){if(!player||!sounding||!a.playing||a.studio.active()||a.state.drive!=='audio')return;const now=performance.now(),moving=a.frame!==a.lastF;a.lastF=a.frame;if(!moving)return;lastDraw=now;const t=a.frame/30+a.state.start;if(t>=player.duration)return;if(Math.abs(player.currentTime-t)>.18)player.currentTime=t;if(player.paused)player.play().catch(()=>{})},
  build(c,s){
   const {wall,scene}=c,H=wall.h,r=c.rand,b=c.b,inside=(x,y)=>{const i=Math.round((x/c.U)+b.W/2),j=Math.round(b.H/2-y/c.U);return i>=0&&j>=0&&i<b.W&&j<b.H&&b.masks.outside[j*b.W+i]<128},[front,sides,rear,outer]=buildingGeometry(c,{depth:s.thick*H,reveal:s.reveal*H,inside});
   const sigT=tex(SN,1),eqT=tex(EN,SN);sigT.wrapS=eqT.wrapT=THREE.RepeatWrapping;const V=v=>({value:v}),cuts=(a,p,q,n)=>{let L=[p,...(a||[]).filter(v=>v>p+.1&&v<q-.1).sort((x,y)=>x-y),q];while(L.length>n){let k=1;for(let i=1;i<L.length-1;i++)if(L[i+1]-L[i-1]<L[k+1]-L[k-1])k=i;L.splice(k,1)}while(L.length<n)L.push(L.at(-1)+100);return L},U={sigT:V(sigT),eqT:V(eqT),P:V(0),amt:V(1),lag:V(0),uTwist:V(0),uSquash:V(0),uSway:V(0),uWave:V(0),uRip:V(0),uPuff:V(0),uEq:V(0),uMelt:V(0),uShake:V(0),rowY:V(cuts(c.rows,wall.y0,wall.y1,12)),colX:V(cuts(c.cols,wall.x0,wall.x1,24)),uDur:V(1),uTurnN:V(1),ripS:V(1),box:V(new THREE.Vector4(wall.cx,wall.y0,wall.w,H)),pt:V(Array.from({length:8},()=>new THREE.Vector4)),pv:V(Array.from({length:8},()=>new THREE.Vector3)),nPt:V(0),stress:V(0),mesh:V(0),gridN:V(10),k0:V(new THREE.Color),k1:V(new THREE.Color)};

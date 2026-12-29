@@ -1,7 +1,7 @@
 // No.0027 Point Cloud Performer: 動く3Dモデルを点群にする。放出・残像・分解・スキャン
-import {createApp,fmt} from './kit/ui.js';
-import {samplePoints,vatUniforms,setVat,vatGLSL,meshGeometry} from './kit/model.js';
-import {pickSamples} from './kit/samples.js';
+import {createApp,fmt} from './kit/ui.js?v=20261231-1';
+import {samplePoints,vatUniforms,setVat,vatGLSL,meshGeometry} from './kit/model.js?v=20261231-1';
+import {pickSamples} from './kit/samples.js?v=20261231-1';
 
 const themes=[['シアンと白',['#1E6BFF','#38D9FF','#E8FBFF'],'#FFFFFF'],['紫と桃',['#5B3BFF','#C04DFF','#FF7AC8'],'#FFE3F6'],['炎',['#FF2E1F','#FF8A1F','#FFE08A'],'#FFF0C0'],['緑の端末',['#0A7A3C','#2BFF88','#D8FFE6'],'#E8FFF0'],['金',['#8A5A14','#E0A93B','#FFF0B8'],'#FFF6D8'],['桜',['#FF6FA8','#FFB7D2','#FFFFFF'],'#FFFFFF'],['夕焼け',['#3A2A8C','#E0457B','#FFB347'],'#FFE0B0'],['白',['#FFFFFF'],'#7FE9FF'],['虹',['#FF4D4D','#FFC24D','#5BE37A','#4DB8FF','#A24DFF'],'#FFFFFF']];
 const th=i=>({colors:themes[i][1],accent:themes[i][2]});
@@ -86,7 +86,7 @@ function create({stage,state,app,THREE}){
    body.visible=s.occlude&&!s.split&&s.noise<.05&&T.in>=1&&T.out<=0&&s.scan!=='reveal'&&s.ghost<2;return scene;
   },renderOpts:()=>({noShadow:true})};
 }
-createApp({slug:'PointCloudPerformer',looks,themes,models:pickSamples('human','fox','robot','building','bird','butterfly','fish','heart','knot'),create,hide:['shadow'],
+createApp({no:'0027',title:'Point Cloud Performer',rates:{life:'period',splitSec:'period',scanSec:'period'},slug:'PointCloudPerformer',looks,themes,models:pickSamples('human','fox','robot','building','bird','butterfly','fish','heart','knot'),create,hide:['shadow'],
  defaults:{model:'human',cam:[1.4,.3,13.4],count:120000,size:.014,shape:'glow',blend:'add',alpha:.7,relief:.7,hideBack:.7,occlude:true,twinkle:.3,emit:.3,life:2,inherit:.6,rise:.3,emitFlow:.6,windX:0,windZ:0,snap:'none',snapN:64,snapK:1,split:0,splitWave:true,splitSec:5,noise:0,noiseScale:1.2,glitch:0,scan:'none',scanAxis:'y',scanSec:4,scanBack:false,scanW:.1,scanK:1,ghost:1,ghostGap:4,ghostMove:0,streak:0,streakGap:1.5,streakN:10,streakD:.35,ioType:'scatter',colorBy:1,glow:.6,glowKey:.3},
  sections:[
   {title:'点群',items:[{range:'count',label:'点の数',min:5000,max:300000,step:5000,fmt:fmt.int,fixed:true},{range:'size',label:'点の大きさ',min:.004,max:.08,step:.001,fmt:v=>v.toFixed(3),fixed:true},{choice:'shape',label:'点の形',options:{glow:'光',dot:'丸',ball:'立体の玉',star:'きらめき',square:'四角'},cols:5},{choice:'blend',label:'重なり方',options:{add:'光を足す',normal:'重ねる'},cols:2,show:s=>s.shape!=='ball'},{range:'alpha',label:'濃さ',min:.05,max:1,step:.05,fmt:fmt.pct,show:s=>s.shape!=='ball',fixed:true},{choice:'snap',label:'点の並び',options:{none:'そのまま',level:'横の段',side:'縦の段',grid:'格子'},cols:4,notes:{level:'レーザー計測の点群のように、水平な線にそろえます。'}},{range:'snapN',label:'段の数',min:8,max:200,step:1,show:s=>s.snap!=='none'},{range:'snapK',label:'そろえる強さ',min:0,max:1,step:.05,fmt:fmt.pct,show:s=>s.snap!=='none'},{range:'relief',label:'立体感（光の当たり方）',min:0,max:1,step:.05,fmt:fmt.or0(fmt.pct)},{range:'hideBack',label:'裏向きの点を隠す',min:0,max:1,step:.05,fmt:fmt.or0(fmt.pct)},{toggle:'occlude',label:'体の奥にある点を隠す'},{range:'twinkle',label:'またたき',min:0,max:1,step:.05,fmt:fmt.or0(fmt.pct)}]},

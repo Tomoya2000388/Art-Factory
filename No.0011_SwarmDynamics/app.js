@@ -1,5 +1,5 @@
-import {createLab,fmt} from '../No.0000_Home/studio/lab/lab.js?v=20261229-6';
-import {createEngine} from './engine.js?v=20261229-6';
+import {createLab,fmt} from '../No.0000_Home/studio/lab/lab.js?v=20261231-1';
+import {createEngine} from './engine.js?v=20261231-1';
 const C=(...a)=>a;
 const LOOKS={
  murmuration:['ムクドリの大群',{count:40000,shape:'bird',size:1,predators:1,flockPull:1,ali:1.1,coh:.8,sep:.9,colors:C('#0B1626','#2B4C74','#9CC6E8','#FFFFFF')}],
@@ -15,6 +15,7 @@ const LOOKS={
 };
 export const lab=createLab({
  no:'0011',name:'Swarm Dynamics',file:'SwarmDynamics',
+ rates:{orbit:'rate',predSpeed:'rate',goalSec:'period',mergeSec:'period'},
  defaults:{look:'murmuration',count:40000,quality:'normal',radius:.1,sep:1,sepRange:.45,ali:1.2,coh:.8,minSpeed:.3,maxSpeed:.9,agile:4,wander:.6,start:'ball',edge:'turn',area:1,depth:.8,flocks:1,flockPull:1.2,orbit:1,spread:.5,mergeSec:0,predators:0,predRange:.55,predSpeed:1,flee:1,predShow:false,mouse:'camera',obsCount:0,obsSize:.25,obsMove:1,obsShow:true,wallAvoid:false,goalMode:'off',goalFrom:'shape',goalShape:'SWARM',goalSize:.9,goalPull:1,goalSec:12,
   shape:'bird',size:1,alpha:1,streak:1.5,colorBy:'speed',fog:.6,trail:0,trailW:1.5,trailA:.3,colors:['#0B1626','#2B4C74','#9CC6E8','#FFFFFF'],bloom:.25,cam:{yaw:.25,pitch:.12,dist:3.1},fov:42},
  looks:LOOKS,jitter:['sep','ali','coh','wander','radius','colorBy','maxSpeed'],

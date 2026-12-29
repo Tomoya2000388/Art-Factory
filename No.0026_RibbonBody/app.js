@@ -1,8 +1,8 @@
 // No.0026 Ribbon Body: 動く人体や動物を、体に沿うリボンの集まりに変える
-import {createApp,fmt} from './kit/ui.js';
-import {vatUniforms,setVat,vatGLSL,meshGeometry,cornerColor,rng} from './kit/model.js';
-import {pickSamples} from './kit/samples.js';
-import {analyze,trace} from './ribbon.js';
+import {createApp,fmt} from './kit/ui.js?v=20261231-1';
+import {vatUniforms,setVat,vatGLSL,meshGeometry,cornerColor,rng} from './kit/model.js?v=20261231-1';
+import {pickSamples} from './kit/samples.js?v=20261231-1';
+import {analyze,trace} from './ribbon.js?v=20261231-1';
 
 const themes=[['紅白金',['#D7263D','#FF6B5E','#FFF1DC','#E8B04A'],'#FFE7B0'],['シアンと紫',['#24D3FF','#5B7CFF','#C04DFF'],'#C8F6FF'],['絹',['#F7EFE2','#D9C7A8','#A8895C'],'#FFFFFF'],['炎',['#FF2E1F','#FF8A1F','#FFE08A'],'#FFF0C0'],['桜',['#FF6FA8','#FFC4DA','#FFFFFF'],'#FFFFFF'],['氷',['#1F5BFF','#7FDCFF','#FFFFFF'],'#FFFFFF'],['新緑',['#0C8F5C','#7BE36A','#F2FFB0'],'#F0FFD0'],['墨',['#F4F4F4','#8D8D92','#2C2C30'],'#FFFFFF'],['虹',['#FF4D4D','#FFC24D','#5BE37A','#4DB8FF','#A24DFF'],'#FFFFFF'],['藍と金',['#F0C35A','#C98B2B','#2F6BFF'],'#FFE9B0']];
 const th=i=>({colors:themes[i][1],accent:themes[i][2]});
@@ -79,7 +79,7 @@ function create({stage,state,app,THREE}){
 }
 function vertexColors(b){const c=new Float32Array(b.V).fill(-1);for(let i=0;i<b.vat.length;i++){const v=b.vat[i];if(c[v]>=0)continue;const q=cornerColor(b,i,b.uv[i*2],b.uv[i*2+1]).map(x=>Math.round(Math.min(1,x)*255));c[v]=q[0]*65536+q[1]*256+q[2]}return v=>Math.max(0,c[v])}
 
-createApp({slug:'RibbonBody',looks,themes,models:pickSamples('human','fox','robot','bird','butterfly','fish','heart','knot','sphere'),create,
+createApp({no:'0026',title:'Ribbon Body',rates:{waveSec:'period',pulseSpeed:'rate'},slug:'RibbonBody',looks,themes,models:pickSamples('human','fox','robot','bird','butterfly','fish','heart','knot','sphere'),create,
  defaults:{model:'human',cam:[1.9,.3,13.4],pattern:'spiral',density:26,turns:1,width:.1,jitter:.25,offset:.02,free:'tail',peel:.8,tail:.4,waveSec:5,windX:0,windY:0,windZ:0,twist:1,flowScale:.55,lag:.12,ghost:1,ghostGap:3,ghostOut:0,ghostMove:0,pulse:0,pulseLen:1,pulseSpeed:1,body:'none',bodyA:.2,colorBy:1,finish:2,glow:.35,glowKey:.5,shadow:.6},
  sections:[
   {title:'リボンの巻き方',items:[{choice:'pattern',label:'巻き方',options:{spiral:'らせん',rings:'輪',along:'手足に沿う',level:'水平'},cols:4},{range:'density',label:'リボンの細かさ',min:6,max:110,step:1},{range:'turns',label:'らせんの本数（傾き）',min:1,max:8,step:1,show:s=>s.pattern==='spiral'},{range:'width',label:'リボンの幅',min:.005,max:.4,step:.005,fmt:v=>v.toFixed(3)},{range:'jitter',label:'幅・傾きのばらつき',min:0,max:1,step:.05,fmt:fmt.or0(fmt.pct)},{range:'offset',label:'体から浮かせる',min:-.05,max:.8,step:.01,fmt:fmt.f2}]},

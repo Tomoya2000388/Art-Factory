@@ -1,8 +1,8 @@
-import {runWork,R,C,K,N,f,THREE,TAU,EASE,clamp,lerp,smooth} from '../No.0000_Home/studio/architecture/kit.js?v=20261229-1';
-import {paintWall} from '../No.0000_Home/studio/architecture/wall.js?v=20261229-1';
-import {panels,createSkin,idTexture} from './skin.js';
-import {loadModel,isModel} from './model.js';
-import {createInner,maskTexture} from './inner.js';
+import {runWork,R,C,K,N,f,THREE,TAU,EASE,clamp,lerp,smooth,DATA} from '../No.0000_Home/studio/architecture/kit.js?v=20261231-1';
+import {paintWall} from '../No.0000_Home/studio/architecture/wall.js?v=20261231-1';
+import {panels,createSkin,idTexture} from './skin.js?v=20261231-1';
+import {loadModel,isModel} from './model.js?v=20261231-1';
+import {createInner,maskTexture} from './inner.js?v=20261231-1';
 const T=(name,group,note,look,thumb=.5)=>({name,group,note,look,thumb}),A='1枚でめくる',B='窓や柱からはがれる',D='ちぎれる・落ちる',E='貼る・ただよう';
 const types={
  paper:T('壁紙をはがす',A,'建物の角から、壁全体が1枚の壁紙のようにめくれます。',{unit:'whole',from:'corner',ang:165,rad:.13,flow:'both'},0.2),
@@ -23,8 +23,8 @@ const types={
 };
 const L={live:true},not=(k,v)=>({live:true,when:s=>s[k]!==v}),sheets=new Map;
 const UNDER={brick:'れんが',metal:'金属板',concrete:'コンクリート',stone:'石積み',plain:'無地'};
-let api=null,picking=false,keepIds=[],model=null;
-runWork({no:'0058',slug:'FacadePeeling',title:'Facade Peeling 建物の皮をはがす',typeTitle:'はがし方',types,media:{A:'壁に貼る映像',B:'皮の裏の映像',C:'奥の世界の映像'},
+let api=null,picking=false,model=null;
+runWork({no:'0058',rates:{innerN:'rate',mSpin:'rate',mAnim:'rate'},slug:'FacadePeeling',title:'Facade Peeling 建物の皮をはがす',typeTitle:'はがし方',types,media:{A:'壁に貼る映像',B:'皮の裏の映像',C:'奥の世界の映像'},
  defaults:{persp:.8,eyeY:.05,lightX:-.55,lightY:.75,amb:.24,winGlow:.9,glow:.8},colors:['#FFE2A8','#FF7A3C'],
  timeNote:'「はがれて、戻る」と「ゆれ続ける」は、最後のコマが最初のコマにつながります。',
  sections:[
@@ -47,21 +47,19 @@ runWork({no:'0058',slug:'FacadePeeling',title:'Facade Peeling 建物の皮をは
    C('back','裏面の材質',{plain:'無地',paper:'しみのある紙',metal:'金属',stripe:'しま',skin:'血管',grid:'格子',media:'読み込んだ映像'},'paper',L),K('backCol','裏面の色','#E8DCC4',L),K('edgeCol','切り口の色','#FFF6E4',L),
    R('layers','外壁の層',1,4,1,1,v=>v+' 層'),R('layerGap','次の層がはがれるまで',.1,1.5,.05,.5,f.pct,{live:true,when:s=>s.layers>1}),C('u1','2層目',UNDER,'brick',{when:s=>s.layers>1}),C('u2','3層目',UNDER,'metal',{when:s=>s.layers>2}),C('u3','4層目',UNDER,'concrete',{when:s=>s.layers>3}),
    R('seam','はがれる線の光',0,3,.05,.35,f.off(f.pct),L)]},
-  {title:'奥の世界',items:[
+  {title:'奥の世界',items:[DATA('keepIds',[],{live:true}),
    C('inner','奥に見えるもの',{light:'光',frame:'光る骨組み',stars:'星空',flesh:'脈打つ肉',media:'読み込んだ映像',black:'黒'},'light',L),R('innerPow','明るさ',0,3,.05,1,f.off(f.pct),L),R('innerZ','奥行き',.02,1.5,.02,.25,v=>'壁の高さの '+f.pct(v),L),R('innerN','脈・またたきの回数',1,24,1,8,v=>v+' 回',{live:true,when:s=>['stars','flesh'].includes(s.inner)})]},
   {title:'奥に置く3Dモデル',items:[R('mSize','大きさ',.1,3,.02,.85,v=>'壁の高さの '+f.pct(v),L),R('mx','左右',0,1,.01,.5,f.pct,L),R('my','高さ',-.5,1,.01,0,f.pct,L),R('mz','奥行きの位置',-1,.5,.02,-.4,v=>v<0?'奥へ '+f.pct(-v):'手前へ '+f.pct(v),L),R('mRot','向き',-180,180,5,0,f.deg,L),R('mSpin','1本の中で回る数',-4,4,1,0,f.off(v=>v+' 回転'),L),R('mAnim','動きの速さ',0,3,.05,1,f.x,L),R('mClip','動きの番号',1,20,1,1,f.int,{...L,note:'モデルに複数の動きが入っているときに切り替えます。'})]}
  ],
- saveFav(v){v.keepIds=[...keepIds]},loadFav(v){keepIds=Array.isArray(v.keepIds)?v.keepIds.filter(x=>typeof x==='string'):[];api?.rebuildScene()},
- onBuilding(){},
  setup(a){
-  api=a;const sec=[...document.querySelectorAll('.af-section')].find(e=>e.querySelector('h2')?.textContent==='はがす単位と向き'),d=document.createElement('div');d.className='af-control';d.innerHTML='<div class="ff-grid" style="--cols:2;margin-top:0"><button id="pk" type="button" aria-pressed="false">残す領域を選ぶ</button><button id="pk0" type="button">すべてはがす</button><button id="pp" type="button" aria-pressed="false">はがれ始める場所を指す</button></div><p id="pk-n" class="af-note"></p>';sec.append(d);
-  const {$}=a,g=a.guide,show=()=>{$('pk').setAttribute('aria-pressed',String(picking==='keep'));$('pp').setAttribute('aria-pressed',String(picking==='point'));g.classList.toggle('on',!!picking);const rs=(a.ctx?.regions||[]).filter(r=>keepIds.includes(r.id));$('pk-n').textContent=picking==='point'?'画面の好きな場所を押すと、そこからはがれ始めます。':rs.length?`残す領域：${rs.length} か所`:'画面を押すと、その壁や柱だけをはがさずに残せます。';g.replaceChildren();if(picking==='keep')for(const r of a.ctx?.regions||[]){if(r.on===false)continue;const p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('d',r.px.loops.map(L=>'M'+L.map(v=>v.join()).join('L')+'Z').join(''));p.setAttribute('fill-rule','evenodd');p.setAttribute('fill',keepIds.includes(r.id)?'#ff5a5f88':'#ffffff10');p.setAttribute('stroke','#fff8');p.setAttribute('stroke-width',a.b.H/500);g.append(p)}};
-  $('pk').onclick=()=>{if(!a.locked()){picking=picking==='keep'?false:'keep';show()}};$('pp').onclick=()=>{if(!a.locked()){picking=picking==='point'?false:'point';show()}};$('pk0').onclick=()=>{if(!a.locked()){keepIds=[];show();a.refresh()}};
+  api=a;const d=document.createElement('div');d.className='af-control';d.innerHTML='<div class="ff-grid" style="--cols:2;margin-top:0"><button id="pk" type="button" aria-pressed="false">残す領域を選ぶ</button><button id="pk0" type="button">すべてはがす</button><button id="pp" type="button" aria-pressed="false">はがれ始める場所を指す</button></div><p id="pk-n" class="af-note"></p>';a.panel('残す領域・はがれ始める場所').append(d);
+  const {$}=a,g=a.guide,show=()=>{$('pk').setAttribute('aria-pressed',String(picking==='keep'));$('pp').setAttribute('aria-pressed',String(picking==='point'));g.classList.toggle('on',!!picking);const rs=(a.ctx?.regions||[]).filter(r=>a.state.keepIds.includes(r.id));$('pk-n').textContent=picking==='point'?'画面の好きな場所を押すと、そこからはがれ始めます。':rs.length?`残す領域：${rs.length} か所`:'画面を押すと、その壁や柱だけをはがさずに残せます。';g.replaceChildren();if(picking==='keep')for(const r of a.ctx?.regions||[]){if(r.on===false)continue;const p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('d',r.px.loops.map(L=>'M'+L.map(v=>v.join()).join('L')+'Z').join(''));p.setAttribute('fill-rule','evenodd');p.setAttribute('fill',a.state.keepIds.includes(r.id)?'#ff5a5f88':'#ffffff10');p.setAttribute('stroke','#fff8');p.setAttribute('stroke-width',a.b.H/500);g.append(p)}};
+  $('pk').onclick=()=>{if(!a.locked()){picking=picking==='keep'?false:'keep';show()}};$('pp').onclick=()=>{if(!a.locked()){picking=picking==='point'?false:'point';show()}};$('pk0').onclick=()=>{if(!a.locked()){a.state.keepIds=[];show()}};
   g.addEventListener('pointerdown',e=>{if(!picking||a.locked())return;const [x,y]=a.toPixel(e),b=a.b,i=b.label[clamp(Math.floor(y),0,b.H-1)*b.W+clamp(Math.floor(x),0,b.W-1)];
    if(picking==='point'){a.set({px:clamp((x-b.wall.x0)/(b.wall.x1-b.wall.x0)),py:clamp((b.wall.y1-y)/(b.wall.y1-b.wall.y0)),from:'point',order:'point'});picking=false;show();return}
-   const r=i&&a.ctx.regions[i-1];if(!r)return;keepIds=keepIds.includes(r.id)?keepIds.filter(v=>v!==r.id):[...keepIds,r.id];show();a.refresh()});
+   const r=i&&a.ctx.regions[i-1];if(!r)return;const K=a.state.keepIds;a.state.keepIds=K.includes(r.id)?K.filter(v=>v!==r.id):[...K,r.id];show()});
   a.showPick=show;show();
-  const ms=[...document.querySelectorAll('.af-section')].find(e=>e.querySelector('h2')?.textContent==='奥に置く3Dモデル'),m=document.createElement('div');m.className='af-control';m.innerHTML='<div class="ff-grid" style="--cols:2;margin-top:0"><button id="md" type="button">モデルを読み込む</button><button id="md0" type="button">モデルを外す</button></div><input id="md-f" type="file" accept=".glb,.gltf,.fbx,.obj" hidden><p id="md-n" class="af-note">GLB・FBX・OBJが使えます。モデルに付いた動きも再生します。ファイルは外部に送信しません。</p>';ms.querySelector('h2').after(m);
+  const m=document.createElement('div');m.className='af-control';m.innerHTML='<div class="ff-grid" style="--cols:2;margin-top:0"><button id="md" type="button">モデルを読み込む</button><button id="md0" type="button">モデルを外す</button></div><input id="md-f" type="file" accept=".glb,.gltf,.fbx,.obj" hidden><p id="md-n" class="af-note">GLB・FBX・OBJが使えます。モデルに付いた動きも再生します。ファイルは外部に送信しません。</p>';a.panel('奥に置く3Dモデル').append(m);
   const put=x=>{const old=model;model=x;old?.group.removeFromParent();old?.dispose();$('md-n').textContent=x?`${x.name}${x.length?`（動き ${x.count} 種類）`:''}`:'GLB・FBX・OBJが使えます。';a.rebuildScene();a.refresh()};
   a.openModel=async x=>{if(a.locked())return;a.setBusy(true,'モデルを読み込んでいます…');try{put(await loadModel(x));}catch(e){console.warn(e);a.toast('このモデルは読み込めませんでした。1つのGLBにまとめたファイルを使ってください')}a.setBusy(false)};
   $('md').onclick=()=>$('md-f').click();$('md-f').onchange=e=>{const x=e.target.files[0];e.target.value='';if(x)void a.openModel(x)};$('md0').onclick=()=>{if(!a.locked()&&model)put(null)};
@@ -84,7 +82,7 @@ runWork({no:'0058',slug:'FacadePeeling',title:'Facade Peeling 建物の皮をは
     let F,T=0;if(s.flow==='loop'){F=p.L*s.amount*(.86+.14*Math.sin(TAU*(t.p+late(p)*s.stagger*.3)))}
     else{const x=clamp((q*span-l*s.layerGap)*(1+st)-late(p)*st);if(stay)F=e(x)*p.L*s.amount;else{F=e(clamp(x/.72))*p.L*1.001;T=clamp((x-.62)/.38);T=T*T*1.15;if(x>=1)T=5}}
     skin.put(l,p,F,T)}
-   skin.flush(H*.004+s.thickness*H*.2);skin.keep(keepIds);U.rad.value=s.rad*H;U.ang.value=s.ang*Math.PI/180;U.roll.value=s.bend==='roll'?1:0;U.thick.value=s.thickness*H;U.flut.value=s.flutter;U.tm.value=t.p*TAU*Math.max(1,Math.round(t.dur/2.2));U.tear.value=s.tear;U.skew.value=s.skew;U.bc.value.set(s.backCol);U.ec.value.set(s.edgeCol);U.seam.value=s.seam;U.lc.value.copy(c.pal[0]);U.fallK.value=s.end==='fall'?1:0;U.bk.value={plain:0,paper:1,metal:2,stripe:3,skin:4,grid:5,media:6}[s.back];
+   skin.flush(H*.004+s.thickness*H*.2);skin.keep(s.keepIds||[]);U.rad.value=s.rad*H;U.ang.value=s.ang*Math.PI/180;U.roll.value=s.bend==='roll'?1:0;U.thick.value=s.thickness*H;U.flut.value=s.flutter;U.tm.value=t.p*TAU*Math.max(1,Math.round(t.dur/2.2));U.tear.value=s.tear;U.skew.value=s.skew;U.bc.value.set(s.backCol);U.ec.value.set(s.edgeCol);U.seam.value=s.seam;U.lc.value.copy(c.pal[0]);U.fallK.value=s.end==='fall'?1:0;U.bk.value={plain:0,paper:1,metal:2,stripe:3,skin:4,grid:5,media:6}[s.back];
    if(s.back==='media'){const m=c.clipTexture('B');if(m){c.fitClip(m,'B');U.film.value=m;U.rep.value.set(m.repeat.x,m.repeat.y,m.offset.x,m.offset.y)}else U.bk.value=0}
    const b=inner.U;b.mode.value={black:0,light:1,frame:2,media:3,stars:4,flesh:5}[s.inner];b.k0.value.copy(c.pal[0]);b.k1.value.copy(c.pal[c.palN.value-1]);b.lum.value=s.inner==='black'?0:s.innerPow*(s.inner==='light'?.6:1);b.tm.value=t.p*TAU*s.innerN;
    if(s.inner==='media'){const m=c.clipTexture('C');if(m){c.fitClip(m,'C');b.map.value=m;b.rep.value.set(m.repeat.x,m.repeat.y,m.offset.x,m.offset.y)}else b.mode.value=0}

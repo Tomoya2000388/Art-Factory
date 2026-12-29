@@ -1,10 +1,11 @@
-import {createWorkbench,range,choice,palette,color,media,note,action,fmt,samplePicture} from '../No.0000_Home/studio/workbench.js?v=20261229-3';
-import {createEngine} from './engine.js?v=20261229-3';
+import {createWorkbench,range,choice,palette,color,media,note,action,fmt,samplePicture} from '../No.0000_Home/studio/workbench.js?v=20261231-1';
+import {createEngine} from './engine.js?v=20261231-1';
 const kinds={image:'画像・動画',color:'色',none:'透明'};
 createWorkbench({
  no:'0055',file:'InkDiffusionReveal',title:'Ink Diffusion Reveal',engine:createEngine,plays:{once:'切り替え',loop:'行き来するループ'},keep:['points','fit','rest'],vary:['place','count','flow','freq','rough','detail','fingers','band','curve','stagger','drip','rise'],
  defaults:{play:'once',inSec:4,holdSec:1,outSec:0,loopSec:10,rest:.15,fromKind:'image',toKind:'image',fromColor:'#F4EFE6',toColor:'#101014',fit:'cover',place:'random',count:5,points:[[.3,.45],[.7,.6]],stagger:.6,seed:3,
   flow:.8,freq:1.4,rough:.14,detail:4,fingers:.4,rise:0,drip:0,curve:1.4,soft:.004,grain:.2,ink:1,band:.16,colors:['#05070F','#12204A','#2C5AA8'],edgeDark:.4,relief:.5,refr:.6,lineGlow:0,lineColor:'#FFB347',steps:28,quality:'fine'},
+ points:{points:{label:'インクを置いた場所',group:'インクが落ちる場所',min:0,max:24,step:.01,digits:3,when:s=>s.place==='click'}},
  sections:[
   ['切り替える絵',[choice('fromKind','前',kinds,3),{...media('before','前の画像・動画',{video:true,hint:'なにも読み込まないときは、見本の絵を使います。'}),sample:()=>samplePicture(2),when:s=>s.fromKind==='image'},{...color('fromColor','前の色'),when:s=>s.fromKind==='color'},
    choice('toKind','後',kinds,3),{...media('after','後の画像・動画',{video:true,hint:'なにも読み込まないときは、見本の絵を使います。'}),sample:()=>samplePicture(1),when:s=>s.toKind==='image'},{...color('toColor','後の色'),when:s=>s.toKind==='color'},choice('fit','絵の入れ方',{cover:'画面いっぱい',contain:'全体を見せる'},2),

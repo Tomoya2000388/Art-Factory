@@ -1,6 +1,6 @@
 // Art Factory Studio V2：After Effectsに近い操作の編集画面。
 // メニュー・ダイアログ・値の入力・エフェクトコントロール・タイムラインを提供する。データはkeyframes.js、再生はtransport.jsが持つ。
-import {EASES,isHold,parseTime,timecode} from './keyframes.js?v=20261230-1';
+import {EASES,isHold,parseTime,timecode} from './keyframes.js?v=20261231-1';
 import {normalizeHex} from './palette.js?v=20261228-3';
 
 export function h(tag,props={},...children){
@@ -68,6 +68,9 @@ let gestures=0;
 const digitsOf=p=>p.digits??(p.type==='int'||p.type==='seed'?0:Math.max(0,Math.ceil(-Math.log10(p.step||.01)-1e-9)));
 export const format=(p,v)=>{
  switch(p.type){
+  case 'text':return v||'（なし）';
+  case 'points':return v.length+'点';
+  case 'data':return p.format?p.format(v):'';
   case 'bool':return p.labels?p.labels[+v]:v?'オン':'オフ';
   case 'enum':return p.options.find(o=>o[0]===v)?.[1]??String(v);
   case 'vec':return v.map(x=>x.toFixed(digitsOf(p))).join(', ');
@@ -115,6 +118,17 @@ export function hotNumber({label,show,get,set,step=1,parse=t=>{const v=Number(St
 // 1つの設定の値。型に合った入力欄を作る。edit(値,まとめて元に戻すための印)
 export function valueField(p,{get,edit}){
  const box=h('span',{class:'v2-value v2-value-'+p.type});
+ if(p.type==='data')return {el:box,update(v){const t=format(p,v);if(box.textContent!==t)box.textContent=t}};
+ if(p.type==='text'){
+  const input=h('input',{class:'v2-text',type:'text',maxLength:p.max||200,spellcheck:false,autocomplete:'off','aria-label':p.label,onkeydown(e){e.stopPropagation();if(e.key==='Enter'&&!e.isComposing)input.blur()},oninput(){const bad=p.invalid?.(input.value);input.setAttribute('aria-invalid',String(!!bad));input.title=bad||'';if(!bad)edit(input.value,p.id+'#text')}});
+  box.append(input);return {el:box,update(v){if(document.activeElement!==input&&input.value!==v){input.value=v;input.setAttribute('aria-invalid','false')}}};
+ }
+ if(p.type==='points'){
+  let n=-1,fields=[];
+  return {el:box,update(v){
+   if(n!==v.length){n=v.length;fields=v.flatMap((q,i)=>q.map((_,j)=>hotNumber({label:`${p.label} ${i+1} ${p.axes?.[j]||'XYZ'[j]}`,step:p.step||1,show:()=>(get()[i]?.[j]??0).toFixed(p.digits||0),get:()=>+(get()[i]?.[j]??0).toFixed(p.digits||0),set(x,t){const now=get().map(q=>[...q]);if(now[i]){now[i][j]=x;edit(now,t)}}})));const size=p.size||2;box.replaceChildren(...fields.flatMap((f,i)=>i%size?[',',f.el]:[h('small',{text:(i?' ':'')+(i/size+1)+':'}),f.el]))}
+   for(const f of fields)f.update()}};
+ }
  if(p.type==='bool'&&!p.labels){
   const c=h('input',{type:'checkbox','aria-label':p.label,onchange(){edit(c.checked)}}),t=h('span');
   box.append(h('label',{},c,t));
@@ -159,7 +173,7 @@ export function valueField(p,{get,edit}){
 }
 
 // ---------- 編集の共通処理（タイムラインとエフェクトコントロールの両方が使う） ----------
-export function createEditing({kf,transport,toast=()=>{},guard=()=>true,companion=()=>({})}){
+export function createEditing({kf,transport,toast=()=>{},guard=()=>true,companion=()=>({}),length=()=>0,remap=()=>null}){
  const api={
   kf,transport,toast,
   // 値の変更。guardがfalseを返した変更は受け付けない。companionは同時に変えるべき設定を足す
@@ -168,7 +182,7 @@ export function createEditing({kf,transport,toast=()=>{},guard=()=>true,companio
    const all={...companion(changes),...changes};
    if(!guard(all))return false;
    if(transport.playing&&Object.keys(all).some(kf.isAnimated))transport.stop();
-   return kf.edit(all,transport.frame,tag);
+   return kf.edit(all,transport.frame,tag,length(all),remap(all));
   },
   async toggle(id){
    if(!kf.isAnimated(id)){kf.enable(id,transport.frame);return}
@@ -193,9 +207,10 @@ export function createEditing({kf,transport,toast=()=>{},guard=()=>true,companio
 const watch=(id,on)=>{const b=h('button',{class:'v2-watch',title:'アニメーション（キーフレーム）のオン/オフ'});b.innerHTML='<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="9" r="5.2"/><path d="M8 9V5.8M6.3 1.6h3.4M8 1.6v2.2M12.2 4.2l1 1"/></svg>';b.onclick=()=>on(id);return b};
 
 // ---------- エフェクトコントロール ----------
-// groups: {id,label,params:[id],extra:追加の要素,open}
-export function createControls({root,editing,groups,title,buttons=[],inactive=()=>false}){
- const {kf,transport}=editing,rows=[];
+// groups: {id,label,params:[id または {el,show(values)}],extra:追加の要素,open}
+// hidden(id,values)がtrueの項目は、キーが無い限り出さない
+export function createControls({root,editing,groups,title,buttons=[],inactive=()=>false,hidden=()=>false}){
+ const {kf,transport}=editing,rows=[],extras=[],sections=[];
  root.classList.add('v2-controls');
  const inner=h('div',{class:'v2-fx-body'});
  const fold=(btn,body,open)=>{const set=v=>{btn.setAttribute('aria-expanded',String(v));body.hidden=!v};btn.onclick=()=>set(body.hidden);set(open)};
@@ -203,10 +218,11 @@ export function createControls({root,editing,groups,title,buttons=[],inactive=()
  root.append(h('div',{class:'v2-fx-head'},head,...buttons),inner);fold(head,inner,true);
  for(const g of groups){
   const btn=h('button',{class:'v2-twirl v2-group'},h('span',{text:g.label})),body=h('div');
-  inner.append(btn,body);fold(btn,body,g.open!==false);
+  inner.append(btn,body);fold(btn,body,g.open!==false);sections.push({g,btn,body,items:[]});
   for(const id of g.params){
+   if(typeof id==='object'){body.append(id.el);extras.push(id);sections.at(-1).items.push(id);continue}
    const p=kf.map.get(id),get=()=>kf.value(id,transport.frame),edit=(v,t)=>editing.edit({[id]:v},t);
-   const field=valueField(p,{get,edit}),w=watch(id,editing.toggle),row=h('div',{class:'v2-row','data-param':id,title:p.hint||''},w,h('span',{class:'v2-name',text:p.label}),field.el);
+   const field=valueField(p,{get,edit}),w=p.static?h('span'):watch(id,editing.toggle),row=h('div',{class:'v2-row v2-row-'+p.type,'data-param':id,title:p.hint||''},w,h('span',{class:'v2-name',text:p.label}),field.el);
    let slider=null;
    if(p.type==='number'||p.type==='int'){
     const [a,b]=p.soft||[p.min,p.max];let tag='';
@@ -215,7 +231,7 @@ export function createControls({root,editing,groups,title,buttons=[],inactive=()
    }
    row.addEventListener('contextmenu',e=>{e.preventDefault();openMenu(paramMenu(editing,id),e.clientX,e.clientY)});
    body.append(row);if(p.extra)body.append(p.extra);
-   rows.push({id,p,row,w,field,slider});
+   rows.push({id,p,row,w,field,slider});sections.at(-1).items.push(rows.at(-1));
   }
   if(g.extra)body.append(g.extra);
  }
@@ -223,16 +239,21 @@ export function createControls({root,editing,groups,title,buttons=[],inactive=()
   const values=kf.values(transport.frame);
   for(const r of rows){
    const v=values[r.id],on=kf.isAnimated(r.id);
-   r.field.update(v);r.w.setAttribute('aria-pressed',String(on));
+   r.off=!on&&!!hidden(r.id,values);r.row.hidden=r.off;if(r.p.extra)r.p.extra.hidden=r.off;if(r.off)continue;
+   r.field.update(v);if(!r.p.static)r.w.setAttribute('aria-pressed',String(on));
    r.row.classList.toggle('on-key',on&&!!kf.keyAt(r.id,transport.frame));
    r.row.classList.toggle('off',!!inactive(r.id,values));
    if(r.slider&&r.slider.value!==String(v))r.slider.value=v;
   }
+  for(const x of extras){x.off=!!x.show&&!x.show(values);x.el.hidden=x.off;x.update?.(values)}
+  // 中身が全部隠れたカテゴリは、見出しごと隠す
+  for(const s of sections){const none=!s.g.extra&&s.items.every(i=>i.off);s.btn.hidden=none;s.body.style.display=none?'none':''}
  }
  return {update};
 }
 const paramMenu=(editing,id)=>{
  const {kf,transport}=editing,f=transport.frame,on=kf.isAnimated(id);
+ if(kf.map.get(id).static)return [{label:kf.map.get(id).label},{label:'値を初期値に戻す',run:()=>editing.resetValue(id)}];
  return [{label:kf.map.get(id).label},
   {label:kf.keyAt(id,f)?'このフレームのキーを削除':'このフレームにキーを追加',run:()=>editing.toggleKey(id)},
   {label:'前のキーへ',disabled:!kf.keys(id).some(k=>k.frame<f),run:()=>editing.jump(id,-1)},
@@ -242,10 +263,10 @@ const paramMenu=(editing,id)=>{
 };
 
 // ---------- タイムライン ----------
-export function createTimeline({root,editing,groups,layer,inactive=()=>false,onSelect=()=>{}}){
- const {kf,transport}=editing,PAD=9,FPS=kf.fps;
+export function createTimeline({root,editing,groups:all,layer,inactive=()=>false,hidden=()=>false,onSelect=()=>{}}){
+ const {kf,transport}=editing,groups=all.map(g=>({...g,params:g.params.filter(id=>typeof id==='string'&&!kf.map.get(id).static)})).filter(g=>g.params.length),PAD=9,FPS=kf.fps;
  const view={start:0,span:kf.duration};
- let selected=new Set(),onlyKeys=false,query='',ghost=null,clip=null,laneW=600,fit=true;
+ let selected=new Set(),onlyKeys=false,query='',away=new Set(),awayKey='',ghost=null,clip=null,laneW=600,fit=true;
  const key=(id,f)=>id+'@'+f,list=()=>[...selected].map(s=>{const i=s.lastIndexOf('@');return [s.slice(0,i),Number(s.slice(i+1))]});
  const px=()=>Math.max(1,laneW-PAD*2)/view.span,X=f=>PAD+(f-view.start)*px(),F=x=>view.start+(x-PAD)/px();
 
@@ -287,7 +308,7 @@ export function createTimeline({root,editing,groups,layer,inactive=()=>false,onS
   for(const r of rows){
    let any=false;
    for(const i of r.items){
-    const match=(!onlyKeys||kf.isAnimated(i.id))&&(!query||(i.p.label+i.id+r.g.label).toLowerCase().includes(query));
+    const match=(!away.has(i.id)||kf.isAnimated(i.id))&&(!onlyKeys||kf.isAnimated(i.id))&&(!query||(i.p.label+i.id+r.g.label).toLowerCase().includes(query));
     any||=match;i.row.hidden=!match||!all||(folded.has(r.g.id)&&!query&&!onlyKeys);if(match)shown++;
    }
    r.row.hidden=!any||!all;r.btn.setAttribute('aria-expanded',String(!folded.has(r.g.id)||!!query||onlyKeys));
@@ -351,6 +372,9 @@ export function createTimeline({root,editing,groups,layer,inactive=()=>false,onS
  }
  function update(){
   const f=transport.frame,values=kf.values(f);
+  // 今の設定で使わない項目は出さない。変わった時だけ並べ直す
+  const off=[];for(const r of rows)for(const i of r.items)if(hidden(i.id,values))off.push(i.id);
+  const k=off.filter(id=>!kf.isAnimated(id)).join();if(k!==awayKey){awayKey=k;away=new Set(off);layout()}
   if(transport.playing&&!fit&&(f<view.start||f>view.start+view.span))setView(f,view.span);else drawHead();
   for(const r of rows)for(const i of r.items){
    if(i.row.hidden)continue;
@@ -463,7 +487,7 @@ export function createTimeline({root,editing,groups,layer,inactive=()=>false,onS
  function shortcut(e){
   const del=e.key==='Delete'||e.key==='Backspace',cmd=e.ctrlKey||e.metaKey;
   if(e.altKey||kf.locked||e.target?.matches?.('textarea,select,[contenteditable=true],input:not([type=range],[type=checkbox],[type=color])'))return false;
-  if(cmd&&e.key.toLowerCase()==='z'){e.preventDefault();closeMenu();e.shiftKey?kf.redo():kf.undo();return true}
+  if(cmd&&e.key?.toLowerCase()==='z'){e.preventDefault();closeMenu();e.shiftKey?kf.redo():kf.undo();return true}
   if(!del&&e.key!=='F9'||!main.offsetParent)return false;
   if(del&&(cmd||e.shiftKey)||!del&&cmd&&!e.shiftKey)return false;
   e.preventDefault();closeMenu();

@@ -1,11 +1,11 @@
-import {runWork,R,C,K,f,THREE,TAU,EASE,clamp,lerp,smooth} from '../No.0000_Home/studio/architecture/kit.js?v=20261229-1';
-import {makeAir,solidMaterial,stencil,Solid} from './solid.js';
-import {ROOMS,THEMES} from './rooms.js';
-import {ORGANS} from './organs.js';
-import {crowd} from './people.js';
-import {ring,face,holedWall,merge,barsTexture,inset,shape} from './frames.js';
-import {clip,bbox,spans,levels,walls,area,band,CUT,patchCut,rubble,patchRubble,holeTexture} from './section.js';
-import {loadModel,isModel} from './models.js';
+import {runWork,R,C,K,f,THREE,TAU,EASE,clamp,lerp,smooth} from '../No.0000_Home/studio/architecture/kit.js?v=20261231-1';
+import {makeAir,solidMaterial,stencil,Solid} from './solid.js?v=20261231-1';
+import {ROOMS,THEMES} from './rooms.js?v=20261231-1';
+import {ORGANS} from './organs.js?v=20261231-1';
+import {crowd} from './people.js?v=20261231-1';
+import {ring,face,holedWall,merge,barsTexture,inset,shape} from './frames.js?v=20261231-1';
+import {clip,bbox,spans,levels,walls,area,band,CUT,patchCut,rubble,patchRubble,holeTexture} from './section.js?v=20261231-1';
+import {loadModel,isModel} from './models.js?v=20261231-1';
 import {clone} from '../No.0000_Home/studio/architecture/vendor/SkeletonUtils.js';
 const V3=THREE.Vector3,store={own:null},T=(name,note,look,thumb=.5)=>({name,note,look,thumb});let api=null;
 const types={
@@ -26,7 +26,7 @@ const types={
 const DIR={ltr:'左から',rtl:'右から',up:'下から',down:'上から',center:'中央から',diag:'ななめ'},DN={ltr:0,rtl:1,up:2,down:3,center:4,diag:5},ALLR={...Object.fromEntries(Object.entries(ROOMS).map(([k,v])=>[k,v[0]])),own:'自分のモデル'};
 const polyDir=(d,b,x,y)=>{const u=(x-b.x0)/b.w,v=(y-b.y0)/b.h;return d==='ltr'?u:d==='rtl'?1-u:d==='up'?v:d==='down'?1-v:d==='center'?Math.hypot(u-.5,v-.5)*1.4142:(u+v)/2};
 const ownRoom=r=>r.data?.cut?.room||'';
-runWork({no:'0060',slug:'ArchitecturalCutaway',title:'Architectural Cutaway 建物の断面',types,typeTitle:'演出',defaults:{persp:.55,eyeY:-.05,winGlow:0,glow:.8,dur:10,light:.9,amb:.12,lightX:-.6,lightY:.7},colors:['#FFD36B','#FF7A45','#7A5CFF'],colorLabel:'光の色',keep:[],
+runWork({no:'0060',rates:{litN:'rate',mSpin:'rate'},slug:'ArchitecturalCutaway',title:'Architectural Cutaway 建物の断面',types,typeTitle:'演出',defaults:{persp:.55,eyeY:-.05,winGlow:0,glow:.8,dur:10,light:.9,amb:.12,lightX:-.6,lightY:.7},colors:['#FFD36B','#FF7A45','#7A5CFF'],colorLabel:'光の色',keep:[],
  timeNote:'「開いて閉じる」では、最後のコマが最初のコマにつながります。「BPMと拍数」にすると、心臓や照明が拍に合います。',
  sections:[
   {title:'建物の中身',items:[
@@ -54,11 +54,11 @@ runWork({no:'0060',slug:'ArchitecturalCutaway',title:'Architectural Cutaway 建�
   {title:'自分のモデル',items:[R('mSize','モデルの大きさ',.1,3,.05,1,f.pct),R('mTurn','向き',-180,180,1,0,f.deg,{live:true}),R('mSpin','回転',0,6,1,0,f.off(v=>v+' 周'),{live:true}),R('mClip','モデルの動き',1,20,1,1,v=>v+' 番目')]}
  ],
  setup(a){
-  api=a;const {$}=a,sec=[...document.querySelectorAll('#custom .af-section')].at(-1),d=document.createElement('div');d.className='af-control';d.innerHTML='<div class="ff-grid" style="--cols:1;margin-top:0"><button type="button" id="model-pick">3Dモデルを読み込む（GLB・FBX・OBJ）</button></div><input id="model-file" type="file" accept=".glb,.gltf,.bin,.fbx,.obj,.png,.jpg,.jpeg" multiple hidden><p id="model-name" class="af-note">建物いっぱいに1つ、または部屋ごとに置けます。画面へのドロップでも読み込めます。外部には送信しません。</p>';sec.querySelector('h2').after(d);
+  api=a;const {$}=a,d=document.createElement('div');d.className='af-control';d.innerHTML='<div class="ff-grid" style="--cols:1;margin-top:0"><button type="button" id="model-pick">3Dモデルを読み込む（GLB・FBX・OBJ）</button></div><input id="model-file" type="file" accept=".glb,.gltf,.bin,.fbx,.obj,.png,.jpg,.jpeg" multiple hidden><p id="model-name" class="af-note">建物いっぱいに1つ、または部屋ごとに置けます。画面へのドロップでも読み込めます。外部には送信しません。</p>';a.panel('3Dモデル').append(d);
   a.openModel=async files=>{if(a.locked())return;a.setBusy(true,'モデルを読み込んでいます…');try{store.own=await loadModel(files);$('model-name').textContent=`${store.own.name}（動き ${store.own.clips.length} 種類）`;a.rebuildScene();a.set(a.state.inner==='own'||a.state.theme==='own'?{}:{inner:'own'})}catch(e){a.toast(e.message||'このモデルは読み込めませんでした')}a.setBusy(false)};
   $('model-pick').onclick=()=>$('model-file').click();$('model-file').onchange=e=>{const x=[...e.target.files];e.target.value='';if(x.length)void a.openModel(x)};
  },
- refresh(a){const k=a.state.colors.join();if(this.pal!==undefined&&this.pal!==k)a.rebuildScene();this.pal=k},
+ rebuild:['colors'],
  drop(files,a){if(!files.some(isModel))return false;void a.openModel(files);return true},
  regionPanel(el,regions,a){
   const list=regions.filter(r=>r.type==='window'||r.type==='door');if(!list.length){el.innerHTML='<p class="af-note">窓を選ぶと、その窓のある部屋の種類を決められます。</p>';return}

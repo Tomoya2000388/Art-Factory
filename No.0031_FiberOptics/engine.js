@@ -1,5 +1,5 @@
 // 光ファイバー。1本を3次ベジェ曲線で表し、束・ねじれ・ゆれ・光の伝わりをGPUで計算して加算で重ねる
-import {rng,distanceField,lin} from './gl.js?v=20261229-1';
+import {rng,distanceField,lin} from './gl.js?v=20261231-1';
 const TAU=Math.PI*2,STRIDE=26;
 const CURVE=`in vec3 p0,p1,p2,p3,pb,tint;in vec4 rnd;in vec2 off;in vec2 bun;
 uniform mat4 vp;uniform float phase,twist,spin,bundle,tipK,sway,swayF,gather,reveal,turbN,curl,stagger;uniform vec2 res;

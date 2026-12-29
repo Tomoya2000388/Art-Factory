@@ -1,8 +1,8 @@
-import {createTool,fmt} from './kit.js?v=20261229-1';
-import {createEngine} from './engine.js?v=20261229-1';
+import {createTool,fmt} from './kit.js?v=20261231-1';
+import {createEngine} from './engine.js?v=20261231-1';
 const F=(...a)=>s=>a.includes(s.form),D3=F('bubble','swarm','blob','ring');
 createTool({
- no:'0053',name:'Iridescence Lab',file:'Iridescence',engine:createEngine,shape:true,building:true,camera:{min:1.2,max:9},sec:12,pulse:'膜の厚さの反応',
+ no:'0053',name:'Iridescence Lab',file:'Iridescence',engine:createEngine,rates:{evo:'rate',flowN:'rate',spin:'rate',rise:'rate'},shape:true,building:true,camera:{min:1.2,max:9},sec:12,pulse:'膜の厚さの反応',
  defaults:{form:'film',thick:420,vary:.9,grad:.35,scale:.9,evo:1,swirl:1,flow:0,flowN:1,flowDir:-90,n1:1.33,n2:1,angleK:1,bump:.35,bumpS:.7,crease:0,strength:3,vivid:1.2,rough:.5,base:0,baseCol:'#101418',envCol:'#FFFFFF',env:'studio',
   colorMode:'real',colors:['#FF4FA3','#FFD84F','#3BE8B0','#3C7BFF'],bands:0,grating:0,rim:.5,count:16,bubSize:1,rise:1,edge:1,shapeD:1,cover:.55,ground:1,spin:0,blobK:1,shapeSrc:'text',text:'PRISM',yaw:0,pitch:0,dist:3.4,fov:36,glow:.25},
  looks:{

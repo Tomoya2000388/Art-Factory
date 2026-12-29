@@ -1,8 +1,9 @@
-import {createWorkbench,range,choice,toggle,palette,note,fmt} from '../No.0000_Home/studio/workbench.js?v=20261229-3';
-import {createEngine,SHAPES} from './engine.js?v=20261229-3';
+import {createWorkbench,range,choice,toggle,palette,note,fmt} from '../No.0000_Home/studio/workbench.js?v=20261231-1';
+import {createEngine,SHAPES} from './engine.js?v=20261231-1';
 const KIFS=['menger','tetra'],has=(...k)=>s=>k.includes(s.shape)||k.includes(s.shape2);
 createWorkbench({
- no:'0012',file:'FractalSpace',title:'Fractal Space',engine:createEngine,camera:{min:1.2,max:12},
+ no:'0012',file:'FractalSpace',title:'Fractal Space',engine:createEngine,
+ rates:{animSec:'period',morphSec:'period',speed:'rate',hueSpeed:'rate',roll:'rate'},camera:{min:1.2,max:12},
  keep:['auto','aa'],vary:['power','boxScale','kScale','rx','ry','jx','jy','jz','colorSpread','finish','animAmt','hue'],
  defaults:{shape:'bulb',shape2:'julia',mode:'object',morph:0,morphAuto:false,morphSec:12,power:8,boxScale:-1.6,kScale:3,fold:1,rx:0,ry:0,jx:-.2,jy:.6,jz:.2,jw:.2,twist:0,iters:7,animAmt:.25,animSec:12,
   speed:.4,cell:2.6,hole:.55,wide:1,roll:0,finish:0,colors:['#0B1E52','#2F7BFF','#FFC46B','#FF4E6A'],colorShift:0,colorSpread:1.2,hueSpeed:0,shine:.5,halo:.35,ao:1,shadow:.7,fog:0,lightYaw:40,lightPitch:45,detail:.9,steps:140,auto:true,aa:1,dist:4.2,yaw:20,pitch:12,autoCam:'turn',camSec:20},

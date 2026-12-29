@@ -12,6 +12,7 @@ export function match(P,S,n){
   let k=0;for(let j=1;j<3;j++)if(hi[j]-lo[j]>hi[k]-lo[k])k=j;a.sort((x,y)=>P[x*3+k]-P[y*3+k]||x-y);b.sort((x,y)=>S[x*3+k]-S[y*3+k]||x-y);const m=a.length>>1;go(a.slice(0,m),b.slice(0,m));go(a.slice(m),b.slice(m));
  })(a,b);return out;
 }
+// o.at(コマ)→{speed,align,…}：途中で変わる設定（キーフレーム）
 // o: n, ground, foot(1体の直径), segs[{type:'hold'|'roam'|'gather'|'leave',dur,slots}], start, speed, align, cohere, avoid, wander, path, groups, R, face, seed, loop
 export async function simulate(o,alive=()=>true){
  const {n,foot,segs,ground}=o,rnd=random(o.seed+11),P=new Float32Array(o.start),V=new Float32Array(n*3),yaw=new Float32Array(n),pit=new Float32Array(n),stay=new Float32Array(n).fill(o.once?0:1),dist=new Float32Array(n);
@@ -21,7 +22,7 @@ export async function simulate(o,alive=()=>true){
  // 近くの相手を探すための升目
  const cell=Math.max(.04,foot*2.1),H=1<<15,head=new Int32Array(H),next=new Int32Array(n),hash=(x,y,z)=>((x*73856093^y*19349663^z*83492791)>>>0)&(H-1);
  const cx=new Int32Array(n),cy=new Int32Array(n),cz=new Int32Array(n),F=new Float32Array(n*3),near=new Float32Array(n);
- const sp=o.speed,g=[0,0,0],off=Array.from({length:n},(_,i)=>i),G=Math.max(1,o.groups);
+ let sp=o.speed;const g=[0,0,0],off=Array.from({length:n},(_,i)=>i),G=Math.max(1,o.groups);
  const e2=ground?[0,0,1]:[0,.42,.9],e3=ground?[0,1,0]:[0,.9,-.42],R=o.R;
  // うろつく間に進みたい向き
  function roam(i,t,T){
@@ -42,7 +43,7 @@ export async function simulate(o,alive=()=>true){
   const N=Math.round((done+s.dur)*30)-Math.round(done*30);done+=s.dur;
   let S=null;if(s.slots){const m=s.same?null:match(P,s.slots,n);s.map=m||Int32Array.from({length:n},(_,i)=>i);S=new Float32Array(n*3);for(let i=0;i<n;i++)S.set(s.slots.subarray(s.map[i]*3,s.map[i]*3+3),i*3);s.at=S}else if(s.type==='hold')S=new Float32Array(P);
   for(let k=0;k<N;k++){
-   const t=k/30,T=N/30;
+   const t=k/30,T=N/30;if(o.at){Object.assign(o,o.at(f));o.dir=o.reverse?-1:1;sp=o.speed}
    if(s.type!=='hold'){
     head.fill(-1);for(let i=0;i<n;i++){cx[i]=Math.floor(P[i*3]/cell);cy[i]=ground?0:Math.floor(P[i*3+1]/cell);cz[i]=Math.floor(P[i*3+2]/cell);const h=hash(cx[i],cy[i],cz[i]);next[i]=head[h];head[h]=i}
     for(let i=0;i<n;i++){

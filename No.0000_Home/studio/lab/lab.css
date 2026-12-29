@@ -1,24 +1,10 @@
-/* 数理・シミュレーション系の作品で共通の部品。色と余白は studio.css の変数とクラスに従う */
-.lab-grid{display:grid;grid-template-columns:repeat(var(--cols,3),minmax(0,1fr));gap:6px;margin-top:9px}
-.lab-grid button{padding:8px 4px;font-size:12px;line-height:1.35}
-.lab-grid .lab-look{display:flex;align-items:center;gap:8px;padding:8px 9px;text-align:left}
-.lab-swatch{display:inline-block;width:18px;height:18px;flex:none;border-radius:50%;border:1px solid #fff5;vertical-align:middle}
-button[aria-pressed="true"]{border-color:var(--af-accent);background:#501b20;color:#ffd9da}
-.af-row button{padding:7px 10px;font-size:12px;white-space:nowrap}
-.lab-text{width:100%;margin-top:8px;padding:9px;border:1px solid #39393d;border-radius:7px;background:#0b0b0d;color:var(--af-text);font:13px var(--af-mono)}
-.lab-text[aria-invalid=true]{border-color:var(--af-accent)}
-.lab-error{color:#f6989c;font-size:12px;margin:6px 0 0}.lab-error:empty{display:none}
-.lab-sel{width:100%;margin-top:8px;background:#27272a}
-.lab-favs{display:grid;gap:5px;margin-top:9px;max-height:220px;overflow:auto}
-.lab-fav{display:flex;gap:5px}.lab-fav button:first-child{flex:1;min-width:0;display:flex;align-items:center;gap:8px;text-align:left;padding:6px 9px;font-size:12px}.lab-fav button:last-child{padding:6px 10px;color:var(--af-muted)}
-.lab-slot{border-top:1px dashed var(--af-border);padding-top:9px;margin-top:9px}.lab-slot:first-child{border-top:0;margin-top:0;padding-top:0}
+/* 数理・シミュレーション系の作品で共通の部品（Studio V2） */
+.lab-line{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px;font-size:11px;color:var(--dim)}
+.lab-custom select,.lab-custom input[type=range]{width:100%;margin-top:4px}.lab-custom>label{display:flex;justify-content:space-between;font-size:11px;color:var(--dim)}
+.lab-custom .af-row{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:var(--dim)}.lab-custom .af-note{margin:5px 0 0;font-size:11px;line-height:1.55;color:var(--dim)}
+.lab-grid{display:grid;grid-template-columns:repeat(var(--cols,3),minmax(0,1fr));gap:4px;margin-top:6px}
+.lab-slot{border-top:1px dashed #333;padding-top:9px;margin-top:9px}.lab-slot:first-child{border-top:0;margin-top:0;padding-top:0}
 .lab-warn{color:#f0c36a!important}
-.lab-panel{display:block;width:100%;height:auto;margin-top:8px;background:#0b0b0d;border:1px solid var(--af-border);border-radius:7px}
+.lab-panel{display:block;width:100%;height:auto;margin-top:8px;background:#0b0b0d;border:1px solid #333;border-radius:7px}
 .lab-stats{display:grid;grid-template-columns:1fr auto;gap:3px 12px;margin:8px 0 0;font-size:12px;color:var(--af-muted)}.lab-stats output{color:var(--af-text);font:12px var(--af-mono);text-align:right}
-#lab-toast{background:#000a;width:max-content;max-width:90%;margin:auto;padding:4px 12px;border-radius:20px}
-#lab-guide{position:absolute;inset:0;pointer-events:none}#lab-guide i{position:absolute;inset:5%;border:1px dashed #fffa;outline:1px solid #0004}#lab-guide i+i{inset:10%;border-color:#fff7}
-#lab-guide b{position:absolute;left:50%;top:50%;width:28px;height:28px;transform:translate(-50%,-50%);background:linear-gradient(#fff9,#fff9) center/100% 1px no-repeat,linear-gradient(#fff9,#fff9) center/1px 100% no-repeat}
-#canvas{touch-action:none;cursor:crosshair}#canvas[data-drag=camera]{cursor:grab}#canvas[data-drag=camera]:active{cursor:grabbing}
-#af-preview{aspect-ratio:var(--ratio,1.7778);width:min(100%,calc((100dvh - 110px)*var(--ratio,1.7778)))}
-.af-stage:fullscreen #af-preview{width:min(100vw,calc(100vh*var(--ratio,1.7778)))}
-@media(max-width:760px){#af-preview{width:100%}}
+[data-lab]{touch-action:none;cursor:crosshair}[data-lab][data-drag=camera]{cursor:grab}[data-lab][data-drag=camera]:active{cursor:grabbing}[data-lab][data-drag=none]{cursor:default}

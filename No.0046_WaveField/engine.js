@@ -1,6 +1,6 @@
 // 2次元の波動方程式を差分で解く。波の重ね合わせ・反射・回折・屈折は、個別に描かず計算の結果として現れる。
 // 状態は (変位, 1つ前の変位, 強さの時間平均, 0)。座標は画面の縦が -1〜1。
-import {HEAD,LIB,rng} from '../No.0000_Home/studio/lab/lab.js?v=20261229-6';
+import {HEAD,LIB,rng} from '../No.0000_Home/studio/lab/lab.js?v=20261231-1';
 const MAXS=48;
 const STEP=HEAD+`out vec4 o;uniform sampler2D s,wall,emit;uniform ivec2 n;uniform int bound,kind,nSrc,plane,useEmit,pad;uniform float dx,dt,c,damp,slow,time,envK,emitS,planeX,planeS,srcR;uniform vec4 src[${MAXS}];uniform vec4 drop[8];uniform int nDrop;
 ivec2 q;vec4 m;float solid(ivec2 p){return texelFetch(wall,p,0).r;}
@@ -45,7 +45,7 @@ void main(){int k=gl_VertexID,i=gl_InstanceID;q=vec2(k==1||k==2||k==4?1:-1,k==2|
 const DOTF=HEAD+LIB+`in vec2 q;in float vC;out vec4 o;uniform float alpha;void main(){float l=dot(q,q);if(l>1.)discard;float a=exp(-l*2.5)*alpha*(.22+min(abs(vC),1.5));o=vec4(pal(.5+.5*tanh(vC*1.6))*a,a);}`;
 
 export function createEngine(lab){
- const {kit}=lab,{gl}=kit;let w=0,h=0,W=0,H=0,P=0,sim=null,view=null,wall=null,emit=null,time=0,paint=null,strokes=false,drops=[],rand=null,hand=null,prev=null;
+ const {kit}=lab,{gl}=kit;let w=0,h=0,W=0,H=0,P=0,sim=null,view=null,wall=null,emit=null,time=0,swing=0,moved=0,paint=null,strokes=false,drops=[],rand=null,hand=null,prev=null;
  const three=p=>p.view==='mesh'||p.view==='dots',ratio=()=>lab.size[0]/lab.size[1],MODE={glow:0,color:1,liquid:2,energy:3,lines:4},KIND={hard:0,fixed:1,soak:2,slow:3},BOUND={absorb:0,reflect:1,wrap:2};
  function grid(p){const a=+p.res,b=Math.round(a*ratio()/2)*2,pad=p.bound==='absorb'?Math.round(a*.12):0;if(sim&&a===h&&b===w&&pad===P)return;sim?.free();view?.free();h=a;w=b;P=pad;W=w+2*P;H=h+2*P;sim=kit.pair(W,H,'rgba32f');view=kit.target(w,h,'rgba16f',{linear:true});
   const o=paint;paint=Object.assign(document.createElement('canvas'),{width:w,height:h});if(o&&strokes)paint.getContext('2d').drawImage(o,0,0,w,h)}
@@ -74,26 +74,26 @@ export function createEngine(lab){
   emit=kit.texture(W,H,'r8',{data:d});
  }
  function layout(p){ // 波源の場所と位相。位置は毎コマ計算して、動く波源にも対応する
-  const n=['line','ring','random'].includes(p.src)?Math.min(MAXS,Math.round(p.count)):0,r=rng(p.seed+11),out=[],R=ratio(),t=time,a0=p.turn*Math.PI/180;
+  const n=['line','ring','random'].includes(p.src)?Math.min(MAXS,Math.round(p.count)):0,r=rng(p.seed+11),out=[],R=ratio(),a0=p.turn*Math.PI/180;
   for(let i=0;i<n;i++){let x,y,ph=(i-(n-1)/2)*p.phase*Math.PI/180;const e=[r(),r(),r(),r()];
    if(p.src==='line'){const k=(i-(n-1)/2)*p.gap;x=p.srcX+k*Math.cos(a0);y=p.srcY+k*Math.sin(a0)}else if(p.src==='ring'){const a=i/n*Math.PI*2+a0;x=p.srcX+Math.cos(a)*p.ringR;y=p.srcY+Math.sin(a)*p.ringR}else{x=(e[0]*2-1)*R*.8;y=(e[1]*2-1)*.8;ph+=e[2]*6.283}
-   const v=p.moveV*p.speedC,q=p.moveR;if(p.move==='circle'){const a=t*v/Math.max(.05,q)+i/n*6.283;x+=Math.cos(a)*q;y+=Math.sin(a)*q}else if(p.move==='swing'){x+=Math.sin(t*v/Math.max(.05,q)+i)*q}else if(p.move==='drift'){const k=v/Math.max(.05,q);x+=Math.sin(t*k*.83+e[2]*6.283)*q;y+=Math.cos(t*k*.61+e[3]*6.283)*q}
+   const q=p.moveR;if(p.move==='circle'){const a=moved/Math.max(.05,q)+i/n*6.283;x+=Math.cos(a)*q;y+=Math.sin(a)*q}else if(p.move==='swing'){x+=Math.sin(moved/Math.max(.05,q)+i)*q}else if(p.move==='drift'){const k=moved/Math.max(.05,q);x+=Math.sin(k*.83+e[2]*6.283)*q;y+=Math.cos(k*.61+e[3]*6.283)*q}
    out.push([x,y,ph,1+(e[3]-.5)*p.detune])}
   return out;
  }
  // 出し方の強さと、その増え方。増え方の分を引くと、短い波を出した後に水面が持ち上がったまま残らない
  // 続けて出すか、短いひとかたまりを一定の間隔・拍で出す
- function gate(p,t,frame){
-  if(p.mode==='steady')return [Math.min(1,t/.25),0,t];const T=p.mode==='beat'?60/lab.state.bpm*p.pulseBeats:p.pulseSec,u=((p.mode==='beat'?frame/30:t)%T+T)%T,len=p.waves*p.wave/p.speedC;return u<len?[Math.sin(Math.PI*u/len)**2,Math.PI/len*Math.sin(2*Math.PI*u/len),u]:[0,0,u];
+ function gate(p,t,frame,om){
+  if(p.mode==='steady')return [Math.min(1,t/.25),0,swing/om];const T=p.mode==='beat'?60/lab.state.bpm*p.pulseBeats:p.pulseSec,u=p.mode==='beat'?(lab.run('bpm',frame)/60/p.pulseBeats%1)*T:(t%T+T)%T,len=p.waves*p.wave/p.speedC;return u<len?[Math.sin(Math.PI*u/len)**2,Math.PI/len*Math.sin(2*Math.PI*u/len),u]:[0,0,u];
  }
  const upload=()=>{for(const t of [sim.read,sim.write])kit.draw(kit.program(HEAD+'out vec4 o;void main(){o=vec4(0);}'),{},t,{clear:[0,0,0,0]})};
  return {
   get size(){return [w,h,P]},
   read(){const d=new Float32Array(W*H*4);gl.bindFramebuffer(gl.FRAMEBUFFER,sim.read.fbo);gl.readPixels(0,0,W,H,gl.RGBA,gl.FLOAT,d);return (x,y)=>{const i=Math.round(W/2-.5+x*h/2),j=Math.round(H/2-.5+y*h/2);return d[(j*W+i)*4]}},
   clearPaint(){strokes=false;paint?.getContext('2d').clearRect(0,0,w,h);obstacles(lab.live);lab.redraw()},
-  reset(p){grid(p);obstacles(p);emitter(p);upload();time=0;rand=rng(p.seed);drops=[]},
+  reset(p){grid(p);strokes=false;hand=prev=null;swing=moved=0;paint?.getContext('2d').clearRect(0,0,w,h);obstacles(p);emitter(p);upload();time=0;rand=rng(p.seed);drops=[]},
   resize(){sim?.free();view?.free();sim=null},
-  changed(k){if(!sim)return;if(['obst','obstX','obstSize','slits','slitGap','slitW','pillars','obstShape','building','wallUse','kind','*'].includes(k)&&h===+lab.live.res)obstacles(Object.assign({},lab.live,lab.state));if(['srcShape','building','src'].includes(k))emitter(Object.assign({},lab.live,lab.state))},
+  changed(k){if(!sim)return;if(['obst','obstX','obstSize','slits','slitGap','slitW','pillars','obstShape','building','wallUse','kind','*'].includes(k)&&h===+lab.live.res)obstacles(lab.live);if(['srcShape','building','src'].includes(k))emitter(lab.live)},
   pointer(type,q,p){
    if(type==='up'){hand=null;prev=null;return}const x=(q.x*2-1)*ratio(),y=q.y*2-1;
    if(p.pen==='wave'){hand=[x,y];if(type==='down')drops.push([x,y,p.touch*1.2,p.dropSize*1.2]);return}
@@ -105,7 +105,7 @@ export function createEngine(lab){
    if(hand&&frame%3===0)drops.push([hand[0],hand[1],p.touch*.35,p.dropSize]);
    const lam=Math.max(p.wave,dx*7),om=2*Math.PI*p.speedC/lam,srcR=Math.max(dx*1.6,lam*.12);
    for(let i=0;i<n;i++){
-    time+=dt;const [amp,rise,u]=gate(p,time,frame),osc=x=>amp*Math.sin(x)-rise*Math.cos(x)/om,list=layout(p),norm=1/Math.sqrt(Math.max(1,list.length)),a=new Float32Array(MAXS*4),d=new Float32Array(32),now=i?[]:drops.splice(0,8);
+    time+=dt;swing+=om*dt;moved+=p.moveV*p.speedC*dt;const [amp,rise,u]=gate(p,time,frame,om),osc=x=>amp*Math.sin(x)-rise*Math.cos(x)/om,list=layout(p),norm=1/Math.sqrt(Math.max(1,list.length)),a=new Float32Array(MAXS*4),d=new Float32Array(32),now=i?[]:drops.splice(0,8);
     list.forEach(([x,y,ph,f],j)=>a.set([x,y,p.power*1.84*norm*osc(om*f*u-ph)],j*4));now.forEach((v,j)=>d.set(v,j*4));
     kit.draw(kit.program(STEP),{s:sim.read.tex,wall,emit,n:[W,H],bound:BOUND[p.bound],kind,nSrc:list.length,src:a,plane:p.src==='plane',planeX:-ratio()*.97,planeS:p.power*om*.9*osc(om*u),useEmit:!!emit,emitS:emit?p.power*p.speedC*om*.6*osc(om*u)/dx:0,pad:Math.max(P,1),dx,dt,c:p.speedC,damp:p.damp*1.5,slow:p.slow,srcR,envK:1-Math.exp(-dt/Math.max(.05,p.trailE)),drop:d,nDrop:now.length},sim.write);sim.swap();
    }

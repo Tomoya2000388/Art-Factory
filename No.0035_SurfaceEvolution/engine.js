@@ -1,8 +1,8 @@
 // 反応拡散をメッシュの点の上で解く。点の番号をテクスチャの画素に割り当て、となりの番号表をたどって拡散させる（UVの継ぎ目がない）
 import {createGL,PALETTE,paletteUniform,rgb} from '../No.0000_Home/studio/glkit.js?v=20261229-3';
 import {ENV} from '../No.0000_Home/studio/stage3d.js?v=20261229-3';
-import {random} from '../No.0000_Home/studio/workbench.js?v=20261229-3';
-import {SAMPLES,polygonize,remesh,rings} from './model.js?v=20261229-3';
+import {random} from '../No.0000_Home/studio/workbench.js?v=20261231-1';
+import {SAMPLES,polygonize,remesh,rings} from './model.js?v=20261231-1';
 export const KINDS={spots:['水玉',.0367,.0649],stripes:['しま・迷路',.0545,.062],coral:['珊瑚',.0545,.0628],worms:['うねる虫',.046,.063],mitosis:['分裂する細胞',.0367,.0632],holes:['穴あき',.039,.058],chaos:['うごめく渦',.026,.051],pulse:['ゆらぐ波',.018,.0488]};
 const COMMON=`uniform highp sampler2D posT,na,nb,st;uniform int tw,num;ivec2 at(float i){int k=int(i+.5);return ivec2(k%tw,k/tw);}
 #define EACH(X) for(int z1=0;z1<2;z1++){vec4 zq=z1==0?A:B;for(int z2=0;z2<4;z2++){float j=zq[z2];if(j<0.)continue;X}}

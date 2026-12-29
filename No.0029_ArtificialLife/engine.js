@@ -1,7 +1,7 @@
 import {createGL,rgb} from '../No.0000_Home/studio/glkit.js?v=20261229-3';
 import {createStage,sphere,put,mul,move,scale,turn} from '../No.0000_Home/studio/stage3d.js?v=20261229-3';
-import {random} from '../No.0000_Home/studio/workbench.js?v=20261229-3';
-import {createCreature,mutate,blend} from './creature.js?v=20261229-3';
+import {random} from '../No.0000_Home/studio/workbench.js?v=20261231-1';
+import {createCreature,mutate,blend} from './creature.js?v=20261231-1';
 const TAU=Math.PI*2;
 function cone(){const p=[],n=[],idx=[],N=5;for(let i=0;i<N;i++){const a=i/N*TAU,b=(i+1)/N*TAU,o=p.length/3;p.push(Math.cos(a),Math.sin(a),0,Math.cos(b),Math.sin(b),0,0,0,1);for(const q of [a,b,(a+b)/2])n.push(Math.cos(q),Math.sin(q),.1);idx.push(o,o+1,o+2)}return {pos:new Float32Array(p),nor:new Float32Array(n),idx:new Uint16Array(idx)}}
 export function createEngine(){

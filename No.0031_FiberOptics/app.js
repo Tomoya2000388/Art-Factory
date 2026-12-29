@@ -1,8 +1,8 @@
-import {createTool,fmt} from './kit.js?v=20261229-1';
-import {createEngine} from './engine.js?v=20261229-1';
+import {createTool,fmt} from './kit.js?v=20261231-1';
+import {createEngine} from './engine.js?v=20261231-1';
 const L=(...a)=>s=>a.includes(s.layout),wallCam={yaw:0,pitch:0,dist:3.0777,fov:36,panX:0,panY:0},NEON=['#2B5BFF','#23D5FF','#F4FBFF'];
 createTool({
- no:'0031',name:'Fiber Optics',file:'FiberOptics',engine:createEngine,shape:true,camera:{min:.8,max:9},sec:8,pulse:'光の強さの反応',
+ no:'0031',name:'Fiber Optics',file:'FiberOptics',engine:createEngine,rates:{spin:'rate',flow:'rate'},shape:true,camera:{min:.8,max:9},sec:8,pulse:'光の強さの反応',
  defaults:{layout:'lamp',target:'edge',shapeSrc:'text',text:'LIGHT',points:[[960,1160]],count:7000,branches:9,fan:1,reach:1,repel:.6,curl:.8,bundle:.05,twist:.6,spin:0,sway:.35,swayF:1,loose:.04,anim:'none',hold:.5,
   width:1,segs:40,showLine:true,freq:1.2,flow:3,tail:.18,base:.16,pulseK:.8,tip:1.4,tipB:1.6,twinkle:.4,colorBy:0,colors:NEON,yaw:0,pitch:8,dist:3.9,fov:36,glow:.6},
  looks:{

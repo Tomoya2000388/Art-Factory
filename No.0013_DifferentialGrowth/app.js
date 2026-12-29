@@ -1,9 +1,10 @@
-import {createWorkbench,range,choice,toggle,palette,note,fmt} from '../No.0000_Home/studio/workbench.js?v=20261229-3';
-import {createEngine} from './engine.js?v=20261229-3';
+import {createWorkbench,range,choice,toggle,palette,note,fmt} from '../No.0000_Home/studio/workbench.js?v=20261231-1';
+import {createEngine} from './engine.js?v=20261231-1';
 import {FINISHES} from '../No.0000_Home/studio/stage3d.js?v=20261229-3';
 const flat=s=>s.space==='flat',solid=s=>!flat(s)||['tube','layers'].includes(s.style),{0:a,1:b,2:c,3:d,4:e,5:f}=FINISHES;
 createWorkbench({
- no:'0013',file:'DifferentialGrowth',title:'Differential Growth',engine:createEngine,sim:true,camera:{min:2,max:20},
+ no:'0013',file:'DifferentialGrowth',title:'Differential Growth',engine:createEngine,
+ rates:{flow:'rate'},sim:true,camera:{min:2,max:20},
  plays:{endless:'育ち続ける',once:'成長→保持→巻き戻し'},keep:['obstacle'],vary:['spacing','thick','smooth','where','rate','colorRepeat','start'],
  defaults:{play:'once',inSec:12,holdSec:2,outSec:4,space:'flat',start:'circle',startSize:12,startCount:9,posX:0,posY:0,spacing:26,speed:3,rate:1,maxNodes:9000,where:'all',repel:1,smooth:.35,jitter:.4,windX:0,windY:0,bound:'frame',obstacle:true,
   style:'line',thick:.42,edge:0,ringGap:12,ringCount:24,layerHeight:1.6,finish:1,rough:.3,neon:0,lightYaw:35,lightPitch:45,colors:['#FF4E6A','#FFC46B','#38D9FF','#6A5CFF'],colorBy:'along',colorRepeat:3,flow:.4,dist:5.48},

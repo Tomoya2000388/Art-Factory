@@ -1,10 +1,11 @@
-import {createWorkbench,range,choice,toggle,palette,note,action,fmt} from '../No.0000_Home/studio/workbench.js?v=20261229-3';
-import {createEngine,PLANES,STEREO} from './engine.js?v=20261229-3';
-import {SHAPES} from './polytopes.js?v=20261229-3';
+import {createWorkbench,range,choice,toggle,palette,note,action,fmt} from '../No.0000_Home/studio/workbench.js?v=20261231-1';
+import {createEngine,PLANES,STEREO} from './engine.js?v=20261231-1';
+import {SHAPES} from './polytopes.js?v=20261231-1';
 import {FINISHES} from '../No.0000_Home/studio/stage3d.js?v=20261229-3';
 const {3:_,7:__,...F}=FINISHES,four=s=>STEREO.includes(s.shape)||s.dim===4,still={sXY:0,sXZ:0,sYZ:0,sXW:0,sYW:0,sZW:0},gem={edge:.5,vertex:0,faces:'cells',faceFinish:1};
 createWorkbench({
- no:'0057',file:'HyperdimensionalSpace',title:'Hyperdimensional Space',engine:createEngine,camera:{min:1,max:20},vary:['shape','proj','eye','sXY','sXW','sYW','sZW','faces','shrink','colorBy','finish','edge','vertex'],
+ no:'0057',file:'HyperdimensionalSpace',title:'Hyperdimensional Space',engine:createEngine,
+ rates:{...Object.fromEntries(['XY','XZ','YZ','XW','YW','ZW'].map(k=>['s'+k,'rate'])),high:'rate',cutSpeed:'rate'},camera:{min:1,max:20},vary:['shape','proj','eye','sXY','sXW','sYW','sZW','faces','shrink','colorBy','finish','edge','vertex'],
  defaults:{shape:'cell8',dim:5,sideP:12,sideQ:12,caps:false,proj:'persp',eye:1.9,reach:5,whole:1,...still,sXW:1,sYZ:.5,aXY:0,aXZ:0,aYZ:0,aXW:0,aYW:0,aZW:0,high:.6,tilt:true,
   edge:1.6,vertex:3,thickBy:true,faces:'skin',faceFinish:7,alpha:.55,shrink:0,peel:1,section:false,cut:0,cutMove:.9,cutSpeed:1,cutEdge:1,ghost:true,
   colors:['#1746FF','#38D9FF','#A9ECFF','#FFB86B'],colorBy:'depth',finish:1,rough:.25,neon:.15,pulse:0,shadow:.4,lightYaw:-35,lightPitch:45,enterStyle:'grow',dist:5.48,yaw:-20,pitch:14,glow:.15},

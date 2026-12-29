@@ -1,12 +1,13 @@
-import {createLab,fmt} from '../No.0000_Home/studio/lab/lab.js?v=20261229-6';
+import {createLab,fmt} from '../No.0000_Home/studio/lab/lab.js?v=20261231-1';
 import {BANDS,bandOf,bandHz} from '../No.0000_Home/studio/lab/audio.js?v=20261229-6';
-import {BODIES,DRIVE,LOOKS,modesOf,slots} from './modes.js?v=20261229-6';
-import {createEngine} from './engine.js?v=20261229-6';
+import {BODIES,DRIVE,LOOKS,modesOf,slots} from './modes.js?v=20261231-1';
+import {createEngine} from './engine.js?v=20261231-1';
 const three=s=>['surface','dots'].includes(s.view)||s.view==='sand'&&s.space,sand=s=>s.view==='sand',manual=s=>s.source==='modes',heard=s=>['music','mic'].includes(s.source),split=s=>['tile','window'].includes(s.area),hz=v=>Math.round(v)+' Hz';
 let engine=null,drawSpec=null;
 const slot=i=>[{k:'n'+i,label:`${i}つ目：横（円では、まわりの数）`,min:0,max:14,step:1,show:s=>manual(s)&&s.modes>=i},{k:'m'+i,label:`${i}つ目：縦（円では、輪の数）`,min:0,max:12,step:1,show:s=>manual(s)&&s.modes>=i&&s.body!=='water'},{k:'a'+i,label:`${i}つ目の強さ`,min:-1,max:1,step:.05,fmt:fmt.f2,show:s=>manual(s)&&s.modes>=i&&s.modes>1}];
 export const lab=createLab({
  no:'0044',name:'Cymatics Generator',file:'Cymatics',usesBeat:true,
+ rates:{spin:'rate',sweepSec:'period'},paint:false,
  defaults:{look:'sand',body:'plate',source:'freq',freq:620,width:.05,drive:'center',modes:2,...slots([5,3],[8,2,.5],[3,7,.4],[11,6,.3]),sign:'plus',fold:7,listen:'pitch',shift:1,sweep:'none',sweepTo:1500,sweepSec:8,sweepBeats:2,
   area:'square',tiles:4,margin:.06,spread:.6,rot:0,spin:0,amp:1,vib:.8,view:'sand',space:false,count:120000,power:1,agit:.5,band:.3,agility:1,back:.15,settle:0,grain:'light',size:1,alpha:.35,hop:.6,colorBy:'random',contours:1,lineW:1,relief:1,gloss:.8,light:120,height:.8,mesh:0,dotRows:110,colors:['#6B4312','#E0A63A','#FFF3CC'],bloom:.5,cam:{yaw:.5,pitch:.6,dist:3}},
  looks:LOOKS,jitter:['freq','drive','body'],camera:three,drag:s=>three(s)?'camera':'none',maskHint:'「板の置き方」で「窓ごと」を選ぶと、窓1つずつが別の板になり、それぞれの大きさで模様が出ます。',

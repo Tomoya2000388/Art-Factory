@@ -1,7 +1,7 @@
 // No.0033 Slice Displacement: 3Dモデルを切り分け、切った部分をずらす・回す・拡大する・戻す
-import {createApp,fmt} from './kit/ui.js';
-import {vatUniforms,setVat,vatGLSL,meshGeometry,layerTexture} from './kit/model.js';
-import {pickSamples} from './kit/samples.js';
+import {createApp,fmt} from './kit/ui.js?v=20261231-1';
+import {vatUniforms,setVat,vatGLSL,meshGeometry,layerTexture} from './kit/model.js?v=20261231-1';
+import {pickSamples} from './kit/samples.js?v=20261231-1';
 
 const themes=[['白と朱',['#F4F1EA','#D9D4C8'],'#FF4A2B',0],['黒と青緑',['#1B2028','#39424F'],'#23F0D0'],['青',['#123A9C','#2F8CFF','#BFE6FF'],'#7FF3FF'],['金',['#7A5416','#E0A93B','#FFF0B8'],'#FFE9A8'],['桃',['#FF6FA8','#FFC1D8'],'#FFF36B'],['紫と橙',['#3A1C78','#8A4DFF'],'#FF8A2B'],['緑',['#0F4D3A','#35C98A','#D8FFE6'],'#F6FF6B'],['虹',['#FF4D4D','#FFC24D','#5BE37A','#4DB8FF','#A24DFF'],'#FFFFFF'],['白',['#FFFFFF','#E3E6EC'],'#5BC8FF']];
 const th=i=>({colors:themes[i][1],accent:themes[i][2]});
@@ -127,7 +127,7 @@ function create({stage,state,app,THREE}){
   },renderOpts:()=>({range:5})};
 }
 const cyc=s=>s.env!=='always'||s.sway>0;
-createApp({slug:'SliceDisplacement',stencil:true,looks,themes,models:pickSamples('human','fox','robot','building','heart','sphere','knot','diamond','cube'),create,
+createApp({no:'0033',title:'Slice Displacement',rates:{cycle:'period'},slug:'SliceDisplacement',stencil:true,looks,themes,models:pickSamples('human','fox','robot','building','heart','sphere','knot','diamond','cube'),create,
  defaults:{model:'human',cam:[2.6,1.4,15.2],axis:'y',count:12,tiltX:0,tiltZ:0,sway:0,thick:1,gap:0,slide:.5,slideTo:'x',sign:'alt',waves:1,turn:0,scale:0,scatter:0,delay:0,env:'cycle',order:'ramp',spread:.5,cycle:5,hit:.5,cap:'accent',capPat:'none',patN:8,capGlow:.35,close:true,edge:0,edgeW:.02,finish:0,colorBy:1,glow:.35,glowKey:.6,shadow:.8,lightA:-35,lightE:42},
  sections:[
   {title:'切り方',items:[{choice:'axis',label:'切る形',options:{y:'横に輪切り',x:'縦に切る',z:'奥行きで切る',fan:'扇形',grid:'格子'}},{range:'count',label:'切り分ける数',min:2,max:100,step:1,note:'面の多いモデルでは、重くならないよう自動で上限を下げます。'},{range:'tiltZ',label:'切る面の傾き（左右）',min:-90,max:90,step:1,fmt:fmt.deg},{range:'tiltX',label:'切る面の傾き（前後）',min:-90,max:90,step:1,fmt:fmt.deg},{range:'sway',label:'切る面を揺らす',min:0,max:60,step:1,fmt:fmt.or0(fmt.deg)},{range:'thick',label:'板の厚み',min:.02,max:1,step:.01,fmt:fmt.pct}]},

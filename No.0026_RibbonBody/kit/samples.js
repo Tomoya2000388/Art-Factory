@@ -1,6 +1,6 @@
 // 見本モデル。人・狐・ロボットは models/ のファイル（ライセンスは models/LICENSE.txt）、ほかは計算で作る。
 import * as THREE from './vendor/three.module.min.js';
-import {loadUrl} from './model.js';
+import {loadUrl} from './model.js?v=20261231-1';
 const file=n=>()=>loadUrl(new URL('./models/'+n,import.meta.url).href,n);
 const mat=c=>new THREE.MeshStandardMaterial({color:new THREE.Color(c)});
 // 正面を向いたモデルを、形が分かりやすい向きに回しておく

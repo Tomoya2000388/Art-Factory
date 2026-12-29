@@ -1,8 +1,8 @@
-import {createTool,fmt} from './kit.js?v=20261229-1';
-import {createEngine} from './engine.js?v=20261229-1';
+import {createTool,fmt} from './kit.js?v=20261231-1';
+import {createEngine} from './engine.js?v=20261231-1';
 const morph=s=>['text','human','wall'].includes(s.form),free=s=>s.form!=='wall';
 createTool({
- no:'0024',name:'Liquid Metal',file:'LiquidMetal',engine:createEngine,shape:true,camera:{min:2,max:12},minPitch:-60,lite:true,sec:8,pulse:'しずくの大きさの反応',
+ no:'0024',name:'Liquid Metal',file:'LiquidMetal',engine:createEngine,rates:{envSpin:'rate'},shape:true,camera:{min:2,max:12},minPitch:-60,lite:true,sec:8,pulse:'しずくの大きさの反応',
  defaults:{form:'drops',motion:'drift',shapeSrc:'text',pose:'dance',count:12,size:.52,vary:.6,spread:1,tension:.55,ripple:.05,rippleFreq:1.4,hold:.45,thick:.22,build:1,env:'studio',envTurn:0,envSpin:0,rough:.08,film:0,bounce:true,metal:'#E9ECEF',colors:['#00C8FF','#FF2E88','#FFB020'],dist:6,fov:36,glow:.25,yaw:0,pitch:6},
  looks:{
   mercury:['水銀のしずく',{}],

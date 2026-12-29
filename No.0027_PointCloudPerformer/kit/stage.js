@@ -1,7 +1,7 @@
 // 描画の共通部分: レンダラー、カメラ（Blenderのカメラ再現つき）、影、光のにじみ、合成用の出力
 import * as THREE from './vendor/three.module.min.js';
 import {OrbitControls} from './vendor/OrbitControls.js';
-import {OCT} from './model.js';
+import {OCT} from './model.js?v=20261231-1';
 export {THREE};
 
 const V3=THREE.Vector3;

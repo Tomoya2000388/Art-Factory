@@ -1,6 +1,6 @@
 // 粒の物理。位置ベースの計算（PBD）で、粒どうしの衝突・摩擦・くっつきをGPUで解く
-import {rng,lin,distanceField} from './gl.js?v=20261229-1';
-import {solid} from './models.js?v=20261229-1';
+import {rng,lin,distanceField} from './gl.js?v=20261231-1';
+import {solid} from './models.js?v=20261231-1';
 const W=256,FLOOR=-1;
 const COMMON=`uniform float a,time,dt;uniform vec3 lo;uniform ivec3 dim;uniform int gw;
 ivec3 cellOf(vec3 p){return ivec3(floor((p-lo)/(2.*a)));}

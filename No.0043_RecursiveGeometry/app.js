@@ -1,9 +1,10 @@
-import {createWorkbench,range,choice,toggle,palette,media,note,fmt,samplePicture} from '../No.0000_Home/studio/workbench.js?v=20261229-3';
-import {createEngine,RULES,MAX} from './engine.js?v=20261229-3';
+import {createWorkbench,range,choice,toggle,palette,media,note,fmt,samplePicture} from '../No.0000_Home/studio/workbench.js?v=20261231-1';
+import {createEngine,RULES,MAX} from './engine.js?v=20261231-1';
 import {FINISHES} from '../No.0000_Home/studio/stage3d.js?v=20261229-3';
 const {3:_,7:__,...F}=FINISHES,is=(...r)=>s=>r.includes(s.rule),split=s=>RULES[s.rule][1]==='split',solidSplit=['cube','menger','tri','tetra','octa'];
 createWorkbench({
- no:'0043',file:'RecursiveGeometry',title:'Recursive Geometry',engine:createEngine,camera:{min:1.5,max:20},vary:['rule','depth','chance','ratio','ratio2','gap','explode','lift','twist','axis','spin','anim','spreadAngle','copies','finish'],
+ no:'0043',file:'RecursiveGeometry',title:'Recursive Geometry',engine:createEngine,
+ rates:{speed:'rate',spin:'rate',zoom:'rate'},camera:{min:1.5,max:20},vary:['rule','depth','chance','ratio','ratio2','gap','explode','lift','twist','axis','spin','anim','spreadAngle','copies','finish'],
  defaults:{rule:'panel',depth:6,even:3,chance:.75,ratio:.5,gap:.5,explode:0,lift:1,twist:0,axis:'z',randomTwist:false,hinge:0,uneven:.4,thick:.3,bevel:.4,whole:1,shape:'box',ratio2:.5,branches:2,spreadAngle:32,copies:8,tiltRing:90,sides:4,zoom:1,sway:0,
   anim:'cascade',rest:0,speed:1,spin:0,counter:true,colors:['#1B1E2B','#C8552B','#F2B36B','#F4EDE1'],colorBy:'mixed',finish:1,rough:.35,neon:0,flash:0,shadow:.8,lightYaw:-40,lightPitch:42,enterStyle:'grow',gather:1,dist:5.48},
  sections:[

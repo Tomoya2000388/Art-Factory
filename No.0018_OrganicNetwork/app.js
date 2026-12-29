@@ -1,8 +1,9 @@
-import {createWorkbench,range,choice,toggle,palette,color,media,note,fmt} from '../No.0000_Home/studio/workbench.js?v=20261229-3';
-import {createEngine} from './engine.js?v=20261229-3';
+import {createWorkbench,range,choice,toggle,palette,color,media,note,fmt} from '../No.0000_Home/studio/workbench.js?v=20261231-1';
+import {createEngine} from './engine.js?v=20261231-1';
 const flat=s=>s.space==='flat';
 createWorkbench({
- no:'0018',file:'OrganicNetwork',title:'Organic Network',engine:createEngine,camera:{min:1.5,max:16},keep:['obstacle'],vary:['wander','angle','thick','pulseGap','colorBy','stiff'],
+ no:'0018',file:'OrganicNetwork',title:'Organic Network',engine:createEngine,
+ rates:{swaySpeed:'rate',pulseSpeed:'rate'},camera:{min:1.5,max:16},keep:['obstacle'],vary:['wander','angle','thick','pulseGap','colorBy','stiff'],
  defaults:{play:'once',inSec:7,holdSec:4,outSec:3,space:'flat',food:'fill',nutrients:5000,from:'center',seeds:5,step:2.8,reach:45,kill:4,wander:.3,angle:35,stiff:.35,gravity:0,murray:2.4,join:0,maxNodes:26000,obstacle:true,
   thick:4,thin:3,look:'tube',shine:.6,neon:0,colors:['#FF9A5C','#FFE3B0','#FFFFFF'],colorBy:'distance',pulse:.8,pulseSpeed:.6,pulseGap:1.6,pulseRandom:true,pulseColor:'#8FE3FF',dot:0,rootSize:0,rootGlow:0,sway:.15,swaySpeed:.5,ease:false,exitStyle:'tips',lightYaw:-30,lightPitch:45,dist:5.48},
  sections:[

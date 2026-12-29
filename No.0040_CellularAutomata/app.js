@@ -1,11 +1,12 @@
-import {createLab,fmt} from '../No.0000_Home/studio/lab/lab.js?v=20261229-6';
-import {RULES,PATTERNS,LOOKS,VARS,parseRule,parseRLE} from './rules.js?v=20261229-6';
-import {createEngine} from './engine.js?v=20261229-6';
+import {createLab,fmt} from '../No.0000_Home/studio/lab/lab.js?v=20261231-1';
+import {RULES,PATTERNS,LOOKS,VARS,parseRule,parseRLE} from './rules.js?v=20261231-1';
+import {createEngine} from './engine.js?v=20261231-1';
 const is=(...m)=>s=>m.includes(s.model),solid=s=>['blocks','tower'].includes(s.style),smooth=s=>['relief','metal','neon','glow'].includes(s.style),labels=o=>Object.fromEntries(Object.entries(o).map(([k,v])=>[k,v[0]]));
 let engine=null,show=null;
 const FORMULAS=[['ライフゲーム','max(step(abs(n-3),0.5), c*step(abs(n-2),0.5))',{levels:2,radius:1,init:'random'}],['めぐる波','mod(m+a*0.1, 1)',{levels:0,radius:2,a:.35,init:'random'}],['増える市松','mod(n+c, 2)',{levels:2,radius:1,init:'symmetric',rate:12}],['連続の生命','c+0.12*(2*exp(-((m-a)/(b*0.2))^2)-1)',{levels:0,radius:5,a:.25,b:.3,init:'random',density:.5}]];
 export const lab=createLab({
  no:'0040',name:'Cellular Automata',file:'CellularAutomata',usesBeat:true,
+ still:true,tools:['pen','brush'],acts:true,
  defaults:{look:'life',model:'life',rule:'B3/S23',rule2:'B36/S23',split:'none',splitShape:'LIFE',hood:'moore',radius:13,states:3,threshold:3,bLo:.28,bHi:.38,sLo:.28,sHi:.48,mu:.15,sigma:.015,steps:10,rings:'one',evo:0,lineRule:30,lineDown:false,formula:FORMULAS[0][1],a:.3,b:.3,levels:2,
   init:'random',density:.3,copies:24,pattern:'glider',turn:true,rle:'bob$2bo$3o!',seedShape:'LIFE',pen:'free',brush:1,
   rate:12,ease:.25,beatStep:false,perBeat:2,mutate:0,disaster:0,disasterSize:.3,rescue:'sow',boundary:'wrap',wallUse:'pass',winCell:false,res:'90',
@@ -42,7 +43,7 @@ export const lab=createLab({
   {title:'盤面を描く',show:s=>!solid(s)&&s.model!=='line',items:[
    {note:'画面をなぞるとセルを置き、Shiftまたは右ボタンで消します。一時停止（P）中も編集できます。'},
    {k:'pen',label:'置くもの',cols:3,opts:{free:'ペン',...labels(PATTERNS)}},{k:'brush',label:'ペンの太さ',min:1,max:16,step:1,show:s=>s.pen==='free'},
-   {buttons:[['1世代だけ進める',lab=>engine.advance(lab.live)]]},{custom:meter}
+   {buttons:[['1世代だけ進める',lab=>lab.act('advance')]]},{custom:meter}
   ]},
   {title:'世界の決まり',items:[
    {k:'rate',label:'進む速さ',min:.5,max:60,step:.5,fmt:v=>v+' 世代/秒',show:s=>!s.beatStep},{k:'ease',label:'世代の間のなめらかさ',min:.02,max:1,step:.02,fmt:fmt.pct,show:s=>s.rate<30&&!s.beatStep},{k:'beatStep',toggle:true,label:'拍に合わせて進める'},{k:'perBeat',label:'1拍に進む世代',min:1,max:8,step:1,show:s=>s.beatStep},

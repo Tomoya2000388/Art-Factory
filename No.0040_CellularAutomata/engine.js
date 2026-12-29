@@ -1,6 +1,6 @@
 // セルオートマトンの計算と描画。1セルを (状態, その状態が続いた世代数, 系統の色, 進化した性質) として32ビット浮動小数のテクスチャに置く。
-import {HEAD,LIB,FORMULA_GLSL,parseFormula,rng} from '../No.0000_Home/studio/lab/lab.js?v=20261229-6';
-import {VARS,PATTERNS,ORBIUM,parseRule,parseRLE,writeRLE} from './rules.js?v=20261229-6';
+import {HEAD,LIB,FORMULA_GLSL,parseFormula,rng} from '../No.0000_Home/studio/lab/lab.js?v=20261231-1';
+import {VARS,PATTERNS,ORBIUM,parseRule,parseRLE,writeRLE} from './rules.js?v=20261231-1';
 const COMMON=`out vec4 o;uniform sampler2D s,wall,part;uniform ivec2 n;uniform int periodic,useWall,rad,hood,states,gen,splitOn;uniform float mutate;uniform vec4 ev;uniform float ratio;
 ivec2 c;vec4 me;
 uint uh(uint x){x^=x>>16;x*=0x7feb352dU;x^=x>>15;x*=0x846ca68bU;x^=x>>16;return x;}
@@ -156,20 +156,20 @@ export function createEngine(lab){
   const cell=(x,y,v,hue)=>{if(x<0||y<0||x>=W||y>=H)return;gl.bindTexture(gl.TEXTURE_2D,sim.read.tex);const d=new Float32Array([v,v?0:9999,hue,0]);gl.texSubImage2D(gl.TEXTURE_2D,0,x,y,1,1,gl.RGBA,gl.FLOAT,d);gl.bindTexture(gl.TEXTURE_2D,sim.write.tex);gl.texSubImage2D(gl.TEXTURE_2D,0,x,y,1,1,gl.RGBA,gl.FLOAT,d)};
   if(p.pen!=='free'&&!erase){if(!first)return;if(p.model==='lenia')return blob(X,Y,cell);const s=parseRLE(PATTERNS[p.pen][1]);for(const [x,y] of s.cells)cell(X+x-(s.w>>1),Y-(y-(s.h>>1)),1,.7);return}
   const R=Math.max(0,Math.round(p.brush)-1),from=first||!prevStroke?[X,Y]:prevStroke,n=Math.max(1,Math.abs(X-from[0]),Math.abs(Y-from[1]));prevStroke=[X,Y];const done=new Set;
-  for(let i=0;i<=n;i++){const cx=Math.round(from[0]+(X-from[0])*i/n),cy=Math.round(from[1]+(Y-from[1])*i/n);for(let y=-R;y<=R;y++)for(let x=-R;x<=R;x++){if(x*x+y*y>R*R+R)continue;const id=(cy+y)*W+cx+x;if(done.has(id))continue;done.add(id);cell(cx+x,cy+y,erase?0:k===2?(prevHue+0)%S:k===1?Math.random():1,(prevHue%10)/10)}}
+  for(let i=0;i<=n;i++){const cx=Math.round(from[0]+(X-from[0])*i/n),cy=Math.round(from[1]+(Y-from[1])*i/n);for(let y=-R;y<=R;y++)for(let x=-R;x<=R;x++){if(x*x+y*y>R*R+R)continue;const id=(cy+y)*W+cx+x;if(done.has(id))continue;done.add(id);cell(cx+x,cy+y,erase?0:k===2?(prevHue+0)%S:k===1?rand():1,(prevHue%10)/10)}}
  }
- let prevHue=1;const blob=(X,Y,cell)=>{const z=radius(lab.live)/13,c=Math.random()*6.283,C=Math.cos(c),S=Math.sin(c),R=Math.ceil(13*z);for(let y=-R;y<=R;y++)for(let x=-R;x<=R;x++){const i=Math.round((x*C+y*S)/z+9.5),l=Math.round((-x*S+y*C)/z+9.5),v=ORBIUM[l]?.[i]||0;if(v>.02)cell(X+x,Y+y,v,.5)}};
+ let prevHue=1,rand=rng(1);const blob=(X,Y,cell)=>{const z=radius(lab.live)/13,c=rand()*6.283,C=Math.cos(c),S=Math.sin(c),R=Math.ceil(13*z);for(let y=-R;y<=R;y++)for(let x=-R;x<=R;x++){const i=Math.round((x*C+y*S)/z+9.5),l=Math.round((-x*S+y*C)/z+9.5),v=ORBIUM[l]?.[i]||0;if(v>.02)cell(X+x,Y+y,v,.5)}};
  // 今の盤面をRLEの文字列にする
  function snapshot(p){const d=new Float32Array(W*H*4);gl.bindFramebuffer(gl.FRAMEBUFFER,sim.read.fbo);gl.readPixels(0,0,W,H,gl.RGBA,gl.FLOAT,d);const k=kind(p);return writeRLE((x,y)=>{const v=d[((H-1-y)*W+x)*4];return k===1?Math.round(v*24):Math.round(v)},W,H)}
  return {
   snapshot,population:()=>population(lab.live),get gen(){return gen},get grid(){return [W,H]},
   advance(p){advance(p);ph=1;lab.redraw()},
-  reset(p){parseRule(p.rule);parseRule(p.rule2);grid(p);maps(p);init(p);gen=0;acc=0;ph=1;lastEvent=0;histKey='';if(tower(p))record(p)},
+  reset(p){prevHue=1;prevStroke=null;rand=rng(p.seed+77);parseRule(p.rule);parseRule(p.rule2);grid(p);maps(p);init(p);gen=0;acc=0;ph=1;lastEvent=0;histKey='';if(tower(p))record(p)},
   resize(){sim?.free();view?.free();sim=null},
   changed(k){if(sim&&['building','splitShape','split','winCell','wallUse'].includes(k))maps(lab.live)},
   pointer(type,q,p){if(type==='up'){prevStroke=null;return}if(type==='down')prevHue++;stroke(q,p,type==='down');lab.redraw()},
   step(p,frame){
-   let n;if(p.beatStep){const b=f=>Math.floor(f/30*lab.state.bpm/60*p.perBeat+1e-6);n=b(frame)-b(frame-1);const w=frame/30*lab.state.bpm/60*p.perBeat;acc=w-Math.floor(w);const len=60/lab.state.bpm/p.perBeat;ph=Math.min(1,acc*len/.12)}
+   let n;if(p.beatStep){const beats=f=>lab.run('bpm',f)/60*p.perBeat,b=f=>Math.floor(beats(f)+1e-6);n=b(frame)-b(frame-1);const w=beats(frame);acc=w-Math.floor(w);const len=60/lab.state.bpm/p.perBeat;ph=Math.min(1,acc*len/.12)}
    else{acc+=p.rate*p.speed/30;n=Math.floor(acc);acc-=n;ph=p.rate*p.speed>=29.9||p.model==='line'&&p.style==='cells'?acc:Math.min(1,acc/Math.max(.02,p.ease))}
    for(let i=0;i<Math.min(n,8);i++){
     let ev=[0,0,0,0];const r=rng(p.seed*7+gen);if(p.disaster>0&&Math.floor(frame/30/p.disaster)>lastEvent){lastEvent=Math.floor(frame/30/p.disaster);ev=[r(),r(),p.disasterSize,1]}

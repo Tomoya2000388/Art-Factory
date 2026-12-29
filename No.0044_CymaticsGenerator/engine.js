@@ -1,7 +1,7 @@
 // 振動の場をテクスチャに作り、砂の粒・節線・水面・立体の面として描く。
-import {HEAD,LIB} from '../No.0000_Home/studio/lab/lab.js?v=20261229-6';
+import {HEAD,LIB} from '../No.0000_Home/studio/lab/lab.js?v=20261231-1';
 import {bandOf,BANDS} from '../No.0000_Home/studio/lab/audio.js?v=20261229-6';
-import {SLOTS,SETS,PW,RN,RM,profiles,excite,resonance,modesOf} from './modes.js?v=20261229-6';
+import {SLOTS,SETS,PW,RN,RM,profiles,excite,resonance,modesOf} from './modes.js?v=20261231-1';
 // 場所ごとの (区画の中の位置 -1〜1, 区画の半分の大きさ)。大きさ0は板の外
 const LOCAL=`uniform int area,tiles,hasWin;uniform float ratio,margin;uniform sampler2D win;
 vec4 place(vec2 q,out float id){vec2 p=vec2((q.x*2.-1.)*ratio,q.y*2.-1.);id=0.;float s=1.-margin;
@@ -80,12 +80,12 @@ export function createEngine(lab){
  }
  // 今の周波数。自動で上げる、段階で変える、拍で変える
  function frequency(p,frame){
-  const t=frame/30*p.speed,k=t/p.sweepSec,mix=u=>p.freq*Math.pow(p.sweepTo/p.freq,u),jump=i=>{let a=(i*2654435761+p.seed*97)>>>0;a^=a>>>15;a=Math.imul(a,0x2c1b3c6d)>>>0;a^=a>>>12;return (a>>>0)/4294967295};
-  if(p.sweep==='up')return mix(k%1);if(p.sweep==='back')return mix(.5-.5*Math.cos(k*Math.PI));if(p.sweep==='step')return mix(i6(Math.floor(k)));if(p.sweep==='beat')return mix(jump(Math.floor(frame/30*lab.state.bpm/60/p.sweepBeats+1e-6)));return p.freq;
+  const t=lab.run('speed',frame),k=t/p.sweepSec,mix=u=>p.freq*Math.pow(p.sweepTo/p.freq,u),jump=i=>{let a=(i*2654435761+p.seed*97)>>>0;a^=a>>>15;a=Math.imul(a,0x2c1b3c6d)>>>0;a^=a>>>12;return (a>>>0)/4294967295};
+  if(p.sweep==='up')return mix(k%1);if(p.sweep==='back')return mix(.5-.5*Math.cos(k*Math.PI));if(p.sweep==='step')return mix(i6(Math.floor(k)));if(p.sweep==='beat')return mix(jump(Math.floor(lab.run('bpm',frame)/60/p.sweepBeats+1e-6)));return p.freq;
  }
  const i6=i=>(i%8)/7;
  function spectrum(p){ // 曲かマイクの、周波数ごとの強さ
-  if(p.source==='mic'&&mic)return mic.read();const m=lab.music;if(p.source==='music'&&m){const f=Math.min(m.frames-1,lab.frame);return {bands:m.bands.subarray(f*BANDS,(f+1)*BANDS),pitch:m.pitch[f],level:m.level[f]}}return null;
+  if(p.source==='mic'&&mic)return mic.read();const m=lab.music;if(p.source==='music'&&m){const f=Math.min(m.frames-1,Math.floor(lab.now));return {bands:m.bands.subarray(f*BANDS,(f+1)*BANDS),pitch:m.pitch[f],level:m.level[f]}}return null;
  }
  function choose(p,frame){
   const rat=p.area==='full'&&p.body==='rect'?ratio():1,d=new Float32Array(SLOTS*SETS*4),spec=p.source==='music'||p.source==='mic'?spectrum(p):null;let list,hz=frequency(p,frame);const many=p.spread>0&&['tile','window'].includes(p.area);let first=null;
@@ -122,7 +122,7 @@ export function createEngine(lab){
    if(p.view==='dots'){const n=Math.round(p.dotRows),g=[Math.round(n*ratio()),n];kit.draw(kit.program(DOTF,DOTV),{...com,vp:c.vp,g,size:p.size*.012*lab.state.cam.dist*.5,asp:to.h/to.w,alpha:p.alpha*6},to,{count:6,instances:g[0]*g[1],clear:[0,0,0,0],blend:'add'});return}
    if(p.view!=='sand'){kit.draw(kit.program(VIEW),{...com,...locals(p),mode:{lines:0,color:1,relief:2,liquid:3}[p.view],contours:Math.round(p.contours),lineW:p.lineW,relief:p.relief,gainF:1,res:to.h},to,{clear:[0,0,0,0]});return}
    kit.draw(kit.program(HEAD+'out vec4 o;void main(){o=vec4(0);}'),{},to,{clear:[0,0,0,0]});
-   const real=p.grain==='real';kit.draw(kit.program(GRAINF,GRAINV),{...com,s:sand.read.tex,vp:c?.vp,three:!!c,size:p.size*.0032*(c?lab.state.cam.dist*.75:1),asp:to.h/to.w,hop:p.hop,time:frame/30*p.speed,colorBy:{random:0,still:1,radius:2}[p.colorBy],alpha:p.alpha,grain:real},to,{count:6,instances:N,blend:real?'over':'add'});
+   const real=p.grain==='real';kit.draw(kit.program(GRAINF,GRAINV),{...com,s:sand.read.tex,vp:c?.vp,three:!!c,size:p.size*.0032*(c?lab.state.cam.dist*.75:1),asp:to.h/to.w,hop:p.hop,time:lab.run('speed',frame),colorBy:{random:0,still:1,radius:2}[p.colorBy],alpha:p.alpha,grain:real},to,{count:6,instances:N,blend:real?'over':'add'});
   }
  };
  function sift(p,k){kit.draw(kit.program(SAND),{...lab.common(),s:sand.read.tex,f:field.tex,N,frame:k===0?1:Math.abs(k)+1,ratio:ratio(),power:p.power,agit:p.agit,band:p.band,back:k<0?0:p.back*.004},sand.write);sand.swap()}

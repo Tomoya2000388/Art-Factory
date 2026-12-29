@@ -1,5 +1,5 @@
-import {runWork,R,C,N,f,THREE,TAU,EASE,clamp,lerp,smooth} from './base/kit.js';
-import {buildTunnel,tunnelMaterial,STYLES} from './tunnel.js';
+import {runWork,R,C,N,f,THREE,TAU,EASE,clamp,lerp,smooth} from './base/kit.js?v=20261231-1';
+import {buildTunnel,tunnelMaterial,STYLES} from './tunnel.js?v=20261231-1';
 const SHAPES={outline:'建物の形',rect:'壁の四角',windows:'窓ごと',bays:'区画ごと',circle:'円',arch:'アーチ',hex:'六角形',diamond:'ひし形',star:'星形'};
 const polygon=(n,r,a=0,fn=()=>1)=>Array.from({length:n},(_,i)=>{const t=i/n*TAU+a,k=r*fn(i);return [Math.cos(t)*k,Math.sin(t)*k]});
 const T=(name,note,look,thumb)=>({name,note,look,thumb});
@@ -17,7 +17,7 @@ const types={
  arcade:T('アーチの並び','アーチ形の入口が並び、それぞれ奥へ続きます。',{style:'stone',shape:'arch',count:5,cell:.7,frame:.09,lamp:1,speed:1.1,colors:['#FFE2A8','#FF9A3C']}),
  star:T('星の門','星形の門を、次々にくぐります。',{style:'neon',shape:'star',count:3,cell:.4,frame:.05,stepTwist:4,speed:2,colors:['#FFF3C9','#E8B64A']})
 };
-runWork({no:'0019',slug:'InfiniteTunnel',title:'Infinite Tunnel 無限トンネル',types,defaults:{winGlow:.8,eyeY:0,glow:.9},colors:['#FF4FD8','#7A5CFF','#31E1FF'],
+runWork({no:'0019',rates:{speed:'rate',hue:'rate'},slug:'InfiniteTunnel',title:'Infinite Tunnel 無限トンネル',types,defaults:{winGlow:.8,eyeY:0,glow:.9},colors:['#FF4FD8','#7A5CFF','#31E1FF'],
  timeNote:'「進み続ける」では、最後のコマが最初のコマにつながります。',
  sections:[
   {title:'入口の形',items:[
@@ -69,7 +69,7 @@ runWork({no:'0019',slug:'InfiniteTunnel',title:'Infinite Tunnel 無限トンネ�
   }
   const u=mat.uniforms,w=c.wallTex.maps;u.uMap.value=w.map;u.uEm.value=w.emissiveMap;u.uBox.value.set(wall.x0/c.w+.5,wall.y0/10+.5,wall.x1/c.w+.5,wall.y1/10+.5);
   return {update(t){
-   const N=Math.max(1,Math.round(s.speed*s.dur)),p=t.p,pace={even:p,up:p*p,down:1-(1-p)**2,rush:EASE.soft(p),beat:p-Math.sin(p*TAU*4)/(TAU*4)*.85}[s.pace],go=s.speed?N*pace:0;
+   const N=t.whole('speed',s.speed*s.dur),p=t.p,pace={even:p,up:p*p,down:1-(1-p)**2,rush:EASE.soft(p),beat:p-Math.sin(p*TAU*4)/(TAU*4)*.85}[s.pace],go=s.speed?N*pace:0;
    const L=s.cell;u.uL.value=L;u.uScroll.value=s.back?N-go:go;u.uN.value=N;u.uTwist.value=s.twist;u.uStep.value=s.stepTwist*Math.PI/180;u.uFrame.value=s.frame;u.uTaper.value=s.taper;u.uTime.value=p*(s.back?-1:1);u.uBend.value.set(s.bend,s.bend*.55);u.uFreq.value=s.bendF;u.uPhase.value=p*TAU;
    u.uStyle.value=STYLES[s.style];u.uFog.value=s.fog;u.uLamp.value=s.lamp*(s.style==='neon'||s.style==='grid'||s.style==='warp'||s.style==='kaleido'?.35:1);u.uAmb.value=s.style==='checker'?.35:.05;u.uPulse.value=s.pulse;u.uPulseN.value=Math.max(1,Math.round(s.pulseN*N/12));u.uLine.value=s.line;u.uDens.value=s.dens;u.uColStep.value=(s.colStep?Math.max(1,Math.round(s.colStep*N)):0)/N;u.uHue.value=-p*s.hue;
    u.uPalN.value=s.colors.length;c.pal.forEach((v,i)=>u.uPal.value[i].copy(v));u.uBase.value.set(s.wallColor);u.uWin.value.set(s.winColor).multiplyScalar(s.winGlow);

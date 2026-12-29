@@ -1,9 +1,10 @@
-import {createWorkbench,range,choice,toggle,palette,color,media,note,fmt,samplePicture} from '../No.0000_Home/studio/workbench.js?v=20261229-3';
-import {createEngine,TILES} from './engine.js?v=20261229-3';
+import {createWorkbench,range,choice,toggle,palette,color,media,note,fmt,samplePicture} from '../No.0000_Home/studio/workbench.js?v=20261231-1';
+import {createEngine,TILES} from './engine.js?v=20261231-1';
 import {FINISHES} from '../No.0000_Home/studio/stage3d.js?v=20261229-3';
 const {3:_,7:__,...F}=FINISHES;
 createWorkbench({
- no:'0042',file:'KineticTessellation',title:'Kinetic Tessellation',engine:createEngine,camera:{min:2,max:20},vary:['tile','split','motion','rows','angle','axis','wave','spread','curve','finish','lift','twist'],
+ no:'0042',file:'KineticTessellation',title:'Kinetic Tessellation',engine:createEngine,
+ rates:{speed:'rate'},camera:{min:2,max:20},vary:['tile','split','motion','rows','angle','axis','wave','spread','curve','finish','lift','twist'],
  defaults:{tile:'square',rows:9,split:'whole',gap:.4,thick:.12,bevel:.6,motion:'rotate',angle:180,hinge:'center',axis:90,alternate:false,twist:0,lift:0,scatter:0,shrink:0,part:0,partLag:0,
   wave:'line',waveDir:0,originX:0,originY:0,spread:1.2,speed:1,curve:'step',hold:.5,colors:['#F4F1EA','#D9D3C7'],backColors:['#1D4ED8','#38D9FF'],colorBy:'tile',finish:1,rough:.3,neon:0,flash:0,backGlow:.1,plate:false,plateColor:'#FF9A2E',plateGlow:1,shadow:.8,lightYaw:-40,lightPitch:40,enterStyle:'flip',enterOrder:'wave',stagger:1.5,dist:5.48},
  sections:[

@@ -1,9 +1,9 @@
-import {createTool,fmt} from './kit.js?v=20261230-1';
-import {createEngine} from './engine.js?v=20261230-1';
+import {createTool,fmt} from './kit.js?v=20261231-1';
+import {createEngine} from './engine.js?v=20261231-1';
 const F=(...a)=>s=>a.includes(s.form),X=(...a)=>s=>!a.includes(s.form),SH=F('shatter');
 const seek=(v,t)=>new Promise(r=>{if(Math.abs(v.currentTime-t)<.004&&v.readyState>=2)return r();const done=()=>{clearTimeout(k);v.removeEventListener('seeked',done);r()},k=setTimeout(done,4000);v.addEventListener('seeked',done);v.currentTime=t});
 createTool({
- no:'0051',name:'Prism Distortion',file:'PrismDistortion',engine:createEngine,shape:true,building:true,sec:10,pulse:'屈折の反応',dropSlot:'src',
+ no:'0051',name:'Prism Distortion',file:'PrismDistortion',engine:createEngine,rates:{srcSpd:'rate',turn:'rate',wob:'rate',vSpeed:'rate'},shape:true,building:true,sec:10,pulse:'屈折の反応',dropSlot:'src',
  loaders:{src:async(file,api,set)=>{
   const url=URL.createObjectURL(file);if(api.video){api.video.pause();URL.revokeObjectURL(api.video.src);api.video=null}
   if(file.type.startsWith('video')||/\.(mp4|mov|webm|m4v)$/i.test(file.name)){const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';v.src=url;await new Promise((r,j)=>{v.onloadeddata=r;v.onerror=()=>j(Object.assign(Error(),{jp:'この動画は、このブラウザで再生できない形式です。MP4（H.264）でお試しください。'}));setTimeout(()=>j(Object.assign(Error(),{jp:'動画の読み込みに時間がかかりすぎました。'})),20000)});api.video=v}

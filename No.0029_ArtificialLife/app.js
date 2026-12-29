@@ -1,8 +1,9 @@
-import {createWorkbench,range,choice,toggle,palette,note,fmt} from '../No.0000_Home/studio/workbench.js?v=20261229-3';
-import {createEngine} from './engine.js?v=20261229-3';
+import {createWorkbench,range,choice,toggle,palette,note,fmt} from '../No.0000_Home/studio/workbench.js?v=20261231-1';
+import {createEngine} from './engine.js?v=20261231-1';
 const F={7:'ゼリー',1:'つや',2:'金属',3:'ガラス',4:'ネオン',5:'真珠'},n0=fmt.or0(v=>String(Math.round(v)));
 createWorkbench({
- no:'0029',file:'ArtificialLife',title:'Artificial Life',engine:createEngine,camera:{min:2.5,max:24},
+ no:'0029',file:'ArtificialLife',title:'Artificial Life',engine:createEngine,
+ rates:{divideSec:'period',evolveSec:'period',pulseSpeed:'rate',moveSpeed:'rate',glowSpeed:'rate',spin:'rate'},camera:{min:2.5,max:24},
  vary:['bell','long','segments','segDepth','lobes','lobeDepth','lump','arms','armLen','armThick','armCurl','cilia','ciliaLen','organs','spots','pattern','armPlace','tips','twist'],
  defaults:{count:1,bodySize:1,bell:0,long:1,segments:0,segDepth:.1,lobes:0,lobeDepth:.12,twist:0,lump:.12,pattern:'none',arms:14,armPlace:'all',armLen:1.8,armThick:.05,armCurl:.5,armWave:.8,armDrag:.5,branch:0,beads:false,tips:.6,frill:0,cilia:0,ciliaLen:.15,ciliaThick:.6,ciliaWave:.6,nucleus:.8,organs:22,spots:0,
   pulse:.6,pulseSpeed:1,breath:.6,moveSpeed:1,bend:.3,drift:.6,spin:.3,tilt:0,glowSpeed:1,biolum:.6,divide:'off',divideAmt:.4,divideSec:8,mutation:0,evolve:0,evolveSec:10,
