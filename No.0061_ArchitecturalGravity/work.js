@@ -72,9 +72,10 @@ runWork({no:'0061',slug:'ArchitecturalGravity',title:'Architectural Gravity 建�
   const gravity=t=>{if(s.gmode==='zero')return [0,0];if(s.gmode==='flip'){const n=s.gn+1,k=Math.floor(t/(frames/FPS)*n);return gdir(ga+(k%2?Math.PI:0))}if(s.gmode==='turn')return gdir(ga+t/(frames/FPS)*TAU*s.gn);const g=gdir(ga);if(s.gmode==='quake'){const p=(t%per)/per,e=smooth(.12,.2,p)*(1-smooth(.5,.62,p));g[0]+=Math.sin(t*3.9)*G*1.7*e*s.quakeP;g[1]+=Math.sin(t*23+1)*G*.8*e*s.quakeP}return g};
   const windows=c.regions.filter(r=>(r.type==='window'||r.type==='door')&&r.on!==false),near=r=>Math.min(...windows.filter(q=>q!==r&&q.y0<r.y1&&r.y0<q.y1).map(q=>q.x0>=r.x1?q.x0-r.x1:q.x1<=r.x0?r.x0-q.x1:9e9),9e9);
   // 窓のすき間を通れない大きさなら、通れるところまで小さくする
+  const gaps=windows.map(near).sort((a,b)=>a-b),room=gaps[gaps.length>>1]??9e9;
   // すき間が狭い窓並びのピンボールは、市松に1つおきの窓だけを壁にする
-  const skip=new Set;if(s.win==='bumper'&&windows.length>7&&Math.min(...windows.map(near))<H*.06){const rows=[];for(const r of windows.slice().sort((a,b)=>b.cy-a.cy)){const L=rows.find(L=>Math.abs(L[0].cy-r.cy)<r.h*.5);L?L.push(r):rows.push([r])}rows.forEach((L,j)=>L.sort((a,b)=>a.cx-b.cx).forEach((r,i)=>{if((i+j)%2)skip.add(r.id)}))}
-  let r0=H*.021*s.size;if(['solid','bumper'].includes(s.win)&&windows.length>1)r0=Math.min(r0,Math.max(H*.007,(skip.size?H*.06:Math.min(...windows.map(near)))*.38/(1+.5*s.sizeVar)));
+  const skip=new Set;if(s.win==='bumper'&&windows.length>7&&room<H*.06){const rows=[];for(const r of windows.slice().sort((a,b)=>b.cy-a.cy)){const L=rows.find(L=>Math.abs(L[0].cy-r.cy)<r.h*.5);L?L.push(r):rows.push([r])}rows.forEach((L,j)=>L.sort((a,b)=>a.cx-b.cx).forEach((r,i)=>{if((i+j)%2)skip.add(r.id)}))}
+  let r0=H*.021*s.size;if(['solid','bumper'].includes(s.win)&&windows.length>1)r0=Math.min(r0,Math.max(H*.007,(skip.size?H*.06:room)*.38/(1+.5*s.sizeVar)));
   const sillW=(r,t)=>{const g=near(r),need=r0*3.6*(1+.4*s.sizeVar);return Math.max(r.w*.35,Math.min(r.w+t*2,r.w+g-need))},rigged=['domino','pendulum','marble','rotor','blocks'].includes(s.rig),max=Math.min(1400,s.count+(rigged?700:0)+4);
   let hurry=skip.size?1.4:1;const sim=new Sim({gravity:t=>gravity(t).map(v=>v*hurry*hurry),frames,max,rand:rnd,sub:c.thumb?2:4,mutual:s.mutual==='on'});sim.box={x0:wall.x0-H*.3,x1:wall.x1+H*.3,y0:wall.y0-H*.25,y1:wall.y1+H*.45};
   const out=c.outline?.length?c.outline.reduce((a,b)=>polyArea(b)>polyArea(a)?b:a):[[wall.x0,wall.y0],[wall.x1,wall.y0],[wall.x1,wall.y1],[wall.x0,wall.y1]];
