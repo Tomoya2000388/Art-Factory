@@ -459,10 +459,12 @@ export function createTimeline({root,editing,groups,layer,inactive=()=>false,onS
 
  // ---------- 選んだキーへの操作 ----------
  const mac=/Mac|iPhone|iPad/.test(navigator.platform),EASE_KEYS={inout:'F9',in:mac?'⌘⇧F9':'Ctrl+Shift+F9',out:mac?'⇧F9':'Shift+F9'};
- // キーボード操作。処理したらtrue。文字の入力中・書き出し中・タイムラインが隠れている時は何もしない
+ // キーボード操作。処理したらtrue。文字の入力中・書き出し中は何もしない。キーの削除と補間は、タイムラインが見えている時だけ
  function shortcut(e){
   const del=e.key==='Delete'||e.key==='Backspace',cmd=e.ctrlKey||e.metaKey;
-  if(!del&&e.key!=='F9'||e.altKey||kf.locked||!main.offsetParent||e.target?.matches?.('textarea,select,[contenteditable=true],input:not([type=range],[type=checkbox],[type=color])'))return false;
+  if(e.altKey||kf.locked||e.target?.matches?.('textarea,select,[contenteditable=true],input:not([type=range],[type=checkbox],[type=color])'))return false;
+  if(cmd&&e.key.toLowerCase()==='z'){e.preventDefault();closeMenu();e.shiftKey?kf.redo():kf.undo();return true}
+  if(!del&&e.key!=='F9'||!main.offsetParent)return false;
   if(del&&(cmd||e.shiftKey)||!del&&cmd&&!e.shiftKey)return false;
   e.preventDefault();closeMenu();
   if(e.repeat||!selected.size)return true;
@@ -519,7 +521,7 @@ export function createTimeline({root,editing,groups,layer,inactive=()=>false,onS
  new ResizeObserver(measure).observe(main);
  layout();update();
  return {
-  update,zoom,fitAll(){setView(0,kf.duration)},copy,paste,remove,selectAll,editKeys,easeItems,shortcut,
+  update,zoom,fitAll(){setView(0,kf.duration)},copy,paste,remove,selectAll,editKeys,easeItems,shortcut,undoKeys:mac?['⌘Z','⌘⇧Z']:['Ctrl+Z','Ctrl+Shift+Z'],
   get canPaste(){return !!clip?.length},get count(){return selected.size},
   get onlyKeys(){return onlyKeys},set onlyKeys(v){onlyKeys=v;layout();update()},
   set query(v){query=v.trim().toLowerCase();layout();update()},

@@ -58,7 +58,7 @@
 import {createStudio,bindPalette,isShortcut,normalizeHex,hexToRgb} from '../No.0000_Home/studio/studio.js?v=20261228-3';
 import {createKeyframes,parseTime,timecode,MAX_FRAMES} from '../No.0000_Home/studio/keyframes.js?v=20261230-1';
 import {createTransport} from '../No.0000_Home/studio/transport.js?v=20261230-1';
-import {h,ask,dialog,hotNumber,createMenuBar,openMenu,createEditing,createControls,createTimeline,createSplitters,createTabs} from '../No.0000_Home/studio/timeline.js?v=20261230-2';
+import {h,ask,dialog,hotNumber,createMenuBar,openMenu,createEditing,createControls,createTimeline,createSplitters,createTabs} from '../No.0000_Home/studio/timeline.js?v=20261230-3';
 import {createPlexusEngine,FIXED_DT,MAX_PARTICLES,VIEWS} from './plexus-timeline.js?v=20261230-1';
 import {readLogo} from './logo.js?v=20261228-2';
 import {analyze,createPlayer} from './audio.js?v=20261228-2';
@@ -210,7 +210,7 @@ const nowFields=[time('現在の時間',0,seek,()=>timecode(transport.frame),'f'
 const lenFields=[time('尺（秒）',0,editing.setDuration,()=>(kf.duration/FPS).toFixed(2)+'秒','s'),time('尺（フレーム）',0,editing.setDuration,()=>kf.duration+'f','f')];
 const playBtn=btn('再生/停止（Space）',PLAY,()=>transport.toggle(),'play');
 const loopBtn=btn('ワークエリアを繰り返し再生','M4 3h6a3 3 0 0 1 3 3v1h-1.6V6A1.4 1.4 0 0 0 10 4.6H4v1.9L.9 3.8 4 1zM10 11H4a3 3 0 0 1-3-3V7h1.6v1A1.4 1.4 0 0 0 4 9.4h6V7.5l3.1 2.7L10 13z',()=>{transport.loop=!transport.loop;schedule()});
-const undoBtn=text('↶',()=>kf.undo(),'取り消し'),redoBtn=text('↷',()=>kf.redo(),'やり直し');
+const undoBtn=text('↶',()=>kf.undo(),'取り消し（'+timeline.undoKeys[0]+'）'),redoBtn=text('↷',()=>kf.redo(),'やり直し（'+timeline.undoKeys[1]+'）');
 const copyBtn=text('コピー',()=>timeline.copy()),pasteBtn=text('貼り付け',()=>timeline.paste(),'再生ヘッドの位置に貼り付け'),delBtn=text('削除',()=>timeline.remove(),'選んだキーフレームを削除（Delete / BackSpace）');
 const easeBtn=text('補間 ▾',function(){const r=this.getBoundingClientRect();openMenu(timeline.easeItems(),r.left,r.bottom,this)}),keyBtn=text('キー編集…',()=>void timeline.editKeys(),'選んだキーの時刻・値・補間を編集');
 const onlyBtn=text('キーありのみ',()=>{timeline.onlyKeys=!timeline.onlyKeys;schedule()},'キーフレームのある項目だけ表示');
@@ -232,7 +232,7 @@ const goRender=()=>{showTime('render');document.body.dataset.mobile='time';sched
 
 createMenuBar($('menubar'),[
  ['ファイル',()=>[{label:'プロジェクトを開く…',run:()=>$('project-file').click()},{label:'プロジェクトを保存',run:saveProject},{label:'前回の作業を復元',disabled:!previous,run:recover},'-',{label:'ロゴPNGを読み込む…',run:()=>$('logo-file').click()},{label:'曲を読み込む…',run:()=>$('audio-file').click()},'-',{label:'今のフレームをPNGで保存',run:()=>studio.png()},{label:'透過PNGで保存',run:alphaPng},{label:'MP4を書き出す…',run:goRender},'-',{label:'以前の画面で開く',run:()=>{location.href='./classic.html'}},{label:'作品一覧へ戻る',run:()=>{location.href='../No.0000_Home/'}}]],
- ['編集',()=>[{label:'取り消し',disabled:!kf.canUndo(),run:()=>kf.undo()},{label:'やり直し',disabled:!kf.canRedo(),run:()=>kf.redo()},'-',{label:'キーフレームをコピー',disabled:!timeline.count,run:()=>timeline.copy()},{label:'キーフレームを貼り付け',disabled:!timeline.canPaste,run:()=>timeline.paste()},{label:'キーフレームを削除',hint:'Delete',disabled:!timeline.count,run:()=>timeline.remove()},{label:'すべてのキーフレームを選択',run:()=>timeline.selectAll()},'-',{label:'初期値に戻す',hint:'R',run:()=>void reset()}]],
+ ['編集',()=>[{label:'取り消し',hint:timeline.undoKeys[0],disabled:!kf.canUndo(),run:()=>kf.undo()},{label:'やり直し',hint:timeline.undoKeys[1],disabled:!kf.canRedo(),run:()=>kf.redo()},'-',{label:'キーフレームをコピー',disabled:!timeline.count,run:()=>timeline.copy()},{label:'キーフレームを貼り付け',disabled:!timeline.canPaste,run:()=>timeline.paste()},{label:'キーフレームを削除',hint:'Delete',disabled:!timeline.count,run:()=>timeline.remove()},{label:'すべてのキーフレームを選択',run:()=>timeline.selectAll()},'-',{label:'初期値に戻す',hint:'R',run:()=>void reset()}]],
  ['コンポジション',()=>[{label:'尺を変更…',run:()=>void durationDialog()},'-',{label:'ワークエリアの開始を再生ヘッドに',run:()=>setStart(transport.frame)},{label:'ワークエリアの終了を再生ヘッドに',run:()=>setEnd(transport.frame+1)},{label:'ワークエリアを全体に戻す',run:()=>kf.setRange(0,kf.duration)},'-',{label:'レンダーキューに表示',run:goRender}]],
  ['アニメーション',()=>[{label:'キーフレームを編集…',disabled:!timeline.count,run:()=>void timeline.editKeys()},'-',{label:'選んだキーの補間'},...timeline.easeItems(),'-',{label:'全項目にキーフレームを追加',run(){transport.stop();kf.addKeys(params.map(p=>p.id),transport.frame)}},{label:'キーのある項目すべてに追加',run(){transport.stop();kf.addKeys(params.map(p=>p.id).filter(kf.isAnimated),transport.frame)}},'-',{label:'おまかせ生成',hint:'N',run:random},{label:'次のテーマ',hint:'C',run:nextTheme}]],
  ['ビュー',()=>[{label:'再生/停止',hint:'Space / P',run:()=>transport.toggle()},{label:'先頭から再生',hint:'T',run:restart},{label:'1フレーム進む',run:()=>seek(transport.frame+1)},{label:'1フレーム戻る',run:()=>seek(transport.frame-1)},'-',...Object.entries(VIEW_NAMES).map(([id,label])=>({label:'視点：'+label,run:()=>setView(id)})),'-',{label:'セーフ枠',checked:guide,run:toggleGuide},{label:'白黒マット',checked:now('matte'),run:()=>edit({matte:!now('matte')})},{label:'全画面',hint:'F',run:()=>void studio.full()}]],
