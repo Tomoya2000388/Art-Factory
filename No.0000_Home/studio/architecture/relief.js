@@ -77,7 +77,7 @@ void main(){
  if(uMode==1)c=vec3(min(1.,uAmb*ao+lit/max(full,.001)*ao));
  else if(uMode==2)c=al*dif*(1.-uMetal*.75)+em+spc*uSpec+sp*uSpill*al*.4;
  else if(uMode==3)c=vec3(id==0?0.:clamp((p.z-uZ.x)/(uZ.y-uZ.x),0.,1.));
- else if(uMode==4)c=vec3(texture(uMask,vec2(uv.x,1.-uv.y)).g);
+ else if(uMode==4)c=vec3(texture(uMask,vec2(vUv.x,1.-vUv.y)).g);
  else if(uMode==5)c=vec3(1.-clamp(lit/max(full,.001),0.,1.));
  else c=al*(uAmbCol*uAmb*ao*(.75+.25*N.y)+dif*mix(1.,ao,.55)*(1.-uMetal*.75))+spc*uSpec+em+sp*uSpill*al*.4;
  if(uMode==0&&uRim>0.){float w=smoothstep(uRim*1.6,uRim*.4,distAt(uv));c+=(uPatB)*w*(.25+lit)*step(.01,uRim);}
