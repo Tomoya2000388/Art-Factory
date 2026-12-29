@@ -38,17 +38,19 @@ function pieces(k,hits,{shards,rect,mid,radial}){
 
 // 破片の動きを細かい時間刻みで計算し、各時刻の［x, y, z, 角度］を記録する
 function simulate(k,list){
- const {S,h,wall,rnd}=k,dt=1/STEPS,G=h*4*S.gravity,wind=h*2.5*S.wind,floor=S.floor>0?wall.y1-h*S.floor:Infinity,drag=Math.exp(-S.air*5*dt);
+ const {S,h,wall,rnd}=k,dt=1/STEPS,now=(id,t)=>S.live?S.live(id,t):S[id];let G,wind,floor,drag,drift,bounce;
  const cell=Math.max(8,...list.map(q=>q.r*2)),solid=S.hit==='on'&&list.length<1600;
  for(const q of list){q.track=new Float32Array((STEPS+1)*4);q.x=q.y=q.z=q.a=0;q.v=null}
  for(let i=0;i<=STEPS;i++){
-  const t=i*dt,live=[];
+  const t=i*dt,live=[],ground=now('floor',t);
+  // 重力や風は、飛んでいる途中のキーにも従う
+  G=h*4*now('gravity',t);wind=h*2.5*now('wind',t);floor=ground>0?wall.y1-h*ground:Infinity;drag=Math.exp(-now('air',t)*5*dt);drift=now('drift',t);bounce=now('bounce',t);
   for(const q of list){
    if(q.v)live.push(q);
    else if(t>=q.free){const [dx,dy,near]=q.push,P=S.power,j=n=>rnd(q.i+n)-.5;q.v=[h*P*(dx*2.6*near+j(.51)*.5),h*P*(dy*2*near+j(.53)*.4),-k.Z*P*(.35+3.4*near+j(.57)*.5)];q.w=(q.i%2?1:-1)*TAU*S.spin*(.35+1.6*near+rnd(q.i+.59)*.9);live.push(q)}
   }
   for(const q of live){
-   const [cx,cy]=q.c,n=S.drift*h*9,f=TAU/h*1.1;
+   const [cx,cy]=q.c,n=drift*h*9,f=TAU/h*1.1;
    q.v[0]+=(wind+n*Math.sin((cy+q.y)*f+t*5+q.i*.4))*dt;q.v[1]+=(G+n*.8*Math.sin((cx+q.x)*f*.8+t*4+q.i*.7))*dt;q.v[2]+=n*.5*Math.sin((cx+cy)*f*.6+t*6+q.i)*dt;
    for(let e=0;e<3;e++)q.v[e]*=drag;q.w*=1-(1-drag)*.4;
    q.x+=q.v[0]*dt;q.y+=q.v[1]*dt;q.z+=q.v[2]*dt;q.a+=q.w*dt;
@@ -60,14 +62,14 @@ function simulate(k,list){
      const d=[q.c[0]+q.x-p.c[0]-p.x,q.c[1]+q.y-p.c[1]-p.y,q.z-p.z],l=Math.hypot(...d),gap=q.r+p.r-l;if(gap<=0||l<1e-3)continue;
      const n=d.map(v=>v/l),mq=q.r**3,mp=p.r**3,sq=mp/(mq+mp),sp=1-sq,push=gap*.35;
      q.x+=n[0]*push*sq;q.y+=n[1]*push*sq;q.z+=n[2]*push*sq;p.x-=n[0]*push*sp;p.y-=n[1]*push*sp;p.z-=n[2]*push*sp;
-     const s=n.reduce((o,v,e)=>o+v*(q.v[e]-p.v[e]),0);if(s<0){const J=-(1+S.bounce*.6)*s;for(let e=0;e<3;e++){q.v[e]+=J*sq*n[e];p.v[e]-=J*sp*n[e]}const w=(q.w-p.w)*.15;q.w-=w;p.w+=w}
+     const s=n.reduce((o,v,e)=>o+v*(q.v[e]-p.v[e]),0);if(s<0){const J=-(1+bounce*.6)*s;for(let e=0;e<3;e++){q.v[e]+=J*sq*n[e];p.v[e]-=J*sp*n[e]}const w=(q.w-p.w)*.15;q.w-=w;p.w+=w}
     }
     const m=key(...g);if(map.has(m))map.get(m).push(q);else map.set(m,[q]);
    }
   }
   for(const q of live){
    const lim=Math.max(0,floor-q.r-q.c[1]);
-   if(q.y>lim){q.y=lim;if(q.v[1]>0)q.v[1]*=-S.bounce;if(Math.abs(q.v[1])<G*dt*3)q.v[1]=Math.min(0,q.v[1])*.5;q.v[0]*=.86;q.v[2]*=.86;q.w*=.8}
+   if(q.y>lim){q.y=lim;if(q.v[1]>0)q.v[1]*=-bounce;if(Math.abs(q.v[1])<G*dt*3)q.v[1]=Math.min(0,q.v[1])*.5;q.v[0]*=.86;q.v[2]*=.86;q.w*=.8}
    if(q.z>0){q.z=0;q.v[2]*=-.3} // 壁の後ろへは行かない
   }
   for(const q of list)q.track.set([q.x,q.y,q.z,q.a],i*4);

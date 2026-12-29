@@ -1,10 +1,10 @@
 # 建物コア（Architecture Core）
 
-建物を1回登録すれば、建物を使う全エンジン（No.0058〜）でそのまま使える共通の土台。画面・再生・録画もまとめて面倒を見る。既存の作品（No.0057まで）は使っておらず、影響を受けない。
+建物を1回登録すれば、建物を使う全エンジン（No.0058〜）でそのまま使える共通の土台。画面・キーフレーム・再生・書き出しもまとめて面倒を見る。既存の作品（No.0057まで）は使っておらず、影響を受けない。
 
 | ファイル | 中身 |
 | --- | --- |
-| `kit.js` | 制作画面。`runWork(spec)` に設定の一覧と場面の作り方を渡すだけで動く |
+| `kit.js` | 制作画面（Studio V2）。`runWork(spec)` に設定の一覧と場面の作り方を渡すだけで動く |
 | `core.js` | Black・Line・Nothingの読み取り、領域・階・対称軸・左右の対・つながりの計算、JSONの検査 |
 | `editor.js` | 領域を手で直す画面 |
 | `store.js` | ブラウザ内（IndexedDB）への登録。外部には送信しない |
@@ -14,17 +14,18 @@
 
 ## 使い方
 ```html
-<link rel="stylesheet" href="../No.0000_Home/studio/studio.css">
-<link rel="stylesheet" href="../No.0000_Home/studio/architecture/style.css?v=20261229-1">
+<link rel="stylesheet" href="../No.0000_Home/studio/studio.css?v=20261228-3">
+<link rel="stylesheet" href="../No.0000_Home/studio/timeline.css?v=20261231-1">
+<link rel="stylesheet" href="../No.0000_Home/studio/architecture/style.css?v=20261231-1">
 ```
 ```js
-import {runWork,R,C,K,N,f,THREE} from '../No.0000_Home/studio/architecture/kit.js?v=20261229-1';
+import {runWork,R,C,K,N,f,THREE} from '../No.0000_Home/studio/architecture/kit.js?v=20261231-1';
 runWork({no,slug,title,types,sections,defaults,colors,media,outputs,
  build(c,s){ /* c.sceneに物を足す */ return {update(t,s){…},dispose(){…},draw(rt,camera){…}}}});
 ```
 - 座標：画面の高さが10。x右・y上・z手前。`z=0` の面は、視点を動かしても必ず元の画素に重なる。
 - `update(t,s)`：`t.p`（1本の中の0〜1）、`t.sec`、`t.frame`、`t.beat`、`t.dur`。**`build` の `s` ではなく、`update` に渡される `s` を読む**（キーフレームで変化した値が入る）。
-- 作り直しのいらない設定には `{live:true}` を付ける。付けた数値と色だけがキーフレームの対象になる。
+- 作り直しのいらない設定には `{live:true}` を付ける。付けていない設定にもキーは打てるが、値が変わるたびに `build` をやり直すのでプレビューが重くなる（画面にその注意が出る）。
 - モジュールの版（`?v=`）は全エンジンでそろえる。違う版が混ざるとThree.jsやファイルが二重に読まれる。
 
 ## 建物の形（buildの c）

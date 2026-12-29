@@ -1,26 +1,41 @@
 <!doctype html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>UI Template | Art Factory</title><link rel="stylesheet" href="./studio.css"></head>
-<body class="af-studio">
-<div class="af-workspace">
-<main class="af-left">
-<header class="af-bar"><a class="af-home" href="../">← ART FACTORY</a><div class="af-title">UI Template <small>No.0000</small></div><div class="af-output">OUTPUT: 1920×1080px / 30 FPS</div><div id="af-codec" class="af-codec">MP4 · 確認中</div></header>
-<div id="af-stage" class="af-stage"><div id="af-preview" class="af-preview"><canvas id="canvas" width="1920" height="1080" aria-label="共通UIのサンプルアニメーション"></canvas></div></div>
-</main>
-<aside id="af-console" class="af-console" aria-label="制作コンソール">
-<section class="af-rec"><div class="af-rec-heading">RECORDING CONSOLE <span id="af-state" class="af-badge" role="status">CHECKING</span></div><div class="af-clock"><div><small>ELAPSED TIME (SEC)</small><output id="af-time" class="af-time">00.00</output></div><div class="af-spec"><span>1920 × 1080</span><span>30 FPS / MP4</span></div></div><button id="af-record" class="af-record" type="button" disabled>● 録画開始 (SPACE)</button><p class="af-note">作品canvasのみ録画。UI・カーソルは映り込みません。</p><p id="af-status" class="af-status" role="status"></p></section>
-<div class="af-settings"><section class="af-section"><h2 class="af-section-title">作品固有の設定</h2><div class="af-control"><label for="count">粒子の数 (Count)<output id="count-value">22</output></label><input id="count" type="range" min="5" max="50" step="1" value="22"></div><div class="af-control"><label for="speed">スピード (Speed)<output id="speed-value">1</output></label><input id="speed" type="range" min="0.2" max="3" step="0.1" value="1"></div><div id="palette" class="af-control"></div><div id="background" class="af-control"></div><p class="af-note">テンプレート用のサンプルアニメーションです。新作はここを独立した作品コードに置き換えます。</p></section>
-<section class="af-section"><h2 class="af-section-title">表示・書き出し</h2><div class="af-control af-buttons"><button type="button" id="af-full">全画面 <span class="af-key">F</span></button><button type="button" id="af-png">PNG保存</button></div></section>
-</div></aside></div>
+<title>UI Template | Art Factory</title><link rel="stylesheet" href="./studio.css?v=20261228-3"><link rel="stylesheet" href="./timeline.css?v=20261231-1"></head>
+<body class="af-studio af-v2"><noscript>JavaScriptを有効にしてください。</noscript>
+<!-- 新しい制作ツール型作品のひな型。このファイルを No.xxxx_作品名/index.html に写し、./ を ../No.0000_Home/studio/ に直す。
+     HTMLに画面の部品は書かない。設定の一覧と描画の関数を suite.start() に渡すと、After Effectsに近い画面ができる -->
 <script type="module">
-import {createStudio,bindRange,bindPalette,bindColor,hexToRgb,samplePalette} from './studio.js?v=20261228-3';
-const canvas=document.getElementById('canvas'),g=canvas.getContext('2d');
-let count=22,speed=1,background='#0A0B0D',paletteRgb=['#F47584','#D52D55'].map(hexToRgb);
-createStudio({canvas,filename:'ArtFactory-Template'});
-bindRange('count',v=>count=v);
-bindRange('speed',v=>speed=v,v=>v.toFixed(1));
-bindPalette('palette',{colors:['#F47584','#D52D55'],onChange:colors=>paletteRgb=colors.map(hexToRgb)});
-bindColor('background',{value:'#0A0B0D',label:'背景色 (Background)',presets:[{label:'黒',value:'#000000'},{label:'グリーン',value:'#00FF00'},{label:'ブルー',value:'#0000FF'}],onChange:value=>background=value});
-function draw(t){g.fillStyle=background;g.fillRect(0,0,1920,1080);for(let i=0;i<count;i++){const a=i/count*Math.PI*2+t*.0006*speed;const r=250+110*Math.sin(a*3+t*.0002);g.beginPath();g.arc(960+Math.cos(a)*r*1.8,540+Math.sin(a)*r,8+4*Math.sin(a*4),0,Math.PI*2);g.fillStyle='rgb('+samplePalette(paletteRgb,(Math.sin(a)+1)/2).join(',')+')';g.fill()}requestAnimationFrame(draw)}
-requestAnimationFrame(draw);
+import {createSuite,P,BACKGROUNDS} from './suite.js?v=20261231-1';
+import {hexToRgb,samplePalette} from './studio.js?v=20261228-3';
+
+const suite=createSuite({no:'0000',title:'UI Template'}),{canvas}=suite,g=canvas.getContext('2d');
+canvas.width=1920;canvas.height=1080;
+// 1. 設定の初期値。描画はここから読む（いつも「今のフレームの値」が入っている）
+const state={count:22,speed:1,size:8,x:960,y:540,colors:['#F47584','#D52D55'],shape:'circle',background:'#0A0B0D',seed:1,output:'normal'};
+// 2. 描画。乱数や実時間を使わず、設定とフレーム番号だけで絵を決める
+function draw(frame,{alpha}){
+ const t=frame/30,matte=!alpha&&state.output==='matte',rgb=state.colors.map(hexToRgb);
+ g.clearRect(0,0,1920,1080);if(!alpha){g.fillStyle=matte?'#000':state.background;g.fillRect(0,0,1920,1080)}
+ for(let i=0;i<state.count;i++){
+  const a=i/state.count*Math.PI*2+t*.6*state.speed,r=250+110*Math.sin(a*3+state.seed),d=state.size*(1+.5*Math.sin(a*4));
+  g.fillStyle=matte?'#fff':`rgb(${samplePalette(rgb,(Math.sin(a)+1)/2).map(Math.round)})`;g.beginPath();
+  const x=state.x+Math.cos(a)*r*1.8,y=state.y+Math.sin(a)*r;state.shape==='circle'?g.arc(x,y,d,0,Math.PI*2):g.rect(x-d,y-d,d*2,d*2);g.fill();
+ }
+}
+// 3. 設定の並びと機能を渡す。ここに書いた設定は、すべてキーフレームを打てる（static:true を付けたものだけ打てない）
+const LOOKS={ring:['輪',{count:22,size:8,shape:'circle'}],dots:['細かい点',{count:50,size:4,shape:'circle'}],tiles:['四角',{count:16,size:18,shape:'square'}]};
+suite.start({
+ state,outputs:{normal:'通常',matte:'白黒マット'},
+ groups:[
+  {id:'shape',label:'形・動き',open:true,items:[P.range('count','粒子の数 (Count)',5,50,1),P.range('size','大きさ',1,40,.5),P.range('speed','スピード (Speed)',-3,3,.1),P.choice('shape','形',{circle:'丸',square:'四角'})]},
+  {id:'place',label:'位置',open:true,items:[P.range('x','X',0,1920,1,{type:'number',digits:0}),P.range('y','Y',0,1080,1,{type:'number',digits:0})]},
+  {id:'color',label:'配色・背景',open:true,items:[P.colors('colors','配色',6),P.color('background','背景色 (Background)',{presets:BACKGROUNDS})]},
+  {id:'out',label:'出力・シード',items:[P.choice('output','出力する素材',{normal:'通常',matte:'白黒マット'},{static:true}),P.seed()]}
+ ],
+ rates:{speed:'rate'}, // 「時刻×速さ」で使う設定。キーを打っても動きが飛ばない
+ show:draw,
+ looks:Object.entries(LOOKS).map(([id,[label]])=>({id,label,colors:state.colors})),look:v=>Object.keys(LOOKS).find(id=>Object.entries(LOOKS[id][1]).every(([k,x])=>v[k]===x)),pick:id=>suite.edit(LOOKS[id][1]),
+ themes:[['赤',['#F47584','#D52D55']],['青',['#8FF6FF','#1F8BFF']],['金',['#FFF3C9','#E8B64A']]].map(([label,colors])=>({label,colors,change:{colors}})),
+ reseed:true,favorites:{key:'artfactory_template_favorites',max:12,label:(v,c)=>({text:`${c.count}個`,colors:c.colors})}
+});
 </script></body></html>

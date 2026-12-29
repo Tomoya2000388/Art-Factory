@@ -141,7 +141,7 @@ export function createLab(spec){
   if(!s||s.keys!==keys||s.base!==base||s.mods!==kf.doc.base.mods||s.music!==music||s.bpm!==bpm||s.b0!==b0)sums.set(k,s={keys,base,mods:kf.doc.base.mods,music,bpm,b0,list:[0]});
   while(s.list.length<=f){const i=s.list.length-1,v0=kf.value(k,i);let x=v0;for(const m of mods)x=modulated(m,x,v0,i);s.list.push(s.list[i]+x/FPS)}return s.list[Math.floor(f)];
  }
- const run=(k,f=frame)=>integral(k,origin+f)-(origin?integral(k,origin):0);
+ const upTo=(k,x)=>x<0?integral(k,1)*x:integral(k,x),run=(k,f=frame)=>upTo(k,origin+f)-(origin?upTo(k,origin):0);
  function modUI(box){
   const list=h('div'),add=h('button',{type:'button',text:'＋ 動かす設定を追加',style:'width:100%',onclick(){const v=suite.kf.values(now),r=modRanges().find(i=>!i.show||i.show(v))||modRanges()[0];suite.edit({mods:[...v.mods,{k:r.k,to:r.max,shape:'back',sec:8}]})}});
   box.append(h('p',{class:'v2-help',text:'設定を、時間・拍・曲に合わせて自動で動かします。キーフレームで動かした値の上に足されます。'}),list,add);
@@ -215,8 +215,8 @@ export function createLab(spec){
 precision highp float;in vec2 uv;out vec4 o;uniform sampler2D a,b;uniform float k;void main(){o=mix(texture(a,uv),texture(b,uv),k);}`;
  const outMode=()=>state.output==='matte'?1:0,copy=i=>copies[i]||(copies[i]=kit.target(canvas.width,canvas.height,'rgba8'));
  function freeCopies(){copies.forEach(t=>t?.free());copies=[]}
- // ループ：始まりの数コマを取っておき、終わりに重ねる（通常と背景なしの2通り）
- function capture(f){const n=loopLen();if(f>=n)return;now=f;paint(outMode(),false,copy(1+f*2));paint(0,true,copy(2+f*2))}
+ // ループ：見せ始める前の数コマを取っておき、終わりに重ねる（通常と背景なしの2通り）。最後のコマの続きが、ちょうど最初のコマになる
+ function preroll(){const n=loopLen();origin=-n;for(let i=0;i<n;i++){frame=i;now=i-n;if(i)engine.step(state,i);paint(outMode(),false,copy(1+i*2));paint(0,true,copy(2+i*2))}if(n){frame=n;engine.step(state,n)}now=0}
 
  // ---------- 手で加えた動き ----------
  const MAX=6000,pointer={down:false,x:.5,y:.5,px:.5,py:.5,vx:0,vy:0,button:0,shift:false,inside:false};let stroke=null,held=null;// held＝描き始めた時のペンの設定
@@ -233,7 +233,14 @@ precision highp float;in vec2 uv;out vec4 o;uniform sampler2D a,b;uniform float 
  // ---------- 起動 ----------
  function sizeOf(v=state){const s=SIZES[v.frameSize]||SIZES.hd,im=images.building?.canvas;if(v.frameSize!=='image')return {width:s[1],height:s[2]};if(!im)return {width:1920,height:1080};
   const k=Math.min(1,4096/im.width,2304/im.height,Math.sqrt(8294400/(im.width*im.height)));return {width:Math.max(2,Math.round(im.width*k/2)*2),height:Math.max(2,Math.round(im.height*k/2)*2)}}
- function wake(f){origin=f;frame=0;now=f;if(pointer.down){pointer.down=false;engine.pointer?.('up',pointer,state)}engine.reset(state)}
+ let woke='';const shape=()=>JSON.stringify(resets.map(k=>state[k]));
+ function display(f,{hq,alpha}){
+   if(!alpha&&stroke)stroke.shown=f;now=f;const n=suite.kf?.duration||LEN,over=loopLen(),k=f-(n-over),o=alpha?0:outMode();let fade=1;
+   if(state.play!=='loop'){if(state.fadeIn)fade*=Math.min(1,f/FPS/state.fadeIn);if(state.fadeOut)fade*=Math.min(1,Math.max(0,n-1-f)/FPS/state.fadeOut)}
+   if(over&&k>=0&&copies[1+k*2]){paint(o,!!alpha,copy(0));const w=(k+1)/(over+1);kit.draw(kit.program(COPY),{a:copy(0).tex,b:copy((alpha?2:1)+k*2).tex,k:w*w*(3-2*w)})}else paint(o,!!alpha,null,fade);
+   if(!hq&&!alpha)engine.after?.(state,f);
+ }
+ function wake(f){woke=shape();origin=f;frame=0;now=f;if(pointer.down){pointer.down=false;engine.pointer?.('up',pointer,state)}engine.reset(state)}
  Object.defineProperties(api,Object.getOwnPropertyDescriptors({set,act,run,toast,common,colors,matrices,shapeCanvas,shapeField,maskField,beatAt,musicAt,pointer,download,restart(){},fail:suite.fail,
   apply:set,refresh:()=>suite.schedule(),redraw(){},busy:()=>suite.busy(),
   get kit(){return kit},get frame(){return frame},get time(){return frame/FPS},get now(){return now},get music(){return music},get mask(){return maskTex},get size(){return [canvas.width,canvas.height]}}));
@@ -242,14 +249,10 @@ precision highp float;in vec2 uv;out vec4 o;uniform sampler2D a,b;uniform float 
  const sampleValues=lookIds.map(id=>looks[id][1]),formulas=new Map(texts.map(i=>[i.k,i]));
  suite.start({
   state,groups,params,samples:sampleValues,outputs:OUTPUTS,sim:true,simIds:['strokes','mods','play','frameSize','warm',...resets],derive,rates:{camSec:'period',...spec.rates},duration:LEN,
-  begin(){wake(0);const n=Math.round(state.warm*FPS);for(let i=1;i<=n;i++){frame=now=i;engine.step(state,i);if(i%10===9)kit.gl.flush()}frame=now=0;events(0);capture(0)},
-  advance(f){if(suite.due(resets,f))wake(f);else{now=f;frame=f-origin;engine.step(state,frame)}events(f);capture(f)},
-  show(f,{hq,alpha}){
-   if(!alpha&&stroke)stroke.shown=f;now=f;const n=suite.kf?.duration||LEN,over=loopLen(),k=f-(n-over),o=alpha?0:outMode();let fade=1;
-   if(state.play!=='loop'){if(state.fadeIn)fade*=Math.min(1,f/FPS/state.fadeIn);if(state.fadeOut)fade*=Math.min(1,Math.max(0,n-1-f)/FPS/state.fadeOut)}
-   if(over&&k>=0&&copies[1+k*2]){paint(o,!!alpha,copy(0));const w=(k+1)/(over+1);kit.draw(kit.program(COPY),{a:copy(0).tex,b:copy((alpha?2:1)+k*2).tex,k:w*w*(3-2*w)})}else paint(o,!!alpha,null,fade);
-   if(!hq&&!alpha)engine.after?.(state,f);
-  },
+  begin(){wake(0);const n=Math.round(state.warm*FPS);for(let i=1;i<=n;i++){frame=now=i;engine.step(state,i);if(i%10===9)kit.gl.flush()}frame=now=0;preroll();events(0)},
+  advance(f){if(suite.due(resets,f))wake(f);else{now=f;frame=f-origin;engine.step(state,frame)}events(f)},
+  // 形を作り直す設定を変えた直後は、計算し直すまで前の絵のままにする
+  show(f,o){try{display(f,o)}catch(e){if(woke===shape())throw e}},
   changed(keys){for(const k of keys)engine.changed?.(k)},
   guard(c){for(const [k,v] of Object.entries(c)){const it=formulas.get(k);if(!it||typeof v!=='string')continue;try{if(it.vars)parseFormula(v,it.vars);it.check?.(v)}catch(e){toast(`${it.label.replace(/ =$/,'')}：${e.message}`);return false}}return true},
   companion(c){const ids=Object.keys(c),it=ids.length===1&&items.get(ids[0]);return it?.pick?modern(gather(()=>it.pick(c[ids[0]],api))):{}},

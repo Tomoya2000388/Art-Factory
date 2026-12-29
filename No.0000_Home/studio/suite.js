@@ -5,6 +5,7 @@ import {createKeyframes,parseTime,timecode,same,sanitize,MAX_FRAMES} from './key
 import {createTransport} from './transport.js?v=20261231-1';
 import {h,ask,dialog,hotNumber,createMenuBar,openMenu,createEditing,createControls,createTimeline,createSplitters,createTabs} from './timeline.js?v=20261231-1';
 import {makeZip} from './zip.js?v=20261229-3';
+const HOME=new URL('../',import.meta.url).href; // 作品一覧
 export {h,ask,dialog,timecode,parseTime,normalizeHex,sanitize};
 export const FPS=30;
 const $=id=>document.getElementById(id);
@@ -45,7 +46,7 @@ export function createSuite({no,title,links=[],canvasId='canvas'}){
  const css=(name,version)=>{if(!document.querySelector(`link[href*="studio/${name}"]`))document.head.append(h('link',{rel:'stylesheet',href:new URL(`./${name}?v=${version}`,import.meta.url).href}))};
  css('studio.css','20261228-3');css('timeline.css','20261231-1');
  document.title=`${title} | Art Factory`;document.body.className='af-studio af-v2';document.body.dataset.mobile='time';
- document.body.innerHTML=`<header class="v2-bar"><a class="v2-brand" href="../No.0000_Home/" title="作品一覧へ戻る"><span></span> <small>No.${no}</small></a><nav id="menubar" class="v2-menubar" aria-label="メニュー"></nav>
+ document.body.innerHTML=`<header class="v2-bar"><a class="v2-brand" href="${HOME}" title="作品一覧へ戻る"><span></span> <small>No.${no}</small></a><nav id="menubar" class="v2-menubar" aria-label="メニュー"></nav>
 <div class="v2-bar-right"><span class="v2-codec-wrap"><span id="af-codec" class="af-codec">MP4 · 確認中</span></span><button id="save-project" type="button">保存</button><button id="af-full" type="button">全画面 <span class="af-key">F</span></button><button id="go-export" class="main" type="button">書き出し</button></div></header>
 <aside class="v2-panel v2-left" id="left"><div class="v2-tabs" role="tablist"><button type="button" role="tab" data-tab="presets">プリセット</button><button type="button" role="tab" data-tab="project">素材・プロジェクト</button></div>
 <div class="v2-pane" data-pane="presets"></div><div class="v2-pane" data-pane="project" hidden></div></aside>
@@ -110,7 +111,7 @@ export function createSuite({no,title,links=[],canvasId='canvas'}){
   keys(e)→処理したらtrue、refresh(values)  画面を直す時、menu 「ファイル」に足す項目、media()→選び直しが要る素材の名前  */
 function startSuite(suite,o,setFail){
  const {canvas,toast,fail,no,title}=suite,{state}=o;
- let hq=false,alpha=false,fresh=false,guide=false,rec=null,exporting=false,sequence=null,ready=false,showAll=false,previous=null,rate=1,lastRate=null;
+ let hq=false,alpha=false,fresh=false,guide=false,rec=null,exporting=false,sequence=null,ready=false,showAll=false,previous=null,forced=null,capture=null,rate=1,lastRate=null;
 
  // ---------- 設定 ----------
  const groups=o.groups.filter(Boolean).map((g,i)=>({id:g.id||'g'+i,label:g.label,open:g.open,extra:g.extra,params:g.items.filter(Boolean).map(it=>it.el?it:it.id)}));
@@ -154,7 +155,7 @@ function startSuite(suite,o,setFail){
   let v=kf.values(f);
   if(o.rates){const n=cycle(v);for(const id in o.rates)if(kf.isAnimated(id)&&byId.get(id)){if(n<Infinity&&(typeof o.wraps==='function'?o.wraps(v):o.wraps)){const c=Math.floor(f/n)*n;if(f>c){const a=(sum(id,f)-sum(id,c))/(f-c);v[id]=o.rates[id]==='period'?1/a:a}continue}
    const at=n<Infinity&&o.seamless?.(v)?n:f;if(at>0)v[id]=mean(id,Math.round(at))}}
-  return o.derive?o.derive(v,f)||v:v;
+  const r=o.derive?o.derive(v,f)||v:v;return forced?Object.assign(r,forced):r;
  }
  // ループの中で、直前に読んだ速さの積み重ねが何割まで進んだか（0〜1）。キーが無ければ f/n
  function progress(f,n){const id=lastRate;lastRate=null;if(!id||!kf.isAnimated(id)||!Number.isInteger(n))return f/n;const all=sum(id,n),k=Math.floor(f),a=sum(id,k),b=k<n?sum(id,k+1):a;return all?(a+(b-a)*(f-k))/all:f/n}
@@ -280,7 +281,7 @@ function startSuite(suite,o,setFail){
  const outputIds=o.outputs?Object.keys(o.outputs):[];
  if(outputIds.length>1){const s=$('v2-output');s.hidden=false;s.append(...outputIds.map(id=>h('option',{value:id,text:o.outputs[id]})));s.onchange=()=>{s.blur();edit({output:s.value})}}
  createMenuBar($('menubar'),[
-  ['ファイル',()=>[{label:'プロジェクトを開く…',run:()=>file.click()},{label:'プロジェクトを保存',run:saveProject},{label:'前回の作業を復元',disabled:!previous,run:recover},'-',...(o.menu?[...o.menu(),'-']:[]),{label:'今のフレームをPNGで保存',run:()=>void savePng()},{label:'透過PNGで保存',disabled:!o.alpha&&o.alpha!==undefined,run:()=>void savePng(true)},{label:'MP4・PNG連番を書き出す…',run:goRender},'-',...suite.links.map(([t,href])=>({label:t,run:()=>{location.href=href}})),{label:'作品一覧へ戻る',run:()=>{location.href='../No.0000_Home/'}}]],
+  ['ファイル',()=>[{label:'プロジェクトを開く…',run:()=>file.click()},{label:'プロジェクトを保存',run:saveProject},{label:'前回の作業を復元',disabled:!previous,run:recover},'-',...(o.menu?[...o.menu(),'-']:[]),{label:'今のフレームをPNGで保存',run:()=>void savePng()},{label:'透過PNGで保存',disabled:!o.alpha&&o.alpha!==undefined,run:()=>void savePng(true)},{label:'MP4・PNG連番を書き出す…',run:goRender},'-',...suite.links.map(([t,href])=>({label:t,run:()=>{location.href=href}})),{label:'作品一覧へ戻る',run:()=>{location.href=HOME}}]],
   ['編集',()=>[{label:'取り消し',hint:timeline.undoKeys[0],disabled:!kf.canUndo(),run:()=>kf.undo()},{label:'やり直し',hint:timeline.undoKeys[1],disabled:!kf.canRedo(),run:()=>kf.redo()},'-',{label:'キーフレームをコピー',disabled:!timeline.count,run:()=>timeline.copy()},{label:'キーフレームを貼り付け',disabled:!timeline.canPaste,run:()=>timeline.paste()},{label:'キーフレームを削除',hint:'Delete',disabled:!timeline.count,run:()=>timeline.remove()},{label:'すべてのキーフレームを選択',run:()=>timeline.selectAll()},'-',{label:'初期値に戻す',hint:'R',run:()=>void reset()}]],
   ['コンポジション',()=>[{label:'尺を変更…',run:()=>void durationDialog()},...(cycle(kf.values(transport.frame))<Infinity?[{label:'尺を1周（1回）の長さに合わせる',run:()=>void editing.setDuration(cycle(kf.values(transport.frame)))}]:[]),'-',{label:'ワークエリアの開始を再生ヘッドに',run:()=>setStart(transport.frame)},{label:'ワークエリアの終了を再生ヘッドに',run:()=>setEnd(transport.frame+1)},{label:'ワークエリアを全体に戻す',run:()=>kf.setRange(0,kf.duration)},'-',{label:'レンダーキューに表示',run:goRender}]],
   ['アニメーション',()=>[{label:'キーフレームを編集…',disabled:!timeline.count,run:()=>void timeline.editKeys()},'-',{label:'選んだキーの補間'},...timeline.easeItems(),'-',{label:'表示中の全項目にキーフレームを追加',run(){transport.stop();const v=kf.values(transport.frame);kf.addKeys(groups.flatMap(g=>g.params).filter(id=>typeof id==='string'&&!hidden(id,v)),transport.frame)}},{label:'キーのある項目すべてに追加',run(){transport.stop();kf.addKeys(params.map(p=>p.id).filter(kf.isAnimated),transport.frame)}},...(o.random?['-',{label:'おまかせ生成',hint:'N',run:random}]:[]),...(o.themes?.length?[{label:'次の配色',hint:'C',run:nextTheme}]:[])]],
@@ -337,6 +338,7 @@ function startSuite(suite,o,setFail){
   canvas,quality:{valueOf:()=>rate},size:()=>({width:width||1920,height:height||1080}),
   filename:{toString:()=>name()+(rec?.loop?`-loop${+(rec.count/FPS).toFixed(2)}s`:'')},
   canRecord:()=>ready&&canDraw()&&!sequence,
+  onSave(blob,n,info){if(!capture){info.download(blob,n);return}const c=capture;capture=null;info.complete?c.ok(blob):c.no(Error('書き出しが途中で止まりました。'))},
   frameLimit(){
    const [a,b]=kf.range;rec=exporting?{start:0,count:cycle(kf.values(transport.frame)),loop:true}:{start:fresh?0:a,count:fresh?b:b-a};
    rec.back=transport.frame;exporting=false;return rec.count;
@@ -359,6 +361,12 @@ function startSuite(suite,o,setFail){
   if(rec&&!studio.active())release(rec.back);
  }).observe($('af-console'),{attributes:true,attributeFilter:['data-state']});
  $('v2-loop').onclick=()=>{if(busy()||$('af-record').disabled){toast('今は書き出しを開始できません');return}exporting=true;studio.start();exporting=false};
+ // 1回ぶんを録画し、保存せずにBlobで受け取る。changesは、その間だけ使う設定（出力する素材の切り替えなど）
+ suite.film=changes=>new Promise((ok,no)=>{
+  if(busy()||$('af-record').disabled){no(Error('今は書き出しを開始できません。'));return}
+  const back=transport.frame;forced=changes||null;const mine=capture={ok,no};exporting=true;studio.start();exporting=false;
+  const watch=setInterval(()=>{if(studio.active())return;clearInterval(watch);forced=null;void seek(back);setTimeout(()=>{if(capture===mine){capture=null;no(Error($('af-status').textContent||'書き出しに失敗しました。'))}},50)},60);
+ }).finally(async()=>{while(busy())await new Promise(r=>setTimeout(r,20))});
  const blobOf=()=>new Promise((ok,no)=>canvas.toBlob(b=>b?ok(b):no(Error('PNGを生成できませんでした。')),'image/png'));
  // 今のフレームを、書き出しと同じ画質で画像にする
  async function image(clear){const was=alpha;alpha=clear;hq=true;try{if(o.alphaBlob&&clear){show(valuesAt(shown),shown);return await o.alphaBlob()}show(valuesAt(shown),shown);return await blobOf()}finally{alpha=was;hq=!!rec||!!sequence}}

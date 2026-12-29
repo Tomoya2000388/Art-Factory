@@ -1,35 +1,30 @@
-import {createStudio,bindRange,bindPalette,bindColor,isShortcut,normalizeHex} from '../No.0000_Home/studio/studio.js?v=20261228-3';
-import {markup} from './ui.js?v=20261228-5';
+import {createSuite,P,h} from '../No.0000_Home/studio/suite.js?v=20261231-1';
 import {analyze,inkRatio} from './building.js?v=20261228-5';
 import {sampleBuilding,footage,testCard} from './samples.js?v=20261228-5';
-import {TRANSITIONS,EASES,ORDERS,DIVS,buildScene} from './transitions.js?v=20261228-5';
-import {FRAGS,MODES,POINT_MAX} from './demolish.js?v=20261228-5';
-import {createEngine} from './engine.js?v=20261228-5';
-import {bake,makeScript} from './aescript.js?v=20261228-5';
-import {makeZip} from './zip.js?v=20261228-5';
+import {TRANSITIONS,EASES,ORDERS,DIVS,buildScene} from './transitions.js?v=20261231-1';
+import {FRAGS,MODES,POINT_MAX} from './demolish.js?v=20261231-1';
+import {createEngine} from './engine.js?v=20261231-1';
+import {bake,makeScript} from './aescript.js?v=20261231-1';
+import {makeZip} from '../No.0000_Home/studio/zip.js?v=20261229-3';
 
-const AE=document.body.dataset.mode==='ae',FPS=30,FAV_KEY='facadeflip_favorites_v1',FAV_MAX=12;
-document.body.innerHTML=markup(AE);
-const $=id=>document.getElementById(id);
+const AE=document.body.dataset.mode==='ae',FPS=30;
 const f1=v=>v.toFixed(1),f2=v=>v.toFixed(2),pct=v=>Math.round(v*100)+'%',sec=v=>f1(v)+' 秒',or0=(f,z='なし')=>v=>v?f(v):z;
 const THEMES=[['白い光',['#FFFFFF']],['電球',['#FFE2A8','#FF9A3C']],['シアン',['#8FF6FF','#1F8BFF']],['ネオン',['#FF4FD8','#7A5CFF','#31E1FF']],['炎',['#FFF0B0','#FF7A1A','#FF2A2A']],['森',['#D8FF7A','#2ED68A']],['金',['#FFF3C9','#E8B64A']],['虹',['#FF4D4D','#FFD24D','#4DFF88','#4DC3FF','#B04DFF']]];
-// ボタン群: 置き場所 → [設定名, 選択肢]
 const CHOICES={
- divs:['div',DIVS],orders:['order',ORDERS],axes:['axis',{auto:'おすすめ',y:'横に回す',x:'縦に回す'}],revs:['rev',{0:'標準の向き',1:'逆向き'}],
- eases:['ease',Object.fromEntries(Object.entries(EASES).map(([k,v])=>[k,v[0]]))],windows:['windows',{show:'映像を出す',black:'黒く抜く'}],blurs:['blur',{1:'なし',4:'標準',8:'なめらか'}],
- modes:['mode',MODES],frags:['frag',FRAGS],collides:['hit',{on:'ぶつかる',off:'すり抜ける'}],
- fits:['fit',{canvas:'画面全体',wall:'壁の範囲'}],bstarts:['bStart',{cut:'切り替えの始まり',zero:'最初から'}],
- ...(AE?{outputs:['output',{normal:'完成イメージ',shade:'影',light:'光',matteB:'Bのマット',matteA:'Aのマット'}]}:{})
+ div:DIVS,order:ORDERS,axis:{auto:'おすすめ',y:'横に回す',x:'縦に回す'},rev:{0:'標準の向き',1:'逆向き'},
+ ease:Object.fromEntries(Object.entries(EASES).map(([k,v])=>[k,v[0]])),windows:{show:'映像を出す',black:'黒く抜く'},blur:{1:'なし',4:'標準',8:'なめらか'},
+ mode:MODES,frag:FRAGS,hit:{on:'ぶつかる',off:'すり抜ける'},
+ fit:{canvas:'画面全体',wall:'壁の範囲'},bStart:{cut:'切り替えの始まり',zero:'最初から'},
+ ...(AE?{output:{normal:'完成イメージ',shade:'影',light:'光',matteB:'Bのマット',matteA:'Aのマット'}}:{})
 };
-const NUMERIC=new Set(['rev','blur']);
 const NOTES={
- normal:'今の設定での見え方の確認用です。録画すると、プレビュー用の映像が入ったMP4になります。',
+ normal:'今の設定での見え方の確認用です。書き出すと、プレビュー用の映像が入ったMP4になります。',
  shade:'白い模型の影です。AeでAやBの上に「乗算」で重ねます。ZIPにも入っています。',
  light:'縁とLineの光だけです。Aeで「加算」か「スクリーン」で重ねます。ZIPにも入っています。',
  matteB:'Bが見える範囲が白になります。Bのルミナンスマットに使います。切り抜くだけなので、映像自体は回転しません。',
  matteA:'Aが見える範囲が白になります。Aのルミナンスマットに使います。切り抜くだけなので、映像自体は回転しません。'
 };
-// id: [置き場所, 表示名, 最小, 最大, 刻み, 表示形式]
+// id: [まとまり, 表示名, 最小, 最大, 刻み, 表示形式]
 const RANGES={
  aIn:['clip','Aの使い始め',0,60,.1,sec],bIn:['clip','Bの使い始め',0,60,.1,sec],
  pre:['time','切り替え前の時間（A）',0,10,.1,or0(sec)],dur:['time','切り替えの長さ',.5,15,.1,sec],post:['time','切り替え後の時間（B）',0,10,.1,or0(sec)],
@@ -42,17 +37,17 @@ const RANGES={
 const BASE={dur:3,stagger:.6,order:'ltr',mode:'break',frag:'rock',hit:'on',crack:.15,dark:.8,gap:.35,power:.8,gravity:1,wind:0,air:.1,drift:0,spin:1,bounce:.4,floor:0,slow:0}; // トランジションごとの「おすすめ」がない項目の値
 const DEFAULTS={aIn:0,bIn:0,pre:.7,post:.7,...BASE,turns:0,density:1,depth:.6,thick:.035,persp:.8,eyeX:.5,eyeY:.75,light:.85,shadow:.7,fog:.45,spec:.5,edge:.7,edgeW:4,lineLight:.6,glow:.8,div:'auto',axis:'auto',rev:0,ease:'normal',windows:'show',blur:4,fit:'canvas',bStart:'cut',side:'#3A3F4A',colors:['#8FF6FF','#1F8BFF'],seed:42,points:[]};
 if(AE)DEFAULTS.density=.7; // Aeのレイヤー数を抑える
-const ids=Object.keys(TRANSITIONS),state={id:'flip',...structuredClone(DEFAULTS),...TRANSITIONS.flip.look,output:'normal'};
-let engine=null,failed=false,ready=false,paused=false,tour=false,frame=0,dirty=true,toastTimer=0,scene=null,sceneKey='',b=null,busy=true,fileNote='',thumbs=[];
-let placing=false; // 衝撃点を置いている間だけ真
-let pics=null,isSample=true,exporter=null,layerTimer=0;
-
-function toast(text){const e=$('toast');e.textContent=text;e.style.opacity=1;clearTimeout(toastTimer);toastTimer=setTimeout(()=>{e.style.opacity=0},4000)}
-function fail(e){console.error(e);failed=true;$('error').hidden=false;$('error-text').textContent=(e?.message||String(e))+'\nブラウザのハードウェアアクセラレーション（WebGL2）を有効にして、再読み込みしてください。'}
-try{engine=createEngine({canvas:$('canvas'),onLost(){fail(Error('描画が中断されました。'));studio?.refresh()}})}catch(e){fail(e)}
+const ids=Object.keys(TRANSITIONS),state={id:'flip',...structuredClone(DEFAULTS),...TRANSITIONS.flip.look,manual:false,progress:0,output:'normal'};
+const suite=createSuite({no:'0007',title:AE?'FacadeFlip 3D（Ae合成用版）':'FacadeFlip 3D（WEB完結版）',links:[AE?['WEB完結版を開く','./']:['Ae合成用版を開く','./ae.html']]}),{canvas,preview,toast}=suite;
+let engine=null,scene=null,sceneKey='',b=null,busy=true,thumbs=[],tour=false,placing=false,pics=null,isSample=true,packing=false,layerTimer=0,begun=false,lastFrame=0;
+const still=new URLSearchParams(location.search).has('still');
+try{engine=createEngine({canvas,onLost(){suite.fail(Error('描画が中断されました。'))}})}catch(e){suite.fail(e)}
+const locked=()=>{if(suite.busy()||packing){toast('書き出しが終わってから操作してください');return true}return false};
 
 // ---------- 時間 ----------
-const time=()=>{const at=f=>Math.min(1,Math.max(0,(f/FPS-state.pre)/state.dur)),first=Math.round(state.pre*FPS),end=Math.round((state.pre+state.dur)*FPS),total=Math.max(2,Math.round((state.pre+state.dur+state.post)*FPS));return {fps:FPS,at,first,last:Math.min(total-1,end),total}};
+const time=(s=state)=>{const at=f=>Math.min(1,Math.max(0,(f/FPS-s.pre)/s.dur)),first=Math.round(s.pre*FPS),end=Math.round((s.pre+s.dur)*FPS),total=Math.max(2,Math.round((s.pre+s.dur+s.post)*FPS));return {fps:FPS,at,first,last:Math.min(total-1,end),total}};
+// 進み具合（0〜1）。「自分でキーを打つ」がONなら、その値をそのまま使う
+const progress=f=>state.manual?suite.kf.value('progress',Math.min(suite.kf.duration-1,Math.max(0,Math.round(f)))):time().at(f);
 const clipTime=(id,f)=>id==='A'?state.aIn+f/FPS:state.bIn+Math.max(0,f/FPS-(state.bStart==='cut'?state.pre:0));
 
 // ---------- 切り替える映像 ----------
@@ -62,7 +57,7 @@ function upload(id){
  const c=clips[id];if(!b||!engine)return;
  if(c.video){if(c.video.readyState<2)return;engine.setClip(id,c.video,c.video.videoWidth,c.video.videoHeight,area());c.shown=c.video.currentTime}
  else{const p=c.image||(c.sample=c.sample||(AE?testCard:footage)(id,b));engine.setClip(id,p,p.width,p.height,c.image?area():{x:0,y:0,w:b.W,h:b.H})}
- dirty=true;
+ suite.redraw?.();
 }
 function clipThumb(id){
  const c=clips[id],p=c.video||c.image||c.sample,g=c.canvas?.getContext('2d');if(!g||!p)return;
@@ -81,9 +76,9 @@ async function loadClip(id,file){
   if(locked()){URL.revokeObjectURL(url);return}
   dropClip(id);Object.assign(clips[id],{video:v,url,name:file.name});
  }
- upload(id);clipThumb(id);queueThumbs();restart();refresh();
+ upload(id);clipThumb(id);queueThumbs();suite.redraw();suite.schedule();suite.edit({[id==='A'?'aIn':'bIn']:0});
 }
-const seek=(v,t,patience)=>new Promise((res,rej)=>{
+const seekVideo=(v,t,patience)=>new Promise((res,rej)=>{
  t=Math.min(Math.max(0,v.duration-.02)||0,t+.002);if(!v.seeking&&Math.abs(v.currentTime-t)<.001&&v.readyState>=2){res();return}
  // 頭出しが終わっても、新しいコマが届くのは少し後のことがある。同じコマのままなら短い待ちで進む
  let over=false,sought=false,shown=!v.requestVideoFrameCallback,call=0,wait=0;
@@ -92,65 +87,68 @@ const seek=(v,t,patience)=>new Promise((res,rej)=>{
  const watch=()=>{call=v.requestVideoFrameCallback((_,m)=>{call=0;if(m.mediaTime>t+.001||t-m.mediaTime>.15||m.mediaTime===v.lastMedia)watch();else{v.lastMedia=m.mediaTime;shown=true;both()}})};if(!shown)watch();
  v.onseeked=()=>{sought=true;both();if(!over)wait=setTimeout(()=>done(),patience)};v.onerror=()=>done(Error('動画を読み込めませんでした。'));v.currentTime=t;
 });
-// 書き出し用。そのコマに写る映像だけを、正確な時刻に合わせてから描く
-async function prepare(i){
- frame=i;
- // 再生していた動画は、最初の頭出しで古いコマが残ることがあるため、1度別の時刻へ動かしてから合わせる
- if(!i)clips.A.fresh=clips.B.fresh=true;
- const T=time().at(i);
- await Promise.all(['A','B'].map(async id=>{const c=clips[id];if(!c.video||(id==='A'?T>=1:T<=0))return;c.video.pause();const t=clipTime(id,i);if(c.fresh){c.fresh=false;await seek(c.video,t+.15,300)}await seek(c.video,t,80);upload(id)}));
+const videos=()=>['A','B'].filter(id=>clips[id].video);
+// 書き出し・コマ送り用。そのコマに写る映像だけを、正確な時刻に合わせてから描く
+async function prepare(f){
+ if(!videos().length)return false;
+ const T=progress(f);
+ await Promise.all(videos().map(async id=>{
+  const c=clips[id];if(id==='A'?T>=1:T<=0)return;const t=clipTime(id,f),running=!c.video.paused;c.video.pause();
+  // 再生していた動画は、最初の頭出しで古いコマが残ることがあるため、1度別の時刻へ動かしてから合わせる
+  if(running||c.fresh){c.fresh=false;await seekVideo(c.video,t+.15,300)}
+  await seekVideo(c.video,t,80);upload(id,true);
+ }));
 }
-// プレビュー用。再生しながら、ずれたときだけ合わせる
-function follow(){
- for(const id of ['A','B']){
-  const c=clips[id],v=c.video;if(!v)continue;const t=clipTime(id,frame),run=!paused&&(id==='A'||state.bStart==='zero'||frame/FPS>=state.pre)&&t<v.duration-.05;
-  if(!v.seeking&&Math.abs(v.currentTime-Math.min(t,Math.max(0,v.duration-.02)))>(run?.18:.02))v.currentTime=Math.min(t,Math.max(0,v.duration-.02));
-  if(run&&v.paused)v.play().catch(()=>{});else if(!run&&!v.paused)v.pause();
+// 再生中は止めずに流し、ずれたときだけ合わせる
+function follow(f,playing){
+ for(const id of videos()){
+  const c=clips[id],v=c.video,t=clipTime(id,f),run=playing&&(id==='A'||state.bStart==='zero'||f/FPS>=state.pre)&&t<v.duration-.05;
+  if(!run){if(!v.paused){v.pause();c.fresh=true}continue}
+  if(!v.seeking&&Math.abs(v.currentTime-t)>.18)v.currentTime=t;if(v.paused)v.play().catch(()=>{});
   if(v.currentTime!==c.shown&&!v.seeking)upload(id);
  }
 }
 
-// ---------- 録画（共通モジュール） ----------
-const recording=()=>['recording','saving'].includes($('af-console').dataset.state);
-let saved=null,wasRecording=false;
-const studio=createStudio({
- canvas:$('canvas'),size:()=>b?{width:b.W,height:b.H}:{width:1920,height:1080},quality:2.5,
- filename:{toString:()=>`FacadeFlip-${state.id}-${state.output}-${b.W}x${b.H}`},
- canRecord:()=>!!engine&&!failed&&!busy&&!!b,
- frameLimit:()=>time().total,prepareFrame:prepare,
- beforeFrame(){if(!failed)draw()},
- onSave(blob,name,info){if(saved){const s=saved;saved=null;info.complete?s.res(blob):s.rej(Error('書き出しが途中で止まりました。'))}else info.download(blob,name)}
-});
+// ---------- 分け方・動き（設定が変わった時だけ作り直す） ----------
+const DRAWN=new Set(['aIn','bIn','output','colors','side','dark','edge','edgeW','lineLight','glow','light','shadow','fog','spec','windows','blur','manual','progress','bStart','fit','pre','dur','post']);
+const SHAPE=Object.keys(state).filter(k=>!DRAWN.has(k)),LIVE=['gravity','wind','air','drift','bounce','floor'];
 function getScene(){
- const {aIn,bIn,output,colors,side,dark,edge,edgeW,lineLight,glow,light,shadow,fog,spec,...s}=state,key=JSON.stringify(s);
- if(key!==sceneKey||!scene){scene=buildScene(state.id,b,state);sceneKey=key}
+ const {kf}=suite,t=time(),physics=TRANSITIONS[state.id].physics,s={};let key='';
+ // 破片は、切り替えの始まりの設定で割れて飛び出す。重力や風などは、飛んでいる途中のキーにも従う
+ const from=physics&&!state.manual?kf.values(Math.min(kf.duration-1,t.first)):state;
+ for(const k of SHAPE)s[k]=from[k];
+ if(physics){
+  const moving=LIVE.filter(k=>kf.isAnimated(k));
+  if(moving.length&&!state.manual){key=JSON.stringify([state.pre,state.dur,moving.map(k=>kf.doc.tracks[k])]);const n=kf.duration-1;s.live=(k,p)=>moving.includes(k)?kf.value(k,Math.min(n,Math.round((state.pre+(s.mode==='build'?1-p:p)*state.dur)*FPS))):s[k]}
+ }
+ key=JSON.stringify(s)+key;
+ if(key!==sceneKey||!scene){scene=buildScene(state.id,b,s);sceneKey=key}
  return scene;
 }
-function draw(){
- const t=time(),n=recording()?Number(state.blur):1,times=n>1?Array.from({length:n},(_,i)=>t.at(frame+((i+.5)/n-.5)*.5)):[t.at(frame)];
- engine.render(getScene(),state,times,state.output);dirty=false;$('frame').value=Math.floor(frame);$('frame-value').textContent=`${f2(frame/FPS)} / ${f2(t.total/FPS)} 秒`;
+function show(f,{hq}){
+ const n=hq?Number(state.blur):1,times=n>1?Array.from({length:n},(_,i)=>{const d=((i+.5)/n-.5)*.5;if(!state.manual)return time().at(f+d);const p=progress(f),q=progress(f+Math.sign(d));return p+(q-p)*Math.abs(d)}):[progress(f)];
+ engine.render(getScene(),state,times,state.output);
+ if(tour&&suite.playing&&f<lastFrame)setTimeout(()=>{if(tour)choose(next(state.id))});lastFrame=f;
 }
-function restart(){frame=0;dirty=true;if(paused){paused=false;refresh()}}
 
 // ---------- 建物の画像 ----------
 const SLOTS={black:['Black','窓などを塗った画像'],line:['Line','窓の細かい線'],nothing:['Nothing','外枠だけ']};
 // H.264で扱える大きさ（横4096・縦2304・約830万画素まで、偶数）に収める
 const outputSize=p=>{const k=Math.min(1,4096/p.width,2304/p.height,Math.sqrt(3840*2160/(p.width*p.height)));return [p.width,p.height].map(v=>Math.max(64,Math.round(v*k/2)*2))};
-function setBusy(v){busy=v;$('busy').hidden=!v;studio.refresh()}
+const busyNote=preview.appendChild(h('div',{class:'ff-busy',role:'status',text:'建物を読み取っています…'}));
 function rebuild(){
- setBusy(true);
- setTimeout(()=>{
+ busy=true;busyNote.hidden=false;suite.transport?.stop();suite.schedule?.();
+ return new Promise(done=>setTimeout(()=>{
   try{
    const main=pics.nothing||pics.black||pics.line,[W,H]=outputSize(main);b=analyze(pics,W,H);scene=null;engine?.setBuilding(b);
    for(const id of ['A','B']){delete clips[id].sample;upload(id);clipThumb(id)}
-   $('af-preview').style.setProperty('--ratio',W/H);document.querySelector('.af-output').textContent=`OUTPUT: ${W}×${H}px / ${FPS} FPS`;document.querySelector('.af-spec span').textContent=`${W} × ${H}`;
    const n=b.panes.reduce((s,p)=>s+(p.length?p.length+1:0),0);
-   $('found').textContent=`読み取り結果：窓 ${b.windows.length}・区画 ${b.bays.length}・窓枠 ${n}`+(b.windows.length?'':'（窓が見つからないため、壁を均等に分けます）');
+   found.textContent=`読み取り結果：窓 ${b.windows.length}・区画 ${b.bays.length}・窓枠 ${n}`+(b.windows.length?'':'（窓が見つからないため、壁を均等に分けます）');
    for(const [k,s] of Object.entries(slotUI)){const p=pics[k],g=s.canvas.getContext('2d');s.canvas.width=180;s.canvas.height=Math.round(180*H/W);if(p)g.drawImage(p,0,0,s.canvas.width,s.canvas.height);s.label.textContent=p?(p.name||'見本'):'未読み込み'}
-   $('sample').hidden=isSample;frame=0;queueThumbs();
-  }catch(e){fail(e)}
-  setBusy(false);studio.resize();refresh();
- },30);
+   sampleBtn.hidden=isSample;queueThumbs();
+  }catch(e){suite.fail(e)}
+  busy=false;busyNote.hidden=true;suite.sizeChanged();suite.reload();void suite.seek(0);suite.schedule();done();
+ },30));
 }
 async function readImage(file){
  const bmp=await createImageBitmap(file),k=Math.min(1,8192/Math.max(bmp.width,bmp.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(bmp.width*k));c.height=Math.max(1,Math.round(bmp.height*k));c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);bmp.close();c.name=file.name;return c;
@@ -173,128 +171,73 @@ async function loadPictures(files,slot){
  }
  if(locked()||!Object.keys(next).length)return;
  const sizes=Object.values(next).map(p=>p.width/p.height);if(Math.max(...sizes)/Math.min(...sizes)>1.01)toast('縦横比の違う画像があります。同じ大きさで書き出した3枚を使ってください');
- pics=next;isSample=false;rebuild();
+ pics=next;isSample=false;void rebuild();
 }
-function useSample(){pics=sampleBuilding();isSample=true;rebuild()}
-const locked=()=>{if(studio.active()||exporter){toast('書き出しが終わってから操作してください');return true}return false};
+function useSample(){pics=sampleBuilding();isSample=true;return rebuild()}
 const slotUI={};let slotPick='',clipPick='A';
-for(const [k,[name,title]] of Object.entries(SLOTS)){
- const e=document.createElement('button'),c=document.createElement('canvas'),l=document.createElement('small');e.type='button';e.title=title;e.append(c,name,l);e.onclick=()=>{slotPick=k;$('files').multiple=false;$('files').click()};$('slots').append(e);slotUI[k]={canvas:c,label:l};
-}
-for(const id of ['A','B']){
- const e=document.createElement('button'),c=document.createElement('canvas'),l=document.createElement('small');e.type='button';e.append(c,id==='A'?'A：切り替え前':'B：切り替え後',l);e.onclick=()=>{clipPick=id;$('clip-file').click()};
- e.addEventListener('drop',ev=>{ev.preventDefault();ev.stopPropagation();void loadClip(id,ev.dataTransfer?.files[0])});$('clips').append(e);Object.assign(clips[id],{canvas:c,label:l});
-}
-$('pick-all').onclick=()=>{slotPick='';$('files').multiple=true;$('files').click()};
-$('files').onchange=async e=>{const f=[...e.target.files];e.target.value='';if(f.length)await loadPictures(f,slotPick)};
-$('clip-file').onchange=e=>{const f=e.target.files[0];e.target.value='';void loadClip(clipPick,f)};
-$('sample').onclick=()=>{if(!locked())useSample()};
+const pickFiles=h('input',{type:'file',accept:'image/*',multiple:true,hidden:true,async onchange(){const f=[...pickFiles.files];pickFiles.value='';if(f.length)await loadPictures(f,slotPick)}}),clipFile=h('input',{type:'file',accept:'video/*,image/*',hidden:true,onchange(){const f=clipFile.files[0];clipFile.value='';void loadClip(clipPick,f)}});
+const slots=Object.entries(SLOTS).map(([k,[name,title]])=>{const c=h('canvas'),l=h('small');slotUI[k]={canvas:c,label:l};return h('button',{type:'button',title,onclick(){slotPick=k;pickFiles.multiple=false;pickFiles.click()}},c,name,l)});
+const clipButtons=['A','B'].map(id=>{const c=h('canvas'),l=h('small'),e=h('button',{type:'button',class:'fc-clip',onclick(){clipPick=id;clipFile.click()}},c,id==='A'?'A：切り替え前':'B：切り替え後',l);
+ e.addEventListener('drop',ev=>{ev.preventDefault();ev.stopPropagation();void loadClip(id,ev.dataTransfer?.files[0])});Object.assign(clips[id],{canvas:c,label:l});return e});
+const found=h('p',{class:'v2-help'}),sampleBtn=h('button',{type:'button',text:'見本の建物に戻す',style:'width:100%',onclick(){if(!locked())void useSample()}});
+if(AE)suite.block('project','',h('details',{class:'ff-help'},h('summary',{text:'Aeでの使い方'}),...HELP()));
+suite.block('project','建物の画像（3枚）',h('button',{type:'button',text:'Black・Line・Nothingをまとめて読み込む',style:'width:100%',onclick(){slotPick='';pickFiles.multiple=true;pickFiles.click()}}),pickFiles,h('div',{class:'fc-slots'},...slots),found,h('p',{class:'v2-help',text:'Black＝窓の位置で分割、Line＝窓枠と光の線、Nothing＝書き出す形。ドラッグ＆ドロップでも読み込めます。画像も映像も外部に送信されません。'}),sampleBtn);
+suite.block('project',AE?'プレビュー用の映像（書き出しには入りません）':'切り替える映像',h('div',{class:'v2-grid',style:'--cols:2'},...clipButtons),clipFile,h('p',{class:'v2-help',text:AE?'入れなくても作れます。本番の映像はAfter Effectsの中で差し替えます。':'H.264のMP4か、PNG・JPEGの静止画が使えます。ProResなどのMOVは、MP4に変換してから読み込んでください。'}));
 addEventListener('dragover',e=>e.preventDefault());
 addEventListener('drop',e=>{
  e.preventDefault();const f=[...(e.dataTransfer?.files||[])],v=f.filter(x=>x.type.startsWith('video/')),p=f.filter(x=>x.type.startsWith('image/'));
  if(p.length)void loadPictures(p,'');if(v.length)void (async()=>{await loadClip(clips.A.video&&v.length===1?'B':'A',v[0]);if(v[1])await loadClip('B',v[1])})();
 });
 
-// ---------- UI部品 ----------
-function choices(root,items,onPick){for(const [value,label] of Object.entries(items)){const e=document.createElement('button');e.type='button';e.dataset.value=value;e.textContent=label;e.onclick=()=>onPick(value);$(root).append(e)}}
-function mark(root,value){for(const e of $(root).children)e.setAttribute('aria-pressed',String(e.dataset.value===String(value)))}
-const changed=()=>{if(ready)refresh()};
-for(const [id,[place,label,min,max,step,format]] of Object.entries(RANGES)){
- const div=document.createElement('div');div.className='af-control';div.innerHTML=`<label for="${id}">${label}<output id="${id}-value"></output></label><input id="${id}" type="range" min="${min}" max="${max}" step="${step}" value="${state[id]}">`;$(place+'-ranges').append(div);
- bindRange(id,v=>{if(ready&&studio.active()){$(id).value=state[id];return}state[id]=v;changed()},format);
-}
-for(const [root,[key,items]] of Object.entries(CHOICES))choices(root,items,v=>{if(!locked())set({[key]:NUMERIC.has(key)?Number(v):v})});
-const palette=bindPalette('colors',{colors:state.colors,label:'光の色（動く順に変わる）',onChange:v=>{state.colors=v;changed()}});
-const side=bindColor('side',{value:state.side,label:'側面の色',presets:[{label:'石',value:'#3A3F4A'},{label:'白',value:'#D8DADF'},{label:'黒',value:'#000000'}],onChange:v=>{state.side=v;changed()}});
-THEMES.forEach(([name,c],i)=>{const e=document.createElement('button'),s=document.createElement('span');e.type='button';e.dataset.value=i;e.title=e.ariaLabel=name;s.className='ff-swatch';s.style.background=c.length>1?`linear-gradient(135deg,${c})`:c[0];e.append(s);e.onclick=()=>apply({colors:c});$('themes').append(e)});
-const themeOf=()=>THEMES.findIndex(t=>t[1].join()===state.colors.join());
-const kindUI={};
-for(const group of new Set(ids.map(i=>TRANSITIONS[i].group))){
- const box=document.createElement('div'),grid=document.createElement('div');box.className='af-control';box.innerHTML=`<div class="af-row">${group}</div>`;grid.className='ff-kinds';box.append(grid);$('kinds').append(box);
- for(const id of ids.filter(i=>TRANSITIONS[i].group===group)){const e=document.createElement('button'),c=document.createElement('canvas');c.width=240;c.height=70;e.type='button';e.title=TRANSITIONS[id].note;e.append(c,TRANSITIONS[id].name);e.onclick=()=>{if(!locked()){tour=false;choose(id)}};grid.append(e);kindUI[id]={button:e,canvas:c}}
-}
-// 一覧の絵は、読み込んだ建物で実際に描く
-function queueThumbs(){thumbs=ids.slice()}
+
+// ---------- 種類の一覧。絵は、読み込んだ建物で実際に描く ----------
+const cards=Object.fromEntries(ids.map(id=>[id,h('canvas',{width:240,height:70})]));
+function queueThumbs(){thumbs=ids.slice();requestAnimationFrame(drawThumb)}
 function drawThumb(){
- const id=thumbs.shift(),s={...state,...DEFAULTS,...TRANSITIONS[id].look,colors:state.colors,side:state.side,fit:state.fit,id,output:'normal'},c=kindUI[id].canvas,{x0,y0,x1,y1}=b.wall,w=x1-x0,h=y1-y0;
- engine.render(buildScene(id,b,s),s,[id==='wireframe'?.36:.46]);c.width=240;c.height=Math.max(40,Math.min(150,Math.round(240*h/w)));c.getContext('2d').drawImage($('canvas'),x0,y0,w,h,0,0,c.width,c.height);dirty=true;
+ if(!thumbs.length||!b||busy||suite.failed)return;if(suite.busy()||packing||suite.transport.busy){setTimeout(drawThumb,400);return}
+ const id=thumbs.shift(),s={...state,...DEFAULTS,...TRANSITIONS[id].look,colors:state.colors,side:state.side,fit:state.fit,id,output:'normal'},c=cards[id],{x0,y0,x1,y1}=b.wall,w=x1-x0,hh=y1-y0;
+ engine.render(buildScene(id,b,s),s,[id==='wireframe'?.36:.46]);c.width=240;c.height=Math.max(40,Math.min(150,Math.round(240*hh/w)));c.getContext('2d').drawImage(canvas,x0,y0,w,hh,0,0,c.width,c.height);suite.redraw();
+ // 再生中は、動きを止めないように間を空けて描く
+ if(thumbs.length)suite.playing?setTimeout(drawThumb,180):requestAnimationFrame(drawThumb);
 }
-
-function refresh(){
- const t=TRANSITIONS[state.id],len=c=>c.video?Math.max(0,c.video.duration-.1):0;
- $('aIn').max=Math.max(.1,len(clips.A)).toFixed(1);$('bIn').max=Math.max(.1,len(clips.B)).toFixed(1);$('aIn').parentElement.hidden=!clips.A.video;$('bIn').parentElement.hidden=!clips.B.video;
- if(!clips.A.video)state.aIn=0;if(!clips.B.video)state.bIn=0;$('bstarts').parentElement.hidden=!AE&&!clips.B.video;
- for(const [id,r] of Object.entries(RANGES)){$(id).value=state[id];$(id+'-value').textContent=r[5](state[id])}
- for(const [root,[key]] of Object.entries(CHOICES))mark(root,state[key]);
- mark('themes',themeOf());for(const id of ids)kindUI[id].button.setAttribute('aria-pressed',String(id===state.id));
- if(document.activeElement!==$('seed'))$('seed').value=state.seed;$('now').textContent=t.name;$('note').textContent=t.note;$('tour').setAttribute('aria-pressed',String(tour));
- for(const e of $('divs').children)e.disabled=!t.div&&e.dataset.value!=='auto';$('div-note').textContent=t.div?'':'このトランジションは専用の分け方を使います。';
- $('break-section').hidden=!t.points;$('physics').hidden=!t.physics;drawHits();
- if(AE)$('output-note').textContent=NOTES[state.output];
- const total=time().total;$('frame').max=total-1;if(frame>=total)frame=0;
- $('pause').innerHTML=`${paused?'再生':'一時停止'} <span class="af-key">P</span>`;dirty=true;
- if(AE&&b&&ready){clearTimeout(layerTimer);layerTimer=setTimeout(()=>{if(studio.active())return;const n=bake(getScene(),state,b,time()).length;$('layers').textContent=`この設定では、Aeの3Dレイヤーが ${n} 枚できます。`+(n>400?'枚数が多く、作成と再生が重くなります。「分割の細かさ」を下げるか「板の厚み」を0にすると減ります。':'')},250)}
-}
-// 色を含む変更をまとめて反映する
-function apply(change){ready=false;Object.assign(state,structuredClone(change));palette.set(state.colors);side.set([state.side]);ready=true;refresh()}
-const set=change=>{Object.assign(state,change);refresh()};
+const recommended=id=>({id,div:'auto',axis:'auto',...BASE,...structuredClone(TRANSITIONS[id].look)});
 // タイプを変えると、順番・ずれ・長さはおすすめに戻る。光や視点などの設定は引き継ぐ
-function choose(id){if(!TRANSITIONS[id].points)placing=false;set({id,div:'auto',axis:'auto',...BASE,...TRANSITIONS[id].look});restart()}
+function choose(id){if(!TRANSITIONS[id].points)placing=false;suite.edit(recommended(id));if(tour)void suite.restart()}
 const next=(id,n=1)=>ids[(ids.indexOf(id)+n+ids.length)%ids.length];
+const tourBtn=h('button',{type:'button',text:'全種類を順に見る',style:'width:100%',onclick(){if(locked())return;tour=!tour;tourBtn.setAttribute('aria-pressed',String(tour));if(tour)void suite.restart()}});
+suite.block('presets','',tourBtn);
 
-// ---------- 衝撃点（画面の上に重ねるだけで、録画には映らない） ----------
+// ---------- 衝撃点（画面の上に重ねるだけで、書き出しには映らない） ----------
 let grabbed=-1;
-const spot=e=>{const r=$('canvas').getBoundingClientRect(),v=(a,b)=>+Math.min(1,Math.max(0,a/b)).toFixed(4);return {x:v(e.clientX-r.left,r.width),y:v(e.clientY-r.top,r.height)}};
+const hits=preview.appendChild(h('div',{class:'ff-hits',hidden:true})),hitBtn=h('button',{type:'button',text:'画面を押して置く（I）',onclick(){if(!locked())togglePlacing()}}),hitClear=h('button',{type:'button',text:'おまかせに戻す',onclick(){if(!locked())suite.edit({points:[]})}}),hitNote=h('p',{class:'v2-help'});
+const spot=e=>{const r=canvas.getBoundingClientRect(),v=(a,b)=>+Math.min(1,Math.max(0,a/b)).toFixed(4);return {x:v(e.clientX-r.left,r.width),y:v(e.clientY-r.top,r.height)}};
 function drawHits(){
- const root=$('hits'),n=state.points.length;root.hidden=!placing;$('hit-count').textContent=n?`${n} か所`:'おまかせ';$('hit-edit').setAttribute('aria-pressed',String(placing));$('hit-clear').disabled=!n;
- if(grabbed>=0)return;root.replaceChildren();
+ const n=state.points.length;hits.hidden=!placing;hitNote.textContent=`衝撃点：${n?`${n} か所`:'おまかせ'}。置いた順に衝撃が起きます。点はドラッグで動かし、ダブルクリックで消せます。`;hitBtn.setAttribute('aria-pressed',String(placing));hitClear.disabled=!n;
+ if(grabbed>=0)return;hits.replaceChildren();
  state.points.forEach((p,i)=>{
-  const e=document.createElement('button');let to=null;e.type='button';e.textContent=i+1;e.setAttribute('aria-label',`衝撃点 ${i+1}`);e.style.left=p.x*100+'%';e.style.top=p.y*100+'%';
+  const e=h('button',{type:'button',text:String(i+1),'aria-label':`衝撃点 ${i+1}`,style:`left:${p.x*100}%;top:${p.y*100}%`});let to=null;
   e.onpointerdown=v=>{v.stopPropagation();if(v.button||locked())return;v.preventDefault();e.setPointerCapture(v.pointerId);grabbed=i};
   e.onpointermove=v=>{if(grabbed!==i)return;to=spot(v);e.style.left=to.x*100+'%';e.style.top=to.y*100+'%'};
-  e.onpointerup=e.onpointercancel=()=>{if(grabbed!==i)return;grabbed=-1;if(to)set({points:state.points.map((q,k)=>k===i?to:q)})};
-  e.ondblclick=v=>{v.stopPropagation();if(!locked())set({points:state.points.filter((_,k)=>k!==i)})};root.append(e);
+  e.onpointerup=e.onpointercancel=()=>{if(grabbed!==i)return;grabbed=-1;if(to)suite.edit({points:state.points.map((q,k)=>k===i?to:q)})};
+  e.ondblclick=v=>{v.stopPropagation();if(!locked())suite.edit({points:state.points.filter((_,k)=>k!==i)})};hits.append(e);
  });
 }
-$('hits').onpointerdown=e=>{if(e.button||locked())return;if(state.points.length>=POINT_MAX){toast(`衝撃点は${POINT_MAX}か所までです`);return}set({points:[...state.points,spot(e)]})};
-const togglePlacing=()=>{if(!TRANSITIONS[state.id].points){toast('衝撃点は「破壊」のタイプで使えます');return}placing=!placing;refresh()};
-$('hit-edit').onclick=()=>{if(!locked())togglePlacing()};$('hit-clear').onclick=()=>{if(!locked())set({points:[]})};
+hits.onpointerdown=e=>{if(e.button||locked())return;if(state.points.length>=POINT_MAX){toast(`衝撃点は${POINT_MAX}か所までです`);return}suite.edit({points:[...state.points,spot(e)]})};
+const togglePlacing=()=>{if(!TRANSITIONS[state.id].points){toast('衝撃点は「破壊」のタイプで使えます');return}placing=!placing;suite.schedule()};
 
-// ---------- 操作 ----------
 const pickOne=a=>a[Math.floor(Math.random()*a.length)];
 function random(){
  const id=pickOne(ids),t=TRANSITIONS[id];tour=false;
- apply({id,axis:'auto',div:'auto',...BASE,...t.look,order:t.look.stagger?pickOne(Object.keys(ORDERS)):t.look.order,rev:Math.random()<.5?1:0,turns:Math.random()<.25?1:0,ease:pickOne(['normal','soft','sharp','over']),density:+(.7+Math.random()*.7).toFixed(2),colors:pickOne(THEMES)[1],seed:Math.floor(Math.random()*1e6)});restart();toast(`「${t.name}」をもとに作りました`);
+ suite.edit({id,axis:'auto',div:'auto',...BASE,...t.look,order:t.look.stagger?pickOne(Object.keys(ORDERS)):t.look.order,rev:Math.random()<.5?1:0,turns:Math.random()<.25?1:0,ease:pickOne(['normal','soft','sharp','over']),density:+(.7+Math.random()*.7).toFixed(2),colors:pickOne(THEMES)[1],seed:Math.floor(Math.random()*1e6)});void suite.restart();toast(`「${t.name}」をもとに作りました`);
 }
-function reset(){apply({...DEFAULTS,...TRANSITIONS[state.id].look,output:'normal'});restart();toast('設定を初期値に戻しました（画像・映像・タイプはそのまま）')}
-// シードを変えると、割れ方・ばらつき方だけが変わる
-const newSeed=()=>{set({seed:Math.floor(Math.random()*1e6)});restart()};
-$('reseed').onclick=()=>{if(!locked())newSeed()};
-$('seed').addEventListener('change',e=>{const v=parseInt(e.target.value.normalize('NFKC').replace(/\D/g,''),10);if(locked()||!Number.isFinite(v)){e.target.value=state.seed;return}set({seed:v});e.target.value=v;restart()});
-$('seed').addEventListener('keydown',e=>{if(e.key==='Enter')e.target.blur()});
-const togglePause=()=>{paused=!paused;refresh()};
-$('random').onclick=()=>{if(!locked())random()};$('reset').onclick=()=>{if(!locked())reset()};$('restart').onclick=()=>{if(!locked())restart()};$('pause').onclick=()=>{if(!locked())togglePause()};
-$('tour').onclick=()=>{if(locked())return;tour=!tour;restart();refresh()};
-$('frame').addEventListener('input',e=>{if(studio.active()||exporter)return;paused=true;tour=false;frame=Number(e.target.value);refresh()});
-addEventListener('keydown',e=>{
- if(!isShortcut(e)||studio.active()||exporter||busy)return;const n=/^(?:Digit|Numpad)([1-9])$/.exec(e.code);
- if(n){tour=false;choose(ids[n[1]-1])}
- else if(e.code==='KeyV'){tour=false;choose(next(state.id,e.shiftKey?-1:1))}
- else if(e.code==='KeyI')togglePlacing();
- else if(e.code==='KeyC')apply({colors:THEMES[(themeOf()+1)%THEMES.length][1]});
- else if(e.code==='KeyM'&&AE){const o=Object.keys(CHOICES.outputs[1]);set({output:o[(o.indexOf(state.output)+1)%o.length]})}
- else if(e.code==='KeyS')newSeed();else if(e.code==='KeyN')random();else if(e.code==='KeyR')reset();else if(e.code==='KeyT')restart();else if(e.code==='KeyP')togglePause();
-});
 
 // ---------- After Effects用の書き出し ----------
 function save(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),60000)}
 const script=()=>makeScript(getScene(),state,b,time(),{name:TRANSITIONS[state.id].name,bStart:state.bStart==='cut'?Math.round(state.pre*FPS):0}).text;
-const film=output=>new Promise((res,rej)=>{state.output=output;saved={res,rej};studio.start();if(!studio.active()){saved=null;rej(Error('録画を開始できませんでした。'));return}
- // 保存に失敗したときはonSaveが呼ばれないため、待機状態に戻ったことで気づく
- const watch=setInterval(()=>{if(!studio.active()){clearInterval(watch);setTimeout(()=>{if(saved){saved=null;rej(Error($('af-status').textContent||'書き出しに失敗しました。'))}},50)}},100)});
+function maskData(){const {outside,black}=b.masks;return state.windows==='black'&&black?outside.map((v,i)=>Math.max(v,black[i])):outside}
 function maskPng(){
- const c=document.createElement('canvas');c.width=b.W;c.height=b.H;const g=c.getContext('2d'),d=g.createImageData(b.W,b.H),{outside,black}=b.masks;
- for(let i=0;i<outside.length;i++)d.data[i*4+3]=state.windows==='black'&&black?Math.max(outside[i],black[i]):outside[i];
+ const c=document.createElement('canvas');c.width=b.W;c.height=b.H;const g=c.getContext('2d'),d=g.createImageData(b.W,b.H),m=maskData();
+ for(let i=0;i<m.length;i++)d.data[i*4+3]=m[i];
  g.putImageData(d,0,0);return new Promise((res,rej)=>c.toBlob(v=>v?res(v):rej(Error('マスク画像を作れませんでした。')),'image/png'));
 }
 const README=()=>`FacadeFlip 3D / ${TRANSITIONS[state.id].name}
@@ -316,62 +259,69 @@ mask.png              建物の外を黒にする画像（いちばん上に置�
 「A_切り替え前」「B_切り替え後」の中身を入れ替えると、全体に反映されます。
 3Dの動きを手で変えたときは、影と光がずれるので非表示にしてください。
 `;
+// 位置や形を変える設定のキーは、Aeのスクリプトには書き出せない（切り替えの始まりの値を使う）
+const baked=()=>[...SHAPE,'manual','progress'].filter(k=>suite.kf.isAnimated(k)).map(k=>suite.params.find(p=>p.id===k)?.label||k);
+async function atStart(fn){const back=suite.frame;await suite.seek(Math.min(suite.kf.duration-1,time().first));try{return await fn()}finally{await suite.seek(back)}}
 async function exportPackage(){
- if(locked()||busy||!b)return;if($('af-record').disabled){toast('このブラウザではMP4を書き出せません。「スクリプトだけ保存」は使えます');return}
- exporter=true;tour=false;const before=state.output,dir=`FacadeFlip_${state.id}`;$('package').disabled=true;
+ if(locked()||busy||!b)return;
+ if(state.manual||baked().length){toast('Ae用セットでは「進み具合」や形・動き・視点のキーを使えません。キーをOFFにしてから書き出してください');return}
+ packing=true;tour=false;const dir=`FacadeFlip_${state.id}`,say=t=>{packBtn.textContent=t},name=packBtn.textContent;packBtn.disabled=true;suite.transport.stop();
  try{
-  const files=[[`${dir}/FacadeFlip_build.jsx`,script()],[`${dir}/readme.txt`,'\ufeff'+README().replace(/\n/g,'\r\n')],[`${dir}/mask.png`,await maskPng()]];
-  $('package').textContent='影を書き出し中…（1/2）';files.push([`${dir}/shade.mp4`,await film('shade')]);await settle();
-  $('package').textContent='光を書き出し中…（2/2）';files.push([`${dir}/light.mp4`,await film('light')]);await settle();
-  save(await makeZip(files),`${dir}.zip`);studio.setStatus('Ae用セット（ZIP）を保存しました。');
- }catch(e){studio.setStatus('Ae用セットを書き出せませんでした：'+(e.message||e))}
- finally{exporter=null;state.output=before;$('package').disabled=false;$('package').textContent='Ae用セットを書き出す（ZIP）';refresh()}
+  const files=[[`${dir}/FacadeFlip_build.jsx`,await atStart(script)],[`${dir}/readme.txt`,'\ufeff'+README().replace(/\n/g,'\r\n')],[`${dir}/mask.png`,await maskPng()]];
+  say('影を書き出し中…（1/2）');files.push([`${dir}/shade.mp4`,await suite.film({output:'shade'})]);
+  say('光を書き出し中…（2/2）');files.push([`${dir}/light.mp4`,await suite.film({output:'light'})]);
+  save(await makeZip(files),`${dir}.zip`);suite.studio.setStatus('Ae用セット（ZIP）を保存しました。');toast('Ae用セット（ZIP）を保存しました');
+ }catch(e){suite.studio.setStatus('Ae用セットを書き出せませんでした：'+(e.message||e));toast('Ae用セットを書き出せませんでした')}
+ packing=false;packBtn.disabled=false;say(name);suite.schedule();
 }
-const settle=async()=>{while(studio.active())await new Promise(r=>setTimeout(r,20))};
-if(AE){
- $('package').onclick=()=>void exportPackage();
- $('script').onclick=()=>{if(!locked()&&b)save(new Blob([script()],{type:'text/plain'}),`FacadeFlip_${state.id}.jsx`)};
+const packBtn=h('button',{type:'button',class:'main',text:'Ae用セットを書き出す（ZIP）',style:'width:100%',onclick:()=>void exportPackage()}),layers=h('p',{class:'v2-help'});
+if(AE)suite.block('project','After Effectsへ書き出す',h('div',{class:'v2-stack'},packBtn,h('button',{type:'button',text:'スクリプト（.jsx）だけ保存',onclick(){if(!locked()&&b)void atStart(()=>save(new Blob([script()],{type:'text/plain'}),`FacadeFlip_${state.id}.jsx`))}})),layers);
+function HELP(){
+ const list=(tag,rows)=>h(tag,{},...rows.map(t=>h('li',{text:t})));
+ return [h('h3',{text:'1. ブラウザで書き出す（パソコンのChrome）'}),list('ol',['下のボタンから、Black・Line・Nothingをまとめて読み込みます。','トランジションを選びます。最初は軽い「キューブ回転」がおすすめです。','「Ae用セットを書き出す（ZIP）」を押します。終わるまで、このタブを表示したままにします。','ZIPをすべて展開します。中のファイルは同じフォルダに置いたままにします。']),
+  h('h3',{text:'2. Aeで組み立てる'}),list('ol',['切り替え前（A）と切り替え後（B）の映像を、先にプロジェクトへ読み込みます。','「ファイル＞スクリプト＞スクリプトファイルを実行」で、FacadeFlip_build.jsx を選びます。','AとBの映像を選び、「作成」を押します。','影・光・外枠マスクまで重なった「FacadeFlip_完成」コンポができます。']),
+  h('h3',{text:'3. 本編で使う'}),list('ul',['「FacadeFlip_完成」を、本編のコンポのタイムラインに置きます。','Aは映像の先頭から使われます。途中から使うときは、「A_切り替え前」の中でレイヤーを前にずらします。','映像を替えるときは、「A_切り替え前」「B_切り替え後」の中身を入れ替えます。','長さや動きは、ここで変えて書き出し直します。Aeでキーフレームを直すと、影と光がずれます。','この画面で光・色・影の強さに打ったキーは、影と光の映像に入ります。形・動き・視点のキーはAeには渡せません。'])];
 }
 
-// ---------- お気に入り（動きの設定だけをブラウザ内に保存） ----------
-function loadFavs(){try{const v=JSON.parse(localStorage.getItem(FAV_KEY));return Array.isArray(v)?v.filter(x=>x&&typeof x==='object'):[]}catch{return []}}
-function saveFavs(list){try{localStorage.setItem(FAV_KEY,JSON.stringify(list));return true}catch{toast('このブラウザには保存できませんでした');return false}}
-// 保存データが古い・壊れている場合も、使える値だけを取り出す
-function clean(item){
- const out={id:Object.hasOwn(TRANSITIONS,item.id)?item.id:'flip',...structuredClone(DEFAULTS)};
- for(const [k,[,,min,max]] of Object.entries(RANGES))if(Number.isFinite(item[k]))out[k]=Math.min(max,Math.max(min,item[k]));
- for(const [key,items] of Object.values(CHOICES))if(key!=='output'&&Object.hasOwn(items,item[key]))out[key]=NUMERIC.has(key)?Number(item[key]):item[key];
- if(Array.isArray(item.colors)&&item.colors.length&&item.colors.length<=6&&item.colors.every(normalizeHex))out.colors=item.colors.map(normalizeHex);
- out.side=normalizeHex(item.side)||DEFAULTS.side;if(Number.isFinite(item.seed))out.seed=item.seed;
- if(Array.isArray(item.points))out.points=item.points.filter(p=>Number.isFinite(p?.x)&&Number.isFinite(p?.y)).slice(0,POINT_MAX).map(p=>({x:Math.min(1,Math.max(0,p.x)),y:Math.min(1,Math.max(0,p.y))}));
- return out;
-}
-function renderFavs(){
- const list=loadFavs();$('fav-count').textContent=`${list.length} / ${FAV_MAX}`;$('favs').replaceChildren();
- list.forEach((raw,i)=>{
-  const item=clean(raw),row=document.createElement('div'),load=document.createElement('button'),del=document.createElement('button'),sub=document.createElement('small');row.className='ff-fav';load.type=del.type='button';
-  load.textContent=TRANSITIONS[item.id].name;sub.textContent=`${ORDERS[item.order]}・${f1(item.dur)}秒`;load.append(sub);load.onclick=()=>{if(locked())return;tour=false;const {aIn,bIn,...rest}=clean(raw);apply(rest);restart();toast('お気に入りを復元しました')};
-  del.textContent='×';del.setAttribute('aria-label',`${i+1}番目のお気に入りを削除`);del.onclick=()=>{const l=loadFavs();l.splice(i,1);saveFavs(l);renderFavs()};row.append(load,del);$('favs').append(row);
- });
-}
-$('save-fav').onclick=()=>{const list=loadFavs();if(list.length>=FAV_MAX){toast(`保存できるのは${FAV_MAX}件までです`);return}const {output,...item}=state;list.unshift(item);if(saveFavs(list)){renderFavs();toast('お気に入りに保存しました')}};
-
-// ---------- 描画ループ ----------
-ready=true;renderFavs();useSample();
-let last=performance.now();
-function loop(now){
- const dt=Math.min(.1,(now-last)/1000);last=now;
- if(!failed&&engine&&b&&!busy){
-  try{
-   if(studio.active()||exporter)wasRecording=true;
-   else{
-    if(wasRecording){wasRecording=false;frame=0;dirty=true}
-    if(thumbs.length)drawThumb();
-    if(!paused){frame+=dt*FPS;dirty=true;if(frame>=time().total){frame=0;if(tour)choose(next(state.id))}}
-    follow();if(dirty)draw();
-   }
-  }catch(e){fail(e);studio.refresh()}
+// ---------- 設定の並び ----------
+const FIXED=new Set(['aIn','bIn','pre','dur','post']),physics=s=>!!TRANSITIONS[s.id].physics,THROWN=new Set(['crack','gap','power','spin','slow']);
+const place=(name,when)=>Object.entries(RANGES).filter(([,r])=>r[0]===name).map(([id,[,label,min,max,step,format]])=>P.range(id,label,min,max,step,{format,when:id==='aIn'?()=>!!clips.A.video:id==='bIn'?()=>!!clips.B.video:when,...(FIXED.has(id)?{static:true}:{}),...(THROWN.has(id)?{hint:'切り替えが始まる時の値で、割れて飛び出します'}:{})}));
+const choice=(id,label,extra)=>P.choice(id,label,CHOICES[id],extra);
+const help=(text,show=()=>true)=>{const p=h('p',{class:'v2-help'});return {el:h('div',{class:'v2-extra'},p),show,update(v){p.textContent=typeof text==='function'?text(v):text}}};
+suite.start({
+ state,outputs:AE?CHOICES.output:undefined,
+ params:AE?[]:[P.data('output')],
+ groups:[
+  {id:'time',label:'切り替えの時間',open:true,items:[P.choice('id','種類',ids.map(i=>[i,TRANSITIONS[i].name]),{static:true}),help(s=>TRANSITIONS[s.id].note),...place('time'),P.toggle('manual','進み具合に自分でキーを打つ',{static:true}),P.range('progress','進み具合',0,1,.001,{format:pct,when:s=>s.manual,hint:'0%がA、100%がB。途中で止めたり、逆に戻したりできます'}),
+   help('下のタイムラインで「進み具合」にキーを打つと、好きな速さで動かせます。0%から100%へ2つ打つのが基本です。',s=>s.manual),choice('ease','動きの緩急')]},
+  {id:'move',label:'順番・回り方',open:true,items:[choice('div','分け方',{when:s=>!!TRANSITIONS[s.id].div}),choice('order','動く順番'),choice('axis','回す軸'),choice('rev','回す向き'),...place('move')]},
+  {id:'break',label:'破壊の設定',items:[{el:h('div',{class:'v2-extra'},h('div',{class:'v2-grid',style:'--cols:2'},hitBtn,hitClear),hitNote),show:s=>!!TRANSITIONS[s.id].points},choice('mode','壊れ方',{when:physics}),choice('frag','破片の形',{when:physics}),choice('hit','破片どうしの衝突',{when:physics}),...place('break',physics),P.data('points',{static:false,label:'衝撃点'}),help('「破壊」の種類を選ぶと使えます。',s=>!TRANSITIONS[s.id].points)]},
+  {id:'space',label:'立体感・視点',open:true,items:[...place('space'),...place('shade'),P.color('side','側面の色',{presets:[['石','#3A3F4A'],['白','#D8DADF'],['黒','#000000']]})]},
+  {id:'glow',label:'光の線',open:true,items:[P.colors('colors','光の色（動く順に変わる）',6),...place('glow')]},
+  {id:'clip',label:'映像の敷き方',items:[...place('clip'),choice('fit','映像を敷く範囲',{static:true}),choice('bStart','Bの再生を始める時',{static:true})]},
+  {id:'final',label:'仕上げ・出力',items:[choice('windows','窓の部分（Black）'),P.choice('blur','モーションブラー',CHOICES.blur,{static:true,hint:'書き出すときだけ掛かります'}),...(AE?[P.choice('output','出力する素材',CHOICES.output,{static:true}),help(s=>NOTES[s.output])]:[]),P.seed('seed','シード（割れ方・ばらつき方）')]}
+ ],
+ samples:ids.map(i=>TRANSITIONS[i].look),
+ companion(c){
+  const keys=Object.keys(c);if(keys.length===1&&c.id&&c.id!==state.id)return recommended(c.id);
+  if(c.manual===true&&!suite.kf.isAnimated('progress'))queueMicrotask(()=>{const t=time(),{kf}=suite;kf.addKeys(['progress'],t.first);kf.edit({progress:0},t.first);kf.edit({progress:1},Math.min(kf.duration-1,t.last))});
+  return {};
+ },
+ changed(keys){if(keys.includes('fit')&&b)for(const id of ['A','B'])upload(id)},
+ show,prepare,follow,ready:()=>!!engine&&!!b&&!busy,
+ size:()=>b?{width:b.W,height:b.H}:{width:1920,height:1080},resize(){},quality:2.5,cycle:v=>time(v).total,file:v=>`FacadeFlip-${v.id}-${b?.W}x${b?.H}`,
+ // 建物の外（と、黒く抜いた窓）を透明にする
+ alphaBlob(){const c=document.createElement('canvas');c.width=b.W;c.height=b.H;const g=c.getContext('2d'),d=g.createImageData(b.W,b.H),m=maskData();for(let i=0;i<m.length;i++)d.data[i*4+3]=255-m[i];g.putImageData(d,0,0);g.globalCompositeOperation='source-in';g.drawImage(canvas,0,0);return new Promise((ok,no)=>c.toBlob(v=>v?ok(v):no(Error('PNGを生成できませんでした。')),'image/png'))},
+ looksTitle:`3Dトランジション（${ids.length}種類）`,looks:ids.map(id=>({id,label:TRANSITIONS[id].name,hint:TRANSITIONS[id].note,group:TRANSITIONS[id].group,node:cards[id]})),look:v=>v.id,pick(id){tour=false;tourBtn.setAttribute('aria-pressed','false');choose(id)},
+ themes:THEMES.map(([label,colors])=>({label,colors,change:{colors}})),random,reseed:true,reset:()=>({...structuredClone(DEFAULTS),...TRANSITIONS[state.id].look,id:state.id,manual:false,progress:0}),
+ favorites:{key:'facadeflip_favorites_v1',max:12,label:(v,c)=>({text:TRANSITIONS[c.id].name,note:`${ORDERS[c.order]}・${f1(c.dur)}秒`,colors:c.colors}),read(v,c){const {aIn,bIn,...r}=c;return {...r,id:Object.hasOwn(TRANSITIONS,String(c.id))?c.id:'flip'}}},
+ keys(e){if(e.code==='KeyI'){togglePlacing();return true}return false},
+ media:()=>[...(isSample?[]:Object.values(pics).map(p=>p.name)),clips.A.name,clips.B.name].filter(Boolean),
+ refresh(v){
+  if(!TRANSITIONS[v.id].points)placing=false;drawHits();if(!AE||!b)return;
+  const keyed=baked();suite.warn(v.manual||keyed.length?`Ae用セットには、${[...(v.manual?['進み具合']:[]),...keyed].slice(0,4).join('・')} のキーを渡せません。`:'');
+  clearTimeout(layerTimer);layerTimer=setTimeout(()=>{if(suite.playing||suite.busy()||packing||busy)return;const n=bake(getScene(),state,b,time()).length;layers.textContent=`この設定では、Aeの3Dレイヤーが ${n} 枚できます。`+(n>400?'枚数が多く、作成と再生が重くなります。「分割の細かさ」を下げるか「板の厚み」を0にすると減ります。':'')},300);
  }
- requestAnimationFrame(loop);
-}
-requestAnimationFrame(loop);
+});
+suite.wait=()=>!busy&&!!b;
+void useSample().then(()=>{if(still)return;if(begun||suite.failed)return;begun=true;void suite.transport.play()});

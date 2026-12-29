@@ -25,8 +25,8 @@ float progress(float now,float time,float key){if(now<0.)return 0.;if(time<=0.)r
 float ease(float q){return q*q*(3.-2.*q);}
 float flicker(float q,float r){if(q<=0.)return 0.;if(q>=1.)return 1.;return step(hash(floor(t*18.)+r*517.),q*.9+.05)*(.35+.65*q);}
 float field(vec2 p,int d){vec2 u=clamp((p-bounds.xy)/bounds.zw,0.,1.);if(d==0)return 1.-u.y;if(d==1)return u.y;if(d==2)return u.x;if(d==3)return 1.-u.x;float r=length(p-bounds.xy-bounds.zw*.5)/(length(bounds.zw)*.5);return d==4?r:1.-r;}
-uniform int scanDir;uniform float scanWidth,scanTime;
-float scanAt(vec2 p){float n=max(1.,round(total/scanTime)),c=fract(t/total*n)*(1.+scanWidth*2.2)-scanWidth*.1,d=c-field(p,scanDir);return d<0.?exp(-d*d*4e3/(1.+scanWidth*20.)):exp(-d/scanWidth*3.)*smoothstep(scanWidth*2.,scanWidth,d);}
+uniform int scanDir,scanFree,beatFree,pulseFree;uniform float scanWidth,scanTime; // …Free：キーで速さが変わる時は、回数を整数にそろえない
+float scanAt(vec2 p){float n=scanFree==1?total/scanTime:max(1.,round(total/scanTime)),c=fract(t/total*n)*(1.+scanWidth*2.2)-scanWidth*.1,d=c-field(p,scanDir);return d<0.?exp(-d*d*4e3/(1.+scanWidth*20.)):exp(-d/scanWidth*3.)*smoothstep(scanWidth*2.,scanWidth,d);}
 `;
 const LINE_VS=COMMON+`
 layout(location=0) in vec2 corner;layout(location=1) in vec4 seg;layout(location=2) in vec3 info;
@@ -68,7 +68,7 @@ void main(){
  }
  float run=0.;
  if(pulse>0.){ // 周期の整数回だけ進めるので、継ぎ目なくくり返せる
-  float n=max(1.,round(L/pulseGap)),gap=L/n,k=max(1.,round(pulseSpeed*total/gap)),b=fract(k*t/total+vA.y*7.-s/gap)*gap;
+  float n=max(1.,round(L/pulseGap)),gap=L/n,k=pulseFree==1?pulseSpeed*total/gap:max(1.,round(pulseSpeed*total/gap)),b=fract(k*t/total+vA.y*7.-s/gap)*gap;
   run=pulse*exp(-b/min(pulseLen,gap*.4)*1.6)*(1.-smoothstep(gap*.75,gap,b));
  }
  float light=vis*(line+run+(scan>0.?scan*scanAt(vP):0.))+hot*min(1.,vis);
@@ -110,7 +110,7 @@ void main(){
  float q=faceStart+faceTime<=0.?1.:progress(t-faceStart,faceTime,A.x),v;
  if(faceMode==0)v=ease(q);else if(faceMode==1)v=q>=1.?1.:smoothstep(0.,.04,ease(q)*1.04-(1.-u.y));else if(faceMode==2)v=q>=1.?1.:smoothstep(0.,.04,ease(q)*1.04-u.x);else v=flicker(q,A.y);
  float z=t>=offAt&&offAt<total?1.:t<outAt||outTime<=0.?0.:progress(t-outAt,outTime,A.x);v*=1.-ease(z);
- float n=max(2.,round(total/beat)),k=t/total*n,i=floor(k),f=fract(k);
+ float n=beatFree==1?1e4:max(2.,round(total/beat)),k=beatFree==1?t/beat:t/total*n,i=floor(k),f=fract(k);
  if(motion==1){float a=hash(A.y*733.+mod(i,n)*3.1),b=hash(A.y*733.+mod(i+1.,n)*3.1);v*=mix(step(.5,a),step(.5,b),smoothstep(.6,1.,f))*.93+.07;}
  if(motion==2){ // 横の位置ごとに棒の高さを決め、拍に合わせて跳ねさせる
   float col=floor(clamp((A.z-bounds.x)/bounds.z,0.,.999)*14.),top=1.-(A.w-bounds.y)/bounds.w,a=hash(col*17.+mod(i,n)*5.3),b=hash(col*17.+mod(i+1.,n)*5.3);
@@ -139,7 +139,7 @@ void main(){
  o=vec4(bg*(1.-a)+c,1);
 }`;
 
-export function createEngine({canvas,state,onLost}){
+export function createEngine({canvas,state,keyed:hasKey=()=>false,onLost}){
  const gl=canvas.getContext('webgl2',{alpha:true,premultipliedAlpha:false,antialias:false,preserveDrawingBuffer:true});
  if(!gl)throw Error('このブラウザではWebGL2を利用できません。');
  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();onLost?.()});
@@ -245,7 +245,7 @@ export function createEngine({canvas,state,onLost}){
   const follow=tracing(state);if(follow)updateRoute();updateKeys();
   // 面の点灯は、線をたどる速さに合わせる
   const T=state.traceBeats*beatSec(state),s=follow?{...state,faceStart:0,faceTime:state.traceRun==='loop'?0:T*1.1,stagger:1,scan:0,scanFace:0}:state,tm=timing(s),total=cycleFrames(s)/FPS,mode=OUTPUTS.indexOf(s.output);
-  const shared={res:[WIDTH,HEIGHT],t:Math.min(frame/FPS,total),total,outAt:tm.out,outTime:s.outTime,offAt:s.gap>0||s.outTime>0?tm.off:total+1,stagger:s.stagger,seed:s.seed%1000,bounds,scanDir:DIRS.indexOf(s.scanDir),scanWidth:s.scanWidth,scanTime:s.scanTime};
+  const shared={res:[WIDTH,HEIGHT],t:Math.min(frame/FPS,total),total,outAt:tm.out,outTime:s.outTime,offAt:s.gap>0||s.outTime>0?tm.off:total+1,stagger:s.stagger,seed:s.seed%1000,bounds,scanDir:DIRS.indexOf(s.scanDir),scanWidth:s.scanWidth,scanTime:s.scanTime,scanFree:hasKey('scanTime')?1:0,beatFree:hasKey('beat')?1:0,pulseFree:hasKey('pulseSpeed')?1:0};
   gl.disable(gl.BLEND);gl.bindFramebuffer(gl.FRAMEBUFFER,scene.fb);gl.viewport(0,0,WIDTH,HEIGHT);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT);
   if(s.output!=='line'&&(s.face>0||s.scanFace>0)){
    gl.bindVertexArray(full);bind(mapTex,faceTex);

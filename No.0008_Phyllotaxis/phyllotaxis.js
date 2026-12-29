@@ -57,8 +57,8 @@ export function createEngine({canvas,state:s,onLost,onCamera}){
  const scene=new THREE.Scene(),group=new THREE.Group();scene.add(group);
  const camera=new THREE.PerspectiveCamera(45,WIDTH/HEIGHT,.1,1000);
  const controls=new THREE.OrbitControls(camera,canvas);
- controls.enableDamping=true;controls.dampingFactor=.06;controls.minDistance=4;controls.maxDistance=300;
- controls.addEventListener('change',()=>{s.cam=camera.position.toArray();s.target=controls.target.toArray();onCamera()});
+ controls.enableDamping=false;controls.minDistance=4;controls.maxDistance=300;
+ controls.addEventListener('change',()=>onCamera(camera.position.toArray(),controls.target.toArray()));
 
  scene.add(new THREE.AmbientLight(0xffffff,.65));
  const key=new THREE.DirectionalLight(0xffffff,.95);key.position.set(15,25,30);scene.add(key);
@@ -166,8 +166,9 @@ export function createEngine({canvas,state:s,onLost,onCamera}){
  function render(frame,output='normal',transparent=false){
   const t=frame/FPS,m=update(t);
   mesh.material=material(output==='normal'?s.finish:output);
-  if(output==='depth'){const d=camera.position.length(),r=reach();mesh.material.uniforms.near.value=Math.max(.1,d-r);mesh.material.uniforms.far.value=d+r}
+  if(output==='depth'){camera.position.fromArray(s.cam);const d=camera.position.length(),r=reach();mesh.material.uniforms.near.value=Math.max(.1,d-r);mesh.material.uniforms.far.value=d+r}
   renderer.setClearColor(back0.set(output==='normal'?s.background:'#000000'),transparent?0:1);
+  camera.position.fromArray(s.cam);controls.target.fromArray(s.target);camera.lookAt(controls.target);
   // 自動カメラは、手で決めたアングルを基準に、その場で回して描いて戻す
   const moving=s.autoCam!=='off';home.copy(camera.position);
   if(moving){
@@ -177,12 +178,7 @@ export function createEngine({canvas,state:s,onLost,onCamera}){
   renderer.render(scene,camera);
   if(moving){camera.position.copy(home);camera.lookAt(controls.target)}
  }
- function setCamera(p,g=[0,0,0]){
-  // 慣性の残りを消してから動かす
-  controls.enableDamping=false;controls.update();camera.position.set(...p);controls.target.set(...g);controls.update();controls.enableDamping=true;
-  s.cam=[...p];s.target=[...g];onCamera();
- }
- function fit(){const d=camera.position.clone().sub(controls.target).normalize().multiplyScalar(reach()/Math.sin(22.5*RAD)*1.02);setCamera(d.toArray())}
- camera.position.set(...s.cam);controls.update();
- return {render,setCamera,fit,controls};
+ const fit=()=>{const g=new THREE.Vector3().fromArray(s.target),d=new THREE.Vector3().fromArray(s.cam).sub(g).normalize().multiplyScalar(reach()/Math.sin(22.5*RAD)*1.02);return d.toArray()}; // 全体が入るカメラの位置（見る点は中心）
+ camera.position.fromArray(s.cam);controls.target.fromArray(s.target);camera.lookAt(controls.target);
+ return {render,fit,controls};
 }

@@ -53,8 +53,8 @@ export function createEngine({canvas,state:s,onLost,onCamera}){
  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();onLost()});
  const v3=()=>new THREE.Vector3(),scene=new THREE.Scene(),group=new THREE.Group();scene.add(group);
  const camera=new THREE.PerspectiveCamera(FOV,1,.1,400),controls=new THREE.OrbitControls(camera,canvas);
- controls.enableDamping=true;controls.dampingFactor=.06;controls.minDistance=3;controls.maxDistance=160;
- controls.addEventListener('change',()=>{s.cam=camera.position.toArray();s.target=controls.target.toArray();onCamera()});
+ controls.enableDamping=false;controls.minDistance=3;controls.maxDistance=160;
+ controls.addEventListener('change',()=>onCamera(camera.position.toArray(),controls.target.toArray()));
 
  const col=()=>({value:new THREE.Color()}),num=(v=0)=>({value:v});
  // 全部の材質で共有する値
@@ -123,14 +123,10 @@ export function createEngine({canvas,state:s,onLost,onCamera}){
  }
 
  // ---------- 時間 ----------
- // 速さを変えても絵が飛ばないように、終わりのない再生ではずれを足して続ける
- const off={flowSpeed:0,bloomSpeed:0,tumbleSpeed:0};
- function retime(k,from,to,frame){if(s.play==='endless')off[k]+=frame/FPS*(from-to)}
- function resetTime(){for(const k in off)off[k]=0}
  let t=0;
  // 角速度 rate の回転量。ループでは1周で整数回にそろえる
  function ang(rate,name){
-  if(name){if(s.play!=='loop')return rate*(s[name]*t+off[name]);rate*=s[name]}
+  if(name){if(s.play!=='loop')return rate*s[name]*t;rate*=s[name]}
   if(s.play!=='loop'||!rate)return rate*t;
   const T=s.loopSec;return Math.sign(rate)*Math.max(1,Math.round(Math.abs(rate)*T/TAU))*TAU*t/T;
  }
@@ -337,6 +333,7 @@ export function createEngine({canvas,state:s,onLost,onCamera}){
   finishMode(s.finish==='glass'&&!depth);
   update();if(depth){dust.visible=halo.visible=false}
 
+  camera.position.fromArray(s.cam);controls.target.fromArray(s.target);camera.lookAt(controls.target);
   // 自動カメラは、手で決めたアングルを基準に、その場で動かして描いて戻す
   home.copy(camera.position);
   if(s.autoCam!=='off'){
@@ -367,11 +364,6 @@ export function createEngine({canvas,state:s,onLost,onCamera}){
   draw(comp,null);
   if(s.autoCam!=='off'){camera.position.copy(home);camera.lookAt(controls.target)}
  }
- function setCamera(p,g=[0,0,0]){
-  // 慣性の残りを消してから動かす
-  controls.enableDamping=false;controls.update();camera.position.set(...p);controls.target.set(...g);controls.update();controls.enableDamping=true;
-  s.cam=[...p];s.target=[...g];onCamera();
- }
- camera.position.set(...s.cam);controls.update();
- return {render,setCamera,controls,resize,retime,resetTime};
+ camera.position.fromArray(s.cam);controls.target.fromArray(s.target);camera.lookAt(controls.target);
+ return {render,controls,resize};
 }

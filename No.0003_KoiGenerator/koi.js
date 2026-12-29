@@ -19,7 +19,7 @@ export function createSeededRandom(seed) {
 export function createKoiEngine({ canvas, state }) {
 if (!THREE) throw new Error('Three.js を読み込めませんでした。');
 const renderer = new THREE.WebGLRenderer({
-  canvas, antialias: true, alpha: false, preserveDrawingBuffer: true, powerPreference: 'high-performance'
+  canvas, antialias: true, alpha: true, preserveDrawingBuffer: true, powerPreference: 'high-performance'
 });
 renderer.setPixelRatio(1);
 renderer.setSize(1920, 1080, false);
@@ -28,7 +28,9 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.15;
 const maxAnisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy() || 1);
 // クロマキー背景では、発光ハロー・水紋・コースティクスを消して色のにじみを防ぐ
-const isKeyed = () => KEY_COLORS.includes(state.background);
+// 背景なしで書き出す時も同じ
+let clearBack = false;
+const isKeyed = () => clearBack || KEY_COLORS.includes(state.background);
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(state.background);
@@ -162,8 +164,9 @@ const KOI_VARIANTS = {
 
 function pickVariantKey(index, rng) {
   const mode = state.paletteMode;
-  if (mode === 'custom' && customKeys.length) {
-    return customKeys[(index + Math.floor(rng() * customKeys.length)) % customKeys.length];
+  if (mode === 'custom') {
+    const list = state.customColors;
+    return customVariant(list[(index + Math.floor(rng() * list.length)) % list.length]);
   }
   if (mode === 'golden') {
     const list = ['ogon', 'ogon', 'platinum', 'ogon', 'platinum'];
@@ -725,24 +728,31 @@ causticsPlane.rotation.x = -Math.PI / 2;
 causticsPlane.position.y = 1.65;
 scene.add(causticsPlane);
 
-const ripples = [];
+// 水紋。位置と時刻だけを記録し、描く時に使い回しのメッシュへ反映する
+let ripples = [];
+const rippleMeshes = [];
 const rippleGeo = new THREE.RingGeometry(0.88, 1.0, 48);
 rippleGeo.rotateX(-Math.PI / 2);
 
-function spawnRipple(x, z, colorHex = 0xffe6dc) {
-  if (ripples.length > 26 || state.causticsIntensity <= 0.02 || isKeyed()) return;
-  const mat = new THREE.MeshBasicMaterial({
-    color: colorHex,
-    transparent: true,
-    opacity: 0.45 * state.causticsIntensity,
-    side: THREE.DoubleSide,
-    depthWrite: false
+function spawnRipple(x, z, color) {
+  if (ripples.length <= 26) ripples.push({ x, z, color, age: 0 });
+}
+const RIPPLE_AGE = 2.2;
+function drawRipples() {
+  const shown = !isKeyed() && state.causticsIntensity > 0.02;
+  ripples.forEach((r, i) => {
+    let mesh = rippleMeshes[i];
+    if (!mesh) {
+      mesh = rippleMeshes[i] = new THREE.Mesh(rippleGeo, new THREE.MeshBasicMaterial({ transparent: true, side: THREE.DoubleSide, depthWrite: false }));
+      scene.add(mesh);
+    }
+    const p = r.age / RIPPLE_AGE, sc = 0.25 + p * 2.8;
+    mesh.position.set(r.x, 1.55, r.z);
+    mesh.scale.set(sc, 1, sc);
+    mesh.material.color.set(r.color);
+    mesh.material.opacity = (1 - p) * 0.45 * state.causticsIntensity;
   });
-  const mesh = new THREE.Mesh(rippleGeo, mat);
-  mesh.position.set(x, 1.55, z);
-  mesh.scale.set(0.25, 1, 0.25);
-  scene.add(mesh);
-  ripples.push({ mesh, age: 0, maxAge: 2.2 });
+  rippleMeshes.forEach((m, i) => { m.visible = shown && i < ripples.length; });
 }
 
 // ==========================================
@@ -752,40 +762,19 @@ const koiGroup = new THREE.Group();
 scene.add(koiGroup);
 
 class KoiAgent {
-  constructor(index, rng) {
+  constructor(index) {
     this.index = index;
     this.root = new THREE.Group();
     this.tiltGroup = new THREE.Group();
     this.root.add(this.tiltGroup);
-
-    // 16:9 楕円境界内に美しく一様分散配置
-    const angle = rng() * Math.PI * 2;
-    const radius = Math.sqrt(rng()) * 0.90;
-    this.pos = new THREE.Vector3(
-      Math.cos(angle) * BOUND_X * radius,
-      (rng() - 0.5) * 1.4,
-      Math.sin(angle) * BOUND_Z * radius
-    );
-    const heading = rng() * Math.PI * 2;
-
-    this.cruiseSpeedFactor = 0.72 + rng() * 0.58;
-    this.turnBiasSign = rng() > 0.5 ? 1 : -1;
-    this.arcTurnRate = (0.14 + rng() * 0.26) * this.turnBiasSign;
-    this.wanderTimer = 1.5 + rng() * 3.5;
-    this.wanderSeed = rng() * 100.0;
-
-    this.vel = new THREE.Vector3(Math.sin(heading), 0, Math.cos(heading)).multiplyScalar(3.2 * this.cruiseSpeedFactor);
+    this.pos = new THREE.Vector3();
+    this.vel = new THREE.Vector3();
     this.acc = new THREE.Vector3();
 
-    this.individualScale = 0.78 + rng() * 0.46;
-    this.phase = rng() * Math.PI * 2;
-    this.baseFreq = 5.2 + rng() * 1.8;
-    this.currentRoll = 0;
-    this.rippleCooldown = rng() * 2.5;
-
-    this.variantKey = pickVariantKey(index, rng);
+    this.variantKey = variantOf(index);
+    this.dress = this.variantKey + '|' + state.seed;
     const variant = KOI_VARIANTS[this.variantKey];
-    const skinTex = createKoiSkinTexture(this.variantKey, state.seed + index * 131);
+    const skinTex = skinOf(this.variantKey, state.seed + index * 131);
     const finTex = getFinTexture(this.variantKey);
     const glowCol = new THREE.Color(variant.glowColor);
 
@@ -912,14 +901,17 @@ class KoiAgent {
     koiGroup.add(this.root);
   }
 
-  regenerateAppearance(rng) {
-    this.variantKey = pickVariantKey(this.index, rng);
-    const variant = KOI_VARIANTS[this.variantKey];
-    const skinTex = createKoiSkinTexture(this.variantKey, state.seed + this.index * 131);
+  // シードと配色に合わせて、模様と色を着せ替える
+  redress() {
+    const key = variantOf(this.index), dress = key + '|' + state.seed;
+    if (dress === this.dress) return;
+    this.dress = dress;
+    this.variantKey = key;
+    const variant = KOI_VARIANTS[key];
+    const skinTex = skinOf(key, state.seed + this.index * 131);
     const finTex = getFinTexture(this.variantKey);
     const glowCol = new THREE.Color(variant.glowColor);
 
-    if (this.bodyMat.map) this.bodyMat.map.dispose();
     this.bodyMat.map = skinTex;
     this.bodyMat.emissive.copy(glowCol);
     this.bodyMat.emissiveMap = skinTex;
@@ -938,18 +930,41 @@ class KoiAgent {
     this.barbelMat.color.set(variant.finBase);
   }
 
-  dispose() {
-    koiGroup.remove(this.root);
-    if (this.bodyMat.map) this.bodyMat.map.dispose();
-    this.bodyGeo.dispose();
-    this.dorsalGeo.dispose();
-    this.caudalGeo.dispose();
-    this.bodyMat.dispose();
-    this.finMat.dispose();
-    this.glowHaloMat.dispose();
-    this.irisMat.dispose();
-    this.pupilMat.dispose();
-    this.barbelMat.dispose();
+  // 泳ぎ始めの位置と個性。シードと番号だけで決まる
+  spawn() {
+    const rng = streamAt(state.seed + 999, this.index * 14);
+    // 16:9 楕円境界内に美しく一様分散配置
+    const angle = rng() * Math.PI * 2;
+    const radius = Math.sqrt(rng()) * 0.90;
+    this.pos.set(
+      Math.cos(angle) * BOUND_X * radius,
+      (rng() - 0.5) * 1.4,
+      Math.sin(angle) * BOUND_Z * radius
+    );
+    const heading = rng() * Math.PI * 2;
+
+    this.cruiseSpeedFactor = 0.72 + rng() * 0.58;
+    this.turnBiasSign = rng() > 0.5 ? 1 : -1;
+    this.arcTurnRate = (0.14 + rng() * 0.26) * this.turnBiasSign;
+    this.wanderTimer = 1.5 + rng() * 3.5;
+    this.wanderSeed = rng() * 100.0;
+
+    this.vel.set(Math.sin(heading), 0, Math.cos(heading)).multiplyScalar(3.2 * this.cruiseSpeedFactor);
+
+    this.individualScale = 0.78 + rng() * 0.46;
+    this.phase = rng() * Math.PI * 2;
+    this.baseFreq = 5.2 + rng() * 1.8;
+    this.currentRoll = 0;
+    this.rippleCooldown = rng() * 2.5;
+    this.heading = heading;
+    this.turnRate = 0;
+    this.swim = 0;
+    this.draws = 0;
+  }
+
+  // 泳いでいる途中の乱数。何度再生しても同じ値になる
+  random() {
+    return createSeededRandom(state.seed * 31 + this.index * 7919 + this.draws++ * 104729)();
   }
 
   update(dt, simTime, allKoi) {
@@ -991,8 +1006,8 @@ class KoiAgent {
 
     this.wanderTimer -= dt;
     if (this.wanderTimer <= 0) {
-      this.wanderTimer = 2.2 + Math.random() * 4.0;
-      this.arcTurnRate = (Math.random() - 0.5) * 0.72;
+      this.wanderTimer = 2.2 + this.random() * 4.0;
+      this.arcTurnRate = (this.random() - 0.5) * 0.72;
     }
 
     const currentHeading = Math.atan2(this.vel.x, this.vel.z);
@@ -1028,16 +1043,30 @@ class KoiAgent {
     }
 
     this.pos.addScaledVector(this.vel, dt);
-    this.root.position.copy(this.pos);
-
     const newHeading = Math.atan2(this.vel.x, this.vel.z);
-    this.root.rotation.y = newHeading;
+    this.heading = newHeading;
 
     let turnRate = newHeading - currentHeading;
     while (turnRate > Math.PI) turnRate -= Math.PI * 2;
     while (turnRate < -Math.PI) turnRate += Math.PI * 2;
     const targetRoll = THREE.MathUtils.clamp(-turnRate * 14.0, -0.44, 0.44);
     this.currentRoll = THREE.MathUtils.lerp(this.currentRoll, targetRoll, 0.1);
+    this.turnRate = turnRate;
+    this.swim += dt * this.baseFreq * (0.72 + 0.28 * state.swimSpeed * this.cruiseSpeedFactor);
+
+    this.rippleCooldown -= dt;
+    if (this.rippleCooldown <= 0 && this.pos.y > 0.25) {
+      this.rippleCooldown = 2.8 + this.random() * 2.5;
+      spawnRipple(this.pos.x, this.pos.z, variantOf(this.index) === 'ogon' ? 0xffe49e : 0xffe8e0);
+    }
+  }
+
+  // 今の状態で、体の形と色を作る（時間は進めない）
+  pose(simTime) {
+    const { turnRate, swim } = this;
+    this.redress();
+    this.root.position.copy(this.pos);
+    this.root.rotation.y = this.heading;
     this.tiltGroup.rotation.z = this.currentRoll;
 
     const s = this.individualScale * state.fishScale;
@@ -1052,7 +1081,6 @@ class KoiAgent {
     this.glowHalo.visible = !isKeyed() && state.glowIntensity > 0.01;
 
     // 共通背骨カーブ関数（getSpineOffset / getSpineSlope）による完全一体モーション
-    const freq = this.baseFreq * (0.72 + 0.28 * state.swimSpeed * this.cruiseSpeedFactor);
     const ampBase = 0.14 * state.waveStrength;
     const turnBias = THREE.MathUtils.clamp(turnRate * 4.5, -0.26, 0.26);
 
@@ -1061,14 +1089,14 @@ class KoiAgent {
       const bx = this.bodyBasePos[i * 3];
       const by = this.bodyBasePos[i * 3 + 1];
       const bz = this.bodyBasePos[i * 3 + 2];
-      const spX = getSpineOffset(bz, simTime, freq, ampBase, this.phase, turnBias);
+      const spX = getSpineOffset(bz, swim, 1, ampBase, this.phase, turnBias);
       bPos.setXYZ(i, bx + spX, by, bz);
     }
     bPos.needsUpdate = true;
 
     // 尾びれ（z=-1.70 で尾柄内側に密着＆遅延追従波動）
-    const tailX = getSpineOffset(-1.70, simTime, freq, ampBase, this.phase, turnBias);
-    const tailSlope = getSpineSlope(-1.70, simTime, freq, ampBase, this.phase, turnBias);
+    const tailX = getSpineOffset(-1.70, swim, 1, ampBase, this.phase, turnBias);
+    const tailSlope = getSpineSlope(-1.70, swim, 1, ampBase, this.phase, turnBias);
     this.caudalMesh.position.x = tailX;
     this.caudalMesh.rotation.y = Math.atan(tailSlope) * 0.45;
     const cPos = this.caudalGeo.attributes.position;
@@ -1077,7 +1105,7 @@ class KoiAgent {
       const cy = this.caudalBasePos[i * 3 + 1];
       const cz = this.caudalBasePos[i * 3 + 2];
       const finDist = THREE.MathUtils.clamp(-cz / 1.10, 0, 1);
-      const finLagWave = Math.sin(simTime * freq - 3.8 - finDist * 2.1 + this.phase) * (ampBase * 1.45 * finDist);
+      const finLagWave = Math.sin(swim - 3.8 - finDist * 2.1 + this.phase) * (ampBase * 1.45 * finDist);
       cPos.setXYZ(i, cx + finLagWave, cy, cz);
     }
     cPos.needsUpdate = true;
@@ -1089,8 +1117,8 @@ class KoiAgent {
       const dy = this.dorsalBasePos[i * 3 + 1];
       const dz = this.dorsalBasePos[i * 3 + 2];
       const worldZ = dz - 0.22;
-      const spX = getSpineOffset(worldZ, simTime, freq, ampBase, this.phase, turnBias);
-      const heightLag = Math.sin(simTime * freq - 2.4 + this.phase) * (0.04 * state.waveStrength * THREE.MathUtils.clamp(dy / 0.45, 0, 1));
+      const spX = getSpineOffset(worldZ, swim, 1, ampBase, this.phase, turnBias);
+      const heightLag = Math.sin(swim - 2.4 + this.phase) * (0.04 * state.waveStrength * THREE.MathUtils.clamp(dy / 0.45, 0, 1));
       dPos.setXYZ(i, dx + spX + heightLag, dy, dz);
     }
     dPos.needsUpdate = true;
@@ -1098,155 +1126,140 @@ class KoiAgent {
     // 左右の目・口ヒゲ（背骨カーブ追従）
     for (let i = 0; i < this.eyeGroups.length; i++) {
       const eg = this.eyeGroups[i];
-      const spX = getSpineOffset(eg.userData.baseZ, simTime, freq, ampBase, this.phase, turnBias);
+      const spX = getSpineOffset(eg.userData.baseZ, swim, 1, ampBase, this.phase, turnBias);
       eg.position.set(eg.userData.baseX + spX, eg.userData.baseY, eg.userData.baseZ);
     }
     for (let i = 0; i < this.barbels.length; i++) {
       const bb = this.barbels[i];
-      const spX = getSpineOffset(bb.userData.baseZ, simTime, freq, ampBase, this.phase, turnBias);
+      const spX = getSpineOffset(bb.userData.baseZ, swim, 1, ampBase, this.phase, turnBias);
       bb.position.set(bb.userData.baseX + spX, bb.userData.baseY, bb.userData.baseZ);
     }
 
     // 胸びれ（z=0.62 に密着追従）
     const pec = state.pectoralScale;
-    const pecX = getSpineOffset(0.62, simTime, freq, ampBase, this.phase, turnBias);
+    const pecX = getSpineOffset(0.62, swim, 1, ampBase, this.phase, turnBias);
     this.leftPectoral.position.x = 0.34 + pecX;
     this.rightPectoral.position.x = -0.34 + pecX;
     this.leftPectoral.scale.set(pec, pec, pec);
     this.rightPectoral.scale.set(-pec, pec, pec);
-    const paddle = Math.sin(simTime * freq * 0.75 + this.phase) * 0.24;
+    const paddle = Math.sin(swim * 0.75 + this.phase) * 0.24;
     this.leftPectoral.rotation.y = -0.22 + paddle;
     this.rightPectoral.rotation.y = 0.22 - paddle;
 
     // 腹びれ（z=-0.15 に密着追従）
     const fGrace = state.finGrace;
-    const pelX = getSpineOffset(-0.15, simTime, freq, ampBase, this.phase, turnBias);
+    const pelX = getSpineOffset(-0.15, swim, 1, ampBase, this.phase, turnBias);
     this.leftPelvic.position.x = 0.20 + pelX;
     this.rightPelvic.position.x = -0.20 + pelX;
     this.caudalMesh.scale.set(1, fGrace, fGrace);
     this.dorsalMesh.scale.set(1, fGrace, 1);
     this.leftPelvic.scale.set(fGrace, fGrace, fGrace);
     this.rightPelvic.scale.set(-fGrace, fGrace, fGrace);
-
-    this.rippleCooldown -= dt;
-    if (this.rippleCooldown <= 0 && this.pos.y > 0.25) {
-      this.rippleCooldown = 2.8 + Math.random() * 2.5;
-      spawnRipple(this.pos.x, this.pos.z, this.variantKey === 'ogon' ? 0xffe49e : 0xffe8e0);
-    }
   }
 }
 
-// 共通パレットのHEXから、紅白と同じ模様の「自由配色」品種を作る
-let customKeys = [];
-function setCustomColors(colors) {
-  for (const key of customKeys) {
-    delete KOI_VARIANTS[key];
-    if (finTextureCache[key]) { finTextureCache[key].dispose(); delete finTextureCache[key]; }
-  }
-  customKeys = colors.map((hex, i) => {
-    const key = 'custom' + i;
+// HEXから、紅白と同じ模様の「自由配色」品種を作る。色がキーで変わっても増えすぎないよう、近い色はまとめる
+function customVariant(hex) {
+  const c = new THREE.Color(hex), key = 'custom' + [c.r, c.g, c.b].map(v => Math.round(v * 51)).join('_');
+  if (!KOI_VARIANTS[key]) {
     const tip = '#' + new THREE.Color(hex).lerp(new THREE.Color('#ffffff'), 0.6).getHexString();
     KOI_VARIANTS[key] = { ...KOI_VARIANTS.kohaku, name: '自由配色', swatch: hex, hiColor: hex, finTip: tip, glowColor: hex };
-    return key;
-  });
+  }
+  return key;
+}
+// シードの乱数列を、n個進めた所から使う
+function streamAt(seed, n) {
+  const rng = createSeededRandom(seed);
+  for (let i = 0; i < n; i++) rng();
+  return rng;
+}
+const variantOf = index => pickVariantKey(index, streamAt(state.seed, index));
+// 模様の画像は使い回し、使っていない古いものから捨てる
+const skins = new Map();
+function skinOf(variantKey, seedVal) {
+  const key = variantKey + '|' + seedVal;
+  let tex = skins.get(key);
+  if (tex) skins.delete(key);
+  else tex = createKoiSkinTexture(variantKey, seedVal);
+  skins.set(key, tex);
+  if (skins.size > 110) for (const [k, v] of skins) {
+    if (skins.size <= 90) break;
+    if (!koiList.some(q => q.bodyMat.map === v)) { v.dispose(); skins.delete(k); }
+  }
+  return tex;
 }
 
 const koiList = [];
-function syncKoiCount(targetCount) {
-  const rng = createSeededRandom(state.seed + 999 + koiList.length * 7919);
-  while (koiList.length < targetCount) {
-    koiList.push(new KoiAgent(koiList.length, rng));
+let alive = 0;
+function sync() {
+  const n = Math.round(state.koiCount);
+  while (alive < n) {
+    if (!koiList[alive]) koiList.push(new KoiAgent(alive));
+    koiList[alive++].spawn();
   }
-  while (koiList.length > targetCount) {
-    const removed = koiList.pop();
-    removed.dispose();
-  }
+  alive = n;
 }
-
-function rebuildAllKoiAppearances() {
-  const rng = createSeededRandom(state.seed);
-  for (let i = 0; i < koiList.length; i++) {
-    koiList[i].regenerateAppearance(rng);
-  }
-}
-
-syncKoiCount(state.koiCount);
 
 // ==========================================
 // 8. シミュレーション進行＆カメラ旋回制御
 // ==========================================
 let simTime = 0;
 let cameraOrbitAngle = 0;
+const cameraPos = new THREE.Vector3(), cameraGoal = new THREE.Vector3();
 
-function stepSimulation(dt) {
+function moveCamera(snap) {
+  const a = cameraOrbitAngle, d = { top: 0.01, angle: 27.5, orbit: 29 }[state.cameraMode];
+  cameraGoal.set(Math.sin(a) * d, { top: 34, angle: 24, orbit: 23.5 }[state.cameraMode], Math.cos(a) * d);
+  if (state.cameraMode === 'angle' && !snap) cameraPos.lerp(cameraGoal, 0.12);
+  else cameraPos.copy(cameraGoal);
+}
+
+// 0フレーム目の状態にする
+function reset() {
+  simTime = cameraOrbitAngle = alive = 0;
+  ripples = [];
+  sync();
+  moveCamera(true);
+  for (const k of koiList.slice(0, alive)) k.update(0, 0, koiList.slice(0, alive));
+}
+
+function step(dt) {
   simTime += dt;
+  cameraOrbitAngle += dt * 0.35 * state.cameraOrbitSpeed;
+  moveCamera(false);
+  ripples = ripples.map(r => ({ ...r, age: r.age + dt })).filter(r => r.age < RIPPLE_AGE);
+  sync();
+  const list = koiList.slice(0, alive);
+  for (const k of list) k.update(dt, simTime, list);
+}
 
-  if (state.cameraOrbitSpeed > 0.001) {
-    cameraOrbitAngle += dt * 0.35 * state.cameraOrbitSpeed;
-  }
-
-  if (state.cameraMode === 'top') {
-    const radius = 0.01;
-    camera.position.set(Math.sin(cameraOrbitAngle) * radius, 34, Math.cos(cameraOrbitAngle) * radius);
-    camera.up.set(Math.sin(cameraOrbitAngle), 0, -Math.cos(cameraOrbitAngle));
-    camera.lookAt(0, 0, 0);
-  } else if (state.cameraMode === 'angle') {
-    camera.up.set(0, 1, 0);
-    const dist = 27.5;
-    camera.position.lerp(
-      new THREE.Vector3(Math.sin(cameraOrbitAngle) * dist, 24, Math.cos(cameraOrbitAngle) * dist),
-      0.12
-    );
-    camera.lookAt(0, 0, 0);
-  } else if (state.cameraMode === 'orbit') {
-    camera.up.set(0, 1, 0);
-    const dist = 29.0;
-    camera.position.set(
-      Math.sin(cameraOrbitAngle) * dist,
-      23.5,
-      Math.cos(cameraOrbitAngle) * dist
-    );
-    camera.lookAt(0, 0, 0);
-  }
-
+function render(alpha = false) {
+  clearBack = alpha;
+  scene.background = alpha ? null : new THREE.Color(state.background);
+  renderer.setClearColor(0, 0);
+  const a = cameraOrbitAngle;
+  if (state.cameraMode === 'top') camera.up.set(Math.sin(a), 0, -Math.cos(a)); else camera.up.set(0, 1, 0);
+  camera.position.copy(cameraPos);
+  camera.lookAt(0, 0, 0);
+  camera.zoom = state.zoom;
+  camera.updateProjectionMatrix();
   causticsPlaneMat.opacity = (isKeyed() ? 0.0 : 0.40) * state.causticsIntensity;
-  causticsPlaneMat.map.offset.x = (simTime * 0.018) % 1;
-  causticsPlaneMat.map.offset.y = (simTime * 0.013) % 1;
-
-  for (let i = ripples.length - 1; i >= 0; i--) {
-    const r = ripples[i];
-    r.age += dt;
-    if (r.age >= r.maxAge) {
-      scene.remove(r.mesh);
-      r.mesh.material.dispose();
-      ripples.splice(i, 1);
-    } else {
-      const p = r.age / r.maxAge;
-      const sc = 0.25 + p * 2.8;
-      r.mesh.scale.set(sc, 1, sc);
-      r.mesh.material.opacity = (1 - p) * 0.45 * state.causticsIntensity;
-    }
-  }
-
-  for (let i = 0; i < koiList.length; i++) {
-    koiList[i].update(dt, simTime, koiList);
-  }
+  causticsPlane.visible = !isKeyed();
+  causticsPlaneMat.map.offset.set((simTime * 0.018) % 1, (simTime * 0.013) % 1);
+  drawRipples();
+  koiList.forEach((k, i) => { k.root.visible = i < alive; if (i < alive) k.pose(simTime); });
+  renderer.render(scene, camera);
+  clearBack = false;
 }
 
-function setBackground(hex) {
-  state.background = hex;
-  scene.background.set(hex);
-  if (isKeyed()) {
-    for (const r of ripples.splice(0)) { scene.remove(r.mesh); r.mesh.material.dispose(); }
-  }
+// 途中の状態の保存と復元（戻るシークを速くする）
+const FIELDS = ['cruiseSpeedFactor', 'turnBiasSign', 'arcTurnRate', 'wanderTimer', 'wanderSeed', 'individualScale', 'phase', 'baseFreq', 'currentRoll', 'rippleCooldown', 'heading', 'turnRate', 'swim', 'draws'];
+const save = () => ({ simTime, cameraOrbitAngle, alive, camera: cameraPos.toArray(), ripples, koi: koiList.slice(0, alive).map(k => [k.pos.toArray(), k.vel.toArray(), ...FIELDS.map(f => k[f])]) });
+function load(s) {
+  ({ simTime, cameraOrbitAngle, alive, ripples } = s);
+  cameraPos.fromArray(s.camera);
+  s.koi.forEach(([p, v, ...rest], i) => { const k = koiList[i]; k.pos.fromArray(p); k.vel.fromArray(v); FIELDS.forEach((f, j) => { k[f] = rest[j]; }); });
 }
 
-return {
-  step: stepSimulation,
-  render: () => renderer.render(scene, camera),
-  syncCount: () => syncKoiCount(state.koiCount),
-  rebuild: rebuildAllKoiAppearances,
-  setBackground,
-  setCustomColors
-};
+return { reset, step: () => step(FIXED_DT), render, save, load };
 }

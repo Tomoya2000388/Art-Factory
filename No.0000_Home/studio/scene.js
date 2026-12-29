@@ -301,7 +301,7 @@ return function runWork(spec){
  const own=new Set([...spec.sections.flatMap(s=>s.items).filter(i=>i.id&&!['text','data','points'].includes(i.t)).map(i=>i.id),'dur']);
  function choose(id){const prev=types[state.id].look||{},v={};for(const k of Object.keys(DEF))if(k!=='seed'&&k!=='output'&&(own.has(k)||(Object.hasOwn(prev,k)&&JSON.stringify(prev[k])===JSON.stringify(state[k]))))v[k]=DEF[k];const look={...types[id].look};if(hasMedia()){delete look.wall;delete v.wall}for(const k of spec.keep||[])delete v[k];return structuredClone({...v,...look,id})}
  const pick=a=>a[Math.floor(Math.random()*a.length)];
- function random(){const id=pick(ids),c=choose(id);for(const i of items)if(i.rnd){if(i.t==='choice')c[i.id]=pick(i.rnd===true?Object.keys(i.items):i.rnd);else{const [a,z]=i.rnd;c[i.id]=+(Math.round((a+Math.random()*(z-a))/i.step)*i.step).toFixed(4)}if(i.num)c[i.id]=Number(c[i.id])}suite.edit({...c,colors:pick(THEMES)[1],seed:Math.floor(Math.random()*1e6)});toast(`「${types[id].name}」をもとに作りました`)}
+ function random(){const id=pick(ids),c=choose(id);for(const i of items)if(i.rnd){if(i.t==='choice')c[i.id]=pick(i.rnd===true?Object.keys(i.items):i.rnd);else{const [a,z]=i.rnd===true?[i.min,i.max]:i.rnd;c[i.id]=+(Math.round((a+Math.random()*(z-a))/i.step)*i.step).toFixed(4)}if(i.num)c[i.id]=Number(c[i.id])}suite.edit({...c,colors:pick(THEMES)[1],seed:Math.floor(Math.random()*1e6)});toast(`「${types[id].name}」をもとに作りました`)}
  // 以前の画面の簡易キーフレーム（1本を0〜1とした位置）を、今のキーフレームに置き換える
  function importOld(v){
   const K=(Array.isArray(v.keys)?v.keys:[]).filter(k=>k&&k.p>=0&&k.p<1&&k.v&&typeof k.v==='object').sort((a,z)=>a.p-z.p);if(K.length<2)return;
