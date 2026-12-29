@@ -1,5 +1,5 @@
 // 結晶の成長。霜＝フェーズフィールド法（小林モデル）の計算、宝石＝凸多面体の中で光を屈折・反射させる描画
-import {rng,distanceField,lin} from './gl.js?v=20261229-2';
+import {rng,distanceField,lin} from './gl.js?v=20261230-1';
 const TAU=Math.PI*2,NMAX=1400;
 // ---- 霜：R=固体の割合 G=温度 B=結晶の向き A=固まった時刻 ----
 const FROST=`in vec2 uv;out vec4 o;uniform sampler2D src,mask;uniform vec2 px;uniform float dt,sym,delta,latent,noise,undercool,now,jit,eps;
@@ -57,6 +57,7 @@ void main(){
  float R=ia.x*mix(.35,1.,s)*step(.0005,s),L=ia.y*s;B0=b;Bx=x;By=y;Bz=z;g=vec4(R,L,ia.w,s);rnd=ib;
  vec3 l=vec3(pos.x*R*1.35,mix(-.02*ia.y,L,pos.y*.5+.5),pos.z*R*1.35);if(ia.w>1.5)l.y=(pos.y*1.35)*R+R*.8;
  wp=b+x*l.x+y*l.y+z*l.z;gl_Position=vp*vec4(wp,1);if(s<.001)gl_Position=vec4(5);}`;
+// WindowsのChrome・Edge（Direct3D）では、回数が変数の面のループと、変数の添字への代入があると変換に失敗して描画が止まる。回数は定数にして途中で抜け、成分は名前で代入する
 const GEMFS=`flat in vec3 B0,Bx,By,Bz;flat in vec4 g;flat in vec4 rnd;in vec3 wp;out vec4 o;
 uniform mat4 vp;uniform vec3 eye,cols[6],lA,lB,lC;uniform int nc,mode,metal,bounces;uniform float ior,disp,density,milk,core,rough,envTurn,envK,time,sparkle,T;
 float hash(float n){return fract(sin(n*91.7)*43758.5);}
@@ -76,7 +77,7 @@ vec3 env(vec3 d){float c=cos(envTurn),s=sin(envTurn);d.xz=mat2(c,-s,s,c)*d.xz;ve
 void main(){
  vec3 w=wp-eye;mat3 M=mat3(Bx,By,Bz);vec3 ro=(eye-B0)*M,rd=normalize(w)*M;
  np=g.z<1.5?13:g.z<2.5?6:8;float t0=-1e9,t1=1e9;vec3 n0=vec3(0,1,0),n;float d;
- for(int i=0;i<np;i++){pl(i,n,d);float k=dot(n,rd),q=d-dot(n,ro);if(abs(k)<1e-6){if(q<0.)discard;continue;}q/=k;if(k<0.){if(q>t0){t0=q;n0=n;}}else t1=min(t1,q);}
+ for(int i=0;i<13;i++){if(i>=np)break;pl(i,n,d);float k=dot(n,rd),q=d-dot(n,ro);if(abs(k)<1e-6){if(q<0.)discard;continue;}q/=k;if(k<0.){if(q>t0){t0=q;n0=n;}}else t1=min(t1,q);}
  if(t0>t1||t0<0.)discard;
  vec3 p=ro+rd*t0,W=B0+M*p;vec4 c=vp*vec4(W,1);gl_FragDepth=clamp(c.z/c.w*.5+.5,0.,1.);
  if(mode==1){o=vec4(vec3(clamp(1.-(c.w-1.)/6.,0.,1.)),1);return;}
@@ -87,14 +88,14 @@ void main(){
  if(metal==1){vec3 L=env(R);o=vec4(L*(tint+(1.-tint)*pow(1.-ci,5.))*1.2+tint*.02,1);return;}
  vec3 col=env(R)*F,tr=vec3(1.-F),q=p,v=refract(rd,n0,1./ior);
  for(int b=0;b<bounces;b++){
-  float te=1e9;vec3 ne=vec3(0,1,0);for(int i=0;i<np;i++){pl(i,n,d);float k=dot(n,v);if(k<=1e-5)continue;float s=(d-dot(n,q))/k;if(s>-1e-4&&s<te){te=s;ne=n;}}
+  float te=1e9;vec3 ne=vec3(0,1,0);for(int i=0;i<13;i++){if(i>=np)break;pl(i,n,d);float k=dot(n,v);if(k<=1e-5)continue;float s=(d-dot(n,q))/k;if(s>-1e-4&&s<te){te=s;ne=n;}}
   te=max(te,0.);q+=v*te;vec3 ab=exp(-sig*te);
   // 根元の光と、にごりによる明るさ
   float along=clamp(q.y/max(g.y,.001),0.,1.);
   col+=tr*(1.-ab*.9)*tint*(milk*.35*(.4+.6*along)+core*pow(1.-along,2.5)*2.2)*(b==0?1.:.5);
   tr*=ab;float c2=dot(v,ne),k=1.-ior*ior*(1.-c2*c2);
   if(k>0.){float fr=f0+(1.-f0)*pow(1.-sqrt(k),5.);vec3 e;
-   for(int j=0;j<3;j++){float ii=ior+disp*(float(j)-1.)*.05;vec3 u=refract(v,-ne,ii);if(dot(u,u)<.5)u=reflect(v,-ne);e[j]=env(M*u)[j];}
+   for(int j=0;j<3;j++){float ii=ior+disp*(float(j)-1.)*.05;vec3 u=refract(v,-ne,ii);if(dot(u,u)<.5)u=reflect(v,-ne);vec3 q3=env(M*u);if(j==0)e.r=q3.r;else if(j==1)e.g=q3.g;else e.b=q3.b;}
    col+=tr*(1.-fr)*e;tr*=fr;}
   v=reflect(v,-ne);if(max(tr.r,max(tr.g,tr.b))<.02)break;}
  col+=tr*tint*.12;
