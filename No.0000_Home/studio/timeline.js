@@ -458,9 +458,22 @@ export function createTimeline({root,editing,groups,layer,inactive=()=>false,onS
  grip.addEventListener('dblclick',()=>{root.style.removeProperty('--outline');measure()});
 
  // ---------- 選んだキーへの操作 ----------
+ const mac=/Mac|iPhone|iPad/.test(navigator.platform),EASE_KEYS={inout:'F9',in:mac?'⌘⇧F9':'Ctrl+Shift+F9',out:mac?'⇧F9':'Shift+F9'};
+ // キーボード操作。処理したらtrue。文字の入力中・書き出し中・タイムラインが隠れている時は何もしない
+ function shortcut(e){
+  const del=e.key==='Delete'||e.key==='Backspace',cmd=e.ctrlKey||e.metaKey;
+  if(!del&&e.key!=='F9'||e.altKey||kf.locked||!main.offsetParent||e.target?.matches?.('textarea,select,[contenteditable=true],input:not([type=range],[type=checkbox],[type=color])'))return false;
+  if(del&&(cmd||e.shiftKey)||!del&&cmd&&!e.shiftKey)return false;
+  e.preventDefault();closeMenu();
+  if(e.repeat||!selected.size)return true;
+  if(del)remove();
+  else if(easable())kf.setEase(list(),e.shiftKey?(cmd?'in':'out'):'inout');
+  else editing.toast('選んだ項目は、キーに届いた時に切り替わるため補間を選べません');
+  return true;
+ }
  const easable=()=>list().some(([id])=>!isHold(kf.map.get(id)));
  function currentEase(){const e=new Set(list().filter(([id])=>!isHold(kf.map.get(id))).map(([id,f])=>kf.keyAt(id,f)?.ease));return e.size===1?[...e][0]:null}
- const easeItems=()=>Object.entries(EASES).map(([id,e])=>({label:e.label,checked:currentEase()===id,disabled:!easable(),run:()=>kf.setEase(list(),id)}));
+ const easeItems=()=>Object.entries(EASES).map(([id,e])=>({label:e.label,hint:EASE_KEYS[id]||'',checked:currentEase()===id,disabled:!easable(),run:()=>kf.setEase(list(),id)}));
  function copy(){if(!selected.size)return;clip=kf.copy(list());editing.toast(`キーフレーム${clip.length}個をコピーしました`);onSelect(selected.size)}
  function paste(){
   if(!clip?.length)return;transport.stop();
@@ -494,7 +507,7 @@ export function createTimeline({root,editing,groups,layer,inactive=()=>false,onS
   {label:'時刻・値・補間を編集…',run:()=>void editKeys()},
   {label:'この時刻へ移動',run(){transport.stop();void transport.seek(Math.min(...list().map(k=>k[1])))}},'-',
   ...(easable()?[...easeItems(),'-']:[]),
-  {label:'コピー',run:copy},{label:'貼り付け',disabled:!clip?.length,run:paste},{label:'削除',run:remove}];
+  {label:'コピー',run:copy},{label:'貼り付け',disabled:!clip?.length,run:paste},{label:'削除',hint:'Delete',run:remove}];
 
  kf.on((doc,before)=>{
   if(doc.durationFrames!==before.durationFrames&&fit){view.start=0;view.span=doc.durationFrames}
@@ -506,7 +519,7 @@ export function createTimeline({root,editing,groups,layer,inactive=()=>false,onS
  new ResizeObserver(measure).observe(main);
  layout();update();
  return {
-  update,zoom,fitAll(){setView(0,kf.duration)},copy,paste,remove,selectAll,editKeys,easeItems,
+  update,zoom,fitAll(){setView(0,kf.duration)},copy,paste,remove,selectAll,editKeys,easeItems,shortcut,
   get canPaste(){return !!clip?.length},get count(){return selected.size},
   get onlyKeys(){return onlyKeys},set onlyKeys(v){onlyKeys=v;layout();update()},
   set query(v){query=v.trim().toLowerCase();layout();update()},
