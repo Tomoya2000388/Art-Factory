@@ -1,0 +1,34 @@
+/* 作品固有の部品だけを定義。色・余白は共通UIの変数とクラスに従う */
+.ff-grid{display:grid;grid-template-columns:repeat(var(--cols,3),minmax(0,1fr));gap:6px;margin-top:9px}
+.ff-grid button{padding:8px 4px;font-size:12px}
+button[aria-pressed="true"]{border-color:var(--af-accent);background:#501b20;color:#ffd9da}
+.ff-slots,.ff-clips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:9px}
+.ff-clips{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:0}
+.ff-slots button,.ff-clips button{display:grid;gap:5px;padding:6px;font-size:11px;min-width:0}
+.ff-slots canvas,.ff-clips canvas{width:100%;height:auto;display:block;border-radius:4px;background:#6b6b73}
+.ff-slots small,.ff-clips small{color:var(--af-muted);font-weight:500;font-size:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ff-kinds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:9px}
+.ff-kinds button{display:grid;gap:4px;padding:5px 5px 7px;font-size:11px;line-height:1.3;min-width:0}
+.ff-kinds canvas{width:100%;height:auto;display:block;border-radius:4px;background:#000}
+.ff-swatch{display:inline-block;width:18px;height:18px;border-radius:50%;vertical-align:middle}
+.ff-favs{display:grid;gap:5px;margin-top:9px;max-height:220px;overflow:auto}
+.ff-fav{display:flex;gap:5px}.ff-fav button:first-child{flex:1;min-width:0;text-align:left;padding:6px 9px;font-size:12px}.ff-fav small{display:block;color:var(--af-muted);font-weight:500;font-size:10px}.ff-fav button:last-child{padding:6px 10px;color:var(--af-muted)}
+#toast{background:#000a;width:max-content;max-width:90%;margin:auto;padding:4px 12px;border-radius:20px}
+#af-preview{aspect-ratio:var(--ratio,1.7778);width:min(100%,calc((100dvh - var(--below,110px))*var(--ratio,1.7778)))}
+.af-stage:fullscreen #af-preview{width:min(100vw,calc(100vh*var(--ratio,1.7778)))}
+@media(max-width:760px){#af-preview{width:100%}}
+#busy{position:absolute;left:10px;top:10px;padding:4px 12px;border-radius:20px;background:#000a;font-size:11px;pointer-events:none}
+#guide{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:none}#guide.on{display:block;cursor:crosshair}
+.af-stage:fullscreen #guide{display:none}
+.ff-seed{display:flex;align-items:center;gap:6px;margin-top:9px;font-size:11px;color:var(--af-muted)}.ff-seed label{flex:1}
+.ff-seed input{width:6.5em;padding:6px 8px;border:1px solid #39393d;border-radius:7px;background:#19191b;color:var(--af-text);font:700 13px var(--af-mono)}.ff-seed button{padding:7px 10px;font-size:12px;white-space:nowrap}
+
+/* 領域の編集とキーフレーム */
+#arch,#arch-bg{position:absolute;inset:0;width:100%;height:100%}#arch{touch-action:none}#arch path{cursor:pointer}
+.aa-open{--below:300px}#arch-panel{flex:none;height:190px;overflow:auto;padding:8px 14px 12px;background:var(--af-panel);border-top:1px solid var(--af-border)}
+.aa-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:7px}.aa-row button{padding:6px 10px;font-size:12px}.aa-row button i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}.aa-row .af-note{margin:0 4px}.aa-space{flex:1}
+.aa-row label{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--af-muted)}.aa-row select{padding:5px;font-size:12px}.aa-row input[type=range]{width:120px;accent-color:var(--af-accent)}.aa-row input[type=text]{width:9em;padding:5px 7px;border:1px solid #39393d;border-radius:7px;background:#19191b;color:var(--af-text)}.aa-row output{min-width:5.5em;color:#f1787d;font:700 12px var(--af-mono)}
+.aa-own{margin-top:8px;padding-top:8px;border-top:1px solid var(--af-border)}
+.aa-track{position:relative;height:26px;margin:10px 8px 0;border-radius:6px;background:#26262a}.aa-track i{position:absolute;top:0;bottom:0;width:2px;background:var(--af-accent);pointer-events:none}.aa-track button{position:absolute;top:50%;width:14px;height:14px;padding:0;border-radius:3px;transform:translate(-50%,-50%) rotate(45deg);background:#d9d9de}.aa-track button[aria-pressed="true"]{background:var(--af-accent);border-color:#fff}
+.aa-saved{display:flex!important;align-items:center;gap:8px}.aa-saved img{width:56px;border-radius:4px}
+@media(max-width:760px){#arch-panel{height:auto}}
