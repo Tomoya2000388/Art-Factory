@@ -8,7 +8,7 @@ import {loadModel,loadUrl,isModel} from './models.js';
 import {clone} from './vendor/SkeletonUtils.js';
 const V3=THREE.Vector3,OBJ={face:'眠る顔',grin:'笑う顔',laugh:'大笑いの顔',angry:'怒る顔',scream:'叫ぶ顔',shock:'驚く顔',pout:'すねた顔',old:'老人の顔',faces:'いろいろな顔',wolf:'狼',bull:'牛',lion:'獅子',eagle:'鷲',skull:'どくろ',hand:'手',human:'人',robot:'ロボット',serpent:'大蛇',ball:'球',own:'自分のモデル',none:'なし'},
  FACE={face:'calm',grin:'grin',laugh:'laugh',angry:'angry',scream:'scream',shock:'shock',pout:'pout',old:'calm',faces:''},MIXED=['scream','grin','angry','calm','shock','laugh','pout'];
-const {wall:_,...SOLID}=FINISH,MAT={wall:'壁と同じ色',own:'元の色',...SOLID},G1='膜のように押し出す',G2='壁を砕く顔',G3='壁を砕く動物・どくろ',mono={wall:'plain',wallColor:'#C9C9C9',winGlow:0,colors:['#FFFFFF','#9FB4C8'],fade:.9,tension:.32,soft:2,light:1.1};
+const {wall:_,...SOLID}=FINISH,MAT={wall:'壁と同じ色',own:'元の色',...SOLID},G1='膜のように押し出す',G2='壁を砕く顔',G3='壁を砕く動物・どくろ',mono={wall:'plain',wallColor:'#C9C9C9',winGlow:0,colors:['#FFFFFF','#9FB4C8'],fade:.9,tension:.32,soft:2,light:1.2,amb:.05};
 const T=(name,note,look,thumb=.5)=>({name,note,look,thumb,group:G1}),A=(group,name,note,look,thumb=.5)=>({name,note,look,thumb,group});
 const types={
  hands:T('無数の手','壁の裏から、たくさんの手が押し出てきます。',{obj:'hand',count:20,size:.46,push:.6,cycles:2,order:'random'},.45),
@@ -21,9 +21,10 @@ const types={
  breath:T('呼吸する壁','壁全体が、生き物のようにゆっくり波打ちます。',{obj:'none',swell:1,swellSize:1,swellTurn:2,tension:1.6,fade:.15}),
  dance:T('踊るロボット','ロボットが壁の裏で踊り、表面が形を写し取ります。',{obj:'robot',count:5,size:.95,push:.7,act:'stay',clip:1,tension:.3,soft:0}),
  title:T('文字が浮き出る','文字やロゴが、壁の内側から押し出されます。',{obj:'none',textH:.7,wave:1,tension:.35,swell:.25},.5),
- rockface:A(G2,'岩壁を割る叫び','岩のような壁が砕け、叫ぶ顔が突き出てきます。',{...mono,obj:'scream',brk:'rock',piece:.085,count:1,size:.92,push:1.7,tear:.5,omat:'plaster',debris:1,sway:.25,lean:.1,inner:.4}),
- tileface:A(G2,'タイルに浮かぶ寝顔','四角いタイルが1枚ずつ動き、静かな顔の形になります。',{...mono,obj:'face',brk:'tile',piece:.042,count:1,size:1.02,push:1.7,gapK:.45,chaos:.12,sway:.3,lean:0,wallColor:'#E4E2DC',inner:.5}),
- cubeface:A(G2,'立方体からせり出す顔','壁が小さな立方体に分かれ、柱のように伸びて顔を作ります。',{...mono,obj:'pout',brk:'cube',piece:.055,thick:5,count:3,size:.92,push:1.7,chaos:.1,gapK:.12,order:'ltr',sway:.2,lean:0,inner:.7,colors:['#7FD8FF','#FFFFFF']}),
+ shardface:A(G2,'横に裂ける壁','壁が細長く裂けてずれ、年老いた顔が押し出てきます。',{...mono,obj:'old',brk:'shard',piece:.1,thick:1,count:1,size:.95,push:1.8,tear:.5,omat:'plaster',debris:.6,sway:.3,lean:0,wide:1.3,inner:.3}),
+ rockface:A(G2,'岩壁を割る叫び','岩のような壁が砕け、叫ぶ顔が突き出てきます。',{...mono,obj:'scream',brk:'rock',piece:.12,thick:.8,wide:1.4,count:1,size:.92,push:1.7,tear:.5,omat:'plaster',debris:1,sway:.25,lean:.1,inner:.4}),
+ tileface:A(G2,'タイルに浮かぶ寝顔','四角いタイルが1枚ずつ動き、静かな顔の形になります。',{...mono,obj:'face',brk:'tile',wide:.4,piece:.042,count:1,size:1.02,push:1.7,gapK:.45,chaos:.12,sway:.3,lean:0,wallColor:'#E4E2DC',inner:.5}),
+ cubeface:A(G2,'立方体からせり出す顔','壁が小さな立方体に分かれ、柱のように伸びて顔を作ります。',{...mono,obj:'pout',brk:'cube',wide:.35,piece:.055,thick:5,count:3,size:.92,push:1.7,chaos:.1,gapK:.12,order:'ltr',sway:.2,lean:0,inner:.7,colors:['#7FD8FF','#FFFFFF']}),
  radialface:A(G2,'放射状に割れる怒り','一点からひびが走り、怒った顔が壁を突き破ります。',{...mono,obj:'angry',brk:'radial',piece:.09,thick:.5,count:1,size:.95,push:1.8,tear:.5,omat:'marble',debris:1.4,sway:.15,lean:0,colors:['#FF3B1F','#FFB070'],inner:1.2}),
  grinface:A(G2,'れんがを崩す笑い顔','れんが壁が崩れ、奥から笑う顔がのぞき込みます。',{obj:'grin',brk:'brick',wall:'brick',wallColor:'#B4694C',piece:.075,thick:.8,count:2,size:.92,push:1.7,tear:.5,omat:'plaster',debris:1.2,fade:.1,tension:.32,order:'random',sway:.35,lean:.2,winGlow:.4}),
  sliceface:A(G2,'薄切りの顔','壁が縦の板に分かれ、板の断面が大きな顔をなぞります。',{...mono,obj:'laugh',brk:'vslat',piece:.06,thick:6,count:3,size:.95,push:1.7,gapK:.3,cycles:1,order:'center',sway:.25,lean:0,inner:1,colors:['#FFB45A','#FFF0D0']}),
@@ -59,7 +60,7 @@ runWork({no:'0028',slug:'LivingWall',title:'Living Wall 生きている壁',type
   {title:'動き',items:[
    C('act','出てき方',{press:'押して戻る',stay:'出たまま',walk:'横切る',roam:'漂う'},'press',{cols:4,live:true,when:s=>!['none','serpent'].includes(s.obj)}),R('push','押し出す量',0,4,.05,1,f.pct,{live:true,rnd:[.5,2]}),R('cycles','1本の中の回数',1,8,1,1,v=>v+' 回',{live:true}),
    C('order','出る順番',{all:'一斉に',ltr:'左から',center:'中央から',random:'ばらばら'},'all',{cols:4,live:true,when:s=>s.act==='press'&&!['none','serpent'].includes(s.obj)}),R('sway','首を振る・揺れる',0,1.5,.02,.15,f.off(f.pct),{live:true,when:s=>!['none','serpent','ball'].includes(s.obj)}),C('dir','進む向き',{1:'右へ','-1':'左へ'},1,{num:true,cols:2,live:true,when:s=>s.act==='walk'||s.obj==='serpent'})]},
-  {title:'壁の割れ方',items:[C('brk','割れる形',BREAK,'skin',{cols:2}),R('piece','破片の大きさ',.03,.25,.005,.08,v=>'壁の高さの '+(v*100).toFixed(1)+'%',{when:s=>s.brk!=='skin'}),R('thick','破片の厚み',.1,8,.1,.6,v=>v.toFixed(1)+' 倍',{when:s=>!['skin','poly'].includes(s.brk)}),R('gapK','破片の隙間',0,1,.02,.3,f.off(f.pct),{live:true,when:s=>!['skin','poly','vslat','hslat'].includes(s.brk)}),R('chaos','破片の乱れ',0,1,.02,.35,f.off(f.pct,'そろえる'),{live:true,when:s=>!['skin','poly','vslat','hslat'].includes(s.brk)}),N('「破れる壁」の「破れる高さ」を上げると、破片がはじけて中のモデルが見えます。板とポリゴンは割れずに形をなぞります。',{when:s=>s.brk!=='skin'})]},
+  {title:'壁の割れ方',items:[C('brk','割れる形',BREAK,'skin',{cols:2}),R('piece','破片の大きさ',.03,.25,.005,.08,v=>'壁の高さの '+(v*100).toFixed(1)+'%',{when:s=>s.brk!=='skin'}),R('thick','破片の厚み',.1,8,.1,.6,v=>v.toFixed(1)+' 倍',{when:s=>!['skin','poly'].includes(s.brk)}),R('gapK','破片の隙間',0,1,.02,.3,f.off(f.pct),{live:true,when:s=>!['skin','poly','vslat','hslat'].includes(s.brk)}),R('chaos','破片の乱れ',0,1,.02,.35,f.off(f.pct,'そろえる'),{live:true,when:s=>!['skin','poly','vslat','hslat'].includes(s.brk)}),R('wide','まわりの壁の動き',0,2,.05,1,f.off(f.pct),{live:true,when:s=>!['skin','poly','vslat','hslat'].includes(s.brk),note:'顔などが出てくるとき、離れた場所の破片も浮いて傾きます。'}),N('「破れる壁」の「破れる高さ」を上げると、破片がはじけて中のモデルが見えます。板とポリゴンは割れずに形をなぞります。',{when:s=>s.brk!=='skin'})]},
   {title:'壁のやわらかさ',items:[R('tension','伸びの広がり',.1,4,.05,.6,v=>v<.4?'張りつく '+v.toFixed(2):v>1.8?'大きく膨らむ '+v.toFixed(2):v.toFixed(2),{live:true,rnd:[.25,1.6]}),R('fade','盛り上がりの絵柄を薄く',0,1,.02,.7,f.off(f.pct),{live:true,note:'窓や目地の絵柄を抑えて、形を見やすくします。'}),R('carve','形の陰影',0,2,.02,1,f.off(f.pct),{live:true}),R('soft','壁の厚み（なめらかさ）',0,40,1,3,f.off(v=>String(v),'薄い'),{live:true}),
    R('swell','壁全体のうねり',0,2,.02,0,f.off(f.pct),{live:true}),R('swellSize','うねりの大きさ',.3,3,.05,1,f.pct,{live:true,when:s=>s.swell>0}),R('swellTurn','うねりの速さ',1,8,1,2,v=>v+' 周',{live:true,when:s=>s.swell>0})]},
   {title:'破れる壁',items:[R('tear','破れる高さ',0,3,.05,0,f.off(v=>v.toFixed(2)+(v<.6?'（すぐ破れる）':'')),{live:true,rnd:[0,0]}),R('rough','裂け目のぎざぎざ',0,1,.02,.6,f.pct,{live:true,when:s=>s.tear>0&&s.brk==='skin'}),R('crack','ひび',0,1,.02,.7,f.off(f.pct),{live:true,when:s=>s.tear>0&&s.brk==='skin'}),R('debris','飛び散る破片',0,3,.1,0,f.off(f.pct),{when:s=>s.tear>0}),
@@ -95,7 +96,7 @@ if(cont.x>0.){float q=hh*cont.y,l=abs(fract(q-.5)-.5)/max(fwidth(q),1e-4);totalE
   const wm=patch(c.wallMaterial()),geo=c.sheet(-c.w/2,-5,c.w/2,5,nx,ny),front=new THREE.Mesh(geo,wm);front.frustumCulled=false;front.castShadow=front.receiveShadow=true;front.customDepthMaterial=patch(new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,side:THREE.DoubleSide}),true);scene.add(front);
   // 硬い破片の壁
   let hard=null;const brk=s.brk!=='skin';if(brk){
-   const PU={...U,gapK:{value:0},chaos:{value:0},tilt:{value:1},rigid:{value:1},pH:{value:H},pS:{value:1},pD:{value:1}};
+   const PU={...U,wide:{value:1},spot:{value:Array.from({length:12},()=>new THREE.Vector4(0,0,1,0))},gapK:{value:0},chaos:{value:0},tilt:{value:1},rigid:{value:1},pH:{value:H},pS:{value:1},pD:{value:1}};
    const pm=c.wallMaterial(s.brk==='poly'?{flatShading:true}:{}),dm=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking});
    pm.onBeforeCompile=o=>{Object.assign(o.uniforms,PU);o.uniforms.uInner=UI;o.vertexShader=o.vertexShader.replace('#include <common>','#include <common>\n'+PIECE_VS).replace('#include <beginnormal_vertex>','vec3 qP=position,objectNormal=normal;vM=uv;piece(qP,objectNormal);').replace('#include <begin_vertex>','vec3 transformed=qP;');
     o.fragmentShader=finish(o.fragmentShader.replace('#include <common>','#include <common>\n'+MATL_U+`varying float vH,vS,vZ;varying vec3 vL;varying vec2 vM;uniform sampler2D mT;uniform float touch,fade,flat0,uInner,pH;uniform vec3 c0,c1,plain,cont;`).replace('#include <color_fragment>',`#include <color_fragment>
@@ -130,7 +131,7 @@ if(cont.x>0.){float q=vH*cont.y;totalEmissiveRadiance+=mix(c0,c1,clamp(vH/3.,0.,
    const e=env(a,p),sz=S*(a.big||1),sw=Math.sin(TAU*(p*s.cycles+a.q)),sw2=Math.sin(TAU*(p*s.cycles*2+a.v));let x=a.x,y=a.y,k=e;
    if(s.act==='walk'){const span=wall.w+S*1.6,n=acts.length;x=wall.x0-S*.8+(((a.i/n+s.dir*p*s.cycles/Math.max(1,n)*Math.max(1,Math.round(n*.4)))%1)+1)%1*span}
    if(s.act==='roam'){x+=Math.sin(TAU*(p*s.cycles+a.q))*wall.w*.09;y+=Math.sin(TAU*(p*s.cycles*(a.v<.5?1:2)+a.v))*H*.17;k=.55+.45*Math.sin(TAU*(p*s.cycles+a.k))}
-   const ry=s.turn/57.2958+(s.act==='walk'&&kind!=='hand'?s.dir*Math.PI/2:0),zf=a.xf?Math.abs(Math.cos(ry))*a.zf+Math.abs(Math.sin(ry))*a.xf:a.zf,z=-zf*sz-.25+k*(s.push*unit*(a.big?.6+a.k*.6:1)+.25);a.g.position.set(x,y,z);a.g.scale.set(sz*(a.flip||1),sz,sz);
+   const ry=s.turn/57.2958+(s.act==='walk'&&kind!=='hand'?s.dir*Math.PI/2:0),zf=a.xf?Math.abs(Math.cos(ry))*a.zf+Math.abs(Math.sin(ry))*a.xf:a.zf,z=-zf*sz-.25+k*(s.push*unit*(a.big?.6+a.k*.6:1)+.25);a.g.position.set(x,y,z);if(hard&&a.i<12)hard.PU.spot.value[a.i].set(x,y,H*(.35+s.size*.75),s.act==='press'?e:s.act==='roam'?k:1);a.g.scale.set(sz*(a.flip||1),sz,sz);
    a.g.rotation.set(sw2*s.sway*.18,ry+sw*s.sway,(a.v-.5)*s.lean*(kind==='hand'?2.6:1.2)+sw2*s.sway*.12);
    if(kind==='hand')a.o.userData.pose(j=>clamp(s.curl*(.75+.5*Math.sin(TAU*(p*s.cycles*2+a.k)-j*.7))+(1-e)*.15),s.arm,.16+.1*sw);
    if(a.face>=0){const v=a.o.morphTargetInfluences;v[a.face]=s.expr*(s.act==='press'?smooth(.25,1,e):.55+.45*sw2)}
@@ -150,7 +151,7 @@ if(cont.x>0.){float q=vH*cont.y;totalEmissiveRadiance+=mix(c0,c1,clamp(vH/3.,0.,
    U.tear.value=s.tear*H*.17;U.rough.value=s.rough;U.crack.value=s.crack;U.touch.value=s.touch;U.fade.value=s.fade;U.carve.value=s.carve;U.plain.value.set(s.wallColor).multiplyScalar(.92);U.cont.value.set(s.contour,s.contourN/(H*.3),H);U.c0.value.copy(c.palette(0));U.c1.value.copy(c.ramp(1));UI.value=s.inner;
    const lit=s.skin==='wall',W=hard?hard.pm:wm,ev=GLOSSY.has(s.skin)?c.scene.environment:null;W.roughness=s.skin==='rubber'?.32:s.wall==='metal'&&lit?.42:.88;W.metalness=lit&&s.wall==='metal'?.75:0;if(W.envMap!==ev){W.envMap=ev;W.needsUpdate=true}W.envMapIntensity=METAL(s.skin)?1.4:.7;U.flat0.value=s.skin==='chrome'?1:0;
    for(const [q,k,z] of [[U,s.skin,H],[MU,s.omat,s.size*H]]){q.mk.value=finishId(k);q.mc0.value.copy(c.palette(0));q.mc1.value.copy(c.ramp(1));q.mN.value=z*.012}eyeM.emissive.copy(c.ramp(.5)).multiplyScalar(s.eye*2.2);
-   if(hard){hard.PU.gapK.value=s.gapK;hard.PU.chaos.value=s.chaos}
+   if(hard){hard.PU.gapK.value=s.gapK;hard.PU.wide.value=s.wide;hard.PU.chaos.value=s.chaos}
    rim.visible=show&&!hard;deep.visible=lamp.visible=show||!!hard;glowM.uniforms.c.value.copy(c.palette(0));glowM.uniforms.a.value=s.inner;lamp.color.copy(c.palette(.3));lamp.intensity=s.inner*22;back.color.set(s.wallColor);if(s.omat==='wall')for(const m of mats)m.color.set(s.wallColor);
    if(deb){const T=s.dur,g=H*2.2;dots.forEach((d,i)=>{const a=(((t.p-d.t)%1)+1)%1*T,k=a<2.6?1:0;p3.set(d.p[0]+d.v[0]*a,d.p[1]+d.v[1]*a-g*a*a/2,d.p[2]+d.v[2]*a/(1+a*.6));Q.setFromAxisAngle(d.ax,d.w*a);s3.setScalar(k*d.z);deb.setMatrixAt(i,M.compose(p3,Q,s3))});deb.instanceMatrix.needsUpdate=true}
   },dispose(){mem.dispose();img?.dispose()}};

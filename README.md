@@ -35,7 +35,7 @@ ChatGPT・Claude・Geminiで制作するジェネラティブアート、映像�
 | 0025 | [Crystal Growth 結晶](No.0025_CrystalGrowth/) | 霜・雪の結晶の成長と、光を屈折する宝石の成長を映像で書き出す | Web・Google Chrome推奨（制作ツール型） |
 | 0026 | [Ribbon Body](No.0026_RibbonBody/) | 動く人体や動物を、体に沿うリボンに変える | Web・Google Chrome推奨（制作ツール型） |
 | 0027 | [Point Cloud Performer](No.0027_PointCloudPerformer/) | 動く人体や動物を点群にし、放出・軌跡・分解・スキャンを加える | Web・Google Chrome推奨（制作ツール型） |
-| 0028 | [Living Wall 生きている壁](No.0028_LivingWall/) | 壁の裏から表情のある顔・手・動物・どくろが押し出る演出。10通りの壁の割れ方と22種類の質感、3Dモデルと文字の読み込みに対応。25種類 | Web・Google Chrome推奨（制作ツール型） |
+| 0028 | [Living Wall 生きている壁](No.0028_LivingWall/) | 壁の裏から表情のある顔・手・動物・どくろが押し出る演出。11通りの壁の割れ方と22種類の質感、3Dモデルと文字の読み込みに対応。26種類 | Web・Google Chrome推奨（制作ツール型） |
 | 0029 | [Artificial Life](No.0029_ArtificialLife/) | 架空の生き物を数値から作り、脈動・分裂・進化する映像を書き出す | Web・Google Chrome推奨（制作ツール型） |
 | 0030 | [Ferrofluid 磁性流体](No.0030_Ferrofluid/) | 磁石に反応してとげが生える、黒い鏡面の液体の映像を書き出す | Web・Google Chrome推奨（制作ツール型） |
 | 0031 | [Fiber Optics 光ファイバー](No.0031_FiberOptics/) | 数千〜4万本の光ファイバーが文字や建物の縁へ伸びるループ映像を書き出す | Web・Google Chrome推奨（制作ツール型） |
