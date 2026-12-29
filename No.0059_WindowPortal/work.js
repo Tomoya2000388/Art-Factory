@@ -2,7 +2,7 @@ import {runWork,R,C,K,N,f,THREE,TAU,EASE,clamp,lerp,smooth} from '../No.0000_Hom
 import {Solid,makeAir,solidMaterial,stencil} from './solid.js';
 import {WORLDS} from './worlds.js';
 import {POP,SUITS} from './poppers.js';
-import {ring,inset,face,holedWall,reveal,frame,merge,barsTexture,patchPanel,shape} from './frames.js';
+import {ring,inset,face,holedWall,outlineWall,reveal,frame,merge,barsTexture,patchPanel,shape} from './frames.js';
 import {loadModel,isModel} from './models.js';
 import {clone} from '../No.0000_Home/studio/architecture/vendor/SkeletonUtils.js';
 const V3=THREE.Vector3,names=Object.keys(WORLDS),store={own:null};let api=null;
@@ -75,8 +75,8 @@ runWork({no:'0059',slug:'WindowPortal',title:'Window Portal 異世界への窓',
   list=list.slice(0,250);
   const wins=list.map(r=>{const L=r.loops.map(ring).filter(l=>l.length>2),big=L.reduce((a,b)=>Math.abs(shapeArea(b))>Math.abs(shapeArea(a))?b:a);return {...r,r,o:own(r),ring:big,islands:L.filter(l=>l!==big),m:Math.min(r.w,r.h)}}),ord=orders(wins,s.order,rnd,wall);wins.forEach((w,i)=>{w.ord=ord[i]});
   // ---------- 壁と枠 ----------
-  const black=s.wallShow==='black',hole=holedWall(c,wins.map(w=>w.o.world==='shut'?{ring:w.ring,islands:[]}:w)),blackM=()=>new THREE.ShaderMaterial({vertexShader:'void main(){gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'void main(){gl_FragColor=vec4(0.);}',blending:THREE.NoBlending});
-  const wm=black?blackM():c.wallMaterial(),wallMesh=new THREE.Mesh(hole,wm);wallMesh.receiveShadow=true;wallMesh.renderOrder=-10;scene.add(wallMesh);
+  const black=s.wallShow==='black',holeW=wins.map(w=>w.o.world==='shut'?{...w,islands:[]}:w),blackM=()=>new THREE.ShaderMaterial({vertexShader:'void main(){gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'void main(){gl_FragColor=vec4(0.);}',blending:THREE.NoBlending});
+  const wm=black?blackM():c.wallMaterial(),walls=[holedWall,outlineWall].map(f=>{const m=new THREE.Mesh(f(c,holeW),wm);m.receiveShadow=true;m.renderOrder=-10;scene.add(m);return m});
   const fm=new THREE.MeshStandardMaterial({color:s.frameC,roughness:.7,envMapIntensity:.5}),gm=new THREE.MeshStandardMaterial({color:s.frameC,roughness:.45,metalness:.15}),rv=[],fr=[];
   for(const w of wins){w.t=(w.o.thick??s.thick)*w.m;const fw=Math.min(.3,s.frameW)*w.m;if(w.t>.005)rv.push(reveal(w.ring,0,-w.t));for(const q of w.islands)fr.push(new THREE.ExtrudeGeometry(shape(q),{depth:Math.max(.02,w.t),bevelEnabled:false}).translate(0,0,-Math.max(.02,w.t)-.002));if(fw>.004)fr.push(frame(w.ring,fw,Math.max(.03,Math.min(w.t*.6,fw*1.6))).translate(0,0,-.003))}
   for(const [L,m] of [[rv,fm],[fr,gm]])if(L.length){const o=new THREE.Mesh(merge(L),m);o.receiveShadow=true;o.castShadow=m===gm;o.renderOrder=-9;scene.add(o)}
@@ -99,7 +99,7 @@ runWork({no:'0059',slug:'WindowPortal',title:'Window Portal 異世界への窓',
   }
   // ---------- 閉じた窓 ----------
   const MODE={iris:1,shutter:2,split:3,dissolve:4,fade:4.2,doors:5},panels=[];
-  wins.forEach(w=>{const shut=w.o.world==='shut';if(s.trans==='none'&&!shut)return;const z=-Math.max(.012,w.t*.85),mk=side=>{const u={pOpen:{value:0},pMode:{value:shut?1:MODE[s.trans]||1},pSide:{value:side},pBlack:{value:black?1:0},pBox:{value:new THREE.Vector4(w.cx,w.cy,w.w/2,w.h/2)},pGlow:{value:new THREE.Color}},m=patchPanel(c.wallMaterial({side:THREE.DoubleSide}),u),o=new THREE.Mesh(c.uv(face(w.ring,0)),m);o.receiveShadow=true;o.renderOrder=-6;const h=new THREE.Group;h.position.set(side?w.cx+side*w.w/2:0,0,z);o.position.x=side?-h.position.x:0;h.add(o);scene.add(h);return {h,u,side,w,shut,m}};panels.push(...(s.trans==='doors'&&!shut?[mk(-1),mk(1)]:[mk(0)]));if(s.trans==='fade'&&!shut)panels.at(-1).fade=true});
+  wins.forEach(w=>{const shut=w.o.world==='shut';if(s.trans==='none'&&!shut)return;const z=-Math.max(.012,w.t*.85),mk=side=>{const u={pOpen:{value:0},pMode:{value:shut?1:MODE[s.trans]||1},pSide:{value:side},pBlack:{value:black?1:0},pBox:{value:new THREE.Vector4(w.cx,w.cy,w.w/2,w.h/2)},pGlow:{value:new THREE.Color}},m=patchPanel(black?new THREE.MeshStandardMaterial({color:0,metalness:1,roughness:1,envMapIntensity:0,side:THREE.DoubleSide}):c.wallMaterial({side:THREE.DoubleSide}),u),o=new THREE.Mesh(c.uv(face(w.ring,0)),m);o.receiveShadow=true;o.renderOrder=-6;const h=new THREE.Group;h.position.set(side?w.cx+side*w.w/2:0,0,z);o.position.x=side?-h.position.x:0;h.add(o);scene.add(h);return {h,u,side,w,shut,m}};panels.push(...(s.trans==='doors'&&!shut?[mk(-1),mk(1)]:[mk(0)]));if(s.trans==='fade'&&!shut)panels.at(-1).fade=true});
   // ---------- 飛び出す物 ----------
   const pops=[];if(s.pop!=='none'){const share=rooms.length?wins.map((w,i)=>({w,k:rnd()})):[],need=Math.max(1,Math.round(wins.length*s.popN)),chosen=new Set(share.filter(v=>v.w.room&&v.w.o.pop!=='off').sort((a,b)=>a.k-b.k).slice(0,need).map(v=>v.w));for(const w of wins)if(w.room&&w.o.pop==='on')chosen.add(w);
    for(const w of chosen){const kind=s.pop==='auto'?(w.room.id==='own'?'star':SUITS[w.room.id]):s.pop,ref=w.room.r.ref,air=w.room.r.air;if(kind==='own'){if(!store.own)continue;const a=ownModel(s,rnd),b=ownModel(s,rnd);a.stencil(ref,true);b.stencil(0,false);w.room.g.add(a.root,b.root);pops.push({w,own:[a,b],k:{},ph:rnd()});continue}
@@ -107,7 +107,7 @@ runWork({no:'0059',slug:'WindowPortal',title:'Window Portal 異世界への窓',
   const tmp=new THREE.Color,P=(p,w,t)=>{ // 奥から出て、窓の外で輪を描き、奥へ戻る
    const q=w.m,D=w.room.r.D,a=t*TAU,k=(1-Math.cos(a))/2,z=lerp(-Math.min(D*.6,q*2.2),s.popD*q*1.1,EASE.soft(k)),o=smooth(0,Math.max(.05,s.popD)*q*1.1,z);return p.set(w.cx+Math.sin(a)*o*q*s.popW*1.6+Math.sin(a*2)*q*.08*(1-o),w.cy+o*q*s.popW*.25+Math.sin(a*2)*q*.06,z-w.room.tz)},p0=new V3,p1=new V3;
   const env=(w,t)=>{if(s.trans==='none')return 1;const L=s.transT/t.dur,room=Math.min(L,.45),span=s.cycle==='both'?.5-room*1.02-.04:1-room*1.02-.06,at=x=>clamp((t.p-x)/room),d=.02+w.ord*Math.max(0,span)*s.spread;if(s.cycle==='open')return at(d);if(s.cycle==='close')return 1-at(d);return Math.min(at(d),1-clamp((t.p-(1-.02-room-w.ord*Math.max(0,span)*s.spread))/room))};
-  return {update(t,ns){s=ns;
+  return {update(t,ns){s=ns;walls[0].visible=s.clip!=='free';walls[1].visible=s.clip==='free';
    const n=Math.max(1,Math.round(t.dur/8));gm.emissive.copy(c.palette(t.p)).multiplyScalar(s.frameGlow*1.4);
    for(const w of wins)w.open=env(w,t);
    for(const {r,ws,o,up,g,own,tz} of rooms){

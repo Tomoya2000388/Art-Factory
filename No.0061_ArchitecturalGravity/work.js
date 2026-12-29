@@ -133,7 +133,7 @@ runWork({no:'0061',slug:'ArchitecturalGravity',title:'Architectural Gravity 建�
   // 吸い込まれたら、別の窓から出す
   if(s.reuse==='on')sim.swallow=(o,h,t)=>{if(sim.holes.length<2)return;let g;do g=sim.holes[Math.floor(rnd()*sim.holes.length)];while(g===h);const a=rnd()*TAU,V=globalThis.planck.Vec2;o.body.setPosition(new V(g.x*2.4,g.y*2.4));o.body.setLinearVelocity(new V(Math.cos(a)*7*2.4*.5*s.suckK**.5,Math.sin(a)*7*2.4*.5*s.suckK**.5));o.scale=.05;o.out=t+1.1;o.warp=sim.now};
   // ---------- 見た目：壁と、当たる形 ----------
-  if(!black){const m=new THREE.Mesh(c.sheet(-c.w/2,-5,c.w/2,5),c.wallMaterial());m.receiveShadow=true;scene.add(m)}
+  const walls=[];if(!black){const wm=c.wallMaterial();for(const g of [c.sheet(-c.w/2,-5,c.w/2,5),c.uv(new THREE.ShapeGeometry((c.outline?.length?c.outline:[out]).map(p=>new THREE.Shape(p.map(v=>new THREE.Vector2(v[0],v[1]))))))]){const m=new THREE.Mesh(g,wm);m.receiveShadow=true;scene.add(m);walls.push(m)}}
   const lamps=[],poly=p=>new THREE.Shape(p.map(v=>new THREE.Vector2(...v)));
   for(const w of windows){const m=new THREE.MeshBasicMaterial({transparent:true,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneFactor,blendSrcAlpha:THREE.OneFactor,blendDstAlpha:THREE.OneFactor,depthWrite:false}),o=new THREE.Mesh(new THREE.ShapeGeometry(poly(big(w))).translate(0,0,.012),m);o.visible=false;scene.add(o);lamps.push({o,id:w.id,u:rnd()})}
   if(s.relief!=='none')for(const v of shown){const p=v.poly||[[-v.w/2,-v.h/2],[v.w/2,-v.h/2],[v.w/2,v.h/2],[-v.w/2,v.h/2]].map(([x,y])=>[v.x+x*Math.cos(v.a)-y*Math.sin(v.a),v.y+x*Math.sin(v.a)+y*Math.cos(v.a)]);
@@ -157,7 +157,7 @@ runWork({no:'0061',slug:'ArchitecturalGravity',title:'Architectural Gravity 建�
   const SN=700,sp=new THREE.InstancedMesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:dot(),...add}),SN);sp.frustumCulled=false;sp.setColorAt(0,new THREE.Color);scene.add(sp);
   const M=new THREE.Matrix4,Q=new THREE.Quaternion,P=new V3,S=new V3,Z=new V3(0,0,1),st={},st2={},col=new THREE.Color,hash=n=>{const v=Math.sin(n*127.1+3.3)*43758.5453;return v-Math.floor(v)};let warm=false;
   const tints=new Map,put=(m,i,o,z,sx,sy,sz)=>{m.setMatrixAt(i,M.compose(P.set(st.x,st.y,z),Q.setFromAxisAngle(Z,st.a),S.set(sx*st.s,sy*st.s,sz*st.s)))};
-  return {sim,update(t,ns){s=ns;
+  return {sim,update(t,ns){s=ns;if(walls.length){walls[0].visible=s.clip!=='free';walls[1].visible=s.clip==='free'}
    const F=frames-1,fr=s.play==='rev'?F-t.frame:s.play==='ping'?F*(1-Math.abs(1-2*t.p)):Math.min(F,t.frame);sim.run(Math.ceil(fr)+1);const end=s.play==='fwd'&&s.out==='fade'?1-EASE.in(clamp((t.p-.94)/.055)):1;
    for(const k in L){const m=mesh[k];if(!m)continue;L[k].forEach((o,i)=>{sim.at(fr,o.i,st);st.s*=end;const z=.02+prot+(k==='ball'?0:0)+hash(o.i)*(s.mutual==='on'?prot*.4:prot*1.6);if(k==='ball')put(m,i,o,z+o.r*.4,o.r,o.r,o.r);else if(k==='gem')put(m,i,o,z,o.r,o.r,o.dz);else put(m,i,o,z,o.w,o.h*(k==='cross'?1/.1*1:1),o.dz);m.setColorAt(i,o.c??=c.palette(o.tint*c.palN.value).clone())});m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true;m.userData.on=true}
    if(own.length){owned.forEach((o,i)=>{sim.at(fr,o.i,st);const k=2*o.r*store.own.scale*st.s*end;M.compose(P.set(st.x,st.y,.05+prot+o.r),Q.setFromAxisAngle(Z,st.a),S.set(k,k,k));for(const m of own)m.setMatrixAt(i,M)});for(const m of own)m.instanceMatrix.needsUpdate=true}
