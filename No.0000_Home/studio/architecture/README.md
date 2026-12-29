@@ -44,3 +44,6 @@ runWork({no,slug,title,types,sections,defaults,colors,media,outputs,
 - 画像だけでは部材の意味も本当の奥行きも分からない。最初の値は推定なので、手で直す前提。
 - 柱と梁は、Lineに長い2本線がある場合に見つける。線がなければ、窓の列の間を柱とみなす。
 - 動作確認：`?building=palace|tower|house` で見本を指定できる。`window.artwork.still(0〜1)` で1コマを描く。
+
+## relief.js（高さの地図の陰影）
+`createRelief(c,{thumb})` は、領域ごとの高さから1枚の凹凸を作り、視差・複数の光の影・すみの陰・窓明かり・縞模様を1回の描画で求めます。`regions[]` の `h`（高さ）、`color`、`emit` などを毎コマ変え、`draw(rt,{lights,eye,amb,…})` を呼びます。使い方の例は No.0062。高さの地図なので、隠れた面や突き抜ける穴は扱いません。

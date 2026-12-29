@@ -154,7 +154,7 @@ export function runWork(spec){
  const keyChange=(id,v)=>{if(!ready||!state.keys.length)return;const q=structuredClone(v);if(keySel>=0)state.keys[keySel].v[id]=q;else for(const k of state.keys)k.v[id]=structuredClone(v)};
  $('key-add').onclick=()=>{if(!locked())addKey()};$('key-del').onclick=()=>{if(locked()||keySel<0)return;state.keys=state.keys.filter((_,i)=>i!==keySel);keySel=-1;refresh()};$('key-clear').onclick=()=>{if(locked())return;keySel=-1;state.keys=[];refresh()};
  for(const [v,l] of Object.entries({soft:'なめらか',linear:'一定の速さ'})){const e=document.createElement('button');e.type='button';e.dataset.value=v;e.textContent=l;e.onclick=()=>{if(!locked())set({keyEase:v})};$('key-ease').append(e)}
- const finish=s=>({glow:s.glow,expo:s.expo,sat:s.sat,winCut:{show:0,black:1,only:2}[s.winCut],matte:s.output==='matte',clip:s.clip!=='free',bg:s.bg});
+ const finish=s=>({glow:s.glow,expo:s.expo,sat:s.sat,winCut:{show:0,black:1,only:2}[s.winCut],matte:s.output==='matte',raw:(spec.rawOutputs||[]).includes(s.output),clip:s.clip!=='free',bg:s.bg});
  function draw(){
   if(!b||failed||editor?.on)return;
   const o=sceneOf(),n=total(),rec=recording(),m=rec?Number(state.blur):1,S=keyed(state,frame),steps=Array.from({length:m},(_,i)=>{const fr=Math.max(0,frame+(m>1?((i+.5)/m-.5)*.6:0));return step(o,m>1?keyed(state,fr):S,fr,n)});
@@ -261,7 +261,7 @@ export function runWork(spec){
   const t=types[state.id];for(const [i,d] of ui){d.hidden=!!(i.when&&!i.when(state));if(i.t==='range'){$(i.id).value=state[i.id];$(i.id+'-value').textContent=i.fmt(state[i.id])}if(i.t==='choice')mark($('c-'+i.id),state[i.id])}
   for(const s of sections)if(s.el)s.el.hidden=s.when?!s.when(state):false;
   mark($('outputs'),state.output);mark($('themes'),themeOf());for(const id of ids)kindUI[id].button.setAttribute('aria-pressed',String(id===state.id));
-  $('output-note').textContent=state.output==='matte'?'3Dがある部分が白、ない部分が黒です。After Effectsのルミナンスマットに使えます。':spec.outputNote||'建物の形に切り抜いた完成映像です。';
+  $('output-note').textContent=spec.outputNotes?.[state.output]?spec.outputNotes[state.output]:state.output==='matte'?'3Dがある部分が白、ない部分が黒です。After Effectsのルミナンスマットに使えます。':spec.outputNote||'建物の形に切り抜いた完成映像です。';
   if(document.activeElement!==$('seed'))$('seed').value=state.seed;$('now').textContent=t.name;$('note').textContent=t.note;if(state.timeBy==='bpm')state.dur=state.tbeats*60/state.tbpm;if(keySel>=state.keys.length)keySel=-1;$('frame').max=total()-1;if(frame>=total())frame=0;keyTrack();$('pause').innerHTML=`${paused?'再生':'一時停止'} <span class="af-key">P</span>`;dirty=true;spec.refresh?.(api);
  }
  function apply(c){ready=false;Object.assign(state,structuredClone(c));palette.set(state.colors);for(const [k,u] of Object.entries(colorUI))u.set([state[k]]);ready=true;refresh()}
