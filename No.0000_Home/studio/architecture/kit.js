@@ -63,7 +63,7 @@ export function runWork(spec){
 <section class="af-section"><h2 class="af-section-title">表示・書き出し</h2><div class="af-control"><div class="af-row">出力する素材 <span class="af-key">M</span></div><div id="outputs" class="ff-grid" style="--cols:${Math.min(3,Object.keys(outputs).length)}"></div><p id="output-note" class="af-note"></p></div><div class="af-control af-buttons"><button type="button" id="af-full">全画面 <span class="af-key">F</span></button><button type="button" id="af-png">PNG保存</button></div><div class="af-control"><div class="ff-grid" style="--cols:2;margin-top:0"><button id="alpha-png" type="button">透過PNG（1枚）</button><button id="alpha-zip" type="button">透過PNG連番（ZIP）</button></div><p class="af-note">連番は300枚（10秒）までです。長い素材は、黒背景のMP4をAeの「スクリーン」や「加算」で重ねるほうが軽く済みます。</p></div></section>
 </div></aside></div>`;
  // ---------- 状態 ----------
- let pipe=null,failed=false,ready=false,paused=false,frame=0,dirty=true,busy=true,b=null,pics=null,raw=null,model=null,sampleId='',savedId='',size='image',source='auto',view={k:1,x:0,y:0},editor=null,keySel=-1,zipping=false,current=null,key='',thumbs=[],toastTimer=0,env=null,extra=0,exportScale=0;
+ let pipe=null,failed=false,ready=false,paused=false,frame=0,dirty=true,busy=true,b=null,pics=null,raw=null,model=null,sampleId='',savedId='',size='image',source='auto',view={k:1,x:0,y:0},editor=null,keySel=-1,zipping=false,current=null,key='',thumbs=[],toastTimer=0,env=null,extra=0,exportScale=0,light=1;
  const camera=new THREE.PerspectiveCamera();camera.matrixAutoUpdate=true;
  const toast=t=>{const e=$('toast');e.textContent=t;e.style.opacity=1;clearTimeout(toastTimer);toastTimer=setTimeout(()=>{e.style.opacity=0},4500)};
  function fail(e){console.error(e);failed=true;$('error').hidden=false;$('error-text').textContent=(e?.message||String(e))+'\nブラウザのハードウェアアクセラレーション（WebGL2）を有効にして、再読み込みしてください。'}
@@ -158,7 +158,7 @@ export function runWork(spec){
  function draw(){
   if(!b||failed||editor?.on)return;
   const o=sceneOf(),n=total(),rec=recording(),m=rec?Number(state.blur):1,S=keyed(state,frame),steps=Array.from({length:m},(_,i)=>{const fr=Math.max(0,frame+(m>1?((i+.5)/m-.5)*.6:0));return step(o,m>1?keyed(state,fr):S,fr,n)});
-  pipe.render(steps,{scale:rec||state.quality==='full'?1:Math.min(1,1920/b.W,exportScale||1),...finish(S)});dirty=false;$('key-head').style.left=frame/n*100+'%';$('frame').value=Math.floor(frame);$('frame-value').textContent=`${(frame/FPS).toFixed(2)} / ${(n/FPS).toFixed(2)} 秒`;spec.after?.(api);
+  pipe.render(steps,{scale:rec||state.quality==='full'?1:Math.min(1,1920/b.W,exportScale||1)*(paused||exportScale?1:light),...finish(S)});dirty=false;$('key-head').style.left=frame/n*100+'%';$('frame').value=Math.floor(frame);$('frame-value').textContent=`${(frame/FPS).toFixed(2)} / ${(n/FPS).toFixed(2)} 秒`;spec.after?.(api);
  }
  function restart(){frame=0;dirty=true;if(paused){paused=false;refresh()}}
  // ---------- 建物の画像 ----------
@@ -300,9 +300,10 @@ export function runWork(spec){
   // 動作確認用。止めて、指定した位置（0〜1）の1コマを描く
   still(p,scale){paused=true;frame=Math.round(p*(total()-1));exportScale=scale||0;draw();return frame}};
  spec.setup?.(api);window.artwork=api;
- let last=performance.now();
+ // 再生が追いつかないときは、プレビューだけを段階的に粗くする（録画と一時停止中の絵は変わらない）
+ let last=performance.now(),gap=16;
  function loop(now){
-  requestAnimationFrame(loop);const dt=Math.min(.1,(now-last)/1000);last=now;if(failed||busy||!b||studio.active()||zipping||editor.on||api.hold)return;
+  requestAnimationFrame(loop);const took=now-last,dt=Math.min(.1,took/1000);last=now;if(!paused&&(!thumbs.length||took>400)&&!document.hidden&&took<20000){gap+=(Math.min(took,400)-gap)*.2;if(gap>60&&light>.3){light=Math.max(.3,light*.75);gap=30}}if(failed||busy||!b||studio.active()||zipping||editor.on||api.hold)return;
   try{if(thumbs.length&&current&&!dirty){drawThumb();if(!paused)frame=(frame+dt*FPS)%total();draw();return}
    if(!paused){frame=(frame+dt*FPS)%total();dirty=true}follow();if(dirty||Object.values(clips).some(c=>c.video&&!paused))draw()}catch(e){fail(e)}
  }
