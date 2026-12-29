@@ -54,3 +54,13 @@ Geminiで作成した鯉の制作画面を参考に、制作ツール型（Studi
 - 作品側は `engine(api)` で `{canvas, resize(w,h), render(state,moment)}` を返す。`render` は背景なし（乗算済みアルファ）で描いたcanvasを返す。前のコマに依存する計算は `sim:true` にして `reset(state)` と `step(state,moment)` を用意する。
 - ループする動きは `moment.phase(名前, 速さ[rad/秒])` を使うと、1周でちょうど元に戻る。
 - この部品を変更したら、利用している作品のimportのバージョンもそろえて更新する。
+
+## 先行実装：Studio V2（keyframes.js・transport.js・timeline.js・timeline.css）
+After Effectsに近い編集画面と全項目キーフレームの部品。**現在はNo.0004だけで試用中。ユーザーの承認があるまで、ほかの作品には適用しない。** 従来の `studio.js` などは変更していない。
+- `keyframes.js`：設定の一覧（安定したID・型・範囲）からキーフレームのデータを管理する。補間は4種類だけ。時刻は整数フレーム、範囲は `[開始,終了)`。DOMに触れない。
+- `transport.js`：再生・シーク。前のコマに依存する動きも、途中状態の保存と再計算で、どの順番でシークしても同じ絵にする。作品側は `begin / advance / show / save / load` を渡し、動きに影響する設定のIDを `simIds` に並べる。
+- `timeline.js`：メニュー、ダイアログ、値の入力、エフェクトコントロール、タイムライン。値の変更は必ず `createEditing` の `edit` を通す（同時に変える設定は `companion`、受け付けない変更は `guard`）。
+- `timeline.css`：`studio.css` の後に読み込み、`body.af-studio.af-v2` にだけ効く。
+- 書き出しは `studio.js` の `prepareFrame` と `frameLimit` を使う。Spaceは再生/停止に割り当て、書き出し中だけ `studio.js` の停止操作に任せる。
+- 作品側の描画は乱数や実時間に頼らず、設定とフレーム番号だけで決まるようにする。作品側の接続例は `No.0004_Plexus/index.html`。
+- 変更した時は、import と CSS のバージョンクエリをそろえて更新する。
