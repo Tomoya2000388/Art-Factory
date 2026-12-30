@@ -1,7 +1,7 @@
 // Art Factory タッチ版：同じ作品を、タブレット（横持ち）とスマホ（縦持ち）用の画面で操作する。
 // 作品のURLに ?ui=tablet か ?ui=phone を付けた時だけ読み込まれる。PC版の部品（suite.js など）は変更しない。
 // PC版の画面を裏で動かしたまま、映像・見本・素材の部品をこちらの画面へ移し、設定の行は指用に組み直す。
-import {EASES,isHold,h,ask,openMenu,timecode} from './timeline-touch-deps.js?v=20261230-t1';
+import {EASES,isHold,h,ask,openMenu,timecode} from './timeline-touch-deps.js?v=20261231-3';
 const ui=new URLSearchParams(location.search).get('ui')==='phone'?'phone':'tablet',phone=ui==='phone',FPS=30;
 const $=id=>document.getElementById(id),clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),sec=f=>(f/FPS).toFixed(1);
 const icon=(d,label)=>{const b=h('span',{class:'tc-icon'});b.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;return label?h('span',{class:'tc-iconed'},b,h('small',{text:label})):b};

@@ -1,6 +1,7 @@
 // 見本モデル。人・狐・ロボットは models/ のファイル（ライセンスは models/LICENSE.txt）、ほかは計算で作る。
 import * as THREE from './vendor/three.module.min.js';
-import {loadUrl} from './model.js?v=20261231-1';
+import {mansionModel} from '../../No.0000_Home/studio/mansion-model.js?v=20261231-3';
+import {loadUrl} from './model.js?v=20261231-3';
 const file=n=>()=>loadUrl(new URL('./models/'+n,import.meta.url).href,n);
 const mat=c=>new THREE.MeshStandardMaterial({color:new THREE.Color(c)});
 // 正面を向いたモデルを、形が分かりやすい向きに回しておく
@@ -17,23 +18,8 @@ function heart(){
 function diamond(){
  const r=[[0,.62],[.62,.62],[1,.3],[0,-1]].map(([x,y])=>new THREE.Vector2(x,y)),g=new THREE.LatheGeometry(r,10).toNonIndexed();g.deleteAttribute('normal');g.computeVertexNormals();return g;
 }
-// 西洋風の建物の正面（奥行きのある箱の組み合わせ）
-export function buildingGroup(){
- const G=new THREE.Group,wall=mat('#b9a88c'),trim=mat('#e3d8c2'),dark=mat('#39465a'),roof=mat('#5d6b74');
- const box=(w,h,d,x,y,z,m)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);G.add(o);return o};
- const cyl=(r,r2,h,x,y,z,m,n=20)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(r2,r,h,n),m);o.position.set(x,y,z);G.add(o);return o};
- box(14,.5,4.4,0,.25,0,trim);box(13.2,6.6,3.4,0,3.8,0,wall);box(13.7,.28,3.9,0,3.7,.02,trim);box(13.9,.4,4.1,0,7.25,.02,trim);box(13.3,.5,3.5,0,7.65,0,wall);box(13.8,.16,4,0,7.95,0,trim);
- for(let f=0;f<2;f++)for(let i=0;i<9;i++){
-  const x=(i-4)*1.42,y=f?5.55:2.1,mid=Math.abs(i-4)<=1;if(mid)continue;
-  box(.72,f?1.7:1.9,.16,x,y,1.7,dark);box(.92,.12,.34,x,y+(f?.95:1.05),1.78,trim);box(.92,.1,.4,x,y-(f?.92:1.02),1.8,trim);box(.08,f?1.8:2,.24,x-.42,y,1.76,trim);box(.08,f?1.8:2,.24,x+.42,y,1.76,trim);box(.05,f?1.7:1.9,.06,x,y,1.8,trim);box(.72,.05,.06,x,y+.25,1.8,trim);
- }
- box(5,7,1.2,0,3.9,1.9,wall);for(let i=0;i<4;i++){const x=(i-1.5)*1.36;cyl(.24,.2,5.6,x,3.6,2.95,trim);box(.62,.3,.62,x,.75,2.95,trim);box(.62,.26,.62,x,6.5,2.95,trim)}
- box(5.2,.55,1.6,0,6.95,2.5,trim);box(1.1,2.9,.2,0,1.95,2.5,dark);for(const x of [-1.36,1.36]){box(.72,1.9,.14,x,2.1,2.52,dark);box(.72,1.5,.14,x,5.2,2.52,dark)}box(.9,1.6,.14,0,5.2,2.52,dark);
- const s=new THREE.Shape;s.moveTo(-2.85,0);s.lineTo(2.85,0);s.lineTo(0,1.35);s.closePath();const ped=new THREE.Mesh(new THREE.ExtrudeGeometry(s,{depth:1.8,bevelEnabled:false}),trim);ped.position.set(0,7.22,1.6);G.add(ped);
- cyl(1.75,1.75,1.1,0,8.6,0,wall,32);const dome=new THREE.Mesh(new THREE.SphereGeometry(1.7,40,20,0,Math.PI*2,0,Math.PI/2),roof);dome.position.y=9.15;G.add(dome);cyl(.28,.28,.7,0,11,0,trim);const tip=new THREE.Mesh(new THREE.ConeGeometry(.3,.8,16),roof);tip.position.y=11.7;G.add(tip);
- for(const x of [-6.1,6.1]){box(1.3,1.5,1.5,x,8.7,.9,wall);const c=new THREE.Mesh(new THREE.ConeGeometry(1.05,1.3,4),roof);c.rotation.y=Math.PI/4;c.position.set(x,10.1,.9);G.add(c)}
- return G;
-}
+// 建物は、全作品共通の洋館（No.0000_Home/studio/mansion.js）を立体にしたもの
+export const buildingGroup=()=>mansionModel(THREE);
 // 羽ばたき・泳ぎの動きを、物体の回転のキーフレームで付ける
 function swing(names,dur,axis,fn,n=24){
  const t=[],tracks=[];for(let i=0;i<=n;i++)t.push(i/n*dur);
@@ -72,7 +58,7 @@ export const SAMPLES={
  fox:{label:'狐',load:turned('fox.glb',-1.05),credit:'狐の動き: tomkranis（CC BY 4.0）'},
  crowdFox:{label:'狐',load:file('fox.glb'),credit:'狐の動き: tomkranis（CC BY 4.0）'},
  robot:{label:'ロボット',load:file('robot.glb')},
- building:{label:'建物',load:wrap(buildingGroup)},
+ building:{label:'洋館',load:wrap(buildingGroup)},
  heart:{label:'ハート',load:single(heart,'#ff3d6e')},
  sphere:{label:'球',load:single(()=>new THREE.IcosahedronGeometry(1,24),'#d8dee8')},
  knot:{label:'結び目',load:single(()=>new THREE.TorusKnotGeometry(1,.32,260,28),'#d8b45a')},

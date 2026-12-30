@@ -1,6 +1,6 @@
-import {runWork,R,C,K,N,f,THREE,TAU,clamp,lerp,smooth,rng,POINTS} from '../No.0000_Home/studio/architecture/kit.js?v=20261231-1';
-import {createRelief,kelvin} from '../No.0000_Home/studio/architecture/relief.js?v=20261231-1';
-import {FIGURES,createFigures,loadSheets} from './figures.js?v=20261231-1';
+import {runWork,R,C,K,N,f,THREE,TAU,clamp,lerp,smooth,rng,POINTS} from '../No.0000_Home/studio/architecture/kit.js?v=20261231-3';
+import {createRelief,kelvin} from '../No.0000_Home/studio/architecture/relief.js?v=20261231-3';
+import {FIGURES,createFigures,loadSheets} from './figures.js?v=20261231-3';
 const T=(name,note,look,thumb=.5,group)=>({name,note,look,thumb,group}),A='光が動く',B='人や動物の影',D='影そのものを変える';
 const types={
  cross:T('巨大な光が横切る','大きな光の玉が建物の前を通り過ぎ、柱と窓枠の影が光を追って伸び縮みします。',{path:'cross',lampZ:.42,lampY:.45,power:1.5,showLamp:1,dur:8},.36,A),

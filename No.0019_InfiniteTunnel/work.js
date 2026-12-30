@@ -1,5 +1,5 @@
-import {runWork,R,C,N,f,THREE,TAU,EASE,clamp,lerp,smooth} from './base/kit.js?v=20261231-1';
-import {buildTunnel,tunnelMaterial,STYLES} from './tunnel.js?v=20261231-1';
+import {runWork,R,C,N,f,THREE,TAU,EASE,clamp,lerp,smooth} from './base/kit.js?v=20261231-3';
+import {buildTunnel,tunnelMaterial,STYLES} from './tunnel.js?v=20261231-3';
 const SHAPES={outline:'建物の形',rect:'壁の四角',windows:'窓ごと',bays:'区画ごと',circle:'円',arch:'アーチ',hex:'六角形',diamond:'ひし形',star:'星形'};
 const polygon=(n,r,a=0,fn=()=>1)=>Array.from({length:n},(_,i)=>{const t=i/n*TAU+a,k=r*fn(i);return [Math.cos(t)*k,Math.sin(t)*k]});
 const T=(name,note,look,thumb)=>({name,note,look,thumb});

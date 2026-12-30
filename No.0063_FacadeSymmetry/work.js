@@ -1,6 +1,6 @@
-import {runWork,R,C,K,N,f,THREE,TAU,clamp,lerp,smooth,rng} from '../No.0000_Home/studio/architecture/kit.js?v=20261231-1';
-import {createRelief,shader,fullscreen} from '../No.0000_Home/studio/architecture/relief.js?v=20261231-1';
-import {simulate,value,drive} from './sim.js?v=20261231-1';
+import {runWork,R,C,K,N,f,THREE,TAU,clamp,lerp,smooth,rng} from '../No.0000_Home/studio/architecture/kit.js?v=20261231-3';
+import {createRelief,shader,fullscreen} from '../No.0000_Home/studio/architecture/relief.js?v=20261231-3';
+import {simulate,value,drive} from './sim.js?v=20261231-3';
 const T=(name,note,look,thumb=.3,group)=>({name,note,look,thumb,group}),A='左右がそろう',B='対称が壊れる',D='つながりと同調',E='軸が動く';
 const types={
  unison:T('左右そろって開く','中心の軸から外へ、左右の窓が同じ動きで開いて光ります。',{story:'sym',wave:'sine',cycles:2,lag:.6,hAmt:1,glowW:1.3,dur:8},.2,A),

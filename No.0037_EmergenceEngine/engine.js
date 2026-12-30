@@ -1,6 +1,6 @@
 // 創発エンジン。目標の形はどこにも与えず、粒どうし・粒と場の「近所だけのやりとり」から構造を生む。
 // 粒：位置・速度・向き・位相・種。場：化学物質c、反応拡散のu・v、相分離の濃度φ。
-import {HEAD,LIB,rng} from '../No.0000_Home/studio/lab/lab.js?v=20261231-1';
+import {HEAD,LIB,rng} from '../No.0000_Home/studio/lab/lab.js?v=20261231-3';
 import {TW,rows,AT,GRID_GLSL,createGrid,maskSdf} from '../No.0000_Home/studio/lab/particles.js?v=20261229-6';
 export const MAX_SPECIES=5;
 

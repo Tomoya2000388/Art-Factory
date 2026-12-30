@@ -1,6 +1,6 @@
-import {runWork,R,C,N,f} from './base/kit.js?v=20261231-1';
-import {TONES,sky,stairs,tribar,columns,cubes} from './scenes.js?v=20261231-1';
-import {gravity,vanish,city,droste,shards,lattice} from './rooms.js?v=20261231-1';
+import {runWork,R,C,N,f} from './base/kit.js?v=20261231-3';
+import {TONES,sky,stairs,tribar,columns,cubes} from './scenes.js?v=20261231-3';
+import {gravity,vanish,city,droste,shards,lattice} from './rooms.js?v=20261231-3';
 const SCENES={stairs,tribar,columns,cubes,gravity,vanish,city,droste,shards,lattice},ISO=['stairs','tribar','columns','cubes'],WALLED=['gravity','vanish','droste','shards'];
 const T=(name,note,look,thumb=.2)=>({name,note,look,thumb});
 const types={

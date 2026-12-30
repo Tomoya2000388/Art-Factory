@@ -2,7 +2,8 @@
 // 設定の一覧（spec）を渡すと、Studio V2（suite.js）の画面に、見本・配色・建物画像・カメラ・仕上げなどをまとめて用意する。
 // 作品固有の計算と描画は、各作品の engine に書く。同じフレームは、いつ・どの順に描いても同じ絵にすること。
 import {hexToRgb} from './studio.js?v=20261228-3';
-import {createSuite,P,BACKGROUNDS} from './suite.js?v=20261231-1';
+import {mansionBlack} from './mansion.js?v=20261231-3';
+import {createSuite,P,BACKGROUNDS} from './suite.js?v=20261231-3';
 export {hexToRgb};
 export const FPS=30;
 const TAU=Math.PI*2,$=id=>document.getElementById(id);
@@ -26,21 +27,8 @@ const BASE={background:'#000000',glow:0,glowSize:1,mirror:'off',mask:'black',siz
 const CAMERA={yaw:0,pitch:0,dist:10,panX:0,panY:0,autoCam:'off',camSec:16,camAmp:25};
 const el=(tag,props={},...kids)=>{const e=document.createElement(tag);for(const [k,v] of Object.entries(props))k in e?e[k]=v:e.setAttribute(k,v);e.append(...kids);return e};
 
-// 見本の建物（黒い窓と外側、壁は透明）。建物の画像がなくても試せる
-export function sampleBuilding(w=1920,h=1080){
- const c=el('canvas',{width:w,height:h}),g=c.getContext('2d'),u=h/1080,x0=w*.08,x1=w*.92,W=x1-x0;
- g.fillStyle='#000';g.fillRect(0,0,w,h);
- g.globalCompositeOperation='destination-out';
- g.fillRect(x0,190*u,W,830*u);g.beginPath();g.moveTo(w/2-W*.2,190*u);g.lineTo(w/2,60*u);g.lineTo(w/2+W*.2,190*u);g.fill();
- g.globalCompositeOperation='source-over';
- const n=Math.max(5,Math.round(W/(230*u))|1),p=W/n;
- for(let r=0;r<3;r++)for(let i=0;i<n;i++){
-  const cx=x0+p*(i+.5),ww=p*.44,top=(255+r*255)*u,hh=(r===2?215:165)*u;
-  if(r===2&&i===(n-1)/2){g.beginPath();g.moveTo(cx-p*.38,1020*u);g.lineTo(cx-p*.38,840*u);g.arc(cx,840*u,p*.38,Math.PI,0);g.lineTo(cx+p*.38,1020*u);g.fill();continue}
-  if(r===0){g.beginPath();g.moveTo(cx-ww/2,top+hh);g.lineTo(cx-ww/2,top+ww/2);g.arc(cx,top+ww/2,ww/2,Math.PI,0);g.lineTo(cx+ww/2,top+hh);g.fill()}else g.fillRect(cx-ww/2,top,ww,hh);
- }
- return c;
-}
+// 見本の建物は、全作品共通の洋館
+export const sampleBuilding=(w,h)=>mansionBlack(w,h);
 // 見本の絵（画像を読み込む作品で、最初から試せるようにする）
 export function samplePicture(kind=0,w=1920,h=1080){
  const c=el('canvas',{width:w,height:h}),g=c.getContext('2d'),r=random(kind+7),sets=[['#0b1b4d','#2d6cdf','#ffb35c','#ff5d73','#fff2cf'],['#05231f','#0f8f78','#b6f36a','#ffe66d','#f4fff1'],['#2b0a3d','#8f2dd6','#ff4fa3','#ffb86b','#fff']],p=sets[kind%sets.length];
@@ -197,7 +185,7 @@ export function createWorkbench(spec){
  groups.push(group('仕上げ・背景',[range('glow','グロー（光のにじみ）',0,2,.05,fmt.or0(fmt.f2)),range('glowSize','グローの広がり',0,2.5,.1,fmt.f1,s=>s.glow>0),choice('mirror','左右対称',{off:'なし',on:'左半分を右へ映す'},2),{...color('background','背景色 (Background)'),presets:BACKGROUNDS}]));
  if(spec.building!==false){
   groups.push(group('建物の画像（Black・Nothing）',[choice('mask','黒い部分',{black:'黒を重ねる',cut:'切り抜く',off:'重ねない'},3),...(spec.buildingItems||[])]));
-  media.push({key:'building',label:'建物の透過PNG（Black・Nothing）',video:false,hint:'窓や外側を黒く塗った透過画像を重ねます。画像は外部に送信しません。',sample:()=>sampleBuilding(1920,1080)});
+  media.push({key:'building',label:'建物の透過PNG（Black・Nothing）',video:false,hint:'窓や外側を黒く塗った透過画像を重ねます。画像は外部に送信しません。',sample:()=>{suite.edit({size:'wide'});return mansionBlack()}});
  }
  groups.push(group('再生',[...(Object.keys(plays).length>1?[choice('play','再生のしかた',plays)]:[]),...(spec.playItems||[range('loopSec','1周の長さ',3,30,1,fmt.sec,s=>s.play==='loop'),range('inSec','登場の時間',0,10,.1,fmt.sec,s=>s.play==='once'),range('holdSec','見せる時間',0,20,.1,fmt.sec,s=>s.play==='once'),range('outSec','退場の時間',0,10,.1,fmt.sec,s=>s.play==='once')])]));
  {const g=group('出力',[choice('size','サイズ',Object.fromEntries(Object.entries(SIZES).filter(([k])=>k!=='image'||spec.building!==false).map(([k,v])=>[k,v[0]]))),choice('output','出力する素材',outputs),

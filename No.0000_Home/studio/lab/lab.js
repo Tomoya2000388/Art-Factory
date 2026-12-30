@@ -1,7 +1,8 @@
 // 数理・シミュレーション系の作品で共通の制作画面（Studio V2）。
 // 作品は「見本・設定項目・エンジン」だけを渡し、画面づくり、再生、書き出し、自動変化、音楽連動、建物画像、お気に入りをここで受け持つ。
 // 画面・タイムライン・書き出しは共通の suite.js を使う。設定項目の書き方は変わらず、すべての項目にキーフレームを打てる。
-import {createSuite,P,h,normalizeHex,swatch,download} from '../suite.js?v=20261231-1';
+import {mansionBlack} from '../mansion.js?v=20261231-3';
+import {createSuite,P,h,normalizeHex,swatch,download} from '../suite.js?v=20261231-3';
 import {hexToRgb} from '../studio.js?v=20261228-3';
 import {createKit,createPost,cameraMatrices} from './gl.js?v=20261229-6';
 import {parseFormula} from './formula.js?v=20261229-6';
@@ -45,7 +46,7 @@ export function createLab(spec){
  let kit,post,engine,frame=0,origin=0,now=0,music=null,player=null,maskTex=null,copies=[],collect=null,ready=false;
  const items=new Map,binders=[],texts=[],resets=['seed'],made=new Set;
  const api={state,live,items,images,suite,onRefresh:f=>binders.push(f)};
- if(!document.querySelector('link[href*="lab/lab.css"]'))document.head.append(h('link',{rel:'stylesheet',href:new URL('./lab.css?v=20261231-1',import.meta.url).href}));
+ if(!document.querySelector('link[href*="lab/lab.css"]'))document.head.append(h('link',{rel:'stylesheet',href:new URL('./lab.css?v=20261231-3',import.meta.url).href}));
 
  // ---------- 設定項目 ----------
  // 選んだ時に合う設定も変える処理（pick）の途中なら、変更をまとめて一度に反映する
@@ -90,9 +91,8 @@ export function createLab(spec){
   const url=URL.createObjectURL(f);try{const i=new Image;i.src=url;await i.decode();let w=i.naturalWidth||1920,h=i.naturalHeight||1080;const s=Math.min(1,4096/Math.max(w,h));w=Math.round(w*s);h=Math.round(h*s);const c=el('canvas',{width:w,height:h});c.getContext('2d').drawImage(i,0,0,w,h);return {canvas:c,name:f.name}}finally{URL.revokeObjectURL(url)}
  }
  function sampleBuilding(){
-  const c=el('canvas',{width:1920,height:1080}),g=c.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,1920,1080);g.clearRect(150,120,1620,960);g.beginPath();g.moveTo(130,120);g.lineTo(960,20);g.lineTo(1790,120);g.closePath();g.save();g.globalCompositeOperation='destination-out';g.fill();g.restore();
-  for(let r=0;r<3;r++)for(let i=0;i<8;i++){if(r===2&&(i===3||i===4))continue;const x=230+i*188,y=190+r*290;g.beginPath();g.roundRect(x,y,110,190,[r===1?55:4,r===1?55:4,4,4]);g.fill()}g.beginPath();g.roundRect(850,760,220,320,[110,110,0,0]);g.fill();
-  images.building={canvas:c,name:'見本の建物'};suite.edit(state.maskUse==='off'?{maskUse:'wall'}:{});buildMask();mediaChanged('building');
+  const c=mansionBlack();
+  images.building={canvas:c,name:'見本の建物'};suite.edit({frameSize:'wide',...(state.maskUse==='off'?{maskUse:'wall'}:{})});buildMask();mediaChanged('building');
  }
 
  // ---------- 画像の下ごしらえ ----------
@@ -251,12 +251,12 @@ precision highp float;in vec2 uv;out vec4 o;uniform sampler2D a,b;uniform float 
   state,groups,params,samples:sampleValues,outputs:OUTPUTS,sim:true,simIds:['strokes','mods','play','frameSize','warm',...resets],derive,rates:{camSec:'period',...spec.rates},duration:LEN,
   begin(){wake(0);const n=Math.round(state.warm*FPS);for(let i=1;i<=n;i++){frame=now=i;engine.step(state,i);if(i%10===9)kit.gl.flush()}frame=now=0;preroll();events(0)},
   advance(f){if(suite.due(resets,f))wake(f);else{now=f;frame=f-origin;engine.step(state,frame)}events(f)},
-  // 形を作り直す設定を変えた直後は、計算し直すまで前の絵のままにする
+  // 形を作り直す設定や出力サイズを変えた直後は、計算し直すまで前の絵のままにする
   show(f,o){try{display(f,o)}catch(e){if(woke===shape())throw e}},
   changed(keys){for(const k of keys)engine.changed?.(k)},
   guard(c){for(const [k,v] of Object.entries(c)){const it=formulas.get(k);if(!it||typeof v!=='string')continue;try{if(it.vars)parseFormula(v,it.vars);it.check?.(v)}catch(e){toast(`${it.label.replace(/ =$/,'')}：${e.message}`);return false}}return true},
   companion(c){const ids=Object.keys(c),it=ids.length===1&&items.get(ids[0]);return it?.pick?modern(gather(()=>it.pick(c[ids[0]],api))):{}},
-  size:sizeOf,resize(w,hh){canvas.width=w;canvas.height=hh;freeCopies();buildMask();engine?.resize?.(w,hh);if(ready)queueMicrotask(()=>void suite.reload())},
+  size:sizeOf,resize(w,hh){canvas.width=w;canvas.height=hh;freeCopies();buildMask();woke='';engine?.resize?.(w,hh);if(ready)queueMicrotask(()=>void suite.reload())},
   quality:2,ready:()=>!!engine,file:v=>`${spec.file}-${v.look||'custom'}-seed${v.seed}`,
   follow(f,playing,started){if(!player)return;const t=f/FPS;if(playing&&t<player.duration){if(started||Math.abs(player.currentTime-t)>.25)player.currentTime=t;if(player.paused)player.play().catch(()=>{})}else if(!player.paused)player.pause()},
   looks:lookIds.map(id=>({id,label:looks[id][0],colors:looks[id][1].colors||D.colors})),looksTitle:'見本',look:v=>v.look,pick:id=>suite.edit(lookOf(id)),

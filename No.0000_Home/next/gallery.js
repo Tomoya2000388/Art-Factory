@@ -1,6 +1,6 @@
 // 端末ごとの作品一覧。作品は catalog.js、端末への対応は devices.js を読む。
 import {works,clips} from './catalog.js?v=3';
-import * as devices from './devices.js?v=3';
+import * as devices from './devices.js?v=4';
 const $=id=>document.getElementById(id),touch=document.body.classList.contains('touch'),device=['phone','tablet'].find(d=>document.body.classList.contains(d)),short=device==='phone'?'スマホ':'タブレット',still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const h=(tag,props={},...kids)=>{const e=document.createElement(tag);for(const [k,v] of Object.entries(props))k in e&&k!=='list'?e[k]=v:e.setAttribute(k,v);e.append(...kids.filter(x=>x!=null&&x!==false));return e};
 const norm=s=>String(s||'').normalize('NFKC').toLowerCase();
@@ -22,14 +22,15 @@ function play(box,no){
  const v=h('video',{muted:true,loop:true,playsInline:true,src:thumb(no)+'.mp4'});v.setAttribute('playsinline','');v.onplaying=()=>v.classList.add('on');box.append(v);v.play().catch(()=>{});
 }
 function halt(box){const v=box.querySelector('video');if(v){v.pause();v.removeAttribute('src');v.load();v.remove()}}
-const link=(l,cls,text)=>{const a=h('a',{href:root+l.href,className:cls},text||l.label);if(l.download)a.download=l.download;return a};
+// 専用画面がある作品は、端末の種類をURLに付けて開く
+const link=(l,cls,text,ui)=>{const a=h('a',{href:root+l.href+(ui?(l.href.includes('?')?'&':'?')+'ui='+ui:''),className:cls},text||l.label);if(l.download)a.download=l.download;return a};
 const head=(w,id)=>h('div',{className:'head'},h('small',{},'No.'+w.no),h('h2',id?{id}:{},w.name,!!w.ja&&h('span',{},w.ja)));
 
 function open(w){
  const box=h('div',{className:'shot'},shot(w)),main=w.links.filter(l=>l.main),rest=w.links.filter(l=>!l.main),wait=fit(w)==='wait';
  $('sheet').replaceChildren(box,h('div',{className:'info'},head(w,'sheet-name'),h('p',{className:'kind'},w.category),h('p',{className:'text'},w.text),!!w.tags.length&&h('p',{className:'tags'},w.tags.join('、')),
   wait&&h('p',{className:'wait'},`${short}用の操作画面は準備中です。今はPC用の画面で開きます。`),
-  h('div',{className:'big'},...main.map(l=>link(l,'main',wait&&main.length===1?'PC用の画面で開く':l.label)),...rest.map(l=>link(l,'')),h('button',{type:'button',onclick:()=>$('sheet').close()},'閉じる'))));
+  h('div',{className:'big'},...main.map(l=>link(l,'main',wait&&main.length===1?'PC用の画面で開く':l.label,wait?'':device)),...rest.map(l=>link(l,'')),h('button',{type:'button',onclick:()=>$('sheet').close()},'閉じる'))));
  $('sheet').showModal();$('sheet').scrollTop=0;play(box,w.no);
 }
 const cards=works.map(w=>{

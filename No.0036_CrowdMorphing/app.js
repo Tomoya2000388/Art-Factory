@@ -1,8 +1,8 @@
 // No.0036 Crowd Morphing: たくさんの人や生き物が、群れになって動き、文字や形に集まる
-import {createApp,fmt} from './kit/ui.js?v=20261231-1';
-import {loadFiles,bake,makeVat,vatUniforms,setVat,vatGLSL,meshGeometry,layerTexture,samplePoints,pointAt} from './kit/model.js?v=20261231-1';
-import {SAMPLES} from './kit/samples.js?v=20261231-1';
-import {simulate,random,STEP,K} from './sim.js?v=20261231-1';
+import {createApp,fmt} from './kit/ui.js?v=20261231-3';
+import {loadFiles,bake,makeVat,vatUniforms,setVat,vatGLSL,meshGeometry,layerTexture,samplePoints,pointAt} from './kit/model.js?v=20261231-3';
+import {SAMPLES} from './kit/samples.js?v=20261231-3';
+import {simulate,random,STEP,K} from './sim.js?v=20261231-3';
 
 const themes=[['白い群衆',['#F4F1EA','#C9D2E0','#8FA3BF'],'#FF5A36',0],['夕焼け',['#FF6A3D','#FFB347','#FFE9B0'],'#FFD27A'],['海',['#0E5CBF','#29B6F6','#D9F8FF'],'#7FF3FF'],['花畑',['#FF5C93','#FFC2DA','#FFF1A8','#8EE3C8'],'#FFFFFF'],['金',['#8A5A14','#E0A93B','#FFF0B8'],'#FFE0A0'],['夜',['#3B2BFF','#A24DFF','#FF4FB0'],'#6EF3FF'],['虹',['#FF4D4D','#FFC24D','#5BE37A','#4DB8FF','#A24DFF'],'#FFFFFF'],['赤と黒',['#E0201B','#2A2E36','#F2F2F2'],'#FF4A2B']];
 const th=i=>({colors:themes[i][1],accent:themes[i][2]});

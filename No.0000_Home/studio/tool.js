@@ -1,23 +1,11 @@
 // Art Factory Studio V2：素材・物理の作品（No.0023〜）の画面。設定の一覧（cfg）から、カメラ・建物マスク・音の連動・仕上げまでをまとめて用意する。
 // 描画の道具（gl.js）と音の解析（audio.js）は各作品のものを受け取る。使い方は各作品の kit.js と README.md を参照。
-import {createSuite,P,h,normalizeHex} from './suite.js?v=20261231-1';
+import {mansionBlack} from './mansion.js?v=20261231-3';
+import {createSuite,P,h,normalizeHex} from './suite.js?v=20261231-3';
 export const FPS=30;
 const SIZES={hd:[1920,1080,'1920×1080'],wide:[3840,1080,'3840×1080'],uhd:[3840,2160,'3840×2160'],square:[1920,1920,'1920×1920'],tall:[1080,1920,'1080×1920']};
 const f2=v=>v.toFixed(2),pct=v=>Math.round(v*100)+'%',sec=v=>v+' 秒';
 export const fmt={f1:v=>v.toFixed(1),f2,f3:v=>v.toFixed(3),pct,sec,deg:v=>Math.round(v)+'°',int:String,x:v=>v.toFixed(2)+'x',n:u=>v=>v.toLocaleString()+u,or0:(f,z='なし')=>v=>v?f(v):z};
-
-// ---- 建物の絵（この作品集のために描いた見本） ----
-function sampleBuilding(w,h){
- const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d'),s=h/1080,m=90*s;
- g.fillRect(0,0,w,h);g.clearRect(m,m,w-2*m,h-m*1.5);
- const n=Math.max(2,Math.round(w/h*2.6)|1),step=(w-2*m)/n;
- for(let y=0;y<3;y++)for(let x=0;x<n;x++){
-  const mid=x===(n-1)/2,cx=m+step*(x+.5),ww=step*.5;
-  if(y===2&&mid){g.beginPath();g.moveTo(cx-ww/2,h-m*.5);g.lineTo(cx-ww/2,760*s+ww/2);g.arc(cx,760*s+ww/2,ww/2,Math.PI,0);g.lineTo(cx+ww/2,h-m*.5);g.fill()}
-  else g.fillRect(cx-ww/2,(190+y*285)*s,ww,165*s);
- }
- return c;
-}
 
 // cfg.stateful  前のコマの結果を積み重ねる作品（engine.reset / step を使う）
 // cfg.live(s)   その設定では積み重ねが無く、resetだけで形が決まる時にtrue（resetの項目もなめらかに動かせる）
@@ -76,7 +64,7 @@ export function createTool(cfg,{createGL,createPost,distanceField,camera,lin,srg
  }
  let buildingCount=0;
  function updateBuilding(){
-  if(!G)return;const [W,H]=api.size,src=sources.sample?sampleBuilding(W,H):null,black=src||sources.black,nothing=sources.nothing;
+  if(!G)return;const [W,H]=api.size,src=sources.sample?mansionBlack(W,H):null,black=src||sources.black,nothing=sources.nothing;
   api.building?.tex&&G.gl.deleteTexture(api.building.tex.tex);api.building=null;
   if(black||nothing){
    const s=Math.min(1,1920/W),w=Math.round(W*s),h=Math.round(H*s);
@@ -96,7 +84,7 @@ export function createTool(cfg,{createGL,createPost,distanceField,camera,lin,srg
  }
  const names={};
  function mediaChanged(){suite.schedule();void suite.reload().then(()=>suite.settle())}
- function useSample(quiet){for(const k of ['black','nothing'])delete sources[k];sources.sample=true;updateBuilding();if(!quiet){if(state.clip==='none')suite.edit({clip:'wall'});toast('見本の建物を読み込みました')}mediaChanged()}
+ function useSample(quiet){for(const k of ['black','nothing'])delete sources[k];sources.sample=true;updateBuilding();if(!quiet){suite.edit({frameSize:'wide',...(state.clip==='none'?{clip:'wall'}:{})});toast('見本の建物を読み込みました')}mediaChanged()}
  function clearBuilding(){for(const k of ['black','nothing','compare','sample']){delete sources[k];delete names[k]}updateBuilding();suite.edit({clip:'none',photoK:0});mediaChanged()}
  async function loadImage(slot,file){
   if(!file)return;if(suite.busy()){toast('書き出しが終わってから読み込んでください');return}

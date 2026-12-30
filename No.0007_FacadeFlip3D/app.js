@@ -1,10 +1,10 @@
-import {createSuite,P,h} from '../No.0000_Home/studio/suite.js?v=20261231-1';
+import {createSuite,P,h} from '../No.0000_Home/studio/suite.js?v=20261231-3';
 import {analyze,inkRatio} from './building.js?v=20261228-5';
-import {sampleBuilding,footage,testCard} from './samples.js?v=20261228-5';
-import {TRANSITIONS,EASES,ORDERS,DIVS,buildScene} from './transitions.js?v=20261231-1';
-import {FRAGS,MODES,POINT_MAX} from './demolish.js?v=20261231-1';
-import {createEngine} from './engine.js?v=20261231-1';
-import {bake,makeScript} from './aescript.js?v=20261231-1';
+import {sampleBuilding,footage,testCard} from './samples.js?v=20261231-3';
+import {TRANSITIONS,EASES,ORDERS,DIVS,buildScene} from './transitions.js?v=20261231-3';
+import {FRAGS,MODES,POINT_MAX} from './demolish.js?v=20261231-3';
+import {createEngine} from './engine.js?v=20261231-3';
+import {bake,makeScript} from './aescript.js?v=20261231-3';
 import {makeZip} from '../No.0000_Home/studio/zip.js?v=20261229-3';
 
 const AE=document.body.dataset.mode==='ae',FPS=30;

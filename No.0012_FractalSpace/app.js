@@ -1,5 +1,5 @@
-import {createWorkbench,range,choice,toggle,palette,note,fmt} from '../No.0000_Home/studio/workbench.js?v=20261231-1';
-import {createEngine,SHAPES} from './engine.js?v=20261231-2';
+import {createWorkbench,range,choice,toggle,palette,note,fmt} from '../No.0000_Home/studio/workbench.js?v=20261231-3';
+import {createEngine,SHAPES} from './engine.js?v=20261231-3';
 const KIFS=['menger','tetra'],has=(...k)=>s=>k.includes(s.shape)||k.includes(s.shape2);
 createWorkbench({
  no:'0012',file:'FractalSpace',title:'Fractal Space',engine:createEngine,

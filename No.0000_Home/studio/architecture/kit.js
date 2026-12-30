@@ -1,12 +1,12 @@
 // 建物を使うエンジン（No.0058〜）の制作画面の土台（使い方は README.md）。画面・再生・書き出し・キーフレームは studio/scene.js、ここでは建物コアをつなぐ。
 import * as THREE from './vendor/three.r170.module.min.js';
-import {createPipeline,makeEnvironment} from './render.js?v=20261231-1';
-import {compile,detect,inkRatio,moveModel,readModel,writeModel,TYPES} from './core.js?v=20261231-1';
-import {createEditor} from './editor.js?v=20261231-1';
-import * as store from './store.js?v=20261231-1';
-import {WALLS,paintWall,traceShapes} from './wall.js?v=20261231-1';
-import {SAMPLES} from './samples.js?v=20261231-1';
-import {createRunWork} from '../scene.js?v=20261231-1';
-export * from '../scene.js?v=20261231-1';
+import {createPipeline,makeEnvironment} from './render.js?v=20261231-3';
+import {compile,detect,inkRatio,moveModel,readModel,writeModel,TYPES} from './core.js?v=20261231-3';
+import {createEditor} from './editor.js?v=20261231-3';
+import * as store from './store.js?v=20261231-3';
+import {WALLS,paintWall,traceShapes} from './wall.js?v=20261231-3';
+import {SAMPLES} from './samples.js?v=20261231-3';
+import {createRunWork} from '../scene.js?v=20261231-3';
+export * from '../scene.js?v=20261231-3';
 export {THREE,TYPES};
 export const runWork=createRunWork({THREE,createPipeline,makeEnvironment,WALLS,paintWall,traceShapes,core:{compile,detect,inkRatio,moveModel,readModel,writeModel,TYPES,createEditor,store,SAMPLES}});

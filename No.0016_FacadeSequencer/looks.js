@@ -1,5 +1,5 @@
 // 演出（クリップの並び）と配色、すべての設定の初期値
-import {CLIP,TARGETS,PATTERNS} from './pattern.js?v=20261231-1';
+import {CLIP,TARGETS,PATTERNS} from './pattern.js?v=20261231-3';
 const GLOBAL={bpm:120,beats:32,tile:9,custom:{},audioStart:0,snap:'1.0',idSet:'windows',base:'none',backLight:.25,wallColor:'#14161E',winColor:'#05060A',lineLight:0,glow:.7};
 const warm=['#FFC46B','#FF6A3D'],ice=['#8FF6FF','#1F8BFF'],neon=['#FF4FD8','#7A5CFF','#31E1FF'],bow=['#FF4D4D','#FFD24D','#4DFF88','#4DC3FF','#B04DFF'],white=['#FFFFFF'],lamp=['#FFE2A8','#FFB45C','#FFD9C0'];
 export const makeClip=o=>({...structuredClone(CLIP),...o});

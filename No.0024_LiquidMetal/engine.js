@@ -1,5 +1,5 @@
 // 液体金属。SDF（距離関数）を足し合わせた形を、レイマーチングで1画素ずつ描く
-import {rng,distanceField,lin} from './gl.js?v=20261231-1';
+import {rng,distanceField,lin} from './gl.js?v=20261231-3';
 const TAU=Math.PI*2,MAX=24;
 const FS=`in vec2 uv;out vec4 o;
 uniform vec4 balls[${MAX}];uniform int count,form,envType,bounce;uniform sampler2D shape;uniform vec2 shapeScale;

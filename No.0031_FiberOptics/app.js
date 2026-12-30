@@ -1,5 +1,5 @@
-import {createTool,fmt} from './kit.js?v=20261231-1';
-import {createEngine} from './engine.js?v=20261231-1';
+import {createTool,fmt} from './kit.js?v=20261231-3';
+import {createEngine} from './engine.js?v=20261231-3';
 const L=(...a)=>s=>a.includes(s.layout),wallCam={yaw:0,pitch:0,dist:3.0777,fov:36,panX:0,panY:0},NEON=['#2B5BFF','#23D5FF','#F4FBFF'];
 createTool({
  no:'0031',name:'Fiber Optics',file:'FiberOptics',engine:createEngine,rates:{spin:'rate',flow:'rate'},shape:true,camera:{min:.8,max:9},sec:8,pulse:'光の強さの反応',

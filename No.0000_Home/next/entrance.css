@@ -50,7 +50,7 @@ a:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 [data-look=factory] .note{top:max(var(--pad),env(safe-area-inset-top));bottom:auto}
 [data-look=room]{--door:rgba(236,235,231,.95)}
 [data-look=room] :is(.tag,.note){width:fit-content;background:var(--bg);padding:4px 10px;color:var(--ink)}
-[data-look=blueprint] h1{font-weight:500;font-size:clamp(46px,7vw,116px);letter-spacing:-.04em;line-height:.9}
+[data-look=blueprint] h1{font-weight:500;font-size:clamp(46px,min(6.2vw,11vh),104px);letter-spacing:-.04em;line-height:.9}
 [data-look=beam] h1{font-weight:200;font-stretch:112%;font-size:clamp(46px,7.4vw,124px);letter-spacing:-.05em;line-height:.92}
 
 @media(min-width:761px) and (max-width:1050px){.note{top:max(var(--pad),env(safe-area-inset-top));bottom:auto}[data-look=works] .note{top:auto;bottom:calc(max(20px,env(safe-area-inset-bottom)) + 170px)}:is([data-look=matter],[data-look=beam]) .note{top:auto;bottom:calc(max(20px,env(safe-area-inset-bottom)) + 170px)}}

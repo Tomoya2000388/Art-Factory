@@ -1,5 +1,5 @@
-import {createWorkbench,range,choice,toggle,palette,note,fmt} from '../No.0000_Home/studio/workbench.js?v=20261231-1';
-import {createEngine} from './engine.js?v=20261231-1';
+import {createWorkbench,range,choice,toggle,palette,note,fmt} from '../No.0000_Home/studio/workbench.js?v=20261231-3';
+import {createEngine} from './engine.js?v=20261231-3';
 const F={7:'ゼリー',1:'つや',2:'金属',3:'ガラス',4:'ネオン',5:'真珠'},n0=fmt.or0(v=>String(Math.round(v)));
 createWorkbench({
  no:'0029',file:'ArtificialLife',title:'Artificial Life',engine:createEngine,
