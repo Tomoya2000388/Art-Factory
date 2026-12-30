@@ -3,7 +3,7 @@
 // 建物は、作品の見本と同じ洋館（studio/mansion.js の寸法）を、そのまま立体にしたもの。
 // 投影する絵（stills/）はその洋館に合わせて作った3840×1080の素材で、1画素ずつ壁や窓の位置に重なる。
 import {context,program,texture,release} from '../gl.js';
-import {works} from '../catalog.js?v=5';
+import {works} from '../catalog.js?v=6';
 import {MANSION as M} from '../studio/mansion.js?v=20261231-5';
 const EACH=4,SWAP=1.2; // 1作品の秒数と、そのうち切り替わりにかける秒数
 const U=150,GL=1030,X=1790/U,TOP=996/U,px=x=>(x-1920)/U,py=y=>(GL-y)/U,L=(v=>{const l=Math.hypot(...v);return v.map(a=>a/l)})([-.55,.65,.8]);
@@ -137,8 +137,8 @@ export async function start(canvas,{touch,say,still,dark}){
  const read=im=>{mc.drawImage(im,0,0,128,36);const d=mc.getImageData(0,0,128,36).data,c=[0,0,0];let w=0,lum=0,n=0;for(let i=0;i<d.length;i+=4){const v=Math.max(d[i],d[i+1],d[i+2])/255;if(v>.06){lum+=v;n++}const k=v*v;w+=k;for(let j=0;j<3;j++)c[j]+=d[i+j]/255*k}
   const t=c.map(x=>x/(w||1)),m=Math.max(...t,.01);return {g:n?Math.max(.85,Math.min(1.9,.5/(lum/n))):1,t:t.map(x=>(x/m)**1.7)}};
  // 全作品を切り混ぜて順に出す。一巡するまで同じ作品は出ない
- let deck=[],last=null;const pull=()=>{if(!deck.length){deck=works.filter(w=>w.still!==false);for(let i=deck.length-1;i>0;i--){const k=Math.floor(Math.random()*(i+1));[deck[i],deck[k]]=[deck[k],deck[i]]}if(deck.at(-1)===last)deck.unshift(deck.pop())}return last=deck.pop()};
- const load=async no=>{for(let n=0;n<8;n++){const w=no?works.find(w=>w.id===no):pull();{const im=new Image;im.src=`./stills/${w.id}.webp?v=2`;try{await im.decode();if(gone)return null;return {w,c:read(im),tex:sharp(texture(gl,small(im),{mip:true}))}}catch{}}}throw Error('作品の画像を読み込めません')};
+ let deck=[],last=null;const pull=()=>{if(!deck.length){deck=[...works];for(let i=deck.length-1;i>0;i--){const k=Math.floor(Math.random()*(i+1));[deck[i],deck[k]]=[deck[k],deck[i]]}if(deck.at(-1)===last)deck.unshift(deck.pop())}return last=deck.pop()};
+ const load=async no=>{for(let n=0;n<8;n++){const w=no?works.find(w=>w.id===no):pull();{const im=new Image;im.src=`./stills/${w.id}.webp?v=3`;try{await im.decode();if(gone)return null;return {w,c:read(im),tex:sharp(texture(gl,small(im),{mip:true}))}}catch{}}}throw Error('作品の画像を読み込めません')};
  // スマホでは、画面の画素数に見合う大きさにしてから渡す
  const small=im=>{if(!touch)return im;const c=document.createElement('canvas');c.width=2048;c.height=576;const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(im,0,0,2048,576);return c};
  let gone=false,busy=false,a=await load(),b=null,age=0,ageB=0,swap=-1,want=0,org=[0,2.5],time=0,ptrs=[0,0],turn=0,tall=0,shadowAt=-1,cam=null;const queue=[];

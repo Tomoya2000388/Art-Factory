@@ -3,11 +3,13 @@
 <style>body{margin:0;min-height:100vh;display:grid;place-content:center;text-align:center;background:#050608;color:#f5f4f0;font:16px/1.8 system-ui,"Hiragino Sans","Yu Gothic UI",sans-serif}a{color:inherit}</style>
 <script>
 // 2026-12-30に作品番号を振り直した。以前のURL（No.0003_KoiGenerator/ など）を、新しい番号の同じ作品へ送る。
-// 0001は制作ツールのT-0001、0002はインタラクティブのI-0002、0003以降は1つ前に詰めてT-。
+// 0001は制作ツールのT-0001、0002はインタラクティブのI-0001、0003以降は1つ前に詰めてT-。
 (()=>{
+ // 振り直した直後の短い間だけ使ったURL
+ const short=/^(.*?\/)No\.I-000(?:2_GazeSwirl|1_ParticleTrail)(?:\/|$)/.exec(location.pathname);if(short){location.replace(short[1]+'No.I-0001_GazeSwirl/');return}
  const m=/^(.*?\/)No\.(\d{4})(_[^/]+)(\/.*)?$/.exec(location.pathname);if(!m)return;
  const n=Number(m[2]);if(n<1||n>67)return;
- const id=n===1?'T-0001':n===2?'I-0002':'T-'+String(n-1).padStart(4,'0');
+ const id=n===1?'T-0001':n===2?'I-0001':'T-'+String(n-1).padStart(4,'0');
  let rest=m[4]||'/';if(n===2)rest='/'; // 録画版（studio.html）はなくした
  location.replace(m[1]+'No.'+id+m[3]+rest+location.search+location.hash);
 })();

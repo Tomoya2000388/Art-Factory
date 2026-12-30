@@ -37,7 +37,7 @@ export function flow(canvas,{still,phone}){
  function show(nos){
   want=nos.join();const key=want;for(const s of src)s.to=0;const cols=W>H?3:2,rows=W>H?3:4,n=cols*rows;if(!nos.length)return;
   const uniq=[...new Set(nos)].slice(0,phone?4:9);
-  uniq.forEach(async(no,j)=>{const im=new Image;im.src=`../thumbs/${no}.webp`;try{await im.decode()}catch{return}if(want!==key)return;const t=texture(gl,im,{mip:true}),g=gain(im);
+  uniq.forEach(async(no,j)=>{const im=new Image;im.src=`../thumbs/${no}.webp?v=2`;try{await im.decode()}catch{return}if(want!==key)return;const t=texture(gl,im,{mip:true}),g=gain(im);
    for(let i=j;i<n;i+=uniq.length){const c=i%cols,r=Math.floor(i/cols);src.push({t,g,own:i===j,x:(c+.5)/cols,y:(r+.5)/rows,s:1.35/cols,a:0,to:1,id:i+j*.37})}wake()});
  }
  function frame(dt){

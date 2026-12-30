@@ -1,7 +1,7 @@
 // 作品選択。端末は各ページの body の data-device で決まる。カテゴリーごとに1画面へ収め、作品をはっきり並べる。スクロールの代わりに画面を切り替える。
-import {works as all} from './catalog.js?v=5';
+import {works as all} from './catalog.js?v=6';
 import * as devices from './devices.js?v=9';
-import {flow} from './flow.js?v=5';
+import {flow} from './flow.js?v=6';
 // body の data-kind="interactive" は、インタラクティブ作品（No.I-）だけの一覧。それ以外は制作ツール（No.T-）の一覧
 const playing=document.body.dataset.kind==='interactive',works=all.filter(w=>w.id.startsWith(playing?'I-':'T-'));
 const $=id=>document.getElementById(id),q=new URLSearchParams(location.search),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -12,18 +12,18 @@ const ALL='all',order=['建築物特化系','建築錯視・空間変形系','�
 const areas=playing?[ALL]:[ALL,...order.filter(c=>works.some(w=>w.category===c)),...new Set(works.map(w=>w.category).filter(c=>!order.includes(c)))],HOME=ALL;
 const at=q.get('area')||q.get('cat'),state={area:areas.includes(at)?at:HOME,q:q.get('q')||'',pm:q.get('pm')==='1'};
 const text=new Map(works.map(w=>[w,norm([w.no,'no.'+w.no,w.name,w.ja,w.category,w.text,w.meta,w.pm,w.search,...w.tags].join(' '))]));
-const LIFT={'T-0001':1.5,'I-0001':1.3}; // 線が細く暗い作品だけ、見本を明るくする
+const LIFT={'T-0001':1.5}; // 線が細く暗い作品だけ、見本を明るくする
 const root='../../',MAX=device==='desktop'?12:device==='tablet'?11:8;
 
 // ───── 見本の動画：見えているものだけ動かす
 const boxes=new Set,faces=new Set;let back=null,busy=0;
 const seen=new IntersectionObserver(es=>{for(const e of es){e.target.vis=e.isIntersecting?e.intersectionRatio:0}later()},{root:$('main'),threshold:[0,.5,1]});
-function play(box){if(still||box.v||box.bad)return;const v=h('video',{muted:true,loop:true,playsInline:true,preload:'auto',src:`../clips/${box.no}.mp4?v=3`});v.setAttribute('playsinline','');v.setAttribute('muted','');if(LIFT[box.no])v.style.filter=`brightness(${LIFT[box.no]})`;v.onloadedmetadata=()=>{v.currentTime=v.duration*.4};v.onplaying=()=>v.classList.add('on');v.onerror=()=>{if(box.v===v){box.bad=true;halt(box)}};box.v=v;box.append(v);v.play().catch(()=>{})}
+function play(box){if(still||box.v||box.bad)return;const v=h('video',{muted:true,loop:true,playsInline:true,preload:'auto',src:`../clips/${box.no}.mp4?v=4`});v.setAttribute('playsinline','');v.setAttribute('muted','');if(LIFT[box.no])v.style.filter=`brightness(${LIFT[box.no]})`;v.onloadedmetadata=()=>{v.currentTime=v.duration*.4};v.onplaying=()=>v.classList.add('on');v.onerror=()=>{if(box.v===v){box.bad=true;halt(box)}};box.v=v;box.append(v);v.play().catch(()=>{})}
 function halt(box){const v=box.v;if(!v)return;box.v=null;v.onerror=null;v.pause();v.removeAttribute('src');v.load();v.remove()}
 function tend(){if(busy)return;const on=document.hidden||$('work').open?[]:[...faces,...boxes].filter(b=>b.vis>.3).slice(0,MAX);for(const b of [...faces,...boxes])if(!on.includes(b)&&!b.hot)halt(b);on.forEach(play)}
 // スクロール中は動画の付け外しも背景の計算もせず、止まってからまとめて行う
 let wait=0;const later=(ms=60)=>{clearTimeout(wait);wait=setTimeout(tend,ms)};$('main').addEventListener('scroll',()=>{back?.rest();later(140)},{passive:true});
-const shot=w=>{const b=h('span',{className:'shot'},h('img',{src:`../thumbs/${w.id}.webp`,alt:'',decoding:'async',width:640,height:360}));b.no=w.id;return b};
+const shot=w=>{const b=h('span',{className:'shot'},h('img',{src:`../thumbs/${w.id}.webp?v=2`,alt:'',decoding:'async',width:640,height:360}));b.no=w.id;return b};
 document.addEventListener('visibilitychange',tend);
 
 // ───── 並べる：1画面に収まる中で、いちばん大きくなる列の数を選ぶ
