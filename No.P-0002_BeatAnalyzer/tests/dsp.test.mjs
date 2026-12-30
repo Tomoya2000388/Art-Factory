@@ -16,3 +16,6 @@ test('無音・正弦波・雑音・短い音',()=>{
 });
 test('だんだん速くなる曲は、自信を高いと言わない',()=>{const x=make(60,hit=>{let t=.4,b=100;while(t<60){hit(t);t+=60/b;b+=.4}});const r=analyze(x);console.log('accel',r.bpm,r.confidence,r.debug?.steady);assert.notEqual(r.confidence,'high')});
 test('見本の曲：裏拍のベースやハイハットに引っぱられない',async()=>{const {synth,DEMO}=await import('../demo.js'),t=Date.now(),x=synth(RATE);console.log('synth ms',Date.now()-t);const r=analyze(x);console.log('demo',r.bpm,r.anchor,r.confidence,r.debug);assert.equal(r.bpm,DEMO.bpm);assert.ok(Math.abs(r.anchor-DEMO.start)<.02);assert.notEqual(r.confidence,'low')});
+test('音の種類と盛り上がり：見本の曲',async()=>{const {synth,DEMO}=await import('../demo.js'),r=analyze(synth(RATE)),T=60/DEMO.bpm,n={low:0,clap:0,hat:0},wrong=[];
+ for(const o of r.onsets.filter(o=>o.z>=2.5)){const q=Math.round((o.t-DEMO.start)/T*4),part=Math.floor(q/128),b=((q%16)+16)%16;if(part===2||part>3)continue;if(b%4===0&&o.k&1)n.low++;if((part===1||part===3)&&(b===4||b===12)&&o.k&2)n.clap++;if(b%4&&o.k&4)n.hat++;if(b%4&&o.k&2)wrong.push(o.t)}
+ console.log(n,'wrong',wrong.length);assert.ok(n.low>=94&&n.clap===32&&n.hat>=90&&wrong.length<=6);const at=t=>r.lift[Math.round(t*4)];assert.ok(at(24)>.6&&at(40)<.35&&at(54)>.6)});

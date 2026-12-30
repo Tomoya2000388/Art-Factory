@@ -1,14 +1,17 @@
 // 1曲分のデータと、拍の計算・検証（画面とは無関係の計算だけ）。
 // 時刻は「曲の先頭からの秒」だけを原本にする。フレーム番号や小節は、いつもそこから計算する。
-import {SENSE,ALGORITHM} from './dsp.js?v=1';
+import {SENSE,ALGORITHM,LOW,CLAP,HAT} from './dsp.js?v=2';
 export const FPS={'23.976':[24000,1001],'24':[24,1],'25':[25,1],'29.97':[30000,1001],'30':[30,1],'50':[50,1],'59.94':[60000,1001],'60':[60,1]};
 export const EVERY={'1':'すべての拍','2':'2拍ごと',bar:'小節の頭だけ','2bar':'2小節ごと','4bar':'4小節ごと','8bar':'8小節ごと'};
 export const SENSES={high:'多め',normal:'ふつう',low:'少なめ'};
+// 音の種類：1つの音に2つ以上付くこともある（ドンとパンが同時に鳴るなど）
+export const KINDS={all:'すべての音',low:'ドン（低い音）',clap:'パン（手拍子・スネア）',hat:'チッ（高い音）'},BIT={low:LOW,clap:CLAP,hat:HAT};
+export const kindsOf=k=>Object.keys(BIT).filter(n=>k&BIT[n]);
 export const BPM_MIN=30,BPM_MAX=300,MAX_MARKS=5000,MAX_ONSETS=50000,MAX_BYTES=20*1024*1024;
 export const uid=()=>crypto.randomUUID?.()||Math.random().toString(36).slice(2)+Date.now().toString(36);
 const round=(v,d=5)=>+v.toFixed(d);
 
-export const newEdit=(name,a)=>({name,bpm:a.bpm,anchor:a.anchor,beats:4,sense:'normal',lowOnly:false,every:'1',show:{beat:true,onset:false,manual:true},marks:[],in:0,out:null,fps:'30'});
+export const newEdit=(name,a)=>({name,bpm:a.bpm,anchor:a.anchor,beats:4,sense:'normal',kind:'all',every:'1',show:{beat:true,onset:false,manual:true},marks:[],in:0,out:null,fps:'30'});
 export const outOf=p=>p.edit.out??p.source.duration;
 
 // 拍：anchor（1拍目）＋ n × 60/BPM。足し算をくり返さないので、曲の終わりでも誤差がたまらない
@@ -23,16 +26,16 @@ export function beats(p){
  return out;
 }
 export const at=(p,t)=>{const {bpm,anchor,beats:m}=p.edit;if(!bpm||anchor==null)return null;const x=(t-anchor)*bpm/60+1e-6,n=Math.floor(x);return n<0?null:{bar:Math.floor(n/m)+1,beat:n%m+1,n,f:x-n}};
-export const onsets=p=>p.analysis.onsets.filter(o=>o.z>=SENSE[p.edit.sense]&&(!p.edit.lowOnly||o.low));
+export const onsets=p=>p.analysis.onsets.filter(o=>o.z>=SENSE[p.edit.sense]&&(p.edit.kind==='all'||o.k&BIT[p.edit.kind]));
 const ORDER={beat:0,manual:1,onset:2};
 // 使うタイミングを時刻順に。range=true なら範囲の中だけ（終わりの時刻ちょうどは含まない）
 export function events(p,range=false){
  const {show,marks}=p.edit,a=p.edit.in,b=outOf(p);
- const all=[...(show.beat?beats(p):[]),...(show.manual?marks.map(k=>({type:'manual',t:k.t,id:k.id,label:k.label,down:false})):[]),...(show.onset?onsets(p).map(o=>({type:'onset',t:o.t,low:o.low,s:o.s,down:false})):[])];
+ const all=[...(show.beat?beats(p):[]),...(show.manual?marks.map(k=>({type:'manual',t:k.t,id:k.id,label:k.label,down:false})):[]),...(show.onset?onsets(p).map(o=>({type:'onset',t:o.t,k:o.k,s:o.s,down:false})):[])];
  return (range?all.filter(e=>e.t>=a&&e.t<b):all).sort((x,y)=>x.t-y.t||ORDER[x.type]-ORDER[y.type]);
 }
-export const labelOf=e=>e.type==='manual'?e.label:e.down?'BAR '+e.bar:'';
-export const nameOf=e=>e.type==='manual'?'印':e.type==='onset'?(e.low?'音（低い）':'音'):e.down?'小節の頭':'拍';
+export const labelOf=e=>e.type==='manual'?e.label:e.type==='onset'?kindsOf(e.k).join('+').toUpperCase():e.down?'BAR '+e.bar:'';
+export const nameOf=e=>e.type==='manual'?'印':e.type==='onset'?(e.k?kindsOf(e.k).map(n=>KINDS[n].split('（')[0]).join('＋'):'音'):e.down?'小節の頭':'拍';
 
 export const frameOf=(t,fps)=>{const [n,d]=FPS[fps];return Math.round(t*n/d)};
 export const frameTime=(f,fps)=>{const [n,d]=FPS[fps];return f*d/n};
@@ -58,8 +61,8 @@ export function toFile(p){
  return {schemaType:'artfactory.beat-project',schemaVersion:1,id:p.id,updatedAt:p.updatedAt,name:e.name,
   source:{name:p.source.name,size:p.source.size,durationSeconds:p.source.duration,demo:!!p.source.demo},
   analysis:{sampleRate:22050,algorithmVersion:p.analysis.version||ALGORITHM,confidence:p.analysis.confidence,autoBpm:p.analysis.bpm,autoAnchorSeconds:p.analysis.anchor,
-   bpmCandidates:p.analysis.candidates.map(c=>({bpm:c.bpm,anchorSeconds:c.anchor,score:c.score})),onsets:p.analysis.onsets.map(o=>({timeSeconds:round(o.t),strength:round(o.s,3),prominence:round(o.z,2),low:o.low}))},
-  edit:{bpm:e.bpm,anchorSeconds:e.anchor,beatsPerBar:e.beats,sensitivity:e.sense,lowOnly:e.lowOnly,every:e.every,manualMarkers:e.marks.map(m=>({id:m.id,timeSeconds:m.t,label:m.label}))},
+   bpmCandidates:p.analysis.candidates.map(c=>({bpm:c.bpm,anchorSeconds:c.anchor,score:c.score})),onsets:p.analysis.onsets.map(o=>({timeSeconds:round(o.t),strength:round(o.s,3),prominence:round(o.z,2),kinds:kindsOf(o.k)}))},
+  edit:{bpm:e.bpm,anchorSeconds:e.anchor,beatsPerBar:e.beats,sensitivity:e.sense,soundKind:e.kind,every:e.every,manualMarkers:e.marks.map(m=>({id:m.id,timeSeconds:m.t,label:m.label}))},
   view:{inSeconds:e.in,outSeconds:e.out,fps:{num,den},filters:Object.keys(e.show).filter(k=>e.show[k])}};
 }
 class Bad extends Error{}
@@ -77,12 +80,12 @@ export function fromFile(d){
   source:{name:str(S.name,300,'曲名'),size:num(S.size,0,1e12,'大きさ'),duration:len,demo:S.demo===true},
   analysis:{version:String(A.algorithmVersion||''),bpm:maybe(A.autoBpm,1,1000,'解析'),anchor:maybe(A.autoAnchorSeconds,0,len,'解析'),confidence:one(A.confidence,{high:1,medium:1,low:1,unavailable:1},'信頼度'),
    candidates:arr(A.bpmCandidates,20,'候補').map(c=>({bpm:num(c.bpm,1,1000,'候補'),anchor:maybe(c.anchorSeconds,0,len,'候補')??anchor??0,score:num(c.score??0,-1e6,1e6,'候補')})),
-   onsets:arr(A.onsets,MAX_ONSETS,'音の数').map(o=>({t:num(o.timeSeconds,0,len+.1,'音の時刻'),s:num(o.strength,0,1e6,'音の強さ'),z:num(o.prominence??2.5,-1e9,1e9,'音の強さ'),low:o.low===true})).sort((x,y)=>x.t-y.t)},
-  edit:{name:str(d.name,100,'名前'),bpm,anchor:bpm==null?anchor:anchor??0,beats:num(E.beatsPerBar,2,12,'拍子')|0,sense:one(E.sensitivity,SENSE,'拾う量'),lowOnly:E.lowOnly===true,every:one(E.every??'1',EVERY,'拍の選び方'),
+   onsets:arr(A.onsets,MAX_ONSETS,'音の数').map(o=>({t:num(o.timeSeconds,0,len+.1,'音の時刻'),s:num(o.strength,0,1e6,'音の強さ'),z:num(o.prominence??2.5,-1e9,1e9,'音の強さ'),k:Array.isArray(o.kinds)?o.kinds.reduce((s,n)=>s|(Object.hasOwn(BIT,n)?BIT[n]:0),0):o.low===true?LOW:0})).sort((x,y)=>x.t-y.t)},
+  edit:{name:str(d.name,100,'名前'),bpm,anchor:bpm==null?anchor:anchor??0,beats:num(E.beatsPerBar,2,12,'拍子')|0,sense:one(E.sensitivity,SENSE,'拾う量'),kind:one(E.soundKind??(E.lowOnly===true?'low':'all'),KINDS,'音の種類'),every:one(E.every??'1',EVERY,'拍の選び方'),
    show:Object.fromEntries(['beat','onset','manual'].map(k=>[k,arr(V.filters,10,'表示').includes(k)])),
    marks:arr(E.manualMarkers,MAX_MARKS,'印の数').map(m=>{let id=str(m.id,80,'印');if(ids.has(id))id=uid();ids.add(id);return {id,t:num(m.timeSeconds,0,len,'印の時刻'),label:str(m.label,200,'印の名前')}}).sort((x,y)=>x.t-y.t),in:a,out:b,fps}};
 }
 export function parse(text){let d;try{d=JSON.parse(text)}catch{throw new Bad('ファイルを読み取れませんでした。')}return fromFile(d)}
 // 自動保存用：音の一覧だけ短い形にする
-export const pack=list=>JSON.stringify({v:1,songs:list.map(p=>{const f=toFile(p);f.analysis.onsets=p.analysis.onsets.map(o=>[round(o.t,4),round(o.s,2),round(o.z,2),o.low?1:0]);return f})});
-export const unpack=text=>{const d=JSON.parse(text);need(d.v===1&&Array.isArray(d.songs),'保存データ');return d.songs.map(f=>{f.analysis.onsets=f.analysis.onsets.map(([timeSeconds,strength,prominence,low])=>({timeSeconds,strength,prominence,low:!!low}));return fromFile(f)})};
+export const pack=list=>JSON.stringify({v:1,songs:list.map(p=>{const f=toFile(p);f.analysis.onsets=p.analysis.onsets.map(o=>[round(o.t,4),round(o.s,2),round(o.z,2),o.k]);return f})});
+export const unpack=text=>{const d=JSON.parse(text);need(d.v===1&&Array.isArray(d.songs),'保存データ');return d.songs.map(f=>{f.analysis.onsets=f.analysis.onsets.map(([timeSeconds,strength,prominence,k])=>({timeSeconds,strength,prominence,kinds:kindsOf(k)}));return fromFile(f)})};

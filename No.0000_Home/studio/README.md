@@ -110,7 +110,7 @@ V2を使わない時だけの手順。
 - 新作では `</head>` の直前に次の2行を入れる。`content` は、スマホで最初に見せる主な設定のIDを6個ほど。残りは「くわしく」に入る。
   ```html
   <meta name="af-touch" content="size,power,life">
-  <script src="../No.0000_Home/studio/touch-boot.js?v=5"></script>
+  <script src="../No.0000_Home/studio/touch-boot.js?v=6"></script>
   ```
 - 一覧から入れるようにするには `No.0000_Home/devices.js` に `ok` と書く。実機の測定で平均が90%を下回った作品は `warn`（「動作しない可能性があります」と出し、警告画面をはさんで開く）。`no`（動作しません・開けない）は、まったく開けない作品だけに使う。
 - `check/`：全作品を順に開いて、再生の速さを実機で測るページ。`check/?ui=phone`・`check/?ui=tablet`。途中で落ちた作品は記録して先へ進む。
@@ -128,3 +128,11 @@ V2を使わない時だけの手順。
 - 色の割り当ては設定の種類とidで決まる。`colors` 型には配色全体、`accent`・`core` などの単色にはアクセント、`line`・`edgeColor` などにはラインの色が入る。背景・壁・窓の色は変えない。
 - 色を使うのに別の設定も要る作品（「自分の色」への切り替えなど）は、`saved-palettes.js` の `ALSO` に書く。
 - 直したら `touch-boot.js` の `P` を上げ、全作品の `touch-boot.js?v=` も上げる（上げないと、最大10分は再読み込みしても前の版のままになる）。画像の形（`palette-image.js`）を変えたら、Color Palette Manager側の `?v=` もそろえる。
+
+## 拍でキーフレーム（Beat Analyzer）
+
+- `saved-beats.js`：`touch-boot.js` が、PC版とタブレット版の全作品の「素材・プロジェクト」（タブレットは「素材」）に「拍でキーフレーム」を足す。作品側に書くことはない。スマホ版には出さない。
+- 同じブラウザのBeat Analyzer（No.P-0002）に保存された曲のタイミング（拍・小節・自分の印・ドン・パン・チッ）を読み、選んだ数値の設定1つにキーを打つ。動きは「ピカッと戻る」と「交互に切り替え」の2つだけ。打った後はふつうのキーとして直す。
+- `kf.update` で1回の編集にするので、元に戻す1回で戻る。その設定に元からあったキーは置き換わる。作品の長さからはみ出す分は打たない。`static:true` の設定は選べない。
+- `?beats=曲のID` で開くと、その曲を選んだ状態になる。
+- Beat Analyzerの保存の形（`model.js` の `pack`）を変えたら、`saved-beats.js` もそろえる。直したら `touch-boot.js` の `Q` と、全作品の `touch-boot.js?v=` を上げる。

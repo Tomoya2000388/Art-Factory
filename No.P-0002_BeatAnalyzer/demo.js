@@ -1,5 +1,5 @@
 // 見本の曲。このツールのために、その場で計算して作るオリジナル（音声ファイルは持たない）。124 BPM・32小節・1拍目は0.5秒。
-import {context} from './audio.js?v=1';
+import {context} from './audio.js?v=2';
 export const DEMO={name:'見本の曲',bpm:124,start:.5};
 export function synth(R=32000){
  const T=60/DEMO.bpm,S=DEMO.start,BARS=32,len=S+BARS*4*T+1.5,x=new Float32Array(Math.ceil(len*R));let q=7;const rnd=()=>(q=q*16807%2147483647)/1073741823-1;

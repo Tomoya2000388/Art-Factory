@@ -1,5 +1,5 @@
 // 書き出す中身を作る（文字列を返すだけ）。
-import {events,frameOf,timecode,labelOf,FPS,outOf} from './model.js?v=1';
+import {events,frameOf,timecode,labelOf,kindsOf,FPS,outOf} from './model.js?v=2';
 const source={beat:'grid',onset:'auto',manual:'manual'};
 // 表計算ソフトで式として動いてしまう書き出しを防ぎ、必ず文字として入れる
 const text=s=>{s=s.replace(/[\x00-\x1f\x7f]/g,' ');if(/^[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
@@ -10,12 +10,12 @@ export function csv(p){
 export function timing(p){
  const [num,den]=FPS[p.edit.fps];
  return JSON.stringify({schemaType:'artfactory.beat-timing',schemaVersion:1,name:p.edit.name,sourceName:p.source.name,durationSeconds:p.source.duration,bpm:p.edit.bpm,beatsPerBar:p.edit.beats,fps:{num,den},range:{inSeconds:p.edit.in,outSeconds:outOf(p)},
-  markers:events(p,true).map(e=>({timeSeconds:+e.t.toFixed(9),frame:frameOf(e.t,p.edit.fps),type:e.type,isDownbeat:e.down,bar:e.bar??null,beat:e.beat??null,label:labelOf(e),...(e.type==='onset'&&{strength:+e.s.toFixed(3),low:e.low})}))},null,1);
+  markers:events(p,true).map(e=>({timeSeconds:+e.t.toFixed(9),frame:frameOf(e.t,p.edit.fps),type:e.type,isDownbeat:e.down,bar:e.bar??null,beat:e.beat??null,label:labelOf(e),...(e.type==='onset'&&{strength:+e.s.toFixed(3),kinds:kindsOf(e.k)})}))},null,1);
 }
 // After Effects用：決まったひな型に時刻とコメントだけを入れる。日本語はすべて \u の形にして、文字化けを防ぐ
 const ascii=v=>JSON.stringify(v).replace(/[\u007f-\uffff]/g,c=>'\\u'+c.charCodeAt(0).toString(16).padStart(4,'0'));
 export function jsx(p){
- const list=events(p,true).map(e=>[+e.t.toFixed(6),e.type==='beat'?(e.down?'BAR '+e.bar:e.bar?e.bar+'.'+e.beat:''):e.type==='onset'?'*':e.label]);
+ const list=events(p,true).map(e=>[+e.t.toFixed(6),e.type==='beat'?(e.down?'BAR '+e.bar:e.bar?e.bar+'.'+e.beat:''):labelOf(e)]);
  return `// Art Factory / Beat Analyzer : After Effects marker script
 (function () {
   var TITLE = "Beat Analyzer";

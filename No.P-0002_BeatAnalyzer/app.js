@@ -1,22 +1,23 @@
 // 画面と操作。解析は dsp.js（別の場所で計算）、拍の計算は model.js、音は audio.js、波形は wave.js。
 import {h,fill,btn,icon,svg,X_MARK,toast,banner,dialog,whenReleased,typing,shortcuts,storage,fileName,deliver} from '../No.0000_Home/support/kit/ui.js?v=1';
-import * as M from './model.js?v=1';
-import * as X from './exports.js?v=1';
-import {decode,toMono,context,Player} from './audio.js?v=1';
-import {refine} from './dsp.js?v=1';
-import {demoSong,DEMO} from './demo.js?v=1';
-import {makeWave} from './wave.js?v=1';
-import {drawHouse} from './house.js?v=1';
+import * as M from './model.js?v=2';
+import * as X from './exports.js?v=2';
+import {decode,toMono,context,Player} from './audio.js?v=2';
+import {refine} from './dsp.js?v=2';
+import {demoSong,DEMO} from './demo.js?v=2';
+import {makeWave} from './wave.js?v=2';
+import * as L from './library.js?v=2';
+import {drawHouse} from './house.js?v=2';
 const $=id=>document.getElementById(id),player=new Player;
 
 /* ---------- 状態 ---------- */
-let songs=[],cur=null,sel=null,tab='house',sheet=false,blocked=false,audio=null,job=null,taps=[],ev=[],ons=[];
-const p=()=>songs.find(s=>s.id===cur)||null,live=()=>audio&&audio.id===cur?audio:null,dur=()=>p()?.source.duration||0;
+let songs=[],cur=null,sel=null,tab='house',sheet=false,blocked=false,audios=new Map,loop=null,job=null,taps=[],ev=[],ons=[];
+const p=()=>songs.find(s=>s.id===cur)||null,live=()=>audios.get(cur)||null,dur=()=>p()?.source.duration||0;
 const pool=new Map;let undo=[],redo=[],last=''; // 履歴には編集した値だけを入れる。解析結果は pool に置いたまま
 const snap=()=>JSON.stringify({cur,list:songs.map(s=>[s.id,s.updatedAt,s.edit])});
 function restore(text){
- const d=JSON.parse(text),was=cur;last=text;songs=d.list.map(([id,updatedAt,edit])=>Object.assign(pool.get(id),{updatedAt,edit}));cur=d.cur;if(was!==cur){player.pause();sel=null}
- if(!p()?.edit.marks.some(m=>m.id===sel))sel=null;queue();render();if(was!==cur)wave.all();
+ const d=JSON.parse(text),was=cur;last=text;songs=d.list.map(([id,updatedAt,edit])=>Object.assign(pool.get(id),{updatedAt,edit}));cur=d.cur;if(was!==cur)enter();
+ if(!p()?.edit.marks.some(m=>m.id===sel))sel=null;queue();render();if(was!==cur){wave.all();recall()}
 }
 function commit(){if(p())p().updatedAt=new Date().toISOString();undo.push(last);if(undo.length>100)undo.shift();redo=[];last=snap();queue();render()}
 const doUndo=()=>{if(undo.length){redo.push(last);restore(undo.pop())}},doRedo=()=>{if(redo.length){undo.push(last);restore(redo.pop())}};
@@ -38,27 +39,33 @@ let jobId=0,worker=null;
 const cancel=()=>{jobId++;worker?.terminate();worker=null;job=null;cover()};
 function step(text,progress=null){job={text,progress};cover()}
 function run(pcm,id){return new Promise((ok,no)=>{
- worker?.terminate();const w=worker=new Worker(new URL('./analysis.worker.js?v=1',import.meta.url),{type:'module'});let shape;const end=()=>{w.terminate();if(worker===w)worker=null};
+ worker?.terminate();const w=worker=new Worker(new URL('./analysis.worker.js?v=2',import.meta.url),{type:'module'});let shape;const end=()=>{w.terminate();if(worker===w)worker=null};
  w.onmessage=({data:m})=>{if(m.jobId!==jobId){end();return}if(m.type==='wave')shape=m.wave;else if(m.type==='progress')step('拍を探しています',m.progress);else{end();m.type==='result'?ok({shape,result:m.result}):no(new Error('解析できませんでした。'))}};
  w.onerror=e=>{e.preventDefault?.();end();no(new Error('解析を始められませんでした。ページを開き直してください。'))};w.postMessage({jobId:id,pcm},[pcm.buffer]);
 })}
-async function open(file){ // file がなければ見本の曲
- cancel();const id=++jobId,ok=()=>id===jobId;player.pause();closeList(false);
+// 曲を切り替えた時の片付け。音は曲ごとに残してあるので、戻ってもすぐ続きから使える
+function enter(){cancel();player.set(live()?.buffer||null);loop=null;player.setLoop(null);sel=null;taps=[]}
+// 開いた音は、合計がこの大きさを超えるまで置いておく（超えたら古いものから。曲のファイルは残っているので、選べばまた開く）
+const ROOM=(matchMedia('(pointer:coarse)').matches?150:700)*1024*1024;
+function keepAudio(id,a){audios.delete(id);audios.set(id,{...a,id});let sum=0;for(const [k,v] of [...audios].reverse()){sum+=v.buffer.length*v.buffer.numberOfChannels*4;if(sum>ROOM&&k!==id)audios.delete(k)}}
+// 今の曲の音がまだなければ、残してあるファイルから開く
+async function recall(){const q=p();if(!q||live()||job)return;if(q.source.demo){void open(null,q);return}const f=await L.get(q.id);if(f&&cur===q.id&&!live()&&!job)void open(f,q)}
+async function open(file,known=null){ // file がなければ見本の曲。known＝残してあったファイルを開き直す時の、その曲
+ cancel();const id=++jobId,ok=()=>id===jobId;player.pause();if(!known)closeList(false);
  try{
   context(); // 押した時の操作の中で用意しておく（iPhoneで音を出すため）
   step(file?'曲を読み込んでいます':'見本の曲を用意しています');render();
   const buffer=file?await decode(file):await demoSong();if(!ok())return;step('拍を探しています',0);const pcm=await toMono(buffer);if(!ok())return;
   const {shape,result}=await run(pcm,id);if(!ok())return;
   let top=0;for(const v of shape.hi)if(v>top)top=v;for(const v of shape.lo)if(-v>top)top=-v;shape.gain=Math.min(20,1/(top||1));
-  const src={name:file?file.name:DEMO.name,size:file?file.size:0,duration:buffer.duration,demo:!file};
-  const {pulse,debug,...analysis}=result,old=songs.find(s=>s.source.demo===src.demo&&s.source.name===src.name&&s.source.size===src.size&&Math.abs(s.source.duration-src.duration)<.05),had=p();
-  job=null;player.set(buffer);
-  if(old){old.analysis=analysis;audio={id:old.id,wave:shape,pulse};const moved=cur!==old.id;cur=old.id;if(moved){sel=null;last=snap()}queue();toast(moved||had!==old?'前回の続きから始めます':'曲をつなぎました')}
-  else{
-   if(had&&!had.source.demo&&!live()&&file)toast('別の曲なので、新しく追加しました');
-   const q={id:M.uid(),updatedAt:new Date().toISOString(),source:src,analysis,edit:M.newEdit((file?file.name.replace(/\.[^.]+$/,''):DEMO.name).slice(0,100)||'名前なし',analysis)};pool.set(q.id,q);songs.unshift(q);cur=q.id;sel=null;audio={id:q.id,wave:shape,pulse};taps=[];commit();
-  }
+  const src={name:file?file.name:DEMO.name,size:file?file.size:0,duration:buffer.duration,demo:!file},{pulse,lift,debug,...analysis}=result;shape.lift=lift;
+  const old=known||songs.find(s=>s.source.demo===src.demo&&s.source.name===src.name&&s.source.size===src.size&&Math.abs(s.source.duration-src.duration)<.05),had=p(),moved=!!old&&cur!==old.id;job=null;
+  let q=old;if(old)old.analysis=analysis;else{q={id:M.uid(),updatedAt:new Date().toISOString(),source:src,analysis,edit:M.newEdit((file?file.name.replace(/\.[^.]+$/,''):DEMO.name).slice(0,100)||'名前なし',analysis)};pool.set(q.id,q);songs.unshift(q)}
+  keepAudio(q.id,{buffer,wave:shape,pulse});cur=q.id;enter();
+  if(old){if(moved)last=snap();queue();if(!known)toast(moved?'前回の続きから始めます':'曲をつなぎました')}
+  else{if(had&&!had.source.demo&&file&&!audios.has(had.id))toast('別の曲なので、新しく追加しました');commit()}
   render();wave.all();
+  if(file&&!known)L.put(q.id,file).catch(()=>toast('曲をブラウザに残せませんでした。次に開く時は、曲を選び直してください'));
  }catch(e){if(!ok())return;job=null;cover();render();dialog('曲を開けませんでした',h('p',{},e.message||'もう一度試してください。'),songs.length>0&&h('p',{className:'soft'},'今ある曲の設定は変わっていません。'))}
 }
 const chooser=(accept,f)=>()=>{const i=h('input',{type:'file',accept,onchange:()=>i.files[0]&&f(i.files[0])});i.click()};
@@ -66,7 +73,7 @@ const chooseSong=chooser('audio/*,.mp3,.wav,.m4a,.aac,.ogg,.flac',f=>open(f)),ch
 async function openFile(f){
  try{
   if(f.size>M.MAX_BYTES)throw new Error('ファイルが大きすぎます（20MBまで）。');const q=M.parse(await f.text());cancel();player.pause();
-  if(songs.some(s=>s.id===q.id)||pool.has(q.id))q.id=M.uid();pool.set(q.id,q);songs.unshift(q);cur=q.id;sel=null;closeList(false);commit();wave.all();toast('読み込みました');
+  if(songs.some(s=>s.id===q.id)||pool.has(q.id))q.id=M.uid();pool.set(q.id,q);songs.unshift(q);cur=q.id;enter();closeList(false);commit();wave.all();toast('読み込みました');
  }catch(e){dialog('読み込めませんでした',h('p',{},e.message),h('p',{className:'soft'},'今ある曲の設定は変わっていません。'))}
 }
 const take=f=>/\.json$/i.test(f.name)||f.type==='application/json'?openFile(f):open(f);
@@ -87,12 +94,21 @@ function tap(){
 }
 function tapText(){const b=M.tapBpm(taps),o=$('tapped');if(!o)return;fill(o,!taps.length?h('span',{className:'soft'},'曲を流しながら、拍に合わせて4回以上押します（Tキーでも）'):b?h('div',{className:'row'},h('b',{},`${b.toFixed(1)} BPM`),btn('この速さにする',()=>useTap(b),{disabled:b<M.BPM_MIN||b>M.BPM_MAX})):h('span',{className:'soft'},`あと${4-taps.length}回`))}
 function useTap(b){const t=taps.at(-1),on=taps.on;taps=[];if(!align(b)){M.setBpm(p(),+b.toFixed(2));if(on)M.moveAnchor(p(),t%(60/b))}commit();toast(`${+p().edit.bpm.toFixed(3)} BPM にしました`)}
+// くり返し：今いる小節から4小節（速さが分からない曲は8秒）。端は拍に合わせて動く
+function toggleLoop(){
+ const q=p(),e=q.edit,t=head();if(loop)loop=null;else{const T=e.bpm?60/e.bpm:0,c=M.at(q,t);let a=T&&e.anchor!=null?e.anchor+(c?(c.bar-1)*e.beats*T:0):t,b=a+(T?4*e.beats*T:8);a=Math.max(0,a);b=Math.min(dur(),b);if(b-a<.2)a=Math.max(0,b-(T?e.beats*T:4));loop={a,b}}
+ player.setLoop(loop);info();wave.draw();
+}
+const toBeat=t=>p().edit.bpm?M.nearestBeat(p(),t):t;
 // だいたいの速さから、曲の音にぴったり合う速さと位置を探す
 function align(b){const a=live(),q=p();if(!a?.pulse||!q.analysis.onsets.length)return false;const r=refine(q.analysis.onsets,a.pulse,b);if(!Number.isFinite(r.bpm)||Math.abs(r.bpm/b-1)>.05||!M.setBpm(q,r.bpm))return false;M.moveAnchor(q,r.anchor);return true}
 
 /* ---------- 描画 ---------- */
-const wave=makeWave($('wave'),$('over'),()=>({p:p(),wave:live()?.wave,dur:dur(),ev,ons,sel,time:head()}),{
- seek:t=>{if(sel){sel=null;render()}seek(t)},pick:m=>pick(m.id),
+let held=false;
+const wave=makeWave($('wave'),$('over'),()=>({p:p(),wave:live()?.wave,dur:dur(),ev,ons,sel,loop,time:head()}),{
+ scrubStart(t){if(sel){sel=null;render()}held=player.playing;player.pause();this.scrub(t)},scrub(t){player.at=t;player.scrub(t);tick()},scrubEnd(){if(held)player.play();held=false},
+ dragLoop(part,l,d){const q=toBeat((part==='b'?l.b:l.a)+d),L=l.b-l.a;let {a,b}=l;if(part==='a')a=Math.min(q,b-.1);else if(part==='b')b=Math.max(q,a+.1);else{a=Math.max(0,Math.min(dur()-L,q));b=a+L}loop={a:Math.max(0,a),b:Math.min(dur(),b)};wave.draw()},dropLoop(){player.setLoop(loop)},
+ pick:m=>pick(m.id),
  dragMark(m,t){m.t=+t.toFixed(6);sel=m.id;ev=p()?M.events(p()):[];wave.redraw()},dropMark(){p().edit.marks.sort((a,b)=>a.t-b.t);commit()}
 });
 const render=whenReleased(()=>{
@@ -102,7 +118,7 @@ const render=whenReleased(()=>{
  const s=sheet&&!!q;document.body.classList.toggle('editing',s);$('edit').classList.toggle('open',s);$('b-edit').setAttribute('aria-pressed',s);$('shade').hidden=!$('list').classList.contains('open');
  list();empty();cover();info();tabs();view();edit();wave.redraw();
 });
-function empty(){if($('empty').hidden)return;fill($('empty'),h('h2',{},'曲を入れると、拍の時刻が分かります'),h('p',{className:'soft'},'MP3かWAVを、ここにドロップするか選んでください。曲の速さと拍を自動で探して、映像を切り替えるタイミングの一覧を作ります。'),h('div',{className:'row'},btn('曲を選ぶ',chooseSong,{className:'btn solid'}),btn('見本の曲で試す',()=>open(null))),h('p',{className:'soft'},'曲はこの端末の中だけで使い、外部には送りません。'))}
+function empty(){if($('empty').hidden)return;fill($('empty'),h('h2',{},'曲を入れると、拍の時刻が分かります'),h('p',{className:'soft'},'MP3かWAVを、ここにドロップするか選んでください。曲の速さと拍を自動で探して、映像を切り替えるタイミングの一覧を作ります。'),h('div',{className:'row'},btn('曲を選ぶ',chooseSong,{className:'btn solid'}),btn('見本の曲で試す',()=>open(null))),h('p',{className:'soft'},'曲はこの端末のブラウザの中だけに置き、外部には送りません。'))}
 function cover(){
  const c=$('cover'),q=p();c.className='';c.hidden=!job&&(!q||!!live());if(c.hidden)return;
  if(job)fill(c,h('b',{},job.text),h('div',{className:'meter'+(job.progress==null?' wait':'')},h('i',{style:job.progress==null?{}:{width:job.progress*100+'%'}})),btn('やめる',()=>{cancel();render()}));
@@ -112,8 +128,8 @@ const closeList=(draw=true)=>{$('list').classList.remove('open');if(draw)render(
 function list(){
  fill($('list'),btn('曲を選ぶ',chooseSong),
   ...songs.map(s=>h('div',{className:'song'+(s.id===cur?' on':'')},
-   h('button',{type:'button',className:'open','aria-current':s.id===cur?'true':null,onclick:()=>{if(s.id!==cur){cancel();player.pause();player.at=0;cur=s.id;sel=null;taps=[];last=snap();wave.all()}closeList()}},h('b',{},s.edit.name||'名前なし'),h('small',{},`${s.edit.bpm?+s.edit.bpm.toFixed(2)+' BPM　':''}${M.clock(s.source.duration,0)}`)),
-   icon(X_MARK,`「${s.edit.name}」を一覧から消す`,()=>{songs=songs.filter(x=>x!==s);if(s.id===cur){cancel();player.pause();player.at=0;cur=songs[0]?.id||null;sel=null}undo.push(last);redo=[];last=snap();queue();render();wave.all();toast(`「${s.edit.name}」を消しました（元に戻すで戻せます）`)},{className:'btn icon del'}))),
+   h('button',{type:'button',className:'open','aria-current':s.id===cur?'true':null,onclick:()=>{if(s.id!==cur){cur=s.id;enter();last=snap();wave.all()}closeList();recall()}},h('b',{},s.edit.name||'名前なし'),h('small',{},`${s.edit.bpm?+s.edit.bpm.toFixed(2)+' BPM　':''}${M.clock(s.source.duration,0)}`)),
+   icon(X_MARK,`「${s.edit.name}」を一覧から消す`,()=>{songs=songs.filter(x=>x!==s);const here=s.id===cur;if(here){cur=songs[0]?.id||null;enter()}undo.push(last);redo=[];last=snap();queue();render();if(here){wave.all();recall()}toast(`「${s.edit.name}」を消しました（元に戻すで戻せます）`)},{className:'btn icon del'}))),
   h('div',{className:'foot'},h('button',{type:'button',className:'text',onclick:()=>open(null)},'見本の曲を開く'),h('button',{type:'button',className:'text',onclick:chooseFile},'保存したファイルを開く')));
 }
 const PLAY='M8 5v14l11-7z',PAUSE='M7 5h3v14H7zM14 5h3v14h-3z',PREV='M7 5v14M18 6l-8 6 8 6z',NEXT='M17 5v14M6 6l8 6-8 6z';
@@ -124,8 +140,9 @@ function info(){
  fill($('info'),h('div',{className:'row'},icon(PREV,'前のタイミングへ',()=>jump(-1)),playBtn,icon(NEXT,'次のタイミングへ',()=>jump(1))),
   h('div',{},clockAt,h('span',{className:'soft'},'/ '+M.clock(dur(),0))),countAt,
   btn('確認音',()=>{player.click=!player.click;info()},{'aria-pressed':String(player.click),title:'使うタイミングで「ピッ」と鳴らして、耳で確かめます'}),
+  btn('くり返し',toggleLoop,{'aria-pressed':String(!!loop),title:'波形の上の水色の帯を、くり返し再生します。帯の端やまん中をドラッグすると範囲が変わります'}),
   btn('印を打つ',mark,{title:'今の位置に、自分の印を付けます（M）'}),
-  h('label',{className:'vol'},'音量',h('input',{type:'range',min:0,max:1,step:.01,value:player.volume,oninput:e=>player.setVolume(+e.target.value)})),
+  h('label',{className:'vol'},h('span',{},'音量'),h('input',{type:'range','aria-label':'音量',min:0,max:1,step:.01,value:player.volume,oninput:e=>player.setVolume(+e.target.value)})),
   h('div',{className:'row right'},icon('M5 12h14','縮小',()=>wave.zoom(1.6)),icon('M5 12h14M12 5v14','拡大',()=>wave.zoom(1/1.6)),btn('全体',()=>wave.all())));playing();
 }
 let shown=null;
@@ -134,14 +151,14 @@ function tick(){ // 再生位置で変わる所だけを描く
  const q=p();if(!q||!clockAt)return;const t=head(),c=M.at(q,t);clockAt.textContent=M.clock(t,2);fill(countAt,h('b',{},c?c.bar:'–'),h('span',{className:'soft'},'小節'),h('b',{},c?c.beat:'–'),h('span',{className:'soft'},'拍目'));
  if(player.playing)wave.follow();wave.draw();if(tab==='house'){const c=$('house');if(c)drawHouse(c,ev,t)}else rowNow(t);
 }
-function loop(){requestAnimationFrame(loop);if(playBtn&&playBtn.on!==player.playing)playing();else if(player.playing)tick()}
+function frame(){requestAnimationFrame(frame);if(playBtn&&playBtn.on!==player.playing)playing();else if(player.playing)tick()}
 const TABS={house:'建物で見る',table:'時刻の一覧'};
 function tabs(){$('tabs').replaceChildren(...(p()?Object.entries(TABS):[]).map(([k,t])=>h('button',{type:'button',role:'tab','aria-selected':String(tab===k),onclick:()=>{tab=k;render()}},t)))}
 function view(){
  const q=p(),box=$('view');if(!q){fill(box);return}if(tab==='table')return table();
- fill(box,h('div',{className:'legend'},h('span',{},h('i',{className:'bar'}),'小節の頭'),h('span',{},h('i'),'拍'),h('span',{},h('i',{className:'dot'}),'音が鳴った瞬間'),h('span',{},h('i',{className:'tri'}),'自分の印'),h('span',{},h('i',{className:'low'}),'低い音の大きさ')),
+ fill(box,h('div',{className:'legend'},h('span',{},h('i',{className:'bar'}),'小節の頭'),h('span',{},h('i'),'拍'),h('span',{},h('i',{className:'dot'}),'ドン'),h('span',{},h('i',{className:'box'}),'パン'),h('span',{},h('i',{className:'tick'}),'チッ'),h('span',{},h('i',{className:'tri'}),'自分の印'),h('span',{},h('i',{className:'low'}),'低い音の大きさ')),
   h('canvas',{id:'house',width:1920,height:545,role:'img','aria-label':'タイミングに合わせて光る見本の建物'}),
-  h('p',{className:'soft'},'再生すると、選んだタイミングで建物が光ります。小節の頭＝全部の窓、拍＝外から内へ、音が鳴った瞬間＝柱、自分の印＝建物全体。'));drawHouse($('house'),ev,head());
+  h('p',{className:'soft'},'再生すると、選んだタイミングで建物が光ります。小節の頭＝全部の窓、拍＝窓が外から内へ、ドン＝屋根、パン＝柱、チッ＝壁の帯、自分の印＝建物全体。ドン・パン・チッは「音が鳴った瞬間」に印を入れると光ります。'));drawHouse($('house'),ev,head());
 }
 /* 一覧：見えている行だけを作る */
 const ROW=matchMedia('(pointer:coarse)').matches?44:36;let rows=[],scroller=null,nowRow=-1,keep=0;
@@ -194,7 +211,7 @@ function edit(){
    h('hr'),h('h2',{},'使うタイミング'),
    h('div',{className:'opt'},on('beat','拍'),opts(M.EVERY,e.every,v=>{e.every=v},'拍の選び方',!e.show.beat)),
    h('div',{className:'opt'},on('onset','音が鳴った瞬間'),opts(M.SENSES,e.sense,v=>{e.sense=v},'音を拾う量')),
-   h('label',{className:'check',style:{paddingLeft:'30px'}},h('input',{id:'s-low',type:'checkbox',checked:e.lowOnly,onchange:x=>{e.lowOnly=x.target.checked;commit()}}),'低い音だけ（ドンという音）'),
+   h('div',{className:'opt kind'},h('span',{className:'soft'},'音の種類'),opts(M.KINDS,e.kind,v=>{e.kind=v},'音の種類',!e.show.onset)),
    on('manual',`自分の印（${e.marks.length}個）`),
    h('hr'),h('h2',{},'使う範囲'),
    timeField('r-in','始まり',e.in,v=>range(v,null),now(()=>range(head(),null))),timeField('r-out','終わり',M.outOf(q),v=>range(null,v),now(()=>range(null,head()))),
@@ -206,7 +223,7 @@ function range(a,b){const e=p().edit,i=a??e.in,o=b??M.outOf(p());if(i>=o-.001){t
 
 /* ---------- 書き出し ---------- */
 function exporter(){
- const q=p();if(!q)return;const e=q.edit,again=()=>{commit();exporter()},n=M.events(q,true),count=t=>n.filter(x=>x.type===t).length,sum=[['beat',e.every==='1'?'拍':M.EVERY[e.every]+'の拍'],['onset','音が鳴った瞬間'],['manual','自分の印']],base=e.name||'BeatAnalyzer',none=!n.length;
+ const q=p();if(!q)return;const e=q.edit,again=()=>{commit();exporter()},n=M.events(q,true),count=t=>n.filter(x=>x.type===t).length,sum=[['beat',e.every==='1'?'拍':M.EVERY[e.every]+'の拍'],['onset','音が鳴った瞬間'+(e.kind==='all'?'':'：'+M.KINDS[e.kind])],['manual','自分の印']],base=e.name||'BeatAnalyzer',none=!n.length;
  const file=(t,d,label,f,solid)=>h('div',{className:'file'},h('b',{},t),btn(label,f,{disabled:none,className:'btn'+(solid?' solid':'')}),h('p',{className:'soft',style:{gridColumn:'1/-1'}},d));
  dialog('書き出し',
   h('div',{className:'kinds'},sum.map(([k,t])=>h('label',{className:'check'},h('input',{type:'checkbox',checked:e.show[k],onchange:x=>{e.show[k]=x.target.checked;again()}}),t,h('span',{className:'soft'},e.show[k]?`${count(k)}個`:''))),
@@ -218,7 +235,19 @@ function exporter(){
   h('ol',{className:'steps'},h('li',{},'曲のレイヤーを1つ選ぶ（選ばなければコンポジションに付きます）'),h('li',{},'ファイル → スクリプト → スクリプトファイルを実行 で、保存したJSXを選ぶ')),
   file('表（CSV）','Excelやスプレッドシートで開ける時刻表。チームでの共有に。','CSVを保存',()=>send(X.csv(q),fileName(base+'_timing','csv'),'text/csv')),
   file('プログラム用（JSON）','TouchDesignerなど、ほかのソフトで読み込むための時刻表。','JSONを保存',()=>send(X.timing(q),fileName(base+'_timing','json'),'application/json')),h('hr'),
+  ...workPicker(q),
   h('div',{className:'file'},h('b',{},'この曲の全部を保存'),btn('保存',saveFile),h('p',{className:'soft',style:{gridColumn:'1/-1'}},'続きから編集するためのファイル。別のパソコンでは「保存したファイルを開く」で読み込みます。曲そのものは入りません。')));
+}
+
+// 制作ツールを開くと、「拍でキーフレーム」にこの曲が選ばれている（studio/saved-beats.js）
+let work='No.T-0004_Shockwave/';
+function workPicker(q){
+ const box=h('div',{className:'file'},h('b',{},'制作ツールで使う'),btn('開く',()=>{if(timer)flush();window.open(`../${work}?beats=${encodeURIComponent(q.id)}${matchMedia('(pointer:coarse)').matches?'&ui=tablet':''}`,'_blank','noopener')},{disabled:!q.edit.bpm&&!q.analysis.onsets.length}),h('p',{className:'soft',style:{gridColumn:'1/-1'}},'選んだ作品の「拍でキーフレーム」で、設定を曲に合わせて動かせます。'));
+ import('../No.0000_Home/catalog.js').then(({works})=>{
+  const groups=new Map;for(const w of works)if(w.id.startsWith('T-')){const to=w.links.find(l=>l.main).href;if(!groups.has(w.category))groups.set(w.category,[]);groups.get(w.category).push([to,`${w.no} ${w.name} ${w.ja}`])}
+  box.append(h('select',{'aria-label':'作品',style:{gridColumn:'1/-1'},onchange:e=>{work=e.target.value}},[...groups].map(([label,l])=>h('optgroup',{label},l.map(([to,t])=>h('option',{value:to,selected:to===work},t))))));
+ }).catch(()=>{});
+ return matchMedia('(pointer:coarse) and (max-width:600px)').matches?[]:[box,h('hr')];
 }
 
 /* ---------- 画面全体の操作 ---------- */
@@ -228,7 +257,7 @@ shortcuts({undo:()=>{doUndo();if(document.activeElement===$('name'))$('name').va
  other(e){
   if(e.key==='Escape'){if($('list').classList.contains('open'))closeList();else if(!typing()&&(sel||sheet)){sel=null;sheet=false;render()}return}
   if(typing()||e.altKey||!p()||document.activeElement?.matches('select'))return;const k=e.key.toLowerCase();
-  if(e.key===' '){e.preventDefault();if(!e.repeat)toggle()}else if((e.key==='ArrowLeft'||e.key==='ArrowRight')&&!document.activeElement?.matches('input')){e.preventDefault();seek(head()+(e.key==='ArrowLeft'?-1:1)*(e.shiftKey?1:.1))}
+  if(e.key===' '){e.preventDefault();if(!e.repeat)toggle()}else if((e.key==='ArrowLeft'||e.key==='ArrowRight')&&!document.activeElement?.matches('input')){e.preventDefault();seek(head()+(e.key==='ArrowLeft'?-1:1)*(e.shiftKey?1:.1));player.scrub(head())}
   else if(e.repeat)return;else if(k==='m'){e.preventDefault();mark()}else if(k==='t'){e.preventDefault();tap()}
  }});
 addEventListener('keyup',e=>{if(e.key===' '&&!typing()&&!$('dlg').open&&p())e.preventDefault()});
@@ -241,7 +270,8 @@ matchMedia('(max-width:900px)').addEventListener('change',render);
 
 const got=store.load();let broken=null;
 if(got.text)try{songs=M.unpack(got.text)}catch{broken=got.text}
-for(const s of songs)pool.set(s.id,s);cur=[...songs].sort((a,b)=>a.updatedAt<b.updatedAt?1:-1)[0]?.id||null;last=snap();render();wave.all();state(songs.length?'保存済み':'');loop();
+for(const s of songs)pool.set(s.id,s);cur=[...songs].sort((a,b)=>a.updatedAt<b.updatedAt?1:-1)[0]?.id||null;last=snap();render();wave.all();state(songs.length?'保存済み':'');requestAnimationFrame(frame);
+if(!broken&&!got.unavailable){void L.tidy(new Set(songs.map(s=>s.id)));if(!p()?.source.demo)void recall()}
 if(got.unavailable)banner('このブラウザは保存を許可していません。作った内容はファイルに保存してください。');
 if(broken){blocked=true;state('未保存');banner('保存されていたデータを読めませんでした。',['元のデータをファイルに残す',()=>send(broken,'BeatAnalyzer_元のデータ.json','application/json')],['新しく始める',()=>flush(true)])}
-if(new URLSearchParams(location.search).has('test'))window.__beat={player,wave,get p(){return p()},get ev(){return ev},open,seek,get audio(){return audio}};
+if(new URLSearchParams(location.search).has('test'))window.__beat={player,wave,get p(){return p()},get ev(){return ev},open,seek,get audio(){return live()},get loop(){return loop},audios};

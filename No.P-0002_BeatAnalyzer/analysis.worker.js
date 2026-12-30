@@ -1,5 +1,5 @@
 // 重い計算を画面と別の場所で行う。{jobId,pcm} を受け取り、途中経過と結果を返す。
-import {analyze,peaks} from './dsp.js?v=1';
+import {analyze,peaks} from './dsp.js?v=2';
 onmessage=({data:{jobId,pcm}})=>{
  try{
   const wave=peaks(pcm);postMessage({jobId,type:'wave',wave},[wave.lo.buffer,wave.hi.buffer,wave.bass.buffer]);
