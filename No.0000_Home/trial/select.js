@@ -120,7 +120,7 @@ const swap=(w,box)=>{if(innerWidth<620){enter(w,box);return}if(face?.no===w.no)r
 function zone(on,first){
  const m=$('main');m.classList.toggle('zone',on);$('stage').hidden=!on;(on?$('panel'):m).prepend(document.querySelector('.title'));
  if(!on){wall.off();if(face){halt(face);seen.unobserve(face);faces.delete(face);face=null}return}
- $('stage').classList.toggle('flip',areas.indexOf(state.area)%2===0);if(!list.length){$('stage').hidden=true;m.prepend(document.querySelector('.title'));return}
+ if(!list.length){$('stage').hidden=true;m.prepend(document.querySelector('.title'));return}
  feature(list.find(w=>w.no===FACE[state.area])||list[0]);
  if(!still&&!first)$('stage').animate([{opacity:0},{opacity:1}],{duration:700,easing:'ease-out'});
 }
