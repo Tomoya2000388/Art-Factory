@@ -1,6 +1,6 @@
 // 色見本のPNGと、ファイルの保存。
-import {used,colorOf,ROLES,warnings} from './model.js?v=1';
-import {ink,rgbText,hsvText} from './colors.js?v=1';
+import {used,colorOf,ROLES,warnings} from './model.js?v=2';
+import {ink,rgbText,hsvText} from './colors.js?v=2';
 const FONT='Archivo,"Hiragino Sans","Yu Gothic UI","Noto Sans JP",sans-serif';
 // 幅に入りきらない文字は「…」で切る
 const clip=(g,t,w)=>{if(g.measureText(t).width<=w)return t;while(t&&g.measureText(t+'…').width>w)t=t.slice(0,-1);return t+'…'};

@@ -1,10 +1,10 @@
 // 画面と操作。データの計算は model.js、保存は storage.js、書き出しは exports.js。
-import * as C from './colors.js?v=1';
-import * as M from './model.js?v=1';
-import * as S from './storage.js?v=1';
-import * as X from './extract.js?v=1';
-import * as E from './exports.js?v=1';
-import {drawBuilding,drawMarks} from './preview.js?v=1';
+import * as C from './colors.js?v=2';
+import * as M from './model.js?v=2';
+import * as S from './storage.js?v=2';
+import * as X from './extract.js?v=2';
+import * as E from './exports.js?v=2';
+import {drawBuilding,drawMarks} from './preview.js?v=2';
 const $=id=>document.getElementById(id);
 // 文字は必ずテキストとして入れる（HTMLとしては扱わない）
 function h(tag,props={},...kids){
@@ -271,12 +271,19 @@ let png={kind:'sheet',bg:'#000000',gradients:true};
 function exporter(){
  const q=p(),pv=h('div',{className:'pv'}),note=h('p',{className:'warn'}),draw=()=>{pv.replaceChildren(E.drawPng(q,png));const w=M.warnings(q);note.textContent=png.kind==='chips'&&w.length?'⚠ '+w.join('、'):'';note.hidden=!note.textContent};
  const seg=(key,opts)=>{const box=h('div',{className:'seg'}),up=()=>fill(box,...opts.map(([v,t])=>btn(t,()=>{png[key]=v;up();draw()},{'aria-pressed':String(png[key]===v)})));up();return box};
- dialog('書き出し',h('h3',{},'色見本の画像（PNG）'),pv,note,
+ dialog('書き出し',q.defaultSet.length>0&&h('h3',{},'Art Factoryの作品で使う'),q.defaultSet.length>0&&h('p',{className:'soft'},'押すと、この配色で作品が開きます。作品の中の「保存したパレット」からも選べます。'),q.defaultSet.length>0&&workLinks(q),q.defaultSet.length>0&&h('hr'),
+  h('h3',{},'色見本の画像（PNG）'),pv,note,
   h('div',{className:'row'},seg('kind',[['sheet','名前とコード付き'],['chips','色だけ（スポイト用）']]),seg('bg',[['#000000','黒'],['#FFFFFF','白']])),
   q.gradients.length>0&&h('label',{className:'check'},h('input',{type:'checkbox',checked:png.gradients,onchange:e=>{png.gradients=e.target.checked;draw()}}),'グラデーションも入れる'),
   btn('PNGを保存',()=>pv.firstChild.toBlob(b=>b?send(b,E.fileName(q.name+(png.kind==='chips'?'_色見本':'_配色表'),'png')):toast('画像を作れませんでした'),'image/png'),{className:'btn solid'}),h('hr'),
   h('h3',{},'編集できるデータ（JSON）'),h('p',{className:'soft'},'ほかの端末やメンバーに渡すと、「ファイルから読み込む」で続きを編集できます。'),btn('このパレットをJSONで保存',()=>send(json([q]),E.fileName(q.name,'json'))));
  draw();
+}
+// 保存したパレットを選べる作品。対応した作品をここに足す
+const WORKS=[['../No.T-0004_Shockwave/','Shockwave 衝撃波']];
+function workLinks(q){
+ const ui=matchMedia('(pointer:coarse)').matches?(matchMedia('(max-width:600px)').matches?'&ui=phone':'&ui=tablet'):'';
+ return h('div',{className:'row'},WORKS.map(([to,name])=>h('a',{className:'btn go',href:`${to}?palette=${encodeURIComponent(q.id)}${ui}`,target:'_blank',rel:'noopener',onclick:()=>{if(timer)flush()}},name)));
 }
 function importFile(){
  const i=h('input',{type:'file',accept:'.json,application/json',onchange:async()=>{

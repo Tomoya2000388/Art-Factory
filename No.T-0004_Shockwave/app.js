@@ -1,4 +1,5 @@
 import {createSuite,P,BACKGROUNDS,h} from '../No.0000_Home/studio/suite.js?v=20261231-5';
+import {bindSavedPalettes} from '../No.0000_Home/studio/saved-palettes.js?v=1';
 import {createShots} from '../No.0000_Home/studio/shots.js?v=20261231-5';
 import {hexToRgb} from '../No.0000_Home/studio/studio.js?v=20261228-3';
 import {createShockwaveEngine,cycleFrames,WIDTH,HEIGHT,FPS,MAX_WAVES,MAX_SPARKS} from './shockwave.js?v=20261228-1';
@@ -115,6 +116,8 @@ suite.start({
   suite.warn(keyed?'光の半透明部分に背景色が混ざるため、色で抜くと縁に色が残ることがあります。きれいに合成するには、黒背景・白黒マット・透過PNGがおすすめです。':v.output==='map'&&!v.distort?'「背景のゆがみ」が0のため、マップは無地になります。':'');
  }
 });
+// 保存したパレット：波はパレットの順、中心の閃光はアクセント（なければ先頭の色）
+bindSavedPalettes(suite,{h,change:({colors,roles})=>({colors:colors.slice(0,6),core:roles.accent?.[0]||colors[0]})});
 const point=e=>{const r=canvas.getBoundingClientRect();Object.assign(state,{posX:Math.round(Math.min(1,Math.max(0,(e.clientX-r.left)/r.width))*WIDTH),posY:Math.round(Math.min(1,Math.max(0,(e.clientY-r.top)/r.height))*HEIGHT)})};
 canvas.style.touchAction='none';canvas.style.cursor='crosshair';
 canvas.addEventListener('pointerdown',e=>{if(e.button||suite.busy())return;canvas.setPointerCapture(e.pointerId);point(e)});
