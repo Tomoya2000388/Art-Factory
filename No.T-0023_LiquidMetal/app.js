@@ -1,5 +1,5 @@
-import {createTool,fmt} from './kit.js?v=20261231-10';
-import {createEngine} from './engine.js?v=20261231-10';
+import {createTool,fmt} from './kit.js?v=20261231-11';
+import {createEngine} from './engine.js?v=20261231-11';
 const morph=s=>['text','human','wall'].includes(s.form),free=s=>s.form!=='wall';
 createTool({
  no:'T-0023',name:'Liquid Metal',file:'LiquidMetal',engine:createEngine,rates:{envSpin:'rate'},shape:true,camera:{min:2,max:12},minPitch:-60,lite:true,sec:8,pulse:'しずくの大きさの反応',
@@ -26,7 +26,7 @@ createTool({
    {t:'choice',k:'pose',l:'人の動き',o:{dance:'踊る',walk:'歩く',float:'漂う'},show:s=>s.form==='human'},{t:'range',k:'build',l:'体の太さ',min:.6,max:1.8,step:.05,f:fmt.x,show:s=>s.form==='human'},
    {t:'range',k:'hold',l:'形を保つ長さ',min:0,max:1,step:.05,f:v=>v>=1?'ずっと':fmt.pct(v),show:morph,fix:1},
    {t:'range',k:'thick',l:'厚み',min:.05,max:.8,step:.01,f:fmt.f2,show:s=>s.form==='text'||s.form==='wall'},
-   {t:'note',x:'「建物の壁」は正面固定で、出力の画素と建物の位置がそのまま重なります。下の「建物マスク」にBlackを読み込んでください。',show:s=>s.form==='wall'}]},
+   {t:'note',x:'「建物の壁」は正面固定で、出力の画素と建物の位置がそのまま重なります。左の「素材・プロジェクト」でBlackを読み込んでください。',show:s=>s.form==='wall'}]},
   {title:'しずくの動き',items:[
    {t:'choice',k:'motion',l:'動き',o:{drift:'漂う',orbit:'めぐる',split:'分裂・融合',rise:'昇る',pulse:'脈打つ'},rand:1},
    {t:'range',k:'count',l:'しずくの数',min:0,max:24,step:1,f:fmt.or0(v=>v+' 個')},{t:'range',k:'size',l:'大きさ',min:.1,max:1.2,step:.02,f:fmt.f2},{t:'range',k:'vary',l:'大きさのばらつき',min:0,max:1,step:.05,f:fmt.pct},

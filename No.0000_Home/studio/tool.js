@@ -1,7 +1,8 @@
 // Art Factory Studio V2：素材・物理の作品（No.T-0022〜）の画面。設定の一覧（cfg）から、カメラ・建物マスク・音の連動・仕上げまでをまとめて用意する。
 // 描画の道具（gl.js）と音の解析（audio.js）は各作品のものを受け取る。使い方は各作品の kit.js と README.md を参照。
-import {mansionBlack} from './mansion.js?v=20261231-10';
-import {createSuite,P,h,normalizeHex} from './suite.js?v=20261231-10';
+import {mansion,mansionBlack} from './mansion.js?v=20261231-11';
+import {createSuite,P,h,normalizeHex} from './suite.js?v=20261231-11';
+import {createBuildingImages,sortPictures,readPicture,isBuildingDrop} from './building-images.js?v=20261231-11';
 export const FPS=30;
 const SIZES={hd:[1920,1080,'1920×1080'],wide:[3840,1080,'3840×1080'],uhd:[3840,2160,'3840×2160'],square:[1920,1920,'1920×1920'],tall:[1080,1920,'1080×1920']};
 const f2=v=>v.toFixed(2),pct=v=>Math.round(v*100)+'%',sec=v=>v+' 秒';
@@ -64,7 +65,7 @@ export function createTool(cfg,{createGL,createPost,distanceField,camera,lin,srg
  }
  let buildingCount=0;
  function updateBuilding(){
-  if(!G)return;const [W,H]=api.size,src=sources.sample?mansionBlack(W,H):null,black=src||sources.black,nothing=sources.nothing;
+  if(!G)return;const [W,H]=api.size,src=sources.sample?mansionBlack(W,H):null,black=src||sources.black||(sources.nothing?null:sources.line),nothing=sources.nothing;
   api.building?.tex&&G.gl.deleteTexture(api.building.tex.tex);api.building=null;
   if(black||nothing){
    const s=Math.min(1,1920/W),w=Math.round(W*s),h=Math.round(H*s);
@@ -82,22 +83,30 @@ export function createTool(cfg,{createGL,createPost,distanceField,camera,lin,srg
   if(photoTex){G.gl.deleteTexture(photoTex.tex);photoTex=null}
   if(sources.compare){const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),i=sources.compare,k=Math.min(W/i.width,H/i.height);g.drawImage(i,(W-i.width*k)/2,(H-i.height*k)/2,i.width*k,i.height*k);photoTex=G.texture(W,H,{fmt:'rgba8',data:c})}
  }
- const names={};
+ const names={};let pictures=null;
  function mediaChanged(){suite.schedule();void suite.reload().then(()=>suite.settle())}
- function useSample(quiet){for(const k of ['black','nothing'])delete sources[k];sources.sample=true;updateBuilding();if(!quiet){suite.edit({frameSize:'wide',...(state.clip==='none'?{clip:'wall'}:{})});toast('見本の建物を読み込みました')}mediaChanged()}
- function clearBuilding(){for(const k of ['black','nothing','compare','sample']){delete sources[k];delete names[k]}updateBuilding();suite.edit({clip:'none',photoK:0});mediaChanged()}
+ function useSample(quiet){for(const k of ['black','line','nothing'])delete sources[k];sources.sample=true;updateBuilding();showPictures();if(!quiet){suite.edit({frameSize:'wide',...(state.clip==='none'?{clip:'wall'}:{})});toast('見本の建物を読み込みました')}mediaChanged()}
+ function clearBuilding(){for(const k of ['black','line','nothing','compare','sample'])delete sources[k];delete names.building;updateBuilding();suite.edit({clip:'none',photoK:0});showPictures();mediaChanged()}
+ let sampleSet=null;
+ function showPictures(){if(!pictures)return;const {black,line,nothing,compare,sample}=sources;if(sample)sampleSet??=mansion();const s=sample?sampleSet:{black,line,nothing};pictures.update({black:s.black,line:s.line,nothing:s.nothing},{sample:sample?'mansion':'',photo:compare?.name||''})}
+ async function loadBuilding(list,slot=''){
+  if(suite.busy()){toast('書き出しが終わってから読み込んでください');return}
+  try{
+   const {black,line,nothing}=sources,{pics,photo,warn}=await sortPictures(list,slot,{black,line,nothing},f=>readPicture(f,3840)),v={},own=Object.keys(pics).length>0;
+   if(own)delete sources.sample;Object.assign(sources,pics);if(photo)sources.compare=photo;
+   const c=pics.nothing||pics.black||pics.line||photo,ratio=c.width/c.height,best=Object.entries(SIZES).sort((a,b)=>Math.abs(Math.log(a[1][0]/a[1][1]/ratio))-Math.abs(Math.log(b[1][0]/b[1][1]/ratio)))[0][0],now=SIZES[state.frameSize];let text='建物の画像を読み込みました';
+   if(Math.abs(Math.log(now[0]/now[1]/ratio))>.05&&best!==state.frameSize){v.frameSize=best;text='画像の比率に合わせて、出力サイズを変えました'}
+   if(photo&&!state.photoK)v.photoK=.5;if(own&&state.clip==='none')v.clip=pics.black?'wall':'inside';
+   suite.edit(v);updateBuilding();names.building=[...Object.values(pics),photo].filter(Boolean).map(p=>p.name).join('、');showPictures();toast(warn||text);mediaChanged();
+  }catch(e){console.error(e);toast(e.message||'このファイルは読み込めませんでした')}
+ }
  async function loadImage(slot,file){
   if(!file)return;if(suite.busy()){toast('書き出しが終わってから読み込んでください');return}
   try{
    if(cfg.loaders?.[slot])await cfg.loaders[slot](file,api,v=>suite.edit(v));
    else{
     const bmp=await createImageBitmap(file),k=Math.min(1,3840/Math.max(bmp.width,bmp.height)),c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);bmp.close();
-    if(['black','nothing','compare'].includes(slot)){
-     delete sources.sample;sources[slot]=c;const r=c.width/c.height,best=Object.entries(SIZES).sort((a,b)=>Math.abs(Math.log(a[1][0]/a[1][1]/r))-Math.abs(Math.log(b[1][0]/b[1][1]/r)))[0][0],now=SIZES[state.frameSize],v={};
-     if(Math.abs(Math.log(now[0]/now[1]/r))>.05&&best!==state.frameSize){v.frameSize=best;toast('画像の比率に合わせて、出力サイズを変えました')}
-     if(slot==='compare'){if(!state.photoK)v.photoK=.5}else if(state.clip==='none')v.clip=slot==='nothing'?'inside':'wall';
-     suite.edit(v);updateBuilding();
-    }else{images[slot]=c;if(slot==='logo'){logoCount++;suite.edit({shapeSrc:'logo'});updateShape()}}
+    images[slot]=c;if(slot==='logo'){logoCount++;suite.edit({shapeSrc:'logo'});updateShape()}
    }
    names[slot]=file.name;mediaChanged();
   }catch(e){console.error(e);toast('このファイルは読み込めませんでした'+(e?.jp?'：'+e.jp:''))}
@@ -167,8 +176,7 @@ export function createTool(cfg,{createGL,createPost,distanceField,camera,lin,srg
  const status=[],nameOf=slot=>{const p=h('p',{class:'v2-help'});status.push(()=>{p.hidden=!names[slot];p.textContent=names[slot]||''});return p};
  const offOf=slot=>{const b=h('button',{type:'button',hidden:true,text:'外す',style:'width:100%;margin-top:4px',onclick:()=>removeSlot(slot)});status.push(()=>{b.hidden=!names[slot]});return b};
  const seen=new Set;for(const f of files){if(seen.has(f.slot))continue;seen.add(f.slot);suite.block('project',f.label,picker(f.slot,'読み込む…',f.accept),nameOf(f.slot),offOf(f.slot),f.note?h('p',{class:'v2-help',text:f.note}):null)}
- {const p=h('p',{class:'v2-help'});status.push(()=>{p.textContent=sources.sample?'見本の建物を使っています。':'Black1枚だけでも、窓と建物の外を自動で見分けます。画像は外部に送信されません。'});
-  suite.block('project','建物の画像',h('div',{class:'v2-stack'},...[['black','Black（窓・外が黒）…'],['nothing','Nothing（外枠だけ）…'],['compare','Compare（建物の写真）…']].flatMap(([k,l])=>[picker(k,l,'image/*'),nameOf(k)])),h('div',{class:'v2-stack two',style:'margin-top:4px'},h('button',{type:'button',text:'見本を使う',onclick:()=>{if(!suite.busy())useSample()}}),h('button',{type:'button',text:'外す',onclick:()=>{if(!suite.busy())clearBuilding()}})),p)}
+ pictures=createBuildingImages(suite,{load:loadBuilding,locked:()=>{if(!suite.busy())return false;toast('書き出しが終わってから読み込んでください');return true},samples:{mansion:'洋館'},sample:()=>useSample(),clear:clearBuilding,compare:true,use:'この作品では、BlackとNothingの黒い所を使います（Lineは絵には使いません）。Black1枚だけでも、窓と建物の外を自動で見分けます。'});showPictures();
  if(cfg.pulse){
   const f=h('input',{type:'file',accept:'audio/*',hidden:true,onchange(){void loadAudio(f.files[0]);f.value=''}}),p=h('p',{class:'v2-help'}),b=h('button',{type:'button',onclick(){audible=!audible;if(!audible)player.stop();suite.schedule()}});
   const off=h('button',{type:'button',id:'audio-off',hidden:true,text:'外す',style:'width:100%;margin-top:4px',onclick:removeAudio});status.push(()=>{off.hidden=!track});
@@ -176,7 +184,7 @@ export function createTool(cfg,{createGL,createPost,distanceField,camera,lin,srg
   suite.block('project','曲（音の連動）',h('div',{class:'v2-stack two'},h('button',{type:'button',text:'曲を選ぶ…',onclick:()=>f.click()}),b),off,p,f);
  }
  addEventListener('dragover',e=>e.preventDefault());
- addEventListener('drop',e=>{e.preventDefault();const f=e.dataTransfer?.files[0];if(!f)return;if(f.type.startsWith('audio/')&&cfg.pulse){void loadAudio(f);return}const n=f.name.toLowerCase();void loadImage(/nothing/.test(n)?'nothing':/compare/.test(n)?'compare':/black/.test(n)?'black':(typeof cfg.dropSlot==='function'?cfg.dropSlot(f):cfg.dropSlot)||(cfg.shape?'logo':'black'),f)});
+ addEventListener('drop',e=>{e.preventDefault();const l=[...(e.dataTransfer?.files||[])],f=l[0];if(!f)return;if(isBuildingDrop(l)){void loadBuilding(l);return}if(f.type.startsWith('audio/')&&cfg.pulse){void loadAudio(f);return}const slot=(typeof cfg.dropSlot==='function'?cfg.dropSlot(f):cfg.dropSlot)||(cfg.shape?'logo':'');if(slot)void loadImage(slot,f);else void loadBuilding([f])});
 
  // ---- 見本 ----
  // 見本は見た目と動きだけを変え、背景・サイズ・建物・出力は残す

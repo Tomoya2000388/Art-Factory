@@ -2,7 +2,8 @@
 // 建物の読み込み、映像、視点と光、描画、設定のUIをまとめ、作品側は「設定の一覧」と「3Dの作り方」だけを書く。使い方は architecture/README.md。
 // Three.js・描画・建物の読み取りは、呼ぶ側（architecture/kit.js か 各作品の base/kit.js）のものを受け取る。
 // 座標: 画面の高さを10とする。x右・y上・z手前、壁は z=0。視点を動かしても z=0 の面は必ず元の画素の位置に写る
-import {createSuite,P,h,ask,normalizeHex,download} from './suite.js?v=20261231-10';
+import {createSuite,P,h,ask,normalizeHex,download} from './suite.js?v=20261231-11';
+import {createBuildingImages} from './building-images.js?v=20261231-11';
 const FPS=30,$=id=>document.getElementById(id);
 // 設定の部品。R=スライダー、C=選択ボタン、K=単色、N=説明文
 export const R=(id,label,min,max,step,def,fmt=v=>String(v),opt={})=>({t:'range',id,label,min,max,step,def,fmt,...opt});
@@ -24,7 +25,7 @@ export const EASE={linear:t=>t,soft:t=>t*t*(3-2*t),inout:t=>t<.5?4*t**3:1-(2-2*t
 // THREE・描画・壁の絵柄と、建物の用意のしかた（core＝領域を編集できる共通の建物、base＝画像3枚から読むだけの建物）を渡して runWork を作る
 export function createRunWork({THREE,createPipeline,makeEnvironment,WALLS,paintWall,traceShapes,core,base}){
 return function runWork(spec){
- if(!document.querySelector('link[href*="architecture/style.css"]'))document.head.append(h('link',{rel:'stylesheet',href:new URL('./architecture/style.css?v=20261231-10',import.meta.url).href}));
+ if(!document.querySelector('link[href*="architecture/style.css"]'))document.head.append(h('link',{rel:'stylesheet',href:new URL('./architecture/style.css?v=20261231-11',import.meta.url).href}));
  const wallOn=spec.wall!==false,common={
   time:[...(core?[C('timeBy','長さの決め方',{sec:'秒',bpm:'BPMと拍数'},'sec',{cols:2}),R('dur','1本の長さ',2,60,.5,10,f.sec,{when:s=>s.timeBy!=='bpm'}),R('tbpm','BPM',60,200,1,120,String,{when:s=>s.timeBy==='bpm'}),R('tbeats','1本の拍数',4,64,4,16,v=>v+' 拍',{when:s=>s.timeBy==='bpm'})]:[R('dur','1本の長さ',2,60,.5,10,f.sec)])],
   wall:wallOn?[C('wall','壁の絵柄',WALLS,'stone',{cols:3}),K('wallColor','壁の色','#D9CDBB'),R('winGlow','窓明かり',0,3,.05,.8,f.off(f.pct)),K('winColor','窓明かりの色','#FFC878')]:[],
@@ -150,7 +151,7 @@ return function runWork(spec){
  const reload=()=>{if(ready){suite.schedule();void suite.reload();suite.settle()}};
 
  // ---------- 建物 ----------
- const SLOTS={black:['Black','窓などを塗った画像'],line:['Line','窓の細かい線'],nothing:['Nothing','外枠だけ']},slotUI={};let slotPick='',clipPick='A';
+ const SLOTS={black:['Black','窓などを塗った画像'],line:['Line','窓の細かい線'],nothing:['Nothing','外枠だけ']};let clipPick='A';
  const outputSize=p=>{const k=Math.min(1,4096/p.width,2304/p.height,Math.sqrt(3840*2160/(p.width*p.height)));return [p.width,p.height].map(v=>Math.max(64,Math.round(v*k/2)*2))};
  // raw＝読み込んだままの画像、pics＝出力サイズに置いた画像、model＝領域のデータ（いまの出力サイズの画素）
  let nat=[1920,1080],hints=null,encoded=null,saveTimer=0,bName='';
@@ -170,7 +171,7 @@ return function runWork(spec){
    const v=viewOf(),k=v.k/view.k;if(v.W!==view.W||v.H!==view.H||k!==1||v.x!==view.x)core.moveModel(model,k,v.x-view.x*k,v.y-view.y*k,v.W,v.H);view=v;place();
   }else pics=raw;
   compileNow();const {W,H}=b;guide.setAttribute('viewBox',`0 0 ${W} ${H}`);
-  for(const [k,s] of Object.entries(slotUI)){const p=pics[k],g=s.canvas.getContext('2d');s.canvas.width=180;s.canvas.height=Math.round(180*H/W);if(p)g.drawImage(p,0,0,s.canvas.width,s.canvas.height);s.label.textContent=p?(p.name||SAMPLES_NAME):'未読み込み'}
+  pictures.update(pics,{sample:sampleId,photo:sampleId?'':raw.photo?.name||(raw.photo?'読み込み済み':''),ratio:H/W});
   if(core){if(document.activeElement!==nameBox)nameBox.value=model.name||'';if(!sampleId)saveSoon();void renderSaved()}
   spec.onBuilding?.(api)}catch(e){suite.fail(e)}setBusy(false);suite.sizeChanged?.();reload();editor?.refreshBg();done()},30)});
  // モデルが変わったら、建物を求め直して場面を作り直す
@@ -187,7 +188,7 @@ return function runWork(spec){
  async function loadPictures(files,slot){
   if(locked())return;files=[...files].filter(x=>x.type.startsWith('image/'));if(!files.length){toast('画像ファイルを選んでください');return}
   const next=sampleId||!raw?{}:{black:raw.black,line:raw.line,nothing:raw.nothing,photo:raw.photo},left=[];let photo=null;
-  try{for(const x of files){const n=x.name.toLowerCase(),k=files.length===1&&slot?slot:Object.keys(SLOTS).find(s=>n.includes(s));if(!k&&n.includes('compare')){photo=x;continue}const p=await readImage(x);if(k)next[k]=p;else left.push(p)}}catch{toast('読み込めない画像がありました');return}
+  try{for(const x of files){const n=x.name.toLowerCase(),k=files.length===1&&slot?slot:Object.keys(SLOTS).find(s=>n.includes(s));if(k==='compare'||!k&&n.includes('compare')){photo=x;continue}const p=await readImage(x);if(k)next[k]=p;else left.push(p)}}catch{toast('読み込めない画像がありました');return}
   if(left.length){const free=['nothing','line','black'].filter(k=>!files.some(x=>x.name.toLowerCase().includes(k)));if(left.length>free.length||(left.length<free.length&&files.length<3)){toast('どの画像か分かりませんでした。下の枠を押して1枚ずつ選んでください');return}left.sort((p,q)=>inkRatio(p)-inkRatio(q)).forEach((p,i)=>{next[free[i]]=p})}
   if(photo&&!core){if(clips.A&&wallOn){await loadClip('A',photo);toast('Compareの写真を、壁の絵柄に使いました')}}
   else if(photo){next.photo=await readImage(photo);if(wallOn){suite.edit({wall:'photo'});toast('Compareの写真を、壁の絵柄に使いました')}}
@@ -202,18 +203,17 @@ return function runWork(spec){
  const btn=(text,run,o={})=>h('button',{type:'button',text,...o,onclick:()=>{if(!locked()&&!busy)run()}}),pressed=(root,v)=>{for(const e of root.children)e.setAttribute('aria-pressed',String(e.dataset.value===v))};
  const choices=(items,run,cols=3)=>h('div',{class:'v2-grid',style:`--cols:${cols}`},...Object.entries(items).map(([v,l])=>{const e=btn(l,()=>run(v));e.dataset.value=v;return e}));
  const picker=(accept,run,multiple=false)=>h('input',{type:'file',accept,multiple,hidden:true,onchange(e){const x=[...e.target.files];e.target.value='';if(x.length)run(x)}});
- const note=(text,o={})=>h('p',{class:'v2-help',text,...o}),found=note('');
+ const note=(text,o={})=>h('p',{class:'v2-help',text,...o})
+;let found,pictures;
  {
-  const files=picker('image/*,.svg',x=>void loadPictures(x,slotPick),true),slots=h('div',{class:'ff-slots'});
-  for(const [k,[name,title]] of Object.entries(SLOTS)){const c=h('canvas'),l=h('small');slots.append(h('button',{type:'button',title,onclick(){if(locked())return;slotPick=k;files.multiple=false;files.click()}},c,name,l));slotUI[k]={canvas:c,label:l}}
-  const all=btn('Black・Line・Nothingをまとめて読み込む…',()=>{slotPick='';files.multiple=true;files.click()},{style:'width:100%'}),help=note(`${spec.buildingNote||'Black＝窓の位置、Line＝窓枠の線、Nothing＝書き出す形。'}Compare（写真）も一緒に読めます。ドラッグ＆ドロップでも読み込めます。素材は外部に送信されません。`);
-  if(!core){suite.block('project','建物の画像',all,files,slots,found,help,btn('見本の建物に戻す',()=>void openBuilding({pics:base.sampleBuilding(),sample:'sample'}),{style:'width:100%'}))}
+  const building=o=>{pictures=createBuildingImages(suite,{load:loadPictures,locked:()=>locked()||busy,compare:!!core||!!clips.A&&wallOn,use:spec.buildingNote,...o});found=pictures.found};
+  if(!core)building({samples:{sample:'洋館'},sample:()=>openBuilding({pics:base.sampleBuilding(),sample:'sample'})});
   else{
-   const {store,moveModel,writeModel,readModel}=core,samples=choices(Object.fromEntries(Object.entries(core.SAMPLES).map(([k,v])=>[k,v[0]])),v=>openSample(v)),savedBox=h('div',{hidden:true}),saved=h('div',{class:'v2-stack'}),
+   const {store,moveModel,writeModel,readModel}=core,savedBox=h('div',{hidden:true}),saved=h('div',{class:'v2-stack'}),
     sources=choices({auto:'自動',black:'黒い部分',enclosed:'線で囲まれた所'},v=>{source=v;model=null;editor.reset();void rebuild();toast('読み取り方を変えて、領域を作り直しました')}),sizes=choices({image:'画像と同じ',fhd:'1920×1080',light:'軽い（横1920）'},v=>{size=v;editor.reset();void rebuild()}),
     json=picker('.json,application/json',x=>void openFile(x[0])),open=h('button',{type:'button',id:'edit-open',style:'width:100%',onclick:()=>{if(!locked()&&!busy)editor.show(!editor.on)}},'領域を編集する ',h('span',{class:'af-key',text:'E'}));
    nameBox=h('input',{type:'text',maxlength:60,'aria-label':'建物の名前',placeholder:'建物の名前',onchange(){if(model){model.name=bName=nameBox.value.trim();if(!sampleId)saveSoon()}}});savedBox.append(note('登録した建物'),saved);
-   suite.block('project','建物',samples,savedBox,h('div',{class:'v2-stack',style:'margin-top:6px'},all),files,slots,found,help,open,note('窓・柱・壁・階・奥行き・左右の対を手で直せます。画像だけでは本当の奥行きは分からないので、最初の値は仮のものです。'));
+   building({samples:Object.fromEntries(Object.entries(core.SAMPLES).map(([k,v])=>[k,v[0]])),sample:v=>openSample(v),before:[savedBox],after:[open,note('窓・柱・壁・階・奥行き・左右の対を手で直せます。画像だけでは本当の奥行きは分からないので、最初の値は仮のものです。')]});
    suite.block('project','読み取り方',sources);suite.block('project','出力サイズ',sizes);
    suite.block('project','建物の登録',nameBox,h('div',{class:'v2-stack three',style:'margin-top:4px'},btn('登録する',async()=>{if(await saveNow())toast('この建物を登録しました')}),btn('ファイルに保存',()=>saveFile(new Blob([JSON.stringify(buildingData())],{type:'application/json'}),`${(model.name||'building').replace(/[\\/:*?"<>|]/g,'_')}.building.json`)),btn('ファイルを開く…',()=>json.click())),json,note('読み込んだ建物は、このブラウザに自動で登録され、建物を使うほかのエンジンでもそのまま使えます。'));
  // 保存する形は、いつも元の画像の大きさにそろえる
@@ -230,7 +230,7 @@ return function runWork(spec){
    openSample=(id,quiet=false)=>{const p=core.SAMPLES[id][1]();return openBuilding({pics:p,hints:p.parts.map(q=>({type:q.type,loops:q.loops,more:q.more})),sample:id,name:core.SAMPLES[id][0],source:'auto',quiet})};
    openFile=async file=>{if(locked())return;try{await openBuilding(await readBuilding(JSON.parse(await file.text())));toast('建物データを開きました')}catch(e){toast(e instanceof SyntaxError?'建物データのファイルではないようです':e.message)}};
    renderSaved=async()=>{
-    let l=[];try{l=await store.list()}catch{}pressed(samples,sampleId);pressed(sources,source);pressed(sizes,size);savedBox.hidden=!l.length;
+    let l=[];try{l=await store.list()}catch{}pictures.update(pics||{},{sample:sampleId,photo:sampleId?'':raw?.photo?.name||(raw?.photo?'読み込み済み':'')});pressed(sources,source);pressed(sizes,size);savedBox.hidden=!l.length;
     saved.replaceChildren(...l.map(it=>h('div',{class:'v2-fav'},h('button',{class:'aa-saved','aria-pressed':String(it.id===savedId),onclick:()=>{if(!locked())void openSaved(it.id)}},h('img',{src:it.thumb,alt:''}),h('span',{text:it.name})),h('button',{text:'×',title:`${it.name}の登録を消す`,async onclick(){if(!await ask('登録を消しますか？',`「${it.name}」を、このブラウザの登録から消します。元に戻せません。`,'消す'))return;await store.remove(it.id);if(savedId===it.id){savedId='';clearTimeout(saveTimer)}void renderSaved()}}))));
    };
   }

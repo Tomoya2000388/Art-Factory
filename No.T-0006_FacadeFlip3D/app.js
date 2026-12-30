@@ -1,10 +1,11 @@
-import {createSuite,P,h} from '../No.0000_Home/studio/suite.js?v=20261231-10';
+import {createSuite,P,h} from '../No.0000_Home/studio/suite.js?v=20261231-11';
+import {createBuildingImages,readPicture as readImage} from '../No.0000_Home/studio/building-images.js?v=20261231-11';
 import {analyze,inkRatio} from './building.js?v=20261228-5';
-import {sampleBuilding,footage,testCard} from './samples.js?v=20261231-10';
-import {TRANSITIONS,EASES,ORDERS,DIVS,buildScene} from './transitions.js?v=20261231-10';
-import {FRAGS,MODES,POINT_MAX} from './demolish.js?v=20261231-10';
-import {createEngine} from './engine.js?v=20261231-10';
-import {bake,makeScript} from './aescript.js?v=20261231-10';
+import {sampleBuilding,footage,testCard} from './samples.js?v=20261231-11';
+import {TRANSITIONS,EASES,ORDERS,DIVS,buildScene} from './transitions.js?v=20261231-11';
+import {FRAGS,MODES,POINT_MAX} from './demolish.js?v=20261231-11';
+import {createEngine} from './engine.js?v=20261231-11';
+import {bake,makeScript} from './aescript.js?v=20261231-11';
 import {makeZip} from '../No.0000_Home/studio/zip.js?v=20261229-3';
 
 const AE=document.body.dataset.mode==='ae',FPS=30;
@@ -147,18 +148,14 @@ function rebuild(){
    for(const id of ['A','B']){delete clips[id].sample;upload(id);clipThumb(id)}
    const n=b.panes.reduce((s,p)=>s+(p.length?p.length+1:0),0);
    found.textContent=`読み取り結果：窓 ${b.windows.length}・区画 ${b.bays.length}・窓枠 ${n}`+(b.windows.length?'':'（窓が見つからないため、壁を均等に分けます）');
-   for(const [k,s] of Object.entries(slotUI)){const p=pics[k],g=s.canvas.getContext('2d');s.canvas.width=180;s.canvas.height=Math.round(180*H/W);if(p)g.drawImage(p,0,0,s.canvas.width,s.canvas.height);s.label.textContent=p?(p.name||'見本'):'未読み込み'}
-   sampleBtn.hidden=isSample;queueThumbs();
+   pictures.update(pics,{sample:isSample?'mansion':'',ratio:H/W});queueThumbs();
   }catch(e){suite.fail(e)}
   busy=false;busyNote.hidden=true;suite.sizeChanged();suite.reload();void suite.seek(0);suite.schedule();done();
  },30));
 }
-async function readImage(file){
- const bmp=await createImageBitmap(file),k=Math.min(1,8192/Math.max(bmp.width,bmp.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(bmp.width*k));c.height=Math.max(1,Math.round(bmp.height*k));c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);bmp.close();c.name=file.name;return c;
-}
 async function loadPictures(files,slot){
  if(locked())return;
- files=[...files].filter(f=>f.type.startsWith('image/'));if(!files.length){toast('画像ファイルを選んでください');return}
+ files=[...files].filter(f=>f.type.startsWith('image/')||/\.svg$/i.test(f.name));if(!files.length){toast('画像ファイルを選んでください');return}
  const next=isSample?{}:{...pics},left=[];
  try{
   for(const f of files){
@@ -177,15 +174,13 @@ async function loadPictures(files,slot){
  pics=next;isSample=false;void rebuild();
 }
 function useSample(){pics=sampleBuilding();isSample=true;return rebuild()}
-const slotUI={};let slotPick='',clipPick='A';
-const pickFiles=h('input',{type:'file',accept:'image/*',multiple:true,hidden:true,async onchange(){const f=[...pickFiles.files];pickFiles.value='';if(f.length)await loadPictures(f,slotPick)}}),clipFile=h('input',{type:'file',accept:'video/*,image/*',hidden:true,onchange(){const f=clipFile.files[0];clipFile.value='';void loadClip(clipPick,f)}});
-const slots=Object.entries(SLOTS).map(([k,[name,title]])=>{const c=h('canvas'),l=h('small');slotUI[k]={canvas:c,label:l};return h('button',{type:'button',title,onclick(){slotPick=k;pickFiles.multiple=false;pickFiles.click()}},c,name,l)});
+let clipPick='A';
+const clipFile=h('input',{type:'file',accept:'video/*,image/*',hidden:true,onchange(){const f=clipFile.files[0];clipFile.value='';void loadClip(clipPick,f)}});
 const clipButtons=['A','B'].map(id=>{const c=h('canvas'),l=h('small'),e=h('button',{type:'button',class:'fc-clip',onclick(){clipPick=id;clipFile.click()}},c,id==='A'?'A：切り替え前':'B：切り替え後',l);
  e.addEventListener('drop',ev=>{ev.preventDefault();ev.stopPropagation();void loadClip(id,ev.dataTransfer?.files[0])});Object.assign(clips[id],{canvas:c,label:l});return e});
 const clipOffs=['A','B'].map(id=>clips[id].off=h('button',{type:'button',hidden:true,text:`${id}を外す`,onclick:()=>removeClip(id)}));
-const found=h('p',{class:'v2-help'}),sampleBtn=h('button',{type:'button',text:'見本の建物に戻す',style:'width:100%',onclick(){if(!locked())void useSample()}});
 if(AE)suite.block('project','',h('details',{class:'ff-help'},h('summary',{text:'Aeでの使い方'}),...HELP()));
-suite.block('project','建物の画像（3枚）',h('button',{type:'button',text:'Black・Line・Nothingをまとめて読み込む',style:'width:100%',onclick(){slotPick='';pickFiles.multiple=true;pickFiles.click()}}),pickFiles,h('div',{class:'fc-slots'},...slots),found,h('p',{class:'v2-help',text:'Black＝窓の位置で分割、Line＝窓枠と光の線、Nothing＝書き出す形。ドラッグ＆ドロップでも読み込めます。画像も映像も外部に送信されません。'}),sampleBtn);
+const pictures=createBuildingImages(suite,{load:loadPictures,locked,samples:{mansion:'洋館'},sample:()=>useSample(),use:'Black＝窓の位置で分割、Line＝窓枠と光の線、Nothing＝書き出す形。'}),{found}=pictures;
 suite.block('project',AE?'プレビュー用の映像（書き出しには入りません）':'切り替える映像',h('div',{class:'v2-grid',style:'--cols:2'},...clipButtons),h('div',{class:'v2-stack',style:'margin-top:4px'},...clipOffs),clipFile,h('p',{class:'v2-help',text:AE?'入れなくても作れます。本番の映像はAfter Effectsの中で差し替えます。':'H.264のMP4か、PNG・JPEGの静止画が使えます。ProResなどのMOVは、MP4に変換してから読み込んでください。'}));
 addEventListener('dragover',e=>e.preventDefault());
 addEventListener('drop',e=>{

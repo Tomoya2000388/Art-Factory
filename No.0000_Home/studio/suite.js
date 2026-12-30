@@ -1,9 +1,10 @@
 // Art Factory Studio V2：After Effectsに近い制作画面を丸ごと用意する。作品（または作品群の部品）側は、
 // 「設定の一覧」と「1フレームの計算・描画」だけを渡す。使い方は README.md の「Studio V2」を参照。
 import {createStudio,bindPalette,isShortcut,normalizeHex} from './studio.js?v=20261228-3';
-import {createKeyframes,shownNo,formerNo,parseTime,timecode,same,sanitize,MAX_FRAMES} from './keyframes.js?v=20261231-10';
-import {createTransport} from './transport.js?v=20261231-10';
-import {h,ask,dialog,hotNumber,createMenuBar,openMenu,createEditing,createControls,createTimeline,createSplitters,createTabs} from './timeline.js?v=20261231-10';
+import {createKeyframes,shownNo,formerNo,parseTime,timecode,same,sanitize,MAX_FRAMES} from './keyframes.js?v=20261231-11';
+import {createTransport} from './transport.js?v=20261231-11';
+import {h,ask,dialog,hotNumber,createMenuBar,openMenu,createEditing,createControls,createTimeline,createSplitters,createTabs} from './timeline.js?v=20261231-11';
+import {arrangeGroups,arrangePane,placeBlock} from './panel-order.js?v=20261231-11';
 import {makeZip} from './zip.js?v=20261229-3';
 // 作品一覧。指で使う端末からは、その端末用の一覧へ戻す（分け方は入口の entrance.js と同じ）
 const HOME=new URL(`../${!matchMedia('(pointer:coarse)').matches?'desktop':Math.min(screen.width,screen.height)<600?'phone':'tablet'}/`,import.meta.url).href;
@@ -45,7 +46,7 @@ export const P={
 // canvasは suite.canvas。作品の画像・見本などの操作は suite.block() で左のパネルに置く
 export function createSuite({no,title,links=[],canvasId='canvas'}){
  const css=(name,version)=>{if(!document.querySelector(`link[href*="studio/${name}"]`))document.head.append(h('link',{rel:'stylesheet',href:new URL(`./${name}?v=${version}`,import.meta.url).href}))};
- css('studio.css','20261228-3');css('timeline.css','20261231-10');
+ css('studio.css','20261228-3');css('timeline.css','20261231-11');
  if(!document.querySelector('link[rel=icon]'))document.head.append(h('link',{rel:'icon',type:'image/svg+xml',href:new URL('../logo/favicon.svg',import.meta.url).href}));
  document.title=`${title} | Art Factory`;document.body.className='af-studio af-v2';document.body.dataset.mobile='time';
  document.body.innerHTML=`<header class="v2-bar"><a class="v2-brand" href="${HOME}" title="作品一覧へ戻る"><span></span> <small>No.${shownNo(no)}</small></a><nav id="menubar" class="v2-menubar" aria-label="メニュー"></nav>
@@ -80,7 +81,7 @@ export function createSuite({no,title,links=[],canvasId='canvas'}){
   toast(text){const e=$('v2-toast');e.textContent=text;e.style.opacity=1;clearTimeout(toastTimer);toastTimer=setTimeout(()=>{e.style.opacity=0},3500)},
   fail(e){if(failed)return;console.error(e);failed=true;$('v2-error').hidden=false;$('v2-error-text').textContent=(e?.message||String(e)).slice(0,400)+'\nブラウザのハードウェアアクセラレーション（WebGL）を有効にして、再読み込みしてください。';onFail()},
   // 左のパネルに、見出し付きのまとまりを足す。tab: 'project'（素材）か 'presets'
-  block(tab,title,...nodes){const b=h('div',{class:'v2-block'},title?h('h3',{},...[title].flat()):null,...nodes.flat());pane(tab).append(b);return b},
+  block(tab,title,...nodes){const b=h('div',{class:'v2-block'},title?h('h3',{},...[title].flat()):null,...nodes.flat());suite.placed?placeBlock(pane(tab),b,tab):pane(tab).append(b);return b},
   pane,links,
   warn(text){$('v2-warning').hidden=!text;$('v2-warning').textContent=text||''}
  };
@@ -117,6 +118,7 @@ function startSuite(suite,o,setFail){
  let hq=false,alpha=false,fresh=false,guide=false,rec=null,exporting=false,sequence=null,ready=false,showAll=false,previous=null,forced=null,capture=null,rate=1,lastRate=null;
 
  // ---------- 設定 ----------
+ o.groups=arrangeGroups(o.groups);
  const groups=o.groups.filter(Boolean).map((g,i)=>({id:g.id||'g'+i,label:g.label,open:g.open,extra:g.extra,params:g.items.filter(Boolean).map(it=>it.el?it:it.id)}));
  const params=[...o.groups.filter(Boolean).flatMap(g=>g.items).filter(p=>p&&!p.el),...(o.params||[])],byId=new Map;
  suite.params=params; // お気に入りの読み込み（start の途中）でも使うので、先に渡す
@@ -276,6 +278,7 @@ function startSuite(suite,o,setFail){
  const file=h('input',{type:'file',accept:'.json,application/json',hidden:true,onchange(){void openProject(file.files[0]);file.value=''}}),recoverBtn=h('button',{text:'前回の作業を復元',hidden:true,style:'margin-top:4px;width:100%',onclick:()=>recover()});
  project.append(h('div',{class:'v2-block'},h('h3',{text:'プロジェクトファイル'}),h('div',{class:'v2-stack two'},h('button',{text:'開く…',onclick:()=>file.click()}),h('button',{text:'保存',onclick:()=>saveProject()})),recoverBtn,file,h('p',{class:'v2-help',text:'設定・キーフレーム・尺・ワークエリアを保存します。読み込んだ画像・動画・曲などは含まれないため、開いた後にもう一度選んでください。'})));
  if(suite.links.length)project.append(h('div',{class:'v2-block'},...suite.links.flatMap(([t,href])=>[h('a',{class:'af-link',href,text:t}),h('br')])));
+ suite.placed=true;arrangePane(presets,'presets');arrangePane(project,'project');
 
  // ---------- パネルとメニュー ----------
  const showTime=createTabs($('time')),showLeft=createTabs($('left'));

@@ -1,5 +1,5 @@
 // 布の計算。格子状の質点を、細かい時間刻みの位置ベース法（XPBD）で解く
-import {rng,distanceField} from './gl.js?v=20261231-10';
+import {rng,distanceField} from './gl.js?v=20261231-11';
 const S=x=>{x=x<0?0:x>1?1:x;return x*x*(3-2*x)},hyp=Math.hypot;
 export const FLOOR=-1;
 export function createCloth(api){

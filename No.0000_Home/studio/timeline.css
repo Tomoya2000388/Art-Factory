@@ -189,3 +189,8 @@ body.af-studio.af-v2{background:var(--bg);color:var(--text);font:12px/1.4 system
  .af-v2 .af-console{grid-template-columns:minmax(0,1fr)}
  .af-v2 input,.af-v2 select{font-size:16px}.v2-row .v2-value{font-size:13px}
 }
+/* 建物の画像の欄（building-images.js） */
+.v2-slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-top:5px}
+.v2-slots button{display:grid;gap:3px;padding:4px;min-width:0;font-size:11px}
+.v2-slots canvas{width:100%;height:auto;display:block;background:#6b6b73}
+.v2-slots small{color:var(--af-muted);font-size:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

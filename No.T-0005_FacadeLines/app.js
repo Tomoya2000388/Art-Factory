@@ -1,9 +1,10 @@
-import {createSuite,P,BACKGROUNDS,h} from '../No.0000_Home/studio/suite.js?v=20261231-10';
-import {createShots} from '../No.0000_Home/studio/shots.js?v=20261231-10';
-import {createEngine,cycleFrames,timing,tracing,FPS} from './engine.js?v=20261231-10';
+import {createSuite,P,BACKGROUNDS,h} from '../No.0000_Home/studio/suite.js?v=20261231-11';
+import {createBuildingImages,sortPictures,combine,readPicture} from '../No.0000_Home/studio/building-images.js?v=20261231-11';
+import {createShots} from '../No.0000_Home/studio/shots.js?v=20261231-11';
+import {createEngine,cycleFrames,timing,tracing,FPS} from './engine.js?v=20261231-11';
 import {STYLES,COLOR_THEMES} from './styles.js?v=20261228-2';
 import {readSvg} from './svgpath.js?v=20261228-2';
-import {SAMPLES} from './samples.js?v=20261231-10';
+import {SAMPLES} from './samples.js?v=20261231-11';
 
 const DIR={up:'下から上',down:'上から下',right:'左から右',left:'右から左',out:'中心から',in:'外側から'};
 const SHOW={draw:'描く',center:'中央から描く',fade:'フェード',flicker:'明滅',fly:'飛ぶ',dots:'点線'};
@@ -75,7 +76,7 @@ const state={...structuredClone(DEFAULTS),...TRACE,edits:NO_EDITS,output:'normal
 const suite=createSuite({no:'T-0005',title:'FacadeLines'}),{canvas,preview,toast}=suite;
 const shots=createShots({ids:TIMING,length:cycleFrames,kf:()=>suite.kf});
 let engine=null,local=0;
-let WIDTH=1920,HEIGHT=1080,picture=null,backdrop=null,photo=null,sampleId='windows',fileName='',vector=null,art=null,busy=true;
+let WIDTH=1920,HEIGHT=1080,picture=null,backdrop=null,photo=null,sampleId='mansion',vector=null,art=null,busy=true;
 let editing=false,tool='rect',draft=null,hover=null;
 try{engine=createEngine({canvas,state,keyed:id=>!!suite.kf?.isAnimated(id),onLost(){suite.fail(Error('描画が中断されました。'))}})}catch(e){suite.fail(e)}
 const locked=()=>{if(suite.busy()){toast('書き出しが終わってから操作してください');return true}return false};
@@ -121,10 +122,23 @@ function backdropImage(){
  if(!backdrop)return photo;
  const c=document.createElement('canvas');c.width=WIDTH;c.height=HEIGHT;c.getContext('2d').drawImage(backdrop,0,0,WIDTH,HEIGHT);return c;
 }
-function usePicture(c,sample,lines=null){
- picture=c;vector=lines;sampleId=sample;draft=null;markSamples();
+// 読み込んだ3枚（Black・Line・Nothing）のうち、どれから線を取り出すか
+let pics={},from='black';
+const KINDS={black:'Black（窓の形）',line:'Line（窓枠の線）',nothing:'Nothing（外枠）'};
+function usePictures(next,sample=''){pics=next;sampleId=sample;if(!pics[from])from=['black','line','nothing'].find(k=>pics[k]);traceFrom(from)}
+function traceFrom(k){
+ from=k;const p=pics[k];picture=k==='black'&&!p.vector?combine(pics):k==='line'&&!p.vector&&pics.nothing?lineDrawing(p,pics.nothing):p;vector=p.vector||null;draft=null;showPictures();
  if(suite.kf){suite.edit({detail:TRACE.detail,traceMode:'auto',edits:NO_EDITS});void suite.seek(0)}
  place();
+}
+// Lineの画像は外側が黒い塗りなので、Nothingの形で抜いて、白地に黒の線画に直す（外形は細い線で残す）
+function lineDrawing(line,nothing){
+ const w=line.width,hh=line.height,c=document.createElement('canvas'),o=document.createElement('canvas');c.width=o.width=w;c.height=o.height=hh;const g=c.getContext('2d'),q=o.getContext('2d',{willReadFrequently:true});
+ q.fillStyle='#fff';q.fillRect(0,0,w,hh);q.drawImage(nothing,0,0,w,hh);const d=q.getImageData(0,0,w,hh);for(let i=0;i<d.data.length;i+=4){const v=d.data[i]+d.data[i+1]+d.data[i+2];d.data[i]=d.data[i+1]=d.data[i+2]=0;d.data[i+3]=v<383?255:0}q.putImageData(d,0,0);
+ g.fillStyle='#fff';g.fillRect(0,0,w,hh);g.drawImage(line,0,0);
+ // 外側を白く塗り、その縁だけを黒い線にする
+ const wide=document.createElement('canvas');wide.width=w;wide.height=hh;const k=wide.getContext('2d');for(let a=0;a<8;a++)k.drawImage(o,Math.round(Math.cos(a*Math.PI/4)*3),Math.round(Math.sin(a*Math.PI/4)*3));g.drawImage(wide,0,0);
+ q.globalCompositeOperation='source-in';q.fillStyle='#fff';q.fillRect(0,0,w,hh);g.drawImage(o,0,0);return c;
 }
 async function readImage(file){
  if(!file||locked())return null;
@@ -133,28 +147,35 @@ async function readImage(file){
  catch{toast('この画像は読み込めませんでした');return null}
 }
 // SVGは線のまま読み込む。編集画面の下絵には、同じ線を描いた画像を使う
-async function loadSvg(file){
+async function readBuilding(file){
+ if(!(file.type==='image/svg+xml'||/\.svg$/i.test(file.name)))return readPicture(file);
+ let v;try{v=await readSvg(await file.text())}catch(e){throw Object.assign(Error('svg'),{jp:'このSVGは読み込めませんでした：'+(e.message||e)})}
+ if(!v.lines.length)throw Object.assign(Error('svg'),{jp:'このSVGには線がありません。文字や画像は、パスに変換してから書き出してください'});
+ const k=Math.min(1,8192/Math.max(v.width,v.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(v.width*k));c.height=Math.max(1,Math.round(v.height*k));const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.scale(k,k);g.lineWidth=2;
+ for(const l of v.lines){g.beginPath();l.pts.forEach(p=>g.lineTo(p[0],p[1]));if(l.closed)g.closePath();g.stroke()}
+ c.name=file.name;c.vector=v;return c;
+}
+async function loadBuilding(files,slot=''){
  if(locked())return;
  try{
-  const v=await readSvg(await file.text());if(!v.lines.length){toast('このSVGには線がありません。文字や画像は、パスに変換してから書き出してください');return}
-  const k=Math.min(1,8192/Math.max(v.width,v.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(v.width*k));c.height=Math.max(1,Math.round(v.height*k));const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.scale(k,k);g.lineWidth=2;
-  for(const l of v.lines){g.beginPath();l.pts.forEach(p=>g.lineTo(p[0],p[1]));if(l.closed)g.closePath();g.stroke()}
-  if(!locked()){fileName=file.name;usePicture(c,'',v)}
- }catch(e){console.error(e);toast('このSVGは読み込めませんでした：'+(e.message||e))}
+  const {pics:next,photo:compare,warn}=await sortPictures(files,slot,sampleId?{}:pics,readBuilding);if(locked())return;
+  if(Object.keys(next).length)usePictures(next);if(compare)setBackdrop(compare,compare.name);if(warn)toast(warn);
+ }catch(e){console.warn(e);toast(e.message||'この画像は読み込めませんでした')}
 }
-async function loadFile(file){if(file&&(file.type==='image/svg+xml'||/\.svg$/i.test(file.name)))return loadSvg(file);const c=await readImage(file);if(c&&!locked()){fileName=file.name;usePicture(c,'')}}
-async function loadBackdrop(file){const c=await readImage(file);if(c){backdrop=c;engine?.setPhoto(backdropImage());suite.edit({backMode:'image'});backName.textContent=file.name;backOff.hidden=false;suite.redraw()}}
-function removeBackdrop(){if(!backdrop||locked())return;backdrop=null;engine?.setPhoto(backdropImage());backName.textContent='';backOff.hidden=true;suite.edit(state.backMode==='image'?{backMode:'color'}:{});suite.redraw();toast('背景の写真を外しました')}
+function setBackdrop(c,name){backdrop=c;engine?.setPhoto(backdropImage());suite.edit({backMode:'image'});backName.textContent=name;backOff.hidden=false;suite.redraw();showPictures()}
+async function loadBackdrop(file){const c=await readImage(file);if(c)setBackdrop(c,file.name)}
+function removeBackdrop(){if(!backdrop||locked())return;backdrop=null;engine?.setPhoto(backdropImage());backName.textContent='';backOff.hidden=true;suite.edit(state.backMode==='image'?{backMode:'color'}:{});suite.redraw();showPictures();toast('背景の写真を外しました')}
 const backOff=h('button',{type:'button',hidden:true,text:'外す',style:'width:100%;margin-top:4px',onclick:removeBackdrop});
-const file=h('input',{type:'file',accept:'image/*,.svg',hidden:true,onchange(){void loadFile(file.files[0]);file.value=''}}),backFile=h('input',{type:'file',accept:'image/*',hidden:true,onchange(){void loadBackdrop(backFile.files[0]);backFile.value=''}});
-const pick=h('button',{type:'button',style:'width:100%',onclick:()=>file.click()}),backName=h('p',{class:'v2-help'}),count=h('p',{class:'v2-help'});
-const samples=Object.entries(SAMPLES).map(([k,v])=>h('button',{type:'button',text:v[0],onclick(){if(!locked())usePicture(SAMPLES[k][1](),k)}}));
-function markSamples(){Object.keys(SAMPLES).forEach((k,i)=>samples[i].setAttribute('aria-pressed',String(k===sampleId)));pick.textContent=sampleId?'透過画像・線画・写真を読み込む':`別の画像を読み込む（今は ${fileName}）`}
-suite.block('project','建物の絵',pick,file,h('div',{class:'v2-grid',style:'--cols:2'},...samples),count,h('p',{class:'v2-help',text:'Illustratorで窓などを黒く塗った透過画像がいちばんきれいに取り出せます。SVGは、パスを線のまま正確に読み込みます。ドラッグ＆ドロップでも読み込めます。画像は外部に送信されません。'}));
+const backFile=h('input',{type:'file',accept:'image/*',hidden:true,onchange(){void loadBackdrop(backFile.files[0]);backFile.value=''}});
+const backName=h('p',{class:'v2-help'});
+const kinds=Object.entries(KINDS).map(([k,t])=>{const b=h('button',{type:'button',text:t,onclick(){if(!locked()&&pics[k])traceFrom(k)}});b.dataset.kind=k;return b});
+const pictures=createBuildingImages(suite,{load:loadBuilding,locked,compare:true,samples:Object.fromEntries(Object.entries(SAMPLES).map(([k,v])=>[k,v[0]])),sample:k=>usePictures(SAMPLES[k][1](),k),
+ before:[h('p',{class:'v2-sub',text:'線を取り出す画像'}),h('div',{class:'v2-grid',style:'--cols:1'},...kinds)],use:'Illustratorで窓などを黒く塗ったBlackが、いちばんきれいに取り出せます。線画や写真1枚だけでも使えます。SVGは、パスを線のまま正確に読み込みます。'}),{found:count}=pictures;
+function showPictures(){pictures.update(pics,{sample:sampleId,photo:backName.textContent});for(const b of kinds){b.disabled=!pics[b.dataset.kind];b.setAttribute('aria-pressed',String(b.dataset.kind===from))}}
 suite.block('project','線の編集・保存',h('div',{class:'v2-grid',style:'--cols:2'},h('button',{type:'button',text:'線と面を編集（E）',onclick:()=>setEditing(!editing)}),h('button',{type:'button',text:'線をSVGで保存',onclick:saveSvg})),h('p',{class:'v2-help',text:'足りない窓を四角で描き足したり、いらない線を消したりできます。SVGはIllustratorなどで開けます。'}));
 suite.block('project','背景の写真',h('button',{type:'button',text:'写真を選ぶ…',style:'width:100%',onclick:()=>backFile.click()}),backFile,backName,backOff,h('p',{class:'v2-help',text:'補正済みの建物写真を敷くと、投影したときの見え方を確認できます。書き出す前に「単色」へ戻してください。'}));
 addEventListener('dragover',e=>e.preventDefault());
-addEventListener('drop',e=>{e.preventDefault();void loadFile(e.dataTransfer?.files[0])});
+addEventListener('drop',e=>{e.preventDefault();const l=[...(e.dataTransfer?.files||[])];if(l.length)void loadBuilding(l)});
 
 // ---------- 線の編集（取り消しは、ほかの設定と同じ Ctrl＋Z） ----------
 const TOOLS={rect:'四角を足す',poly:'線を足す',erase:'線を消す',face:'面のON/OFF'};
@@ -298,8 +319,8 @@ suite.start({
  reset:()=>{const s=state;return {...structuredClone(DEFAULTS),traceMode:s.traceMode,fit:s.fit,lines:s.lines,offset:s.offset,detail:s.detail,blur:s.blur,minLen:s.minLen,closeGap:s.closeGap,edits:s.edits}},
  favorites:{key:'facadelines_favorites_v1',max:12,label:(v,c)=>({text:STYLES[c.style].name,note:`${CHOICES.order[c.order]}・${f1(timing(c).total)}秒・シード ${c.seed}`,colors:c.colors}),read(v,c){for(const k of [...Object.keys(TRACE),'edits'])delete c[k];return {...c,style:Object.hasOwn(STYLES,String(c.style))?c.style:'trim'}}},
  keys(e){if(e.code==='KeyE'){setEditing(!editing);return true}return false},
- media:()=>[sampleId?'':fileName,backName.textContent].filter(Boolean),
+ media:()=>[...(sampleId?[]:Object.values(pics).map(p=>p.name)),backName.textContent].filter(Boolean),
  refresh(){if(art&&engine)count.textContent=`線 ${art.paths.length} 本・面 ${engine.activeFaces().length}`;drawPoints()}
 });
 suite.wait=()=>!busy&&!!art;
-usePicture(SAMPLES.windows[1](),'windows');
+usePictures(SAMPLES.mansion[1](),'mansion');

@@ -1,7 +1,7 @@
 // 部屋の住人。棒と球だけで体を組み、関節の角度からポーズを作る（部屋ごとに2回の描画で済む）
-import {THREE,TAU,lerp} from '../No.0000_Home/studio/architecture/kit.js?v=20261231-10';
-import {Solid} from './solid.js?v=20261231-10';
-import {inst} from './worlds.js?v=20261231-10';
+import {THREE,TAU,lerp} from '../No.0000_Home/studio/architecture/kit.js?v=20261231-11';
+import {Solid} from './solid.js?v=20261231-11';
+import {inst} from './worlds.js?v=20261231-11';
 const V3=THREE.Vector3,M=new THREE.Matrix4,Q=new THREE.Quaternion,UP=new V3(0,1,0),I=new THREE.Quaternion,A=new V3,B=new V3,D=new V3,S=new V3,s=Math.sin,PI=Math.PI;
 let rod,ball;const geos=()=>{const g=new THREE.CapsuleGeometry(1,1,3,10).toNonIndexed(),p=g.attributes.position;for(let i=0;i<p.count;i++){const y=p.getY(i);p.setY(i,y>.5?.5+(y-.5)*.12:y<-.5?-.5+(y+.5)*.12:y)}const a=new Solid,m=new THREE.Matrix4;a.raw({p:p.array,n:g.attributes.normal.array},m,'#ffffff');g.dispose();const b=new Solid;b.ball(0,0,0,1,'#ffffff',{n:14});return [a.build(),b.build()]};
 const SKIN=['#f0c8a0','#c98d62','#8a5a3c','#ffdcc0'],TOP=['#d9533c','#3f7fc4','#e8b840','#5aa86a','#8a5fc0','#f0eee6','#e07a9a'],LEG=['#2c3a55','#4a4038','#6a7480','#30303a'],HAIR=['#2a1c14','#6a3c1c','#c9964a','#8a8a90','#141218'];

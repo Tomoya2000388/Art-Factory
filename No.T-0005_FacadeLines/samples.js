@@ -1,5 +1,5 @@
 // 見本の線画（この作品のために描いたオリジナル）。読み込んだ画像と同じ手順で線を取り出す。洋館は全作品共通
-import {mansionBlack,mansionDrawing} from '../No.0000_Home/studio/mansion.js?v=20261231-10';
+import {mansion} from '../No.0000_Home/studio/mansion.js?v=20261231-11';
 function pen(draw){
  const c=document.createElement('canvas');c.width=1920;c.height=1080;const g=c.getContext('2d');
  g.fillStyle='#fff';g.fillRect(0,0,1920,1080);g.strokeStyle='#000';g.lineWidth=3;g.lineJoin='miter';
@@ -27,4 +27,4 @@ const boxes=()=>pen(({poly})=>{
  const cube=(x,y)=>{poly(x,y,x-a,y-b,x-a,y-b+s,x,y+s);poly(x,y,x+a,y-b,x+a,y-b+s,x,y+s);poly(x,y,x-a,y-b,x,y-2*b,x+a,y-b)};
  for(let r=0;r<4;r++)for(let i=0;i<=r;i++)cube(960+(i-r/2)*a*2.12,200+r*(s*1.545));
 });
-export const SAMPLES={windows:['洋館（窓マスク）',()=>mansionBlack()],mansion:['洋館（線画）',mansionDrawing],tower:['ビル',tower],boxes:['立体の箱',boxes]};
+export const SAMPLES={mansion:['洋館',()=>{const {black,line,nothing}=mansion();return {black,line,nothing}}],tower:['ビル',()=>({line:tower()})],boxes:['立体の箱',()=>({line:boxes()})]};

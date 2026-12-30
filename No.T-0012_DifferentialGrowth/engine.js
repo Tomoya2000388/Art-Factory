@@ -1,6 +1,6 @@
 import {createGL,rgb} from '../No.0000_Home/studio/glkit.js?v=20261229-3';
 import {createStage,identity,put} from '../No.0000_Home/studio/stage3d.js?v=20261229-3';
-import {createGrowth,readMask} from './growth.js?v=20261231-10';
+import {createGrowth,readMask} from './growth.js?v=20261231-11';
 export function createEngine(api){
  const canvas=document.createElement('canvas'),g=canvas.getContext('2d'),kit=createGL(),stage=createStage(kit),sim=createGrowth();
  let W=0,H=0,w=1920,hist=[],mask=null,maskKey='',sheets=[],tube=null,settled=0;

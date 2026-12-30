@@ -1,5 +1,5 @@
 // クリップの決まりごとと、領域ごとの明るさ・色の計算。時間はすべて拍で数える
-import {orderKeys,rnd} from './building.js?v=20261231-10';
+import {orderKeys,rnd} from './building.js?v=20261231-11';
 export const PATTERNS={chase:'流れる',bounce:'往復する',wave:'うねる',flash:'一斉に光る',build:'順番に点く',drain:'順番に消える',inout:'点いて消える',stack:'積み上がる',check:'市松',random:'ランダム',twinkle:'きらめく',ripple:'波紋',eq:'周波数',hold:'点けたまま'};
 export const TARGETS={windows:'窓',piers:'柱',walls:'窓の上下の壁',bays:'窓のまわり',floors:'階',cols:'縦の列',tiles:'タイル',lines:'Lineの線',whole:'壁全体'};
 export const FILLS={flat:'面',up:'下から満ちる',side:'横から満ちる',iris:'中から開く',outline:'ふち',blinds:'ブラインド',room:'部屋の明かり',pixels:'細かい粒',fade:'グラデーション',noise:'ゆらぎ',media:'写真・動画（全体）',each:'写真・動画（1つずつ）'};

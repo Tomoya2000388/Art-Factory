@@ -1,11 +1,11 @@
-import {runWork,R,C,K,f,THREE,TAU,EASE,clamp,lerp,smooth} from '../No.0000_Home/studio/architecture/kit.js?v=20261231-10';
-import {makeAir,solidMaterial,stencil,Solid} from './solid.js?v=20261231-10';
-import {ROOMS,THEMES} from './rooms.js?v=20261231-10';
-import {ORGANS} from './organs.js?v=20261231-10';
-import {crowd} from './people.js?v=20261231-10';
-import {ring,face,holedWall,merge,barsTexture,inset,shape} from './frames.js?v=20261231-10';
-import {clip,bbox,spans,levels,walls,area,band,CUT,patchCut,rubble,patchRubble,holeTexture} from './section.js?v=20261231-10';
-import {loadModel,isModel} from './models.js?v=20261231-10';
+import {runWork,R,C,K,f,THREE,TAU,EASE,clamp,lerp,smooth} from '../No.0000_Home/studio/architecture/kit.js?v=20261231-11';
+import {makeAir,solidMaterial,stencil,Solid} from './solid.js?v=20261231-11';
+import {ROOMS,THEMES} from './rooms.js?v=20261231-11';
+import {ORGANS} from './organs.js?v=20261231-11';
+import {crowd} from './people.js?v=20261231-11';
+import {ring,face,holedWall,merge,barsTexture,inset,shape} from './frames.js?v=20261231-11';
+import {clip,bbox,spans,levels,walls,area,band,CUT,patchCut,rubble,patchRubble,holeTexture} from './section.js?v=20261231-11';
+import {loadModel,isModel} from './models.js?v=20261231-11';
 import {clone} from '../No.0000_Home/studio/architecture/vendor/SkeletonUtils.js';
 const V3=THREE.Vector3,store={own:null},T=(name,note,look,thumb=.5)=>({name,note,look,thumb});let api=null;
 const types={

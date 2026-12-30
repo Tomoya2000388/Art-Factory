@@ -1,8 +1,8 @@
 import {createGL,rgb,PALETTE,paletteUniform} from '../No.0000_Home/studio/glkit.js?v=20261229-3';
 import {createStage,identity,put} from '../No.0000_Home/studio/stage3d.js?v=20261229-3';
 import {readMask} from '../No.0000_Home/studio/mask.js?v=20261229-3';
-import {random} from '../No.0000_Home/studio/workbench.js?v=20261231-10';
-import {layout,moveSites,cells,solids} from './sites.js?v=20261231-10';
+import {random} from '../No.0000_Home/studio/workbench.js?v=20261231-11';
+import {layout,moveSites,cells,solids} from './sites.js?v=20261231-11';
 const TAU=Math.PI*2,ease=t=>t*t*(3-2*t),clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
 const DIST=`uniform int metric;uniform float pw;float dist(vec2 d){vec2 a=abs(d);if(metric==1)return (a.x+a.y)*.8;if(metric==2)return max(a.x,a.y)*1.1;if(metric==3)return pow(pow(a.x,pw)+pow(a.y,pw),1./pw);if(metric==4)return max(a.x*.866+a.y*.5,a.y)*1.05;return length(d);}`;
 // 1点ずつ、距離を深度として重ね書きし、いちばん近い点の番号を画素に残す（どんな距離の測り方でも使える）

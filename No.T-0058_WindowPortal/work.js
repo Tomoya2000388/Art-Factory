@@ -1,9 +1,9 @@
-import {runWork,R,C,K,N,f,THREE,TAU,EASE,clamp,lerp,smooth} from '../No.0000_Home/studio/architecture/kit.js?v=20261231-10';
-import {Solid,makeAir,solidMaterial,stencil} from './solid.js?v=20261231-10';
-import {WORLDS} from './worlds.js?v=20261231-10';
-import {POP,SUITS} from './poppers.js?v=20261231-10';
-import {ring,inset,face,holedWall,outlineWall,reveal,frame,merge,barsTexture,patchPanel,shape} from './frames.js?v=20261231-10';
-import {loadModel,isModel} from './models.js?v=20261231-10';
+import {runWork,R,C,K,N,f,THREE,TAU,EASE,clamp,lerp,smooth} from '../No.0000_Home/studio/architecture/kit.js?v=20261231-11';
+import {Solid,makeAir,solidMaterial,stencil} from './solid.js?v=20261231-11';
+import {WORLDS} from './worlds.js?v=20261231-11';
+import {POP,SUITS} from './poppers.js?v=20261231-11';
+import {ring,inset,face,holedWall,outlineWall,reveal,frame,merge,barsTexture,patchPanel,shape} from './frames.js?v=20261231-11';
+import {loadModel,isModel} from './models.js?v=20261231-11';
 import {clone} from '../No.0000_Home/studio/architecture/vendor/SkeletonUtils.js';
 const V3=THREE.Vector3,names=Object.keys(WORLDS),store={own:null};let api=null;
 const T=(name,note,look,thumb=.5)=>({name,note,look,thumb});

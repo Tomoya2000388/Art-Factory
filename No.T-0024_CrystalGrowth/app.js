@@ -1,5 +1,5 @@
-import {createTool,fmt} from './kit.js?v=20261231-10';
-import {createEngine} from './engine.js?v=20261231-10';
+import {createTool,fmt} from './kit.js?v=20261231-11';
+import {createEngine} from './engine.js?v=20261231-11';
 const frost=s=>s.mode==='frost',gem=s=>s.mode==='gem',sec=v=>v.toFixed(1)+' 秒',ICE=['#2E6BD6','#8FD0FF','#FFFFFF'];
 const wallCam={yaw:0,pitch:0,dist:3.0777,fov:36,panX:0,panY:0};
 createTool({

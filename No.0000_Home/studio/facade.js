@@ -1,7 +1,8 @@
 // Art Factory Studio V2：建物の光と流体の作品（No.T-0013〜T-0015）の画面。
 // 建物の画像（Black・Line・Nothing）の読み込み、領域の編集、写真・動画、位置の目印をまとめて用意し、設定の一覧（d）からUIを作る。
 // 画像の読み取り（building.js）と見本の建物（samples.js）は各作品のものを受け取る。使い方は各作品の kit.js と README.md を参照。
-import {createSuite,P,h,download,normalizeHex,stamp} from './suite.js?v=20261231-10';
+import {createSuite,P,h,download,normalizeHex,stamp} from './suite.js?v=20261231-11';
+import {createBuildingImages,readPicture as readImage} from './building-images.js?v=20261231-11';
 export {download,h};
 export const FPS=30;
 export const f1=v=>v.toFixed(1),f2=v=>v.toFixed(2),pct=v=>Math.round(v*100)+'%',sec=v=>f1(v)+' 秒',px=v=>+v.toFixed(1)+' px',or0=(f,z='なし')=>v=>v?f(v):z;
@@ -19,7 +20,7 @@ export function createFacadeTool({analyze,inkRatio,SAMPLES}){return function cre
  const styleIds=Object.keys(d.styles),first=styleIds[0],lookOf=id=>({...structuredClone(d.defaults),...structuredClone(d.styles[id].look),style:id});
  const defaults={seed:42,...lookOf(first)},state={...structuredClone(defaults),output:'normal'};
  const suite=createSuite({no:d.no,title:d.title}),{canvas,toast,fail}=suite;
- if(!document.querySelector('link[href*="studio/facade.css"]'))document.head.append(h('link',{rel:'stylesheet',href:new URL('./facade.css?v=20261231-10',import.meta.url).href}));
+ if(!document.querySelector('link[href*="studio/facade.css"]'))document.head.append(h('link',{rel:'stylesheet',href:new URL('./facade.css?v=20261231-11',import.meta.url).href}));
  let engine=null,busy=true,b=null,thumbs=[],guides=true,shown=0,pics=null,sampleId=Object.keys(SAMPLES)[0],source='auto',fit='image',edits=[],editing=false,tool='rect',draft=null,hover=null,compare=null,begun=false;
  const still=new URLSearchParams(location.search).has('still'),total=(s=state)=>Math.max(1,Math.round(d.duration(s)*FPS)),status=[];
  const locked=()=>{if(suite.busy()){toast('書き出しが終わってから操作してください');return true}return false};
@@ -70,26 +71,15 @@ export function createFacadeTool({analyze,inkRatio,SAMPLES}){return function cre
     const main=pics.nothing||pics.black||pics.line,[W,H]=outputSize(main),set={};for(const k of Object.keys(SLOTS))set[k]=place(pics[k],W,H);
     b=analyze(set,W,H,{source,edits});b.pictures=set;engine?.setBuilding(b,state);
     if(media.tex&&!media.tex.own){media.tex.image=compare?place(compare,W,H,false):null;upload(media.tex)}
-    for(const [k,s] of Object.entries(slotUI)){const p=pics[k],g=s.canvas.getContext('2d');s.canvas.width=180;s.canvas.height=Math.round(180*main.height/main.width);if(p)g.drawImage(p,0,0,s.canvas.width,s.canvas.height);s.label.textContent=p?(p.name||'見本'):'未読み込み'}
+    pictures.update(pics,{sample:sampleId,photo:sampleId&&compare&&!compare.name?'':compare?.name||'',ratio:main.height/main.width});
     mediaUI();d.onBuilding?.(b,!!keep);queueThumbs();
    }catch(e){fail(e)}
    busy=false;suite.sizeChanged();if(keep)suite.reload();else{suite.reload();void suite.seek(0)}suite.settle();suite.schedule();if(editing)drawEdit();done();
   },30));
  }
- async function readImage(file){
-  let bmp;
-  if(/\.svg$/i.test(file.name)||file.type==='image/svg+xml'){ // SVGは、出力の大きさに合わせて描き直す
-   const text=await file.text(),doc=new DOMParser().parseFromString(text,'image/svg+xml'),s=doc.documentElement;if(s.nodeName!=='svg')throw Error('SVGではありません');
-   const vb=(s.getAttribute('viewBox')||'').split(/[\s,]+/).map(Number),num=a=>/%/.test(s.getAttribute(a)||'')?0:parseFloat(s.getAttribute(a))||0,w=num('width')||vb[2]||1920,hh=num('height')||vb[3]||1080,k=Math.max(1,1920/w);
-   if(!s.getAttribute('viewBox'))s.setAttribute('viewBox',`0 0 ${w} ${hh}`);s.setAttribute('width',Math.round(w*k));s.setAttribute('height',Math.round(hh*k));
-   const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(doc)],{type:'image/svg+xml'}));bmp=new Image();
-   try{await new Promise((r,j)=>{bmp.onload=r;bmp.onerror=()=>j(Error('SVGを読めません'));bmp.src=url})}finally{URL.revokeObjectURL(url)}
-  }else bmp=await createImageBitmap(file);
-  const k=Math.min(1,8192/Math.max(bmp.width,bmp.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(bmp.width*k));c.height=Math.max(1,Math.round(bmp.height*k));c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);bmp.close?.();c.name=file.name;return c;
- }
  async function loadPictures(files,slot){
   if(locked())return;const next=sampleId?{}:{...pics},left=[];let photo=null;
-  try{for(const f of files){const p=await readImage(f),n=f.name.toLowerCase(),k=files.length===1&&slot?slot:Object.keys(SLOTS).find(s=>n.includes(s));if(k)next[k]=p;else if(n.includes('compare'))photo=p;else left.push(p)}}catch{toast('読み込めない画像がありました');return}
+  try{for(const f of files){const p=await readImage(f),n=f.name.toLowerCase(),k=files.length===1&&slot?slot:Object.keys(SLOTS).find(s=>n.includes(s));if(k==='compare'||!k&&n.includes('compare'))photo=p;else if(k)next[k]=p;else left.push(p)}}catch{toast('読み込めない画像がありました');return}
   if(left.length===1&&files.length===1&&!photo)next.black=left[0]; // 1枚だけなら、領域の画像とみなす
   else if(left.length){
    const free=['nothing','line','black'].filter(k=>!next[k]);if(left.length!==free.length){toast('どの画像か分かりませんでした。下の枠を押して1枚ずつ選んでください');return}
@@ -162,13 +152,11 @@ export function createFacadeTool({analyze,inkRatio,SAMPLES}){return function cre
  const params=[...(d.params||[]).map(add),...Object.keys(defaults).filter(k=>!have.has(k)).map(k=>P.data(k))];
 
  // ---------- 素材（左のパネル） ----------
- const slotUI={},pick=(accept,multiple,run)=>{const f=h('input',{type:'file',accept,multiple,hidden:true,onchange(){const l=[...f.files];f.value='';if(l.length)run(l)}});return f};
- const all=pick('image/*,.svg',true,f=>void loadPictures(f,'')),slots=h('div',{class:'fc-slots'}),found=h('p',{class:'v2-help'}),choose=(items,get,run)=>{const e=h('div',{class:'v2-grid',style:'--cols:2'},...Object.entries(items).map(([k,t])=>h('button',{type:'button',text:t,onclick(){if(!locked())run(k)}})));status.push(()=>[...e.children].forEach((x,i)=>x.setAttribute('aria-pressed',String(Object.keys(items)[i]===get()))));return e};
- for(const [k,[name,title]] of Object.entries(SLOTS)){const c=h('canvas',{width:180,height:100}),l=h('small'),f=pick('image/*,.svg',false,x=>void loadPictures(x,k));slots.append(h('div',{},h('button',{type:'button',title,onclick:()=>f.click()},c,name,l),f));slotUI[k]={canvas:c,label:l}}
+ const pick=(accept,multiple,run)=>{const f=h('input',{type:'file',accept,multiple,hidden:true,onchange(){const l=[...f.files];f.value='';if(l.length)run(l)}});return f};
+ const choose=(items,get,run)=>{const e=h('div',{class:'v2-grid',style:'--cols:2'},...Object.entries(items).map(([k,t])=>h('button',{type:'button',text:t,onclick(){if(!locked())run(k)}})));status.push(()=>[...e.children].forEach((x,i)=>x.setAttribute('aria-pressed',String(Object.keys(items)[i]===get()))));return e};
  const editBtn=h('button',{type:'button',text:'領域を足す・消す（E）',style:'width:100%',onclick:()=>setEditing(!editing)}),guideBtn=h('button',{type:'button',onclick(){guides=!guides;suite.schedule()}});
- suite.block('project','建物の画像',h('button',{type:'button',text:'Black・Line・Nothingをまとめて読み込む…',style:'width:100%',onclick:()=>all.click()}),all,slots,found,h('p',{class:'v2-help',text:'PNG・JPEG・SVGが使えます。ドラッグ＆ドロップでも読み込めます。画像は外部に送信されません。'}));
- suite.block('project','見本の建物',choose(Object.fromEntries(Object.entries(SAMPLES).map(([k,v])=>[k,v[0]])),()=>sampleId,k=>void useSample(k)));
- suite.block('project','領域の読み取り方',choose({auto:'自動',black:'黒い部分',enclosed:'線で囲まれた所'},()=>source,k=>{source=k;void rebuild()}),h('div',{style:'margin-top:4px'},editBtn));
+ const pictures=createBuildingImages(suite,{load:loadPictures,locked,compare:!!media.tex,samples:Object.fromEntries(Object.entries(SAMPLES).map(([k,v])=>[k,v[0].replace(/（.*/,'')])),sample:k=>useSample(k),after:[editBtn]}),{found}=pictures;
+ suite.block('project','読み取り方',choose({auto:'自動',black:'黒い部分',enclosed:'線で囲まれた所'},()=>source,k=>{source=k;void rebuild()}));
  suite.block('project','出力サイズ',choose({image:'画像と同じ',fhd:'1920×1080'},()=>fit,k=>{if(fit!==k){fit=k;edits=[];void rebuild()}}));
  for(const m of Object.values(media)){m.canvas=h('canvas',{width:240,height:40});m.text=h('small');const f=pick('video/*,image/*,.svg',false,([x])=>void loadMedia(m.id,x));suite.block('project',m.label,h('button',{type:'button',class:'fc-clip',onclick:()=>f.click()},m.canvas,'読み込む…',m.text),m.off=h('button',{type:'button',hidden:true,text:'外す',style:'width:100%;margin-top:4px',onclick:()=>void removeMedia(m.id)}),f,m.note?h('p',{class:'v2-help',text:m.note}):null)}
  for(const [title,build] of d.panels||[]){const root=h('div'),r=build(root,api);if(r?.update)status.push(()=>r.update(state));suite.block('project',title,root)}

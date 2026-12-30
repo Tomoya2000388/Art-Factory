@@ -1,6 +1,6 @@
 // Art Factory Studio V2：After Effectsに近い操作の編集画面。
 // メニュー・ダイアログ・値の入力・エフェクトコントロール・タイムラインを提供する。データはkeyframes.js、再生はtransport.jsが持つ。
-import {EASES,isHold,parseTime,timecode} from './keyframes.js?v=20261231-10';
+import {EASES,isHold,parseTime,timecode} from './keyframes.js?v=20261231-11';
 import {normalizeHex} from './palette.js?v=20261228-3';
 
 export function h(tag,props={},...children){

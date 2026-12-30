@@ -1,6 +1,6 @@
-import {runWork,R,C,K,N,f,THREE,TAU,EASE,clamp,lerp,smooth,rng} from '../No.0000_Home/studio/architecture/kit.js?v=20261231-10';
-import {buildStructure,pose,towersOf,REST} from './structure.js?v=20261231-10';
-import {createParts,createBack} from './render.js?v=20261231-10';
+import {runWork,R,C,K,N,f,THREE,TAU,EASE,clamp,lerp,smooth,rng} from '../No.0000_Home/studio/architecture/kit.js?v=20261231-11';
+import {buildStructure,pose,towersOf,REST} from './structure.js?v=20261231-11';
+import {createParts,createBack} from './render.js?v=20261231-11';
 const T=(name,group,note,look,thumb=.5)=>({name,group,note,look,thumb}),A='階を組みかえる',B='窓と柱を並べかえる',D='建物を分ける・ねじる',E='別の建築になる';
 const types={
  slide:T('階層スライド',A,'階が左右へ互い違いにずれます。上下の階は必ず重なりを残します。',{slide:.55,line:.8,behind:'frame'}),

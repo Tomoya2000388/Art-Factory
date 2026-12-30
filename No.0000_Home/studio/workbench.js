@@ -2,9 +2,10 @@
 // 設定の一覧（spec）を渡すと、Studio V2（suite.js）の画面に、見本・配色・建物画像・カメラ・仕上げなどをまとめて用意する。
 // 作品固有の計算と描画は、各作品の engine に書く。同じフレームは、いつ・どの順に描いても同じ絵にすること。
 import {hexToRgb} from './studio.js?v=20261228-3';
-import {mansionBlack} from './mansion.js?v=20261231-10';
-import {createSuite,P,BACKGROUNDS} from './suite.js?v=20261231-10';
-import {formerNo} from './keyframes.js?v=20261231-10';
+import {mansion,mansionBlack} from './mansion.js?v=20261231-11';
+import {createSuite,P,BACKGROUNDS} from './suite.js?v=20261231-11';
+import {createBuildingImages,sortPictures,combine,isBuildingDrop} from './building-images.js?v=20261231-11';
+import {formerNo} from './keyframes.js?v=20261231-11';
 export {hexToRgb};
 export const FPS=30;
 const TAU=Math.PI*2,$=id=>document.getElementById(id);
@@ -186,7 +187,6 @@ export function createWorkbench(spec){
  groups.push(group('仕上げ・背景',[range('glow','グロー（光のにじみ）',0,2,.05,fmt.or0(fmt.f2)),range('glowSize','グローの広がり',0,2.5,.1,fmt.f1,s=>s.glow>0),choice('mirror','左右対称',{off:'なし',on:'左半分を右へ映す'},2),{...color('background','背景色 (Background)'),presets:BACKGROUNDS}]));
  if(spec.building!==false){
   groups.push(group('建物の画像（Black・Nothing）',[choice('mask','黒い部分',{black:'黒を重ねる',cut:'切り抜く',off:'重ねない'},3),...(spec.buildingItems||[])]));
-  media.push({key:'building',label:'建物の透過PNG（Black・Nothing）',video:false,hint:'窓や外側を黒く塗った透過画像を重ねます。画像は外部に送信しません。',sample:()=>{suite.edit({size:'wide'});return mansionBlack()}});
  }
  groups.push(group('再生',[...(Object.keys(plays).length>1?[choice('play','再生のしかた',plays)]:[]),...(spec.playItems||[range('loopSec','1周の長さ',3,30,1,fmt.sec,s=>s.play==='loop'),range('inSec','登場の時間',0,10,.1,fmt.sec,s=>s.play==='once'),range('holdSec','見せる時間',0,20,.1,fmt.sec,s=>s.play==='once'),range('outSec','退場の時間',0,10,.1,fmt.sec,s=>s.play==='once')])]));
  {const g=group('出力',[choice('size','サイズ',Object.fromEntries(Object.entries(SIZES).filter(([k])=>k!=='image'||spec.building!==false).map(([k,v])=>[k,v[0]]))),choice('output','出力する素材',outputs),
@@ -203,9 +203,19 @@ export function createWorkbench(spec){
   const row=el('div',{className:'v2-stack three'},button('読み込む…',()=>file.click()),...(item.sample?[button('見本',()=>{if(!suite.busy())setSource(item.key,item.sample())})]:[]),clear);
   return {item,box:suite.block('project',item.label,row,name,file),update(){const s=sources[item.key];clear.disabled=!s;name.textContent=s?`${s.name}${s.w?`（${s.w}×${s.h}）`:''}`:item.hint}};
  });
+ let bPics={},bSample='';
+ const pictures=spec.building===false?null:createBuildingImages(suite,{load:loadBuilding,locked:()=>{if(!suite.busy())return false;toast('書き出しが終わってから読み込んでください');return true},samples:{mansion:'洋館'},use:'この作品では、BlackとNothingの黒い所を使います（Lineは絵には使いません）。',
+  sample(){const {black,line,nothing}=mansion();bPics={black,line,nothing};bSample='mansion';suite.edit({size:'wide'});setSource('building',mansionBlack());pictures.update(bPics,{sample:bSample})},clear(){bPics={};bSample='';setSource('building',null);pictures.update()}});
+ async function loadBuilding(list,slot=''){
+  try{
+   const {pics,photo,warn}=await sortPictures(list,slot,bSample?{}:bPics);if(!Object.keys(pics).length){toast('この作品はCompare（写真）を使いません。BlackかNothingを選んでください');return}
+   bPics=pics;bSample='';const c=combine(pics),[,w,hh]=SIZES[state.size];if(state.size!=='image'&&Math.abs(Math.log(c.width/c.height/(w/hh)))>.02)suite.edit({size:'image'});
+   setSource('building',{el:c,w:c.width,h:c.height,name:Object.values(pics).map(p=>p.name).join('、')});pictures.update(pics);toast(warn||'建物の画像を読み込みました')
+  }catch(e){toast(e.message||'読み込めませんでした')}
+ }
  const stage=suite.stage;
- stage.addEventListener('dragover',e=>{if(!files.length)return;e.preventDefault();stage.classList.add('v2-drop')});stage.addEventListener('dragleave',()=>stage.classList.remove('v2-drop'));
- stage.addEventListener('drop',e=>{e.preventDefault();stage.classList.remove('v2-drop');const f=e.dataTransfer.files[0];if(f&&files.length)void load(files[0].item,f)});
+ stage.addEventListener('dragover',e=>{if(!files.length&&!pictures)return;e.preventDefault();stage.classList.add('v2-drop')});stage.addEventListener('dragleave',()=>stage.classList.remove('v2-drop'));
+ stage.addEventListener('drop',e=>{e.preventDefault();stage.classList.remove('v2-drop');const l=[...e.dataTransfer.files];if(l.length&&pictures&&(!files.length||isBuildingDrop(l)))void loadBuilding(l);else if(l[0]&&files.length)void load(files[0].item,l[0])});
 
  // ---------- 見本・おまかせ ----------
  const keep=['play','loopSec','inSec','holdSec','outSec','background','mask','size','seed','output',...(spec.keep||[])];

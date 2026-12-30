@@ -1,7 +1,7 @@
 // No.P-0001 の大画面に出す、触れる洋館。start(置き場所, 背景のcanvas) で始め、返り値を呼ぶと片付ける。
 //   なぞる＝その場所に光がともる ／ 押す＝次の配色が、押した所から波のように広がる ／ 色の帯に触れる＝その色の部分だけが光る
 // 配色が変わると、背景の霧の光（looks/beam.js）も同じ色に染まる（#stage の light に色を渡す）。
-import {MANSION as M,mansion,path} from '../studio/mansion.js?v=20261231-10';
+import {MANSION as M,mansion,path} from '../studio/mansion.js?v=20261231-11';
 // 順番は メイン（窓）・アクセント（中央の窓）・ライン・柱1・柱2
 const PALETTES=[
  ['#FF4B2B','#FFC145','#FFF1D0','#B0124A','#5A1A6E'],

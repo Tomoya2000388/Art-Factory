@@ -2,7 +2,6 @@
 // 形を変える時は、必ずこのファイルだけを直す。作品ごとの写しは作らない。
 //   mansion()            3840×1080の Black・Line・Nothing・写真代わりの絵と、柱・梁などの部材（parts）
 //   mansionBlack(w,h)    指定の大きさに、形の比率を保って収めたBlack画像（余白は建物の外＝黒）
-//   mansionDrawing()     白地に黒の線画
 //   MANSION              寸法（窓・外形・柱・帯）。Homeの立体の建物も、ここから組み立てる
 const make=(w,h,draw)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'));return c};
 const noise=n=>{const v=Math.sin(n*127.1)*43758.5453;return v-Math.floor(v)};
@@ -53,5 +52,3 @@ export function mansionBlack(w=3840,h=1080){
  const b=blackOnce??=mansion().black;
  return fit(w,h,g=>{const k=Math.min(w/b.width,h/b.height),x=Math.round((w-b.width*k)/2),y=Math.round((h-b.height*k)/2),W=Math.round(b.width*k),H=Math.round(b.height*k);g.fillRect(0,0,w,h);g.clearRect(x,y,W,H);g.imageSmoothingQuality='high';g.drawImage(b,x,y,W,H)});
 }
-export const mansionDrawing=()=>{const l=mansion().line,{W,H,outline}=MANSION;return fit(W,H,g=>{
- g.fillStyle='#fff';g.fillRect(0,0,W,H);g.save();g.beginPath();outline.forEach(p=>g.lineTo(...p));g.closePath();g.clip();g.drawImage(l,0,0);g.restore();g.strokeStyle='#000';g.lineWidth=3;g.stroke()})};

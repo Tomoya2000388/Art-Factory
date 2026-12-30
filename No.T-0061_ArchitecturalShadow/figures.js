@@ -1,5 +1,5 @@
 // 光をさえぎる人や動物の影絵。壁の手前に立つ「切り絵」として1枚に描き、影の計算に渡す
-import {THREE,TAU,clamp,rng} from '../No.0000_Home/studio/architecture/kit.js?v=20261231-10';
+import {THREE,TAU,clamp,rng} from '../No.0000_Home/studio/architecture/kit.js?v=20261231-11';
 export const FIGURES={none:'なし',walk:'歩く人',run:'走る人',dance:'踊る人',turn:'ゆっくり舞う人',crowd:'行き交う人々',birds:'鳥の群れ',butterfly:'蝶',beast:'鹿',cat:'猫',fish:'泳ぐ魚',leaves:'木の枝と葉',media:'読み込んだ画像・映像'};
 const SHEET={walk:[24,1.1,1.42],run:[16,.73,2.6],dance:[80,6.63,0],turn:[64,5.7,0]},CELL=192,sheets={};
 export const loadSheets=()=>Promise.all(Object.keys(SHEET).map(async k=>{const i=new Image;i.src=new URL(`./figures/${k}.png`,import.meta.url).href;await i.decode();const c=document.createElement('canvas');c.width=i.width;c.height=i.height;const g=c.getContext('2d');g.drawImage(i,0,0);const d=g.getImageData(0,0,c.width,c.height);for(let n=0;n<d.data.length;n+=4){d.data[n+3]=d.data[n];d.data[n]=d.data[n+1]=d.data[n+2]=255}g.putImageData(d,0,0);sheets[k]=c}));
