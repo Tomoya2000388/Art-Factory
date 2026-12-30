@@ -1,7 +1,7 @@
 // 制作支援ツールの一覧。tools.js を読み、1つのツールを1段にして、映像と説明を左右交互に並べる。
 //   media/id.webp（1600×678）と media/id.mp4（同じ構図の、つなぎ目のない短い映像）を使う。映像は画面に見えている間だけ動く
 //   まん中の丸いボタン：play のあるツールは触れる仕掛けに切り替わり、sound:true のツールは映像の音が出る
-import {TOOLS,GROUPS} from './tools.js?v=7';
+import {TOOLS,GROUPS} from './tools.js?v=8';
 import {dust} from './dust.js?v=1';
 const $=s=>document.querySelector(s),sky=$('#stage'),rows=$('#rows'),tabs=$('#areas'),none=$('#none'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 dust($('#dust'));
@@ -16,7 +16,7 @@ function row(t){
  const shot=make('div',{className:'shot'},img,video);
  if(t.play){
   const b=make('button',{type:'button',className:'act'},icon(PLAY),make('span',{textContent:'触ってみる'}));
-  b.onclick=async()=>{b.disabled=true;try{const m=await import(new URL(t.play,import.meta.url).href);video.pause();video.remove();shot.replaceChildren();m.start(shot,sky);shot.querySelector('.press')?.focus({preventScroll:true})}catch(e){console.warn(e);shot.replaceChildren(img,video,b);b.disabled=false}};shot.append(b);
+  b.onclick=async()=>{b.disabled=true;try{const m=await import(new URL(t.play,import.meta.url).href);await m.start(shot,sky,video.currentTime);video.pause();shot.querySelector('.press')?.focus({preventScroll:true})}catch(e){console.warn(e);shot.replaceChildren(img,video,b);b.disabled=false}};shot.append(b);
  }else if(t.sound){
   const word=make('span',{textContent:'音を出す'}),b=make('button',{type:'button',className:'act'},icon(PLAY),word);
   const set=on=>{video.muted=!on;b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',on?'音を止める':'音を出す');b.firstChild.replaceWith(icon(on?PAUSE:PLAY))};set(false);

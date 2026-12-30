@@ -29,6 +29,6 @@
 - **未確認**：Safari、実際のiPhone・iPad、本物のAfter EffectsでのJSX（偽のAEで動作だけ確認）。
 
 ## ファイル
-`dsp.js` 解析 ／ `analysis.worker.js` 解析を別の場所で動かす ／ `model.js` データ・拍の計算・検証 ／ `exports.js` 書き出す中身 ／ `audio.js` 読み込みと再生 ／ `library.js` 曲のファイルを残す ／ `demo.js` 見本の曲 ／ `wave.js` 波形 ／ `house.js` 光る洋館 ／ `app.js` 画面
+`dsp.js` 解析 ／ `analysis.worker.js` 解析を別の場所で動かす ／ `model.js` データ・拍の計算・検証 ／ `exports.js` 書き出す中身 ／ `audio.js` 読み込みと再生 ／ `library.js` 曲のファイルを残す ／ `demo.js` 見本の曲 ／ `wave.js` 波形 ／ `house.js` 光る洋館（部品ごとの明るさと、3Dを描けない時の平らな絵） ／ `house3d.js` その3D ／ `app.js` 画面
 
 JS・CSSを変えたら `?v=` を全ファイルでそろえて上げる。テスト：`node --test No.P-0002_BeatAnalyzer/tests/*.mjs`
