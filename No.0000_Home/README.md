@@ -11,5 +11,5 @@
 - `stills/id.webp`：共通の「洋館」（`studio/mansion.js`、3840×1080）の形に合わせて作った静止画。入口の建物へ、ずらさずそのまま投影する。ない作品は入口では飛ばす。洋館の寸法を変えたら全部撮り直す。
 - `logo/`：ロゴ。`horizontal.svg`（横長）と `mark.svg`（マークだけ、スマホの作品選択画面用）は制作者が作った元データなので描き直さない。`favicon.svg`・`favicon-48.png`・`touch-icon.png` は、明るいタブでも見えるようにマークへ暗い下地を敷き、線を太くしたタブ・ホーム画面用。制作画面では `studio/suite.js` が左上のロゴとタブのアイコンを入れる。
 - `studio/`：制作ツールの共通部品。
-- `support/`：「制作支援ツール」（`P-`）の一覧。左に大きな画像、右に説明の横長の1枚で並べる。足し方は `support/index.html` の中のコメント。背景は `looks/beam.js`（霧の中の光、入口9案の案9）で、動かす仕組みは入口と同じ `entrance.js`（`body` の `data-look` で選ぶ）。
+- `support/`：「制作支援ツール」（`P-`）の画面。大画面は選んだ1つだけで、残りは下に小さく並ぶ。ツールを足す時は `tools.js` に1行足し、`images/id.webp`（1600×678）を置く（書き方は `tools.js` の先頭）。`support.js` が画面、`building.js` は No.P-0001 の触れる洋館。`#P-0001` を付けたURLでそのツールが開いた状態になる。`?test=30` で仮のツールを足して並びを確かめられる。背景は `looks/beam.js`（霧の中の光、入口9案の案9）で、選んだツールの色に染まる。動かす仕組みは入口と同じ `entrance.js`（`body` の `data-look` で選ぶ）。
 - `next/`・`trial/`・`support-trial/`：試作の時のURLからの転送だけ。

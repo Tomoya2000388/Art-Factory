@@ -10,34 +10,54 @@
 <link rel="preload" href="../fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../entrance.css?v=13">
 <style>
-/* 制作支援ツールの一覧。1つのツールを、左に大きな画像・右に説明の横長の1枚で見せる */
+/* 選んだ1つを、左に大きな画像・右に説明の横長の1枚で見せ、残りを下に小さく並べる */
 body{min-height:100dvh;height:auto;overflow:auto;background-attachment:fixed}
 #stage{touch-action:pan-y pinch-zoom}#stage.on{opacity:.75}
 /* 文字のない所は背景（光）に触れられるようにする */
-header,main{position:relative;pointer-events:none}header a,.tool{pointer-events:auto}
+header,main{position:relative;pointer-events:none}header a{pointer-events:auto}
 header{padding:max(12px,env(safe-area-inset-top)) var(--pad) 0}
 header a{width:max-content;min-height:44px;display:flex;align-items:center}header img{display:block;height:28px;width:auto}
 main{inset:auto;display:block;width:min(100%,1560px);margin:0 auto;padding:clamp(28px,6vh,72px) var(--pad) max(72px,env(safe-area-inset-bottom))}
 h1{font-size:clamp(24px,1.9vw,34px);line-height:1.4;font-weight:700;text-align:center;letter-spacing:.02em}
 .sub{margin:0 0 clamp(24px,5vh,56px);text-align:center;font-size:15px}
-.tool{display:grid;grid-template-columns:minmax(0,2.6fr) minmax(320px,1fr);background:#181b19;color:inherit;text-decoration:none}
-.tool+.tool{margin-top:clamp(24px,4vh,48px)}
+.tool{pointer-events:auto;display:grid;grid-template-columns:minmax(0,2.6fr) minmax(320px,1fr);background:#181b19}
 .shot{position:relative;aspect-ratio:1600/678;min-height:100%;width:100%;overflow:hidden;background:#000}
 .shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 100%}
-/* 同じ建物の配色だけが、ゆっくり入れ替わる */
-.shot img+img{opacity:0;animation:turn 18s infinite}.shot img:nth-child(3){animation-name:turn2}
-@keyframes turn{0%,28%{opacity:0}33%,94%{opacity:1}100%{opacity:0}}
-@keyframes turn2{0%,61%{opacity:0}66%,94%{opacity:1}100%{opacity:0}}
+.shot{display:flex;flex-direction:column}
+.press{position:relative;flex:1;min-height:0;display:block;width:100%;padding:0;border:0;background:none;cursor:crosshair;touch-action:pan-y pinch-zoom}
+.press:focus-visible{outline:2px solid #fff;outline-offset:-4px}
+.press canvas{position:absolute;inset:0;width:100%;height:100%}
+.hint{position:absolute;left:16px;top:12px;color:var(--ink);font:400 14px/1.5 Archivo,"Hiragino Sans","Yu Gothic UI","Noto Sans JP",sans-serif;text-align:left;pointer-events:none;transition:opacity .6s}.hint.done{opacity:0}
+/* 今の配色。触れると、その色の部分だけが光る */
+.strip{position:relative;display:flex;flex:none;height:46px}
+.strip button{flex:1;padding:0;border:0;border-radius:0;cursor:pointer;background:#222;transition:background-color .6s,flex-grow .3s}
+.strip button.on{flex-grow:1.7}.strip button:focus-visible{outline:2px solid #fff;outline-offset:-4px}
+/* 触れる仕掛けのないツール：なぞった所だけを照らす */
+.shot{touch-action:pan-y pinch-zoom}.shot>img{transition:filter .5s}.shot.lit>img:first-child{filter:brightness(.22) saturate(.7)}
+.beam{opacity:0;-webkit-mask-image:radial-gradient(circle 190px at var(--x,50%) var(--y,50%),#000 35%,transparent);mask-image:radial-gradient(circle 190px at var(--x,50%) var(--y,50%),#000 35%,transparent)}.lit .beam{opacity:1}
 .text{padding:clamp(24px,3vw,56px) clamp(20px,2.8vw,56px)}
 .text small{font-size:14px;color:var(--soft)}.text small i{font-style:normal;color:#ffd27a;margin-left:1em}
 h2{margin:2px 0 0;font-size:clamp(20px,1.35vw,25px);line-height:1.4;font-weight:700}
-h2 span{display:block;font-size:14px;font-weight:400;color:var(--soft)}
+h2 b{font-weight:700}h2 span{display:block;font-size:14px;font-weight:400;color:var(--soft)}
 .text p{margin:14px 0 0;font-size:15px;line-height:1.85}
-.text .go{width:min(100%,220px);justify-content:center;margin-top:clamp(20px,3.4vh,34px)}
-@media(hover:hover){.tool:hover .go{background:#fff;border-color:#fff;color:#111}}
-.tool:is(:active,:focus-visible) .go{background:#fff;border-color:#fff;color:#111}
-@media(max-width:1000px){.tool{grid-template-columns:1fr}.shot{min-height:0}.text .go{width:100%;max-width:320px}}
-@media(prefers-reduced-motion:reduce){.shot img+img{animation:none}}
+.text .go{color:inherit;text-decoration:none;width:min(100%,220px);justify-content:center;margin-top:clamp(20px,3.4vh,34px)}
+@media(hover:hover){.text .go:hover{background:#fff;border-color:#fff;color:#111}}
+.text .go:is(:active,:focus-visible){background:#fff;border-color:#fff;color:#111}
+/* 下の一覧 */
+#more{pointer-events:auto;margin-top:clamp(18px,3vh,32px);background:rgba(8,10,11,.72);padding:clamp(14px,1.4vw,24px)}
+#groups{display:flex;gap:clamp(18px,1.8vw,32px);overflow-x:auto;scrollbar-width:none;margin-bottom:14px}#groups:empty{display:none}
+#groups button{flex:none;min-height:44px;padding:0;border:0;border-bottom:3px solid transparent;background:none;color:var(--soft);font:inherit;font-size:15px;cursor:pointer}
+#groups button[aria-pressed=true]{color:var(--ink);font-weight:700;border-color:var(--ink)}#groups button:hover{color:var(--ink)}
+#tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:18px 14px}
+#tiles button{display:block;min-width:0;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+#tiles span{display:block;position:relative;aspect-ratio:16/9;background:#000;overflow:hidden;margin-bottom:7px}#tiles img{width:100%;height:100%;object-fit:cover;display:block;filter:brightness(.72);transition:filter .3s}
+#tiles button:is(:hover,:focus-visible,[aria-current=true]) img{filter:none}
+#tiles button:is(:hover,:focus-visible) span::after,#tiles [aria-current=true] span::after{content:'';position:absolute;inset:0;border:2px solid var(--ink)}#tiles [aria-current=true] span::after{border-width:3px}#tiles button:focus-visible{outline:none}
+#tiles :is(small,b,i){display:block;font-style:normal;line-height:1.4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#tiles small,#tiles i{font-size:12px;color:var(--soft)}#tiles b{font-size:15px}
+#groups button:focus-visible{outline:2px solid var(--ink);outline-offset:-3px}
+@media(max-width:760px){#more{margin-inline:calc(var(--pad)*-1);padding-inline:var(--pad)}#tiles{grid-template-columns:1fr 1fr}#tiles b{font-size:14px}}
+@media(max-width:1000px){.tool{grid-template-columns:1fr}.shot{min-height:0}.text .go{color:inherit;text-decoration:none;width:100%;max-width:320px}}
+@media(max-width:760px){.shot{aspect-ratio:1/.86}}
 </style>
 </head>
 <body data-look="beam">
@@ -46,18 +66,23 @@ h2 span{display:block;font-size:14px;font-weight:400;color:var(--soft)}
 <main>
   <h1>制作支援ツール</h1>
   <p class="sub">Production Tools</p>
-  <!-- ツールを足す時は、この <a class="tool"> を1つ複製する。画像は images/ に1600×678で置く -->
-  <a class="tool" href="../../No.P-0001_ColorPaletteManager/">
-    <div class="shot"><img src="./images/P-0001-1.webp" alt="配色どおりに光る洋館"><img src="./images/P-0001-2.webp" alt=""><img src="./images/P-0001-3.webp" alt=""></div>
+  <!-- ツールの追加は tools.js に1行足すだけ -->
+  <section class="tool" aria-live="polite">
+    <div class="shot"></div>
     <div class="text">
-      <small>No.0001<i>試作版</i></small>
-      <h2>Color Palette Manager<span>カラーパレットマネージャー</span></h2>
-      <p>作品全体で使う色を決めて、チームでそろえるためのツール。建物に当てた時の見え方を確かめ、配色をPNGで保存して共有する。そのPNGは、PC版とタブレット版の全作品で読み込める。</p>
-      <span class="go">ツールを使う</span>
+      <small><span id="no"></span><i id="state"></i></small>
+      <h2><b id="name"></b><span id="ja"></span></h2>
+      <p id="text"></p>
+      <a class="go" id="open" href="../">ツールを使う</a>
     </div>
-  </a>
+  </section>
+  <section id="more" hidden aria-label="ほかのツール">
+    <div id="groups"></div>
+    <div id="tiles"></div>
+  </section>
 </main>
 <p id="note" hidden></p>
-<script type="module" src="../entrance.js?v=16"></script>
+<script type="module" src="../entrance.js?v=17"></script>
+<script type="module" src="./support.js?v=1"></script>
 </body>
 </html>
