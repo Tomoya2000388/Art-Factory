@@ -1,7 +1,7 @@
 // 流体のエンジン（WebGL2）。液体は粒子と格子を行き来するFLIP法、煙・インク・炎は格子だけで計算する
 // 1コマごとの時間は固定。最初のコマから順に計算するので、同じ設定なら毎回同じ映像になる
-import {orderKeys,rnd} from './building.js?v=20261231-3';
-import * as S from './shaders.js?v=20261231-3';
+import {orderKeys,rnd} from './building.js?v=20261231-4';
+import * as S from './shaders.js?v=20261231-4';
 export const FPS=30,CELLS={fast:42000,normal:95000,fine:190000};
 export const LOOKS={water:0,lava:1,paint:2,fire:3,glow:4,smoke:5};
 const hex=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)/255),PPC=4,COLS=1024,TAU=Math.PI*2;

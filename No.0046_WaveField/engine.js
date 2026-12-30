@@ -1,6 +1,6 @@
 // 2次元の波動方程式を差分で解く。波の重ね合わせ・反射・回折・屈折は、個別に描かず計算の結果として現れる。
 // 状態は (変位, 1つ前の変位, 強さの時間平均, 0)。座標は画面の縦が -1〜1。
-import {HEAD,LIB,rng} from '../No.0000_Home/studio/lab/lab.js?v=20261231-3';
+import {HEAD,LIB,rng} from '../No.0000_Home/studio/lab/lab.js?v=20261231-4';
 const MAXS=48;
 const STEP=HEAD+`out vec4 o;uniform sampler2D s,wall,emit;uniform ivec2 n;uniform int bound,kind,nSrc,plane,useEmit,pad;uniform float dx,dt,c,damp,slow,time,envK,emitS,planeX,planeS,srcR;uniform vec4 src[${MAXS}];uniform vec4 drop[8];uniform int nDrop;
 ivec2 q;vec4 m;float solid(ivec2 p){return texelFetch(wall,p,0).r;}

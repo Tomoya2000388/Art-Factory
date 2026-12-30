@@ -2,7 +2,7 @@
 // 建物の読み込み、映像、視点と光、描画、設定のUIをまとめ、作品側は「設定の一覧」と「3Dの作り方」だけを書く。使い方は architecture/README.md。
 // Three.js・描画・建物の読み取りは、呼ぶ側（architecture/kit.js か 各作品の base/kit.js）のものを受け取る。
 // 座標: 画面の高さを10とする。x右・y上・z手前、壁は z=0。視点を動かしても z=0 の面は必ず元の画素の位置に写る
-import {createSuite,P,h,ask,normalizeHex,download} from './suite.js?v=20261231-3';
+import {createSuite,P,h,ask,normalizeHex,download} from './suite.js?v=20261231-4';
 const FPS=30,$=id=>document.getElementById(id);
 // 設定の部品。R=スライダー、C=選択ボタン、K=単色、N=説明文
 export const R=(id,label,min,max,step,def,fmt=v=>String(v),opt={})=>({t:'range',id,label,min,max,step,def,fmt,...opt});
@@ -24,7 +24,7 @@ export const EASE={linear:t=>t,soft:t=>t*t*(3-2*t),inout:t=>t<.5?4*t**3:1-(2-2*t
 // THREE・描画・壁の絵柄と、建物の用意のしかた（core＝領域を編集できる共通の建物、base＝画像3枚から読むだけの建物）を渡して runWork を作る
 export function createRunWork({THREE,createPipeline,makeEnvironment,WALLS,paintWall,traceShapes,core,base}){
 return function runWork(spec){
- if(!document.querySelector('link[href*="architecture/style.css"]'))document.head.append(h('link',{rel:'stylesheet',href:new URL('./architecture/style.css?v=20261231-3',import.meta.url).href}));
+ if(!document.querySelector('link[href*="architecture/style.css"]'))document.head.append(h('link',{rel:'stylesheet',href:new URL('./architecture/style.css?v=20261231-4',import.meta.url).href}));
  const wallOn=spec.wall!==false,common={
   time:[...(core?[C('timeBy','長さの決め方',{sec:'秒',bpm:'BPMと拍数'},'sec',{cols:2}),R('dur','1本の長さ',2,60,.5,10,f.sec,{when:s=>s.timeBy!=='bpm'}),R('tbpm','BPM',60,200,1,120,String,{when:s=>s.timeBy==='bpm'}),R('tbeats','1本の拍数',4,64,4,16,v=>v+' 拍',{when:s=>s.timeBy==='bpm'})]:[R('dur','1本の長さ',2,60,.5,10,f.sec)])],
   wall:wallOn?[C('wall','壁の絵柄',WALLS,'stone',{cols:3}),K('wallColor','壁の色','#D9CDBB'),R('winGlow','窓明かり',0,3,.05,.8,f.off(f.pct)),K('winColor','窓明かりの色','#FFC878')]:[],

@@ -1,6 +1,6 @@
 // 遠近法のだまし絵。部屋ごとの重力、消失点、巻き上がる街、入れ子の建物、破片の集合
-import {THREE,TAU,clamp,lerp,smooth,EASE} from './base/kit.js?v=20261231-3';
-import {TONES,toon,merge,cube,people,flat} from './scenes.js?v=20261231-3';
+import {THREE,TAU,clamp,lerp,smooth,EASE} from './base/kit.js?v=20261231-4';
+import {TONES,toon,merge,cube,people,flat} from './scenes.js?v=20261231-4';
 const V3=THREE.Vector3,M4=THREE.Matrix4;
 // 四角い穴の開いた壁
 export function wallWithHoles(c,rects,mat,depth=0){

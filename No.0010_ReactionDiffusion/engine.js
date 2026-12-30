@@ -1,6 +1,6 @@
 // 反応拡散の計算と描画。濃度u・vを32ビット浮動小数のテクスチャに置き、GPUで少しずつ進める。
-import {HEAD,LIB,FORMULA_GLSL,parseFormula,rng} from '../No.0000_Home/studio/lab/lab.js?v=20261231-3';
-import {MODELS,VARS} from './models.js?v=20261231-3';
+import {HEAD,LIB,FORMULA_GLSL,parseFormula,rng} from '../No.0000_Home/studio/lab/lab.js?v=20261231-4';
+import {MODELS,VARS} from './models.js?v=20261231-4';
 
 const STEP=(f,g)=>HEAD+FORMULA_GLSL+`
 out vec4 o;uniform sampler2D s,wall;uniform ivec2 n;uniform float du,dv,rate,dt,a0,b0,uT,aniso,ang,varyAmt,noise,windX,windY;uniform int periodic,vary,useWall;uniform sampler2D varyT;uniform vec3 brush;uniform vec2 brushUV;uniform float ratio;uniform int frame;

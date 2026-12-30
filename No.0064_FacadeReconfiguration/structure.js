@@ -1,6 +1,6 @@
 // 建物を「階 → 棟 → 区画 → 窓・柱・壁」のつながりとして持ち、配置を変えても隙間なく並べ直す計算。
 // 部材の位置は幅の足し算で決まるため、隣どうしの接続は変形の途中でも切れない
-import {clamp,lerp,rng} from '../No.0000_Home/studio/architecture/kit.js?v=20261231-3';
+import {clamp,lerp,rng} from '../No.0000_Home/studio/architecture/kit.js?v=20261231-4';
 const OPEN=['window','door'];
 // 多角形を長方形で切る
 function clipRect(P,x0,y0,x1,y1){

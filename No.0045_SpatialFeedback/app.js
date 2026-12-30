@@ -1,5 +1,5 @@
-import {createWorkbench,range,choice,toggle,palette,media,note,text,fmt,samplePicture} from '../No.0000_Home/studio/workbench.js?v=20261231-3';
-import {createEngine,SHAPES,WARPS} from './engine.js?v=20261231-3';
+import {createWorkbench,range,choice,toggle,palette,media,note,text,fmt,samplePicture} from '../No.0000_Home/studio/workbench.js?v=20261231-4';
+import {createEngine,SHAPES,WARPS} from './engine.js?v=20261231-4';
 const is=(...k)=>s=>k.includes(s.shape),deg1=v=>v.toFixed(1)+'°';
 createWorkbench({
  no:'0045',file:'SpatialFeedback',title:'Spatial Feedback',engine:createEngine,

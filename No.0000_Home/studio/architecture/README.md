@@ -15,11 +15,11 @@
 ## 使い方
 ```html
 <link rel="stylesheet" href="../No.0000_Home/studio/studio.css?v=20261228-3">
-<link rel="stylesheet" href="../No.0000_Home/studio/timeline.css?v=20261231-3">
-<link rel="stylesheet" href="../No.0000_Home/studio/architecture/style.css?v=20261231-3">
+<link rel="stylesheet" href="../No.0000_Home/studio/timeline.css?v=20261231-4">
+<link rel="stylesheet" href="../No.0000_Home/studio/architecture/style.css?v=20261231-4">
 ```
 ```js
-import {runWork,R,C,K,N,f,THREE} from '../No.0000_Home/studio/architecture/kit.js?v=20261231-3';
+import {runWork,R,C,K,N,f,THREE} from '../No.0000_Home/studio/architecture/kit.js?v=20261231-4';
 runWork({no,slug,title,types,sections,defaults,colors,media,outputs,
  build(c,s){ /* c.sceneに物を足す */ return {update(t,s){…},dispose(){…},draw(rt,camera){…}}}});
 ```

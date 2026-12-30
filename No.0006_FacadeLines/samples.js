@@ -1,5 +1,5 @@
 // 見本の線画（この作品のために描いたオリジナル）。読み込んだ画像と同じ手順で線を取り出す。洋館は全作品共通
-import {mansionBlack,mansionDrawing} from '../No.0000_Home/studio/mansion.js?v=20261231-3';
+import {mansionBlack,mansionDrawing} from '../No.0000_Home/studio/mansion.js?v=20261231-4';
 function pen(draw){
  const c=document.createElement('canvas');c.width=1920;c.height=1080;const g=c.getContext('2d');
  g.fillStyle='#fff';g.fillRect(0,0,1920,1080);g.strokeStyle='#000';g.lineWidth=3;g.lineJoin='miter';

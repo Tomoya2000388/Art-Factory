@@ -1,6 +1,6 @@
 // 図と地（実体と空間）を描く部品。建物の開口と実体を距離の地図にして、白黒・縞・空洞の3通りに描き分ける
-import {THREE,rng} from '../No.0000_Home/studio/architecture/kit.js?v=20261231-3';
-import {shader,fullscreen} from '../No.0000_Home/studio/architecture/relief.js?v=20261231-3';
+import {THREE,rng} from '../No.0000_Home/studio/architecture/kit.js?v=20261231-4';
+import {shader,fullscreen} from '../No.0000_Home/studio/architecture/relief.js?v=20261231-4';
 // r:開口までの距離（実体がプラス・開口がマイナス）、g:建物の端までの距離。単位は画面の高さを10とした長さ
 const cache=new WeakMap;
 export function fieldOf(c,role){

@@ -4,15 +4,14 @@ import * as devices from './devices.js?v=4';
 const $=id=>document.getElementById(id),touch=document.body.classList.contains('touch'),device=['phone','tablet'].find(d=>document.body.classList.contains(d)),short=device==='phone'?'スマホ':'タブレット',still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const h=(tag,props={},...kids)=>{const e=document.createElement(tag);for(const [k,v] of Object.entries(props))k in e&&k!=='list'?e[k]=v:e.setAttribute(k,v);e.append(...kids.filter(x=>x!=null&&x!==false));return e};
 const norm=s=>String(s||'').normalize('NFKC').toLowerCase();
-const q=new URLSearchParams(location.search),look=q.get('look')||'blueprint';document.body.dataset.look=look;
-document.querySelectorAll('[data-keep]').forEach(a=>a.href+='?look='+look);
+const q=new URLSearchParams(location.search);
 const state={q:q.get('q')||'',cat:q.get('cat')||'',tag:q.get('tag')||'',pm:q.get('pm')==='1',sort:q.get('sort')||''};
 const order=['建築物特化系','建築錯視・空間変形系','数理・パーティクル系','幾何学・空間構造系','物理シミュレーション系','光学・マテリアル系','人体・生命・生物表現系','映像変換・トランジション系','特殊演出・インタラクティブ系','実験的表現・数理アート系'];
 const tally=f=>{const m=new Map();works.forEach(w=>f(w).forEach(x=>m.set(x,(m.get(x)||0)+1)));return m};
 const cats=tally(w=>[w.category]),tags=tally(w=>w.tags),catList=[...order.filter(c=>cats.has(c)),...[...cats.keys()].filter(c=>!order.includes(c))];
 
 const fit=w=>device?devices[device][w.no]||'wait':'ok'; // ok / wait / no
-const root='../../../',thumb=no=>`../../thumbs/${no}`;
+const root='../../',thumb=no=>`../thumbs/${no}`;
 function shot(w){
  const im=h('img',{src:thumb(w.no)+'.webp',alt:'',loading:'lazy',decoding:'async',width:640,height:360});
  im.onerror=()=>im.replaceWith(h('span',{className:'blank'},w.name));return im;
@@ -54,7 +53,7 @@ function show(first){
  $('grid').replaceChildren(...list.map(c=>c.li));$('count').textContent=n;$('none').hidden=n>0;
  chips.forEach(([c,b])=>b.setAttribute('aria-pressed',String(c===state.cat)));$('pm').setAttribute('aria-pressed',String(state.pm));
  $('tag').value=state.tag;$('sort').value=state.sort;if($('cat'))$('cat').value=state.cat;if($('search').value!==state.q)$('search').value=state.q;
- if(!first){const u=new URLSearchParams({look});for(const [k,v] of Object.entries(state))if(v)u.set(k,v===true?'1':v);history.replaceState(null,'','?'+u)}
+ if(!first){const u=new URLSearchParams;for(const [k,v] of Object.entries(state))if(v)u.set(k,v===true?'1':v);history.replaceState(null,'',u.size?'?'+u:location.pathname)}
 }
 $('search').addEventListener('input',e=>{state.q=e.target.value;show()});
 for(const k of ['tag','sort','cat'])$(k)?.addEventListener('change',e=>{state[k]=e.target.value;show()});

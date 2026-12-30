@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Plexus | Art Factory</title><link rel="stylesheet" href="../No.0000_Home/studio/studio.css"><link rel="stylesheet" href="../No.0000_Home/studio/timeline.css?v=20261231-3">
+<title>Plexus | Art Factory</title><link rel="stylesheet" href="../No.0000_Home/studio/studio.css"><link rel="stylesheet" href="../No.0000_Home/studio/timeline.css?v=20261231-4">
 <style>
 /* 作品固有の部品だけを定義 */
 .af-v2 .px-theme{display:flex;align-items:center;gap:8px;padding:4px 8px;text-align:left;font-size:11px}
@@ -17,7 +17,7 @@
 </style>
 <script type="importmap">{"imports":{"three":"./vendor/three.r170.module.min.js"}}</script></head>
 <body class="af-studio af-v2" data-mobile="time">
-<header class="v2-bar"><a class="v2-brand" href="../No.0000_Home/" title="作品一覧へ戻る">ART FACTORY / PLEXUS <small>No.0004</small></a><nav id="menubar" class="v2-menubar" aria-label="メニュー"></nav>
+<header class="v2-bar"><a class="v2-brand" href="../No.0000_Home/desktop/" title="作品一覧へ戻る">ART FACTORY / PLEXUS <small>No.0004</small></a><nav id="menubar" class="v2-menubar" aria-label="メニュー"></nav>
 <div class="v2-bar-right"><span class="v2-codec-wrap"><span id="af-codec" class="af-codec">MP4 · 確認中</span></span><button id="save-project" type="button">保存</button><button id="af-full" type="button">全画面 <span class="af-key">F</span></button><button id="go-export" class="main" type="button">書き出し</button></div></header>
 
 <aside class="v2-panel v2-left" id="left"><div class="v2-tabs" role="tablist"><button type="button" role="tab" data-tab="project">プロジェクト</button><button type="button" role="tab" data-tab="presets">プリセット</button></div>
@@ -56,9 +56,9 @@
 
 <script type="module">
 import {createStudio,bindPalette,isShortcut,normalizeHex,hexToRgb} from '../No.0000_Home/studio/studio.js?v=20261228-3';
-import {createKeyframes,parseTime,timecode,MAX_FRAMES} from '../No.0000_Home/studio/keyframes.js?v=20261231-3';
-import {createTransport} from '../No.0000_Home/studio/transport.js?v=20261231-3';
-import {h,ask,dialog,hotNumber,createMenuBar,openMenu,createEditing,createControls,createTimeline,createSplitters,createTabs} from '../No.0000_Home/studio/timeline.js?v=20261231-3';
+import {createKeyframes,parseTime,timecode,MAX_FRAMES} from '../No.0000_Home/studio/keyframes.js?v=20261231-4';
+import {createTransport} from '../No.0000_Home/studio/transport.js?v=20261231-4';
+import {h,ask,dialog,hotNumber,createMenuBar,openMenu,createEditing,createControls,createTimeline,createSplitters,createTabs} from '../No.0000_Home/studio/timeline.js?v=20261231-4';
 import {createPlexusEngine,FIXED_DT,MAX_PARTICLES,VIEWS} from './plexus-timeline.js?v=20261230-1';
 import {readLogo} from './logo.js?v=20261228-2';
 import {analyze,createPlayer} from './audio.js?v=20261228-2';
@@ -231,7 +231,7 @@ for(const b of $('mobile').children)b.onclick=()=>{document.body.dataset.mobile=
 const goRender=()=>{showTime('render');document.body.dataset.mobile='time';schedule()};
 
 createMenuBar($('menubar'),[
- ['ファイル',()=>[{label:'プロジェクトを開く…',run:()=>$('project-file').click()},{label:'プロジェクトを保存',run:saveProject},{label:'前回の作業を復元',disabled:!previous,run:recover},'-',{label:'ロゴPNGを読み込む…',run:()=>$('logo-file').click()},{label:'曲を読み込む…',run:()=>$('audio-file').click()},'-',{label:'今のフレームをPNGで保存',run:()=>studio.png()},{label:'透過PNGで保存',run:alphaPng},{label:'MP4を書き出す…',run:goRender},'-',{label:'以前の画面で開く',run:()=>{location.href='./classic.html'}},{label:'作品一覧へ戻る',run:()=>{location.href='../No.0000_Home/'}}]],
+ ['ファイル',()=>[{label:'プロジェクトを開く…',run:()=>$('project-file').click()},{label:'プロジェクトを保存',run:saveProject},{label:'前回の作業を復元',disabled:!previous,run:recover},'-',{label:'ロゴPNGを読み込む…',run:()=>$('logo-file').click()},{label:'曲を読み込む…',run:()=>$('audio-file').click()},'-',{label:'今のフレームをPNGで保存',run:()=>studio.png()},{label:'透過PNGで保存',run:alphaPng},{label:'MP4を書き出す…',run:goRender},'-',{label:'以前の画面で開く',run:()=>{location.href='./classic.html'}},{label:'作品一覧へ戻る',run:()=>{location.href='../No.0000_Home/desktop/'}}]],
  ['編集',()=>[{label:'取り消し',hint:timeline.undoKeys[0],disabled:!kf.canUndo(),run:()=>kf.undo()},{label:'やり直し',hint:timeline.undoKeys[1],disabled:!kf.canRedo(),run:()=>kf.redo()},'-',{label:'キーフレームをコピー',disabled:!timeline.count,run:()=>timeline.copy()},{label:'キーフレームを貼り付け',disabled:!timeline.canPaste,run:()=>timeline.paste()},{label:'キーフレームを削除',hint:'Delete',disabled:!timeline.count,run:()=>timeline.remove()},{label:'すべてのキーフレームを選択',run:()=>timeline.selectAll()},'-',{label:'初期値に戻す',hint:'R',run:()=>void reset()}]],
  ['コンポジション',()=>[{label:'尺を変更…',run:()=>void durationDialog()},'-',{label:'ワークエリアの開始を再生ヘッドに',run:()=>setStart(transport.frame)},{label:'ワークエリアの終了を再生ヘッドに',run:()=>setEnd(transport.frame+1)},{label:'ワークエリアを全体に戻す',run:()=>kf.setRange(0,kf.duration)},'-',{label:'レンダーキューに表示',run:goRender}]],
  ['アニメーション',()=>[{label:'キーフレームを編集…',disabled:!timeline.count,run:()=>void timeline.editKeys()},'-',{label:'選んだキーの補間'},...timeline.easeItems(),'-',{label:'全項目にキーフレームを追加',run(){transport.stop();kf.addKeys(params.map(p=>p.id),transport.frame)}},{label:'キーのある項目すべてに追加',run(){transport.stop();kf.addKeys(params.map(p=>p.id).filter(kf.isAnimated),transport.frame)}},'-',{label:'おまかせ生成',hint:'N',run:random},{label:'次のテーマ',hint:'C',run:nextTheme}]],

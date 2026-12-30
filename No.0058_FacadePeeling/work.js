@@ -1,8 +1,8 @@
-import {runWork,R,C,K,N,f,THREE,TAU,EASE,clamp,lerp,smooth,DATA} from '../No.0000_Home/studio/architecture/kit.js?v=20261231-3';
-import {paintWall} from '../No.0000_Home/studio/architecture/wall.js?v=20261231-3';
-import {panels,createSkin,idTexture} from './skin.js?v=20261231-3';
-import {loadModel,isModel} from './model.js?v=20261231-3';
-import {createInner,maskTexture} from './inner.js?v=20261231-3';
+import {runWork,R,C,K,N,f,THREE,TAU,EASE,clamp,lerp,smooth,DATA} from '../No.0000_Home/studio/architecture/kit.js?v=20261231-4';
+import {paintWall} from '../No.0000_Home/studio/architecture/wall.js?v=20261231-4';
+import {panels,createSkin,idTexture} from './skin.js?v=20261231-4';
+import {loadModel,isModel} from './model.js?v=20261231-4';
+import {createInner,maskTexture} from './inner.js?v=20261231-4';
 const T=(name,group,note,look,thumb=.5)=>({name,group,note,look,thumb}),A='1枚でめくる',B='窓や柱からはがれる',D='ちぎれる・落ちる',E='貼る・ただよう';
 const types={
  paper:T('壁紙をはがす',A,'建物の角から、壁全体が1枚の壁紙のようにめくれます。',{unit:'whole',from:'corner',ang:165,rad:.13,flow:'both'},0.2),

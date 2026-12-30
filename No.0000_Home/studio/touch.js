@@ -1,7 +1,7 @@
 // Art Factory タッチ版：同じ作品を、タブレット（横持ち）とスマホ（縦持ち）用の画面で操作する。
 // 作品のURLに ?ui=tablet か ?ui=phone を付けた時だけ読み込まれる。PC版の部品（suite.js など）は変更しない。
 // PC版の画面を裏で動かしたまま、映像・見本・素材の部品をこちらの画面へ移し、設定の行は指用に組み直す。
-import {EASES,isHold,h,ask,openMenu,timecode} from './timeline-touch-deps.js?v=20261231-3';
+import {EASES,isHold,h,ask,openMenu,timecode} from './timeline-touch-deps.js?v=20261231-4';
 const ui=new URLSearchParams(location.search).get('ui')==='phone'?'phone':'tablet',phone=ui==='phone',FPS=30;
 const $=id=>document.getElementById(id),clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),sec=f=>(f/FPS).toFixed(1);
 const icon=(d,label)=>{const b=h('span',{class:'tc-icon'});b.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;return label?h('span',{class:'tc-iconed'},b,h('small',{text:label})):b};
@@ -27,7 +27,7 @@ function build(S){
  // ---------- 骨組み ----------
  const undo=btn('元に戻す',()=>kf.undo(),'tc-tool',icon(I.undo,'元に戻す')),redo=btn('やり直す',()=>kf.redo(),'tc-tool',icon(I.redo,'やり直す'));
  const more=btn('メニュー',()=>{const r=more.getBoundingClientRect();openMenu(menu(),r.right-240,r.bottom+4,more)},'tc-tool',icon(I.more,phone?'':'メニュー'));
- const header=h('header',{class:'tc-head'},h('a',{class:'tc-tool',href:new URL(`../next/${ui}/`,import.meta.url).href,'aria-label':'作品一覧へ戻る'},icon(I.back)),h('b',{text:S.title}),undo,redo,more,phone?null:btn('書き出し',()=>openSave(),'tc-main'));
+ const header=h('header',{class:'tc-head'},h('a',{class:'tc-tool',href:new URL(`../${ui}/`,import.meta.url).href,'aria-label':'作品一覧へ戻る'},icon(I.back)),h('b',{text:S.title}),undo,redo,more,phone?null:btn('書き出し',()=>openSave(),'tc-main'));
  const stage=S.stage,preview=S.preview,view=h('div',{class:'tc-view'},stage);
  const playBtn=btn('再生／停止',()=>transport.toggle(),'tc-play',icon(I.play)),clock=h('button',{class:'tc-clock',title:'長さと再生位置を秒で決める',onclick:()=>openTime()});
  const fill=h('i'),knob=h('b'),scrub=h('div',{class:'tc-scrub',role:'slider','aria-label':'再生位置'},h('div',{},fill,knob));

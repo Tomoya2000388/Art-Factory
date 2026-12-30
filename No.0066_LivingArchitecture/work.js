@@ -1,9 +1,9 @@
-import {runWork,R,C,K,f,THREE,TAU,EASE,clamp,lerp,smooth,DATA} from '../No.0000_Home/studio/architecture/kit.js?v=20261231-3';
-import {ring,area,face,holedWall,outlineWall,reveal,merge,barsTexture,patchPanel} from './frames.js?v=20261231-3';
-import {loadModel,loadUrl,isModel} from './models.js?v=20261231-3';
-import {puppet,neko,ghost,modelActor,inPlace,clipFor,windowClip,POSE_OF} from './actors.js?v=20261231-3';
-import {world,SCENES,Plan,sample,visits,rowsOf} from './plan.js?v=20261231-3';
-import {hand,handObject} from './hands.js?v=20261231-3';
+import {runWork,R,C,K,f,THREE,TAU,EASE,clamp,lerp,smooth,DATA} from '../No.0000_Home/studio/architecture/kit.js?v=20261231-4';
+import {ring,area,face,holedWall,outlineWall,reveal,merge,barsTexture,patchPanel} from './frames.js?v=20261231-4';
+import {loadModel,loadUrl,isModel} from './models.js?v=20261231-4';
+import {puppet,neko,ghost,modelActor,inPlace,clipFor,windowClip,POSE_OF} from './actors.js?v=20261231-4';
+import {world,SCENES,Plan,sample,visits,rowsOf} from './plan.js?v=20261231-4';
+import {hand,handObject} from './hands.js?v=20261231-4';
 const V3=THREE.Vector3,PI=Math.PI,store={own:null,robot:null,human:null,get picks(){return api?.state.picks||{}},set picks(v){api.state.picks=v},wait:{}},route={get list(){return api?.state.route||[]},set list(v){api.state.route=v},placing:false};let api=null,handGeo=null;
 const stored=(()=>{try{const v=JSON.parse(localStorage.getItem('living_route_v1'));if(Array.isArray(v))return v.filter(p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite)).slice(0,24)}catch{}return []})();
 const T=(name,note,look,thumb=.5)=>({name,note,look,thumb});

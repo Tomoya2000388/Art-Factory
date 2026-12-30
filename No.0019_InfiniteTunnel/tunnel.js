@@ -1,5 +1,5 @@
 // トンネルの形と質感。断面の多角形を奥へ並べ、曲げ・ねじれ・流れはシェーダーで付ける
-import {THREE} from './base/kit.js?v=20261231-3';
+import {THREE} from './base/kit.js?v=20261231-4';
 const V=THREE.Vector2;
 // 断面の点を等間隔に増やし、角では枠の太さがそろう向きに内側へのずれを持たせる
 export function resample(poly,step){

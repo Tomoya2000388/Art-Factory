@@ -1,5 +1,5 @@
 // 窓の形から、壁の穴・枠・厚み・閉じた窓・桟を作る
-import {THREE} from '../No.0000_Home/studio/architecture/kit.js?v=20261231-3';
+import {THREE} from '../No.0000_Home/studio/architecture/kit.js?v=20261231-4';
 const V2=THREE.Vector2;
 export const area=p=>{let a=0;for(let i=0,j=p.length-1;i<p.length;j=i++)a+=p[j][0]*p[i][1]-p[i][0]*p[j][1];return a/2};
 // 左回りにそろえ、近すぎる点を除いた輪郭

@@ -1,4 +1,4 @@
-import {THREE} from '../No.0000_Home/studio/architecture/kit.js?v=20261231-3';
+import {THREE} from '../No.0000_Home/studio/architecture/kit.js?v=20261231-4';
 const masks=new WeakMap;
 // 建物の範囲（R）・窓（G）・柱（B）の画素。元画像と同じ細かさで切り抜くために使う
 export function maskTexture(c){
