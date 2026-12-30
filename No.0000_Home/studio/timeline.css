@@ -15,6 +15,7 @@ body.af-studio.af-v2{background:var(--bg);color:var(--text);font:12px/1.4 system
 .v2-bar{grid-area:bar;display:flex;align-items:center;gap:2px;padding:0 8px;background:#2a2a2a;border-bottom:1px solid var(--line);white-space:nowrap;min-width:0;overflow-x:auto;scrollbar-width:none}
 .v2-brand{display:flex;align-items:center;gap:7px;margin-right:10px;font-weight:700;color:#e4e4e4;letter-spacing:.03em}
 .v2-brand:before{content:"";width:8px;height:8px;border-radius:50%;background:var(--af-accent)}
+.v2-brand:has(img):before{display:none}.v2-brand span:has(img){display:flex;align-items:center;gap:12px}.v2-brand img{flex:none}
 .v2-brand small{font:11px var(--af-mono);color:var(--dim)}
 .v2-menubar{display:flex}
 .af-v2 .v2-menubar-item{background:none;border-color:transparent;padding:3px 9px}

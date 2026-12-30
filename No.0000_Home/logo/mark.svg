@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="164" height="164" viewBox="0 0 164 164" role="img" aria-label="ArtFactory">
+<title>ArtFactory — Bifurcation mark</title>
+<g fill="none" stroke="#FFFFFF" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M2.4 161.6 L82 2.4 L161.6 161.6"/>
+  <path d="M35 96.4 H72 C89 96.4 99 63.8 112.7 63.8 M72 96.4 C88 96.4 109 130.8 146.2 130.8"/>
+</g>
+<circle cx="35" cy="96.4" r="5.5" fill="#FFFFFF"/>
+<circle cx="72" cy="96.4" r="5.5" fill="#00DCEF"/>
+<circle cx="112.7" cy="63.8" r="5.5" fill="#00DCEF"/>
+<circle cx="146.2" cy="130.8" r="5.5" fill="#00DCEF"/>
+</svg>

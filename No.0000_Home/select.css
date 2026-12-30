@@ -11,7 +11,7 @@ a{color:inherit}button,input{font:inherit;color:inherit}button{cursor:pointer}
 #flow{position:fixed;inset:0;width:100%;height:100%;z-index:-1;opacity:.3;pointer-events:none}
 
 header{display:flex;align-items:center;gap:clamp(12px,2vw,28px);padding:max(12px,env(safe-area-inset-top)) var(--pad) 0}
-.mark{font-weight:700;font-size:21px;letter-spacing:-.03em;text-decoration:none;min-height:44px;display:flex;align-items:center;white-space:nowrap}
+.mark{min-height:44px;flex:none;display:flex;align-items:center}.mark img{display:block;height:28px;width:auto}
 header .for{margin:0 0 0 auto;font-size:14px;color:#ffd27a}
 [data-kind=interactive] header{padding-bottom:max(12px,env(safe-area-inset-top))}
 #pm{margin-left:auto;min-height:44px;padding:0 14px;border:1px solid var(--line);background:var(--bg);font-size:14px;white-space:nowrap}
@@ -88,7 +88,7 @@ dialog .info p{margin:16px 0 0;max-width:38em}dialog .about{font-size:14px;color
 
 @media(max-width:900px),(orientation:portrait){dialog[open]{grid-template-columns:minmax(0,1fr);align-content:start;gap:18px}}
 @media(max-width:760px){
- header{gap:10px;flex-wrap:nowrap}.mark{font-size:18px}header .for{margin:0 0 0 auto;font-size:14px;color:#ffd27a}
+ header{gap:10px;flex-wrap:nowrap}.mark{min-width:44px}.mark img{height:32px}header .for{margin:0 0 0 auto;font-size:14px;color:#ffd27a}
 [data-kind=interactive] header{padding-bottom:max(12px,env(safe-area-inset-top))}
 #pm{margin-left:auto;padding:0 10px;font-size:13px}#search{flex:1;width:auto;min-width:0;font-size:16px;padding:0 10px}
  #areas{gap:20px}#areas button{min-height:48px;font-size:15px}

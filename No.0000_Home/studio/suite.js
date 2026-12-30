@@ -46,6 +46,7 @@ export const P={
 export function createSuite({no,title,links=[],canvasId='canvas'}){
  const css=(name,version)=>{if(!document.querySelector(`link[href*="studio/${name}"]`))document.head.append(h('link',{rel:'stylesheet',href:new URL(`./${name}?v=${version}`,import.meta.url).href}))};
  css('studio.css','20261228-3');css('timeline.css','20261231-5');
+ if(!document.querySelector('link[rel=icon]'))document.head.append(h('link',{rel:'icon',type:'image/svg+xml',href:new URL('../logo/favicon.svg',import.meta.url).href}));
  document.title=`${title} | Art Factory`;document.body.className='af-studio af-v2';document.body.dataset.mobile='time';
  document.body.innerHTML=`<header class="v2-bar"><a class="v2-brand" href="${HOME}" title="作品一覧へ戻る"><span></span> <small>No.${shownNo(no)}</small></a><nav id="menubar" class="v2-menubar" aria-label="メニュー"></nav>
 <div class="v2-bar-right"><span class="v2-codec-wrap"><span id="af-codec" class="af-codec">MP4 · 確認中</span></span><button id="save-project" type="button">保存</button><button id="af-full" type="button">全画面 <span class="af-key">F</span></button><button id="go-export" class="main" type="button">書き出し</button></div></header>
@@ -69,7 +70,7 @@ export function createSuite({no,title,links=[],canvasId='canvas'}){
 <p class="v2-help">1コマずつ計算して書き出すため、PCが重くてもコマ落ちしません。同じ範囲を「通常」と「白黒マット」で2本書き出すと、動きがぴったりそろい、編集ソフトのルミナンスマットで透過合成できます。透過PNG連番は、After Effectsにそのまま重ねられます。書き出し中はこのタブを表示したままにしてください。</p></section>
 </div></div></section>
 <nav class="v2-mobile-tabs" id="mobile" aria-label="画面の切り替え"><button type="button" data-go="time">タイムライン</button><button type="button" data-go="right">設定</button><button type="button" data-go="left">見本・素材</button></nav>`;
- document.querySelector('.v2-brand span').textContent=`ART FACTORY / ${title.toUpperCase()}`;$('v2-comp-name').textContent=`コンポジション：${title}`;document.querySelector('[data-tab=timeline]').textContent=`タイムライン：${title}`;
+ document.querySelector('.v2-brand span').append(h('img',{src:new URL('../logo/horizontal.svg',import.meta.url).href,alt:'Art Factory',width:106,height:18}),title.toUpperCase());$('v2-comp-name').textContent=`コンポジション：${title}`;document.querySelector('[data-tab=timeline]').textContent=`タイムライン：${title}`;
  const canvas=$(canvasId);canvas.setAttribute('aria-label',`${title}のプレビュー`);
  let failed=false,toastTimer=0,onFail=()=>{};
  const pane=id=>document.querySelector(`[data-pane="${id}"]`);
