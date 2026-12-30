@@ -4,6 +4,6 @@
 // 例： export const phone={'0001':'ok','0061':'no'};
 // No.0002は体験型で、タッチ版の画面がない。
 const ok=Object.fromEntries(Array.from({length:67},(_,i)=>String(i+1).padStart(4,'0')).filter(no=>no!=='0002').map(no=>[no,'ok']));
-// iPad Airの実測（2026-12-30）：No.0048だけ38%。ほかは97%以上。
+// 実測（2026-12-30）：No.0048だけ、iPad Airで38%・iPhone 14 Proで37%。ほかは85%以上。
 export const tablet={...ok,'0048':'no'};
-export const phone={...ok};
+export const phone={...ok,'0048':'no'};
