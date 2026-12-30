@@ -10,7 +10,7 @@
 <title>Art Factory</title>
 <link rel="preload" href="./fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="./entrance.css?v=11">
-<link rel="stylesheet" href="./support-trial/trial.css?v=3">
+<link rel="stylesheet" href="./support-trial/trial.css?v=6">
 </head>
 <body data-look="blueprint" data-tone="black">
 <canvas id="stage" aria-hidden="true"></canvas>
@@ -22,15 +22,14 @@
   </div>
   <p class="note" id="note" aria-live="polite"></p>
   </div>
-  <nav class="doors" aria-label="使う端末を選ぶ">
+  <nav class="doors" aria-label="入口を選ぶ">
     <a id="door-phone" href="./phone/"><b>スマートフォン<i>Phone</i></b><span class="use">縦に持って、かんたんに操作</span><em hidden>この端末におすすめ</em><span class="go">作品をみる</span></a>
     <a id="door-tablet" href="./tablet/"><b>タブレット<i>Tablet</i></b><span class="use">横に持って、少し細かく調整</span><em hidden>この端末におすすめ</em><span class="go">作品をみる</span></a>
     <a id="door-desktop" href="./desktop/"><b>PC<i>Desktop</i></b><span class="use">すべての設定を細かく操作</span><em hidden>この端末におすすめ</em><span class="go">作品をみる</span></a>
+    <!-- 下の段。研究用ツールなどを足す時は、ここに1行足すと3つ並びになる -->
+    <a id="tools" class="low" href="./support-trial/tools/"><b>制作支援ツール<i>Production Tools</i></b><span class="use">制作・現地調査・品質管理</span><em>準備中</em><span class="go">ツールをみる</span></a>
+    <a id="play" class="low" href="./interactive/"><b>インタラクティブ作品</b><span class="use">触れて、見つめて楽しむ</span><em>PC推奨</em><span class="go">作品で遊ぶ</span></a>
   </nav>
-  <div class="more">
-    <a id="tools" class="play" href="./support-trial/tools/"><b>制作支援ツール<i class="en">Production Tools</i></b><span class="use"><span>プロジェクションマッピングの</span>制作・現地調査・品質管理</span><em>準備中</em><span class="go">ツールをみる</span></a>
-    <a id="play" class="play" href="./interactive/"><b>インタラクティブ作品で遊ぶ<i>（PC推奨）</i></b><span class="use">画面に触れたり、見つめたりして楽しむ作品</span><span class="go">作品で遊ぶ</span></a>
-  </div>
 </main>
 <script type="module" src="./entrance.js?v=13"></script>
 </body>

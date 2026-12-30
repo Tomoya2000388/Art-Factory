@@ -1,19 +1,33 @@
-/* 試作：最下段を「制作支援ツール」と「インタラクティブ作品」の2つに分ける。色・ボタン・罫線は entrance.css のまま */
-.more{display:grid;grid-template-columns:1fr 1fr;pointer-events:auto}
-.more .play{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:0 20px;min-width:0}
-.more .play+.play{border-left:1px solid var(--line)}
-.more b{grid-column:1;align-self:end}.more i{white-space:nowrap}
-.more .use{grid-column:1;align-self:start;font-size:14px}
-.more .en{font-size:14px;color:var(--soft);margin-left:.9em}
-.more em{grid-column:2;grid-row:1/3;font-style:normal;font-size:13px;color:#ffd27a;white-space:nowrap}
-.more .go{grid-column:3;grid-row:1/3;margin:0}
-@media(max-width:1100px){.more .play{padding-inline:clamp(16px,2.4vw,28px);gap:0 14px}.more .go{padding:0 16px}}
-@media(max-width:1000px){.more .use{display:none}.more b{grid-row:1/3;align-self:center;font-size:16px}.more i{display:block;margin:0;font-size:13px}.more .en{margin:0}}
-@media(max-width:760px){
- .more{grid-template-columns:1fr}.more .play{padding:8px var(--pad)}.more .play+.play{border-left:0;padding-bottom:calc(8px + var(--foot))}
- .more em{font-size:12px}
+/* 試作：すべての入口を同じ大きさ・同じ書き方にそろえる。上の段が作品（端末別）、下の段がそれ以外。
+   色・ボタン・罫線は entrance.css のまま。下の段は2つなら半分ずつ、3つなら3等分になる */
+.doors{grid-template-columns:repeat(6,1fr);grid-auto-rows:1fr;padding-bottom:var(--foot)}
+.doors a{grid-column:span 2;grid-template-columns:minmax(0,1fr) auto;align-content:center;gap:0 16px;padding:clamp(10px,1.7vh,18px) var(--pad)}
+.doors .low{grid-column:span 3;border-top:1px solid var(--line)}
+.doors .low:nth-last-child(3),.doors .low:nth-last-child(3)~.low{grid-column:span 2}
+.doors a:nth-child(4){border-left:0}
+.doors b{grid-column:1;font-size:clamp(19px,1.45vw,27px)}
+.doors .use{grid-column:1;font-size:14px}
+.doors em{grid-column:1;grid-row:auto;margin:0;font-size:13px;line-height:1.5}
+.doors .go{grid-column:2;grid-row:1/4;align-self:center;margin:0;padding:0 18px;min-height:44px}
+@media(max-width:1300px){.doors a{padding-inline:clamp(16px,2vw,28px);gap:0 12px}.doors b{font-size:18px}.doors i{font-size:13px;margin-left:.6em}.doors .use{font-size:13px}.doors .go{padding:0 14px;font-size:14px}}
+@media(max-width:1150px){.doors i{display:none}}
+/* 縦長の画面：1列に積む */
+@media(max-width:760px),(max-width:1000px) and (orientation:portrait){
+ .doors{grid-template-columns:1fr}.doors a,.doors .low,.doors .low:nth-last-child(3),.doors .low:nth-last-child(3)~.low{grid-column:1}
+ .doors a{border-left:0;border-top:1px solid var(--line);padding:7px var(--pad)}
+ .doors i{display:inline}.doors em{font-size:12px}
 }
+/* 高さの低いスマホ：説明を省いて、6つでも題名と建物が見えるようにする */
+@media(max-width:760px) and (max-height:700px){.doors a{padding-block:5px}.doors .use{display:none}}
 /* 横向きのスマホ */
-@media(max-height:520px){.more{grid-template-columns:1fr 1fr}.more .play,.more .play+.play{padding:4px 14px calc(4px + var(--foot))}.more .play+.play{border-left:1px solid var(--line)}.more b{font-size:15px;line-height:1.2}.more .go{min-height:40px;padding:0 12px}}
-@media(max-width:1300px){.more .use span{display:none}}
-@media(max-width:400px){.more b{font-size:15px;letter-spacing:-.03em}.more .play{gap:0 10px}.more .go{padding:0 12px}}
+@media(max-height:520px){
+ .doors{grid-template-columns:repeat(6,1fr)}.doors a{grid-column:span 2;grid-template-columns:minmax(0,1fr) auto;align-content:center;padding:5px 14px;border-top:0;border-left:1px solid var(--line)}
+ .doors .low{grid-column:span 3;border-top:1px solid var(--line)}.doors .low:nth-last-child(3),.doors .low:nth-last-child(3)~.low{grid-column:span 2}
+ .doors a:first-child,.doors a:nth-child(4){border-left:0}
+ .doors b{font-size:15px}.doors i,.doors .use{display:none}.doors em{font-size:12px}.doors .go{min-height:40px;padding:0 10px;font-size:13px}
+}
+/* 幅が足りない時は、下の段の英語名を省く */
+@media(max-width:1600px) and (min-width:1001px){.doors .low:nth-last-child(3) i,.doors .low:nth-last-child(3)~.low i{display:none}}
+@media(max-width:400px){.doors .low i{display:none}}
+/* 名前だけになる入口は、名前をボタンと同じ高さの中央に置く */
+@media(max-width:760px) and (max-height:700px),(max-height:520px){.doors a:has(em[hidden]) b{grid-row:1/4;align-self:center}}
