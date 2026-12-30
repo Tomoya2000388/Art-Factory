@@ -1,6 +1,6 @@
 // ガラスとプリズムの屈折。色ごとに曲がり方を変えて元の映像を何度も読み、重ねて虹のにじみを作る
-import {lin,camera,distanceField} from './gl.js?v=20261231-1';
-import {shards,STRIDE} from './shards.js?v=20261231-1';
+import {lin,camera,distanceField} from './gl.js?v=20261231-2';
+import {shards,STRIDE} from './shards.js?v=20261231-2';
 const TAU=Math.PI*2,CAM={yaw:0,pitch:0,dist:3.0777,fov:36};
 const SRC=`in vec2 uv;out vec4 o;uniform sampler2D img,shape;uniform vec2 view,fit,mv;uniform float phase,dens,zoom,spd;uniform int kind,nc;uniform vec3 cols[6];const float TAU=6.2831853;
 vec3 ramp(float t){t=fract(t)*float(nc);int i=int(t);return nc==1?cols[0]:mix(cols[i%nc],cols[(i+1)%nc],smoothstep(0.,1.,fract(t)));}
@@ -22,6 +22,7 @@ vec3 env(vec3 d){return vec3(.05,.06,.08)+vec3(.25,.3,.38)*smoothstep(0.,1.,d.y)
 vec4 glass(vec2 p,vec3 n1,vec3 n2,float th,float amt,float a0){vec3 V=vec3(0,0,-1),c=vec3(0);float al=0.,j=hsh(gl_FragCoord.xy+.5)-.5;vec2 fr=(vec2(hsh(gl_FragCoord.xy*1.3+7.),hsh(gl_FragCoord.yx*1.7+3.))-.5)*frost*.16;
  for(int i=0;i<24;i++){if(i>=ns)break;float s=ns==1?0.:(float(i)+.5+j*.9)/float(ns)-.5,k=ior+disp*s*.4;vec3 r=refract(V,n1,1./k);vec2 q=r.xy/max(-r.z,.2)*th;vec3 r2=refract(r,n2,k);if(dot(r2,r2)<.01)r2=reflect(r,-n2);q+=r2.xy/max(abs(r2.z),.25)*depth;q+=fr*(.4+float(i%3)*.5);vec4 t=look(p+q*amt);c+=t.rgb*cw[i];al+=t.a;}
  al/=float(ns);float F=.04+.96*pow(1.-clamp(n1.z,0.,1.),5.);vec3 e=env(reflect(V,n1))*F*refl*2.2*amt;c=c*mix(vec3(1),tint,tintK*amt)+e;return vec4(c,clamp(max(al,max(e.r,e.b))*1.,0.,1.));}`;
+// Direct3DではsignがintになるためWindowsでvec2(0,sign(x))が変換エラーになる。並べる数は0.のように小数で書く
 const FS=`in vec2 uv;out vec4 o;${GLASS}
 uniform sampler2D shape,wall;uniform float phase,scale,tilt,round_,turn,edge,amount,angle,seed,wob,lineK,sweep,mixK;uniform int form,np,inv;uniform vec4 pts[12];const float TAU=6.2831853;
 vec2 h22(vec2 p){vec3 q=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));q+=dot(q,q.yzx+33.33);return fract((q.xx+q.yz)*q.zy);}
@@ -32,7 +33,7 @@ float hgt(vec2 p){if(form==7){vec2 q=clamp(p/vec2(2.2/1.24,1.2375/1.24)*.5+.5,.0
 vec4 field(vec2 p,float layer){vec2 g=vec2(0);float ln=0.,in_=1.;p=rot(angle+layer*.9)*p;float S=scale*(1.+layer*.37);vec2 sd=vec2(seed+layer*31.);
  if(form==0){vec2 q=p*S*1.6,i=floor(q),c0,id;float d=9.;for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 e=i+vec2(x,y),r=h22(e+sd),c=e+.5+.44*sin(TAU*(r+wob*.0+phase*floor(wob+.5)*(step(.5,r.yx)*2.-1.)));float l=length(q-c);if(l<d){d=l;c0=c;id=e;}}float b=9.;for(int y=-2;y<=2;y++)for(int x=-2;x<=2;x++){vec2 e=i+vec2(x,y),r=h22(e+sd),c=e+.5+.44*sin(TAU*(r+phase*floor(wob+.5)*(step(.5,r.yx)*2.-1.)));if(length(c-c0)>1e-3)b=min(b,dot((c+c0)*.5-q,normalize(c-c0)));}g=dirOf(h22(id+sd*1.3+5.))+(q-c0)*round_*1.4;ln=smoothstep(.035,.0,b);}
  else if(form==1){float x=p.x*S*3.-phase*floor(wob+.5),f=fract(x)*2.-1.;g.x=mix(sign(f)*.75,f*1.25,round_);ln=smoothstep(.93,1.,abs(f))+(1.-round_)*smoothstep(.06,0.,abs(f))*.6;}
- else if(form==2){vec2 q=p*S*2.2-vec2(phase*floor(wob+.5),0),f=fract(q)*2.-1.;vec2 py=abs(f.x)>abs(f.y)?vec2(sign(f.x),0):vec2(0,sign(f.y));g=mix(py*.8,f*1.2,round_);ln=max(smoothstep(.94,1.,max(abs(f.x),abs(f.y))),(1.-round_)*.5*smoothstep(.05,0.,abs(abs(f.x)-abs(f.y))));}
+ else if(form==2){vec2 q=p*S*2.2-vec2(phase*floor(wob+.5),0),f=fract(q)*2.-1.;vec2 py=abs(f.x)>abs(f.y)?vec2(sign(f.x),0.):vec2(0.,sign(f.y));g=mix(py*.8,f*1.2,round_);ln=max(smoothstep(.94,1.,max(abs(f.x),abs(f.y))),(1.-round_)*.5*smoothstep(.05,0.,abs(abs(f.x)-abs(f.y))));}
  else if(form==3){vec2 q=p*S*2.4-vec2(phase*floor(wob+.5),0),s=vec2(1,1.7320508),a=mod(q,s)-s*.5,b=mod(q-s*.5,s)-s*.5,f=dot(a,a)<dot(b,b)?a:b;float k=atan(f.y,f.x),z=floor((k+TAU/12.)/(TAU/6.))*TAU/6.;vec2 u=vec2(cos(z),sin(z));float e=dot(f,u);g=mix(u*.8,f*2.4,round_);ln=max(smoothstep(.47,.5,e),(1.-round_)*.4*smoothstep(.03,0.,abs(abs(fract((k+TAU/12.)/(TAU/6.))-.5)-.5)*e));}
  else if(form==4){float r=length(p)*S,k=atan(p.y,p.x)+TAU*phase*floor(turn+.5)/8.,N=8.;float ring=r<.35?0.:r<.85?1.:2.;float z=(floor(k/TAU*N+ring*.5)+.5-ring*.5)/N*TAU-TAU*phase*floor(turn+.5)/8.;vec2 u=vec2(cos(z),sin(z));float f=dot(p*S,u);g=ring==0.?vec2(0):u*(ring==1.?.45:.95);in_=smoothstep(1.42,1.40,f);float w=fract(k/TAU*N+ring*.5);ln=ring==0.?0.:smoothstep(.02,0.,min(w,1.-w)*r);ln=max(ln,max(smoothstep(.02,0.,abs(r-.35)),smoothstep(.02,0.,abs(r-.85))));}
  else if(form==5){in_=0.;for(int i=0;i<12;i++){if(i>=np)break;vec4 c=pts[i];vec2 q=p-c.xy;float R=c.z/scale;float l=length(q)/R;if(l<1.){in_=smoothstep(1.,.985,l);float z=sqrt(max(1.-l*l,.02));g=q/R/z*mix(.5,1.,round_);ln=smoothstep(.93,1.,l)*.6;}}}
