@@ -29,7 +29,7 @@ function build(S){
  const more=btn('メニュー',()=>{const r=more.getBoundingClientRect();openMenu(menu(),r.right-240,r.bottom+4,more)},'tc-tool',icon(I.more,phone?'':'メニュー'));
  const header=h('header',{class:'tc-head'},h('a',{class:'tc-tool',href:new URL(`../next/${ui}/`,import.meta.url).href,'aria-label':'作品一覧へ戻る'},icon(I.back)),h('b',{text:S.title}),undo,redo,more,phone?null:btn('書き出し',()=>openSave(),'tc-main'));
  const stage=S.stage,preview=S.preview,view=h('div',{class:'tc-view'},stage);
- const playBtn=btn('再生／停止',()=>transport.toggle(),'tc-play',icon(I.play)),clock=h('span',{class:'tc-clock'});
+ const playBtn=btn('再生／停止',()=>transport.toggle(),'tc-play',icon(I.play)),clock=h('button',{class:'tc-clock',title:'長さと再生位置を秒で決める',onclick:()=>openTime()});
  const fill=h('i'),knob=h('b'),scrub=h('div',{class:'tc-scrub',role:'slider','aria-label':'再生位置'},h('div',{},fill,knob));
  const zoomBtn=btn('映像を拡大',()=>{zoom=zoom>1?1:zoomIn();pan=[0,0];layout()},'tc-tool',icon(I.zoom));
  const fullBtn=btn('全画面',()=>setFull(true),'tc-tool',icon(I.full));
@@ -163,7 +163,21 @@ function build(S){
  document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&full)void setFull(false)});
 
  // ---------- 保存・書き出し ----------
- const status=h('p',{class:'tc-note',role:'status'}),lengthNow=h('b'),chips=h('div',{class:'tc-chips'},...[3,5,10,15,30].map(s=>h('button',{text:s+'秒','data-sec':s,onclick:()=>void S.editing.setDuration(s*FPS)})));
+ // 1周の長さが決まっている作品では、長さが1周と違う時に知らせる
+ const setLength=async n=>{await S.editing.setDuration(n);setTimeout(()=>{if(!$('v2-loop').hidden)S.toast(`この作品は${(loopFrames()/FPS).toFixed(1)}秒で1周します。${n>loopFrames()?'続きはくり返しになります':'途中までの長さになります'}`)},120)};
+ const chipSets=[],makeChips=(list,done)=>{const c=h('div',{class:'tc-chips'},...list.map(s=>h('button',{text:s+'秒','data-sec':s,async onclick(){if(busy())return;await setLength(s*FPS);done?.()}})));chipSets.push(c);return c};
+ const status=h('p',{class:'tc-note',role:'status'}),lengthNow=h('b'),chips=makeChips([3,5,10,15,30]);
+ // 再生バーの秒数を押した時：全体の長さと、今の再生位置を数字で決める
+ const field=(label,min,max,run)=>{
+  const input=h('input',{type:'text',inputMode:'decimal',autocomplete:'off','aria-label':label}),note=h('p',{class:'tc-alert',role:'alert',hidden:true});
+  const apply=async()=>{const t=input.value.normalize('NFKC').replace(/秒|s/gi,'').replace(',','.').trim(),v=Number(t);if(!t||!Number.isFinite(v)||v<min||v>max()){note.textContent=`${min}〜${+max().toFixed(1)}秒の数字を入れてください。`;note.hidden=false;return}note.hidden=true;input.blur();await run(Math.round(v*FPS))};
+  const step=d=>()=>{const v=Number(input.value.normalize('NFKC').replace(/[^\d.]/g,''))||0;input.value=clamp(+(v+d).toFixed(2),min,max());note.hidden=true};
+  input.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'&&!e.isComposing)void apply()});input.addEventListener('focus',()=>input.select());
+  return {input,note,el:h('div',{},h('div',{class:'tc-time'},btn(label+'を0.5秒短く',step(-.5),'','−'),input,h('span',{text:'秒'}),btn(label+'を0.5秒長く',step(.5),'','＋'),btn(label+'を決定',apply,'tc-main','決定')),note)};
+ };
+ const lenField=field('長さ',.1,()=>600,async n=>{await setLength(n);if(kf.duration===n)closeSheet()}),posField=field('再生位置',0,()=>(kf.duration-1)/FPS,async n=>{await S.seek(Math.min(n,kf.duration-1));closeSheet()});
+ const timeBox=h('div',{class:'tc-save'},h('h3',{text:'全体の長さ'}),makeChips([3,5,10,15,30],()=>closeSheet()),lenField.el,h('h3',{text:'再生位置へ移動'}),posField.el);
+ function openTime(){if(busy())return;transport.stop();for(const [f,v] of [[lenField,kf.duration],[posField,transport.frame]]){f.input.value=+(v/FPS).toFixed(2);f.note.hidden=true}openSheet('秒数を決める',timeBox);refresh()}
  const go4=btn('動画（MP4）を書き出す',()=>record(false),'tc-main wide'),loop4=btn('1周ぶんを書き出す',()=>record(true),'wide');
  const saveBox=h('div',{class:'tc-save'},h('h3',{},'長さ ',lengthNow),chips,go4,loop4,h('p',{class:'tc-note',text:'1コマずつ計算して書き出すので、端末が遅くてもコマ落ちしません。終わるまで、画面を消したり別のアプリに切り替えたりしないでください。'}),status,
   h('h3',{text:'そのほか'}),h('div',{class:'tc-two'},btn('今の絵をPNGで保存',()=>$('v2-png').click()),btn('背景なしPNG',()=>$('v2-alpha').click())),
@@ -225,7 +239,7 @@ function build(S){
  function draw(){
   const f=transport.frame,v=kf.values(f),live=f!==lastFrame;lastFrame=f;
   undo.disabled=!kf.canUndo();redo.disabled=!kf.canRedo();redo.hidden=phone;
-  const x=pos(f)*100+'%';fill.style.width=knob.style.left=x;clock.textContent=`${sec(f)} / ${sec(kf.duration)}秒`;playline.style.setProperty('--at',pos(f));
+  const x=pos(f)*100+'%';fill.style.width=knob.style.left=x;clock.textContent=`${sec(f)} / ${sec(kf.duration)}秒`;clock.setAttribute('aria-label',`再生位置${sec(f)}秒、長さ${sec(kf.duration)}秒。押すと変更`);playline.style.setProperty('--at',pos(f));
   if(lastPlay!==transport.playing){lastPlay=transport.playing;for(const b of root.querySelectorAll('.tc-play path'))b.setAttribute('d',lastPlay?I.stop:I.play)}
   for(const r of rows){
    r.el.hidden=r.src.hidden;if(r.el.hidden)continue;const on=kf.isAnimated(r.p.id);r.s?.update(v[r.p.id]);
@@ -241,7 +255,7 @@ function build(S){
    for(const l of lanes.values())l.update();empty.hidden=ids.length>0;playline.hidden=!ids.length;
   }
   if(moveBtn){moveBtn.setAttribute('aria-pressed',String(!strip.hidden));moveBtn.classList.toggle('has',keyed().length>0)}
-  lengthNow.textContent=sec(kf.duration)+'秒';for(const c of chips.children)c.setAttribute('aria-pressed',String(c.dataset.sec*FPS===kf.duration));
+  lengthNow.textContent=sec(kf.duration)+'秒';for(const c of chipSets.flatMap(x=>[...x.children]))c.setAttribute('aria-pressed',String(c.dataset.sec*FPS===kf.duration));
   loop4.hidden=$('v2-loop').hidden;loop4.textContent=$('v2-loop').textContent.replace('をMP4で書き出す','を書き出す');
  }
  kf.on(refresh);let seen='';
