@@ -22,13 +22,9 @@ h1{margin:0;font-weight:700;font-size:clamp(44px,min(6.4vw,12vh),120px);line-hei
 .use{grid-column:1/-1;font-size:15px;color:var(--soft)}
 .go{grid-column:1;grid-row:3;justify-self:start;display:flex;align-items:center;min-height:46px;margin-top:clamp(10px,1.8vh,20px);padding:0 28px;border:1px solid rgba(245,244,240,.5);font-weight:700;font-size:15px;white-space:nowrap;transition:background-color .25s,color .25s,border-color .25s}
 .doors em{grid-column:2;grid-row:3;margin-top:clamp(10px,1.8vh,20px);font-style:normal;font-size:13px;color:#ffd27a}
-/* 4つ目の入口：遊ぶ作品。制作ツールとは別の行に、細く置く */
-.play{display:flex;align-items:center;gap:4px 28px;padding:12px var(--pad) calc(12px + var(--foot));background:var(--panel);border-top:1px solid var(--line);color:inherit;text-decoration:none;pointer-events:auto;transition:background-color .35s}
-.play b{font-weight:700;font-size:clamp(17px,1.25vw,22px);line-height:1.35}.play i{font-style:normal;font-weight:400;font-size:.8em;color:#ffd27a}
-.play .use{font-size:15px}.play .go{margin:0 0 0 auto;min-height:44px}
 /* カーソルを合わせると白くなる（触る画面では押している間） */
-@media(hover:hover){.doors a:hover{background:rgba(245,244,240,.07)}/* 下にパネルがないので、パネルに重ねた後の同じ色を直接書く */.play:hover{background:rgba(27,29,30,.85)}:is(.doors a,.play):hover .go{background:#fff;border-color:#fff;color:#111}}
-:is(.doors a,.play):is(:active,:focus-visible) .go{background:#fff;border-color:#fff;color:#111}
+@media(hover:hover){.doors a:hover{background:rgba(245,244,240,.07)}.doors a:hover .go{background:#fff;border-color:#fff;color:#111}}
+.doors a:is(:active,:focus-visible) .go{background:#fff;border-color:#fff;color:#111}
 a:focus-visible{outline:2px solid var(--ink);outline-offset:-3px}
 
 @media(max-width:1100px){.doors a{padding-inline:clamp(16px,2.4vw,28px)}.doors em{grid-column:1/-1;grid-row:4;margin-top:6px}.doors a{align-content:start}}
@@ -38,10 +34,42 @@ a:focus-visible{outline:2px solid var(--ink);outline-offset:-3px}
  .doors{grid-template-columns:1fr}.doors a{border-left:0;border-top:1px solid var(--line);padding:14px var(--pad);gap:0 12px;align-content:center}.doors a:first-child{border-top:0}
  .doors b{grid-column:1;font-size:19px}.doors i{font-size:13px;margin-left:.7em}.use{grid-column:1;font-size:13px}
  .doors em{grid-column:1;grid-row:3;margin:2px 0 0;font-size:12px}.go{grid-column:2;grid-row:1/4;margin:0;padding:0 16px;font-size:14px;min-height:44px}
-
- .play{padding:10px var(--pad) calc(10px + var(--foot));gap:12px}.play b{font-size:16px}.play .use{display:none}.play .go{padding:0 16px;white-space:nowrap}
 }
 @media(max-width:760px) and (max-height:700px){.tag{display:none}.doors a{padding-block:8px}.note{margin-top:4px}.top{padding-bottom:8px}}
 /* 横向きのスマホ */
-@media(max-height:520px){.note,.use,.tag{display:none}.top{padding-bottom:10px}h1{font-size:36px}.doors{grid-template-columns:repeat(3,1fr)}.doors a{grid-template-columns:1fr;border-top:0;border-left:1px solid var(--line);padding:10px 14px;align-content:start}.doors b{font-size:17px}.go{grid-column:1;grid-row:auto;margin-top:6px;min-height:40px}.doors em{grid-row:auto}.play{padding-block:6px}.play .go{margin:0 0 0 auto}}
+@media(max-height:520px){.note,.use,.tag{display:none}.top{padding-bottom:10px}h1{font-size:36px}.doors{grid-template-columns:repeat(3,1fr)}.doors a{grid-template-columns:1fr;border-top:0;border-left:1px solid var(--line);padding:10px 14px;align-content:start}.doors b{font-size:17px}.go{grid-column:1;grid-row:auto;margin-top:6px;min-height:40px}.doors em{grid-row:auto}}
+
+/* すべての入口を同じ大きさ・同じ書き方にそろえる。上の段が作品（端末別）、下の段がそれ以外。
+   下の段は2つなら半分ずつ、3つなら3等分になる */
+.doors{grid-template-columns:repeat(6,1fr);grid-auto-rows:1fr;padding-bottom:var(--foot)}
+.doors a{grid-column:span 2;grid-template-columns:minmax(0,1fr) auto;align-content:center;gap:0 16px;padding:clamp(10px,1.7vh,18px) var(--pad)}
+.doors .low{grid-column:span 3;border-top:1px solid var(--line)}
+.doors .low:nth-last-child(3),.doors .low:nth-last-child(3)~.low{grid-column:span 2}
+.doors a:nth-child(4){border-left:0}
+.doors b{grid-column:1;font-size:clamp(19px,1.45vw,27px)}
+.doors .use{grid-column:1;font-size:14px}
+.doors em{grid-column:1;grid-row:auto;margin:0;font-size:13px;line-height:1.5}
+.doors .go{grid-column:2;grid-row:1/4;align-self:center;margin:0;padding:0 18px;min-height:44px}
+@media(max-width:1300px){.doors a{padding-inline:clamp(16px,2vw,28px);gap:0 12px}.doors b{font-size:18px}.doors i{font-size:13px;margin-left:.6em}.doors .use{font-size:13px}.doors .go{padding:0 14px;font-size:14px}}
+@media(max-width:1150px){.doors i{display:none}}
+/* 縦長の画面：1列に積む */
+@media(max-width:760px),(max-width:1000px) and (orientation:portrait){
+ .doors{grid-template-columns:1fr}.doors a,.doors .low,.doors .low:nth-last-child(3),.doors .low:nth-last-child(3)~.low{grid-column:1}
+ .doors a{border-left:0;border-top:1px solid var(--line);padding:7px var(--pad)}
+ .doors i{display:inline}.doors em{font-size:12px}
+}
+/* 高さの低いスマホ：説明を省いて、6つでも題名と建物が見えるようにする */
+@media(max-width:760px) and (max-height:700px){.doors a{padding-block:5px}.doors .use{display:none}}
+/* 横向きのスマホ */
+@media(max-height:520px){
+ .doors{grid-template-columns:repeat(6,1fr)}.doors a{grid-column:span 2;grid-template-columns:minmax(0,1fr) auto;align-content:center;padding:5px 14px;border-top:0;border-left:1px solid var(--line)}
+ .doors .low{grid-column:span 3;border-top:1px solid var(--line)}.doors .low:nth-last-child(3),.doors .low:nth-last-child(3)~.low{grid-column:span 2}
+ .doors a:first-child,.doors a:nth-child(4){border-left:0}
+ .doors b{font-size:15px}.doors i,.doors .use{display:none}.doors em{font-size:12px}.doors .go{min-height:40px;padding:0 10px;font-size:13px}
+}
+/* 幅が足りない時は、下の段の英語名を省く */
+@media(max-width:1600px) and (min-width:1001px){.doors .low:nth-last-child(3) i,.doors .low:nth-last-child(3)~.low i{display:none}}
+@media(max-width:400px){.doors .low i{display:none}}
+/* 名前だけになる入口は、名前をボタンと同じ高さの中央に置く */
+@media(max-width:760px) and (max-height:700px),(max-height:520px){.doors a:has(em[hidden]) b{grid-row:1/4;align-self:center}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}@view-transition{navigation:none}}
