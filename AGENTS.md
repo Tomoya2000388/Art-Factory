@@ -10,7 +10,7 @@ ChatGPT、Claude、Geminiなどの開発担当は、変更前にこのファイ�
 - 作品名は可能な限り英数字・ハイフン・アンダースコアの分かりやすいものにする。
 - Web作品の入口は各フォルダの `index.html` とする。
 - Processingはスケッチフォルダ名とPDEファイル名を一致させる（例：`No.T-0001_ParticleTrail/ParticleTrail/ParticleTrail.pde`）。
-- 制作支援ツール（`P-`）は入口の「制作支援ツール」（`No.0000_Home/support/`）に並べる。ツールを足す時は `support/tools.js` に1行足し、画像 `support/images/P-番号.webp`（1600×678）を置く。
+- 制作支援ツール（`P-`）は入口の「制作支援ツール」（`No.0000_Home/support/`）に並べる。ツールを足す時は `support/tools.js` に1行足し、画像 `support/media/P-番号.webp`（1600×678）と、同じ構図の短い映像 `support/media/P-番号.mp4` を置く。
 
 ## 独立性
 - 原則として作品ごとにソース・アセット・状態を完結させる。他作品のファイルを直接参照しない。制作ツール型に限り、No.0000の共通UIと録画モジュールは明示的な共通依存として利用する。
