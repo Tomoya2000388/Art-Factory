@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>Art Factory（試作）</title>
 <link rel="preload" href="./fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="./entrance.css?v=1">
+<link rel="stylesheet" href="./entrance.css?v=4">
 </head>
 <body data-look="projection">
 <canvas id="stage" aria-hidden="true"></canvas>
@@ -22,12 +22,17 @@
   <p class="note" id="note" aria-live="polite"></p>
 </main>
 <nav class="looks" aria-label="背景の案を切り替える">
-  <span>背景の案</span>
-  <a href="?look=projection" data-to="projection">1 投影</a>
-  <a href="?look=plaster" data-to="plaster">2 石膏</a>
-  <a href="?look=orbit" data-to="orbit">3 軌道</a>
-  <a href="?look=works" data-to="works">4 作品</a>
+  <a class="all" href="./compare.html">一覧</a>
+  <a href="?look=projection" data-to="projection" aria-label="1 投影">1<b> 投影</b></a>
+  <a href="?look=plaster" data-to="plaster" aria-label="2 石膏">2<b> 石膏</b></a>
+  <a href="?look=orbit" data-to="orbit" aria-label="3 軌道">3<b> 軌道</b></a>
+  <a href="?look=works" data-to="works" aria-label="4 作品">4<b> 作品</b></a>
+  <a href="?look=factory" data-to="factory" aria-label="5 工場">5<b> 工場</b></a>
+  <a href="?look=room" data-to="room" aria-label="6 光の部屋">6<b> 光の部屋</b></a>
+  <a href="?look=matter" data-to="matter" aria-label="7 題字">7<b> 題字</b></a>
+  <a href="?look=blueprint" data-to="blueprint" aria-label="8 設計図">8<b> 設計図</b></a>
+  <a href="?look=beam" data-to="beam" aria-label="9 光だけ">9<b> 光だけ</b></a>
 </nav>
-<script type="module" src="./entrance.js?v=2"></script>
+<script type="module" src="./entrance.js?v=4"></script>
 </body>
 </html>

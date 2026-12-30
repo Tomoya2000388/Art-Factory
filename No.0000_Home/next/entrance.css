@@ -2,7 +2,7 @@
 @view-transition{navigation:auto}
 :root{--bg:#0b0c0d;--ink:#f1f0ec;--soft:#b3b3af;--edge:rgba(241,240,236,.34);--door:rgba(11,12,13,.8);--door-on:#f1f0ec;--door-on-ink:#0b0c0d;
  --latin:Archivo,"Hiragino Sans","Yu Gothic UI","Noto Sans JP",sans-serif;--pad:clamp(20px,4vw,64px);color-scheme:dark}
-[data-look=plaster]{--bg:#d9d8d4;--ink:#191a1b;--soft:#4a4b4c;--edge:rgba(25,26,27,.45);--door:rgba(233,232,228,.78);--door-on:#191a1b;--door-on-ink:#f3f2ee;color-scheme:light}
+[data-look=plaster],[data-look=room]{--bg:#d9d8d4;--ink:#191a1b;--soft:#4a4b4c;--edge:rgba(25,26,27,.45);--door:rgba(233,232,228,.78);--door-on:#191a1b;--door-on-ink:#f3f2ee;color-scheme:light}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--bg)}
 body{color:var(--ink);font:400 16px/1.6 var(--latin);overflow:hidden;background:var(--bg) center/cover no-repeat}
@@ -25,6 +25,8 @@ a:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 .looks{position:fixed;left:0;right:0;bottom:0;height:calc(44px + env(safe-area-inset-bottom));padding:0 calc(var(--pad) - 12px) env(safe-area-inset-bottom);display:flex;align-items:center;background:rgba(244,196,48,.99);color:#191a1b;font-size:14px;white-space:nowrap;overflow-x:auto}
 .looks span{padding:0 12px;font-weight:700}
 .looks a{height:44px;display:flex;align-items:center;padding:0 12px;color:inherit;text-decoration:none}
+.looks b{font-weight:400;white-space:pre}
+.looks .all{font-weight:700}
 .looks a[aria-current]{background:#191a1b;color:#f4c430}
 .looks a:focus-visible{outline-offset:-4px;outline-color:#191a1b}
 
@@ -32,7 +34,7 @@ a:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 [data-look=projection] .note{top:max(var(--pad),env(safe-area-inset-top));bottom:auto}
 /* 2 石膏：題字は壁のレリーフとして描く。文字は読み上げ用に残す */
 .relief h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-[data-look=plaster] .tag{font-weight:500}
+[data-look=plaster] .tag,[data-look=room] .tag{font-weight:500}
 /* 3 軌道：題字は小さく、図形を主役に */
 [data-look=orbit] h1{font-weight:300;font-size:clamp(46px,6vw,100px);letter-spacing:-.04em;line-height:.92}
 [data-look=orbit] h1 span{display:inline}
@@ -40,16 +42,25 @@ a:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 [data-look=works] main{justify-content:space-between}
 [data-look=works] h1{font-stretch:62%;font-weight:900;font-size:min(19.4vw,46vh);line-height:.8;letter-spacing:-.02em;text-transform:uppercase;white-space:nowrap}
 [data-look=works] h1 span{display:inline}
-[data-look=works] :is(.tag,.note){background:var(--bg);padding:4px 10px;align-self:flex-start;color:var(--ink)}
+[data-look=works] :is(.tag,.note){background:var(--bg);padding:4px 10px;width:fit-content;color:var(--ink)}
 [data-look=works] .title{display:flex;flex-direction:column}
 
+/* 5〜9 */
+[data-look=factory] h1{font-stretch:125%;font-weight:900;font-size:clamp(38px,6.4vw,104px);line-height:.9;text-transform:uppercase}
+[data-look=factory] .note{top:max(var(--pad),env(safe-area-inset-top));bottom:auto}
+[data-look=room]{--door:rgba(236,235,231,.95)}
+[data-look=room] :is(.tag,.note){width:fit-content;background:var(--bg);padding:4px 10px;color:var(--ink)}
+[data-look=blueprint] h1{font-weight:500;font-size:clamp(46px,7vw,116px);letter-spacing:-.04em;line-height:.9}
+[data-look=beam] h1{font-weight:200;font-stretch:112%;font-size:clamp(46px,7.4vw,124px);letter-spacing:-.05em;line-height:.92}
+
+@media(min-width:761px) and (max-width:1050px){.note{top:max(var(--pad),env(safe-area-inset-top));bottom:auto}[data-look=works] .note{top:auto;bottom:calc(max(20px,env(safe-area-inset-bottom)) + 170px)}:is([data-look=matter],[data-look=beam]) .note{top:auto;bottom:calc(max(20px,env(safe-area-inset-bottom)) + 170px)}}
 @media(max-width:760px){
  .doors{flex-direction:column;gap:8px;margin-top:22px}
  .doors a,.doors a:last-child{flex:none;min-height:62px;padding:10px 16px}
  h1{font-size:19vw}
  .tag{margin-top:14px}
  .note{position:static;text-align:left;margin-top:14px;font-size:13px;min-height:1.55em}
- .looks{padding-left:4px}.looks span{display:none}.looks a{flex:1;justify-content:center;padding:0 6px}
+ .looks{padding:0 0 env(safe-area-inset-bottom)}.looks b{display:none}.looks a{flex:1 0 auto;justify-content:center;min-width:32px;padding:0 4px}
 }
 @media(max-width:360px){.doors b{font-size:16px}}
 @media(max-height:520px){

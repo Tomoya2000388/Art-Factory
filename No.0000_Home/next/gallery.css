@@ -1,7 +1,7 @@
 @font-face{font-family:Archivo;src:url(./fonts/archivo.woff2) format('woff2');font-weight:100 900;font-stretch:62% 125%;font-display:swap}
 @view-transition{navigation:auto}
 :root{--bg:#0b0c0d;--raise:#17191a;--ink:#f1f0ec;--soft:#a9aaa7;--line:#303335;--on:#f1f0ec;--on-ink:#0b0c0d;--pad:clamp(16px,3vw,48px);color-scheme:dark}
-[data-look=plaster]{--bg:#e6e5e1;--raise:#f4f3f0;--ink:#191a1b;--soft:#55575a;--line:#bdbdb8;--on:#191a1b;--on-ink:#f4f3f0;color-scheme:light}
+[data-look=plaster],[data-look=room]{--bg:#e6e5e1;--raise:#f4f3f0;--ink:#191a1b;--soft:#55575a;--line:#bdbdb8;--on:#191a1b;--on-ink:#f4f3f0;color-scheme:light}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.6 Archivo,"Hiragino Sans","Yu Gothic UI","Noto Sans JP",sans-serif}
 a{color:inherit}

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex">
+<title>入口の背景 9案｜Art Factory（試作）</title>
+<link rel="stylesheet" href="./gallery.css?v=2">
+<style>
+main{display:block;padding-top:clamp(24px,4vw,48px)}
+h1{font-size:clamp(28px,3vw,44px)}
+.lead{margin:12px 0 28px;color:var(--soft)}
+ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 16px}
+li a{display:block;text-decoration:none}
+img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;transition:opacity .18s}
+a:hover img{opacity:.8}
+h2{font-size:18px;margin-top:10px;display:flex;gap:.6em;align-items:baseline}h2 small{font-weight:400;color:var(--soft)}
+li p{margin:2px 0 0;font-size:14px;color:var(--soft)}
+@media(max-width:1000px){ul{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(pointer:coarse){.key{display:none}}
+@media(max-width:600px){ul{gap:20px 10px}img{aspect-ratio:390/700}}
+</style>
+</head>
+<body>
+<main>
+<h1>入口の背景 9案</h1>
+<p class="lead">選ぶと、実際に動く画面が開きます。開いた後は、下のバーで切り替えられます。<span class="key">キーボードの←→と1〜9も使えます。</span></p>
+<ul>
+<li><a href="./?look=projection"><picture><source media="(max-width:600px)" srcset="./posters/projection-tall.webp"><img src="./posters/projection.webp" alt="" width="1440" height="810"></picture><h2><small>1</small>投影</h2><p>夜の建物に作品を投影する</p></a></li>
+<li><a href="./?look=plaster"><picture><source media="(max-width:600px)" srcset="./posters/plaster-tall.webp"><img src="./posters/plaster.webp" alt="" width="1440" height="810"></picture><h2><small>2</small>石膏</h2><p>白い壁の題字に、光と影が動く</p></a></li>
+<li><a href="./?look=orbit"><picture><source media="(max-width:600px)" srcset="./posters/orbit-tall.webp"><img src="./posters/orbit.webp" alt="" width="1440" height="810"></picture><h2><small>3</small>軌道</h2><p>数式の軌道が光の線になる</p></a></li>
+<li><a href="./?look=works"><picture><source media="(max-width:600px)" srcset="./posters/works-tall.webp"><img src="./posters/works.webp" alt="" width="1440" height="810"></picture><h2><small>4</small>作品</h2><p>全67作品の帯が、触れると開く</p></a></li>
+<li><a href="./?look=factory"><picture><source media="(max-width:600px)" srcset="./posters/factory-tall.webp"><img src="./posters/factory.webp" alt="" width="1440" height="810"></picture><h2><small>5</small>工場</h2><p>白い箱が機械を通ると作品になる</p></a></li>
+<li><a href="./?look=room"><picture><source media="(max-width:600px)" srcset="./posters/room-tall.webp"><img src="./posters/room.webp" alt="" width="1440" height="810"></picture><h2><small>6</small>光の部屋</h2><p>白い部屋の形が光で変わる</p></a></li>
+<li><a href="./?look=matter"><picture><source media="(max-width:600px)" srcset="./posters/matter-tall.webp"><img src="./posters/matter.webp" alt="" width="1440" height="810"></picture><h2><small>7</small>題字</h2><p>題字が金属・結晶・布・砂・薄膜に変わる</p></a></li>
+<li><a href="./?look=blueprint"><picture><source media="(max-width:600px)" srcset="./posters/blueprint-tall.webp"><img src="./posters/blueprint.webp" alt="" width="1440" height="810"></picture><h2><small>8</small>設計図</h2><p>図面が立体に起き、映像が灯る</p></a></li>
+<li><a href="./?look=beam"><picture><source media="(max-width:600px)" srcset="./posters/beam-tall.webp"><img src="./posters/beam.webp" alt="" width="1440" height="810"></picture><h2><small>9</small>光だけ</h2><p>霧の中を光の膜が動く</p></a></li>
+</ul>
+</main>
+</body>
+</html>
