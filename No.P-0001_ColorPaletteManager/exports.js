@@ -1,6 +1,6 @@
 // 色見本のPNGと、ファイルの保存。
-import {used,colorOf,ROLES,warnings,wrap} from './model.js?v=6';
-import {ink,rgbText,hsvText} from './colors.js?v=6';
+import {used,colorOf,ROLES,warnings,wrap} from './model.js?v=7';
+import {ink,rgbText,hsvText} from './colors.js?v=7';
 import {bandHeight,drawBand,writeJson} from '../No.0000_Home/studio/palette-image.js?v=1';
 const FONT='Archivo,"Hiragino Sans","Yu Gothic UI","Noto Sans JP",sans-serif';
 // 幅に入りきらない文字は「…」で切る

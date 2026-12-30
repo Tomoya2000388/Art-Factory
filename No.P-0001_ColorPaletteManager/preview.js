@@ -1,6 +1,6 @@
 // 配色の見え方。建物は全作品共通の見本「洋館」を使う（形はここでは描かない）。
 import {MANSION,mansion,path} from '../No.0000_Home/studio/mansion.js';
-import {used} from './model.js?v=6';
+import {used} from './model.js?v=7';
 let line;
 const win=(g,{x,y,w,h,arch})=>{g.beginPath();if(arch){g.moveTo(x,y+h);g.lineTo(x,y+w/2);g.arc(x+w/2,y+w/2,w/2,Math.PI,0);g.lineTo(x+w,y+h);g.closePath()}else g.rect(x,y,w,h)};
 export function drawBuilding(canvas,p,bg){
@@ -28,6 +28,22 @@ export function drawBuilding(canvas,p,bg){
   g.drawImage(t,0,0);
  }
  g.restore();
+}
+// 大きな見本：まわりを暗くし、投影の光がにじんで床に映った様子を足す。建物の上の色は、指定した色のまま変えない
+const flat=document.createElement('canvas'),small=document.createElement('canvas'),tiny=document.createElement('canvas');
+export function drawHero(canvas,p,bg){
+ const b=canvas.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2),W=Math.max(2,Math.round(b.width*d)),H=Math.max(2,Math.round(b.height*d)),g=canvas.getContext('2d');
+ if(canvas.width!==W||canvas.height!==H){canvas.width=W;canvas.height=H}
+ const w=Math.round(Math.min(W*.98,(H*.8)*MANSION.W/(MANSION.H+20)));flat.width=w;drawBuilding(flat,p,bg);
+ const h=flat.height,x=Math.round((W-w)/2),y=Math.round((H-h)*.42),base=y+h*1030/(MANSION.H+20);
+ g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.fillStyle=bg;g.fillRect(0,0,W,H);
+ if(bg==='#000000'){
+  const shrink=(c,src,k)=>{c.width=Math.ceil(W/k);c.height=Math.ceil(H/k);const q=c.getContext('2d');q.imageSmoothingQuality='high';q.drawImage(src,...(src===flat?[x/k,y/k,w/k,h/k]:[0,0,c.width,c.height]))};shrink(small,flat,8);shrink(tiny,small,48);
+  g.imageSmoothingQuality='high';g.globalAlpha=.5;g.drawImage(tiny,0,0,W,H);
+  g.save();g.beginPath();g.rect(0,base,W,H-base);g.clip();g.translate(0,base*2);g.scale(1,-1);g.globalAlpha=.4;g.drawImage(small,0,0,W,H);g.restore();
+  const f=g.createLinearGradient(0,base,0,Math.min(H,base+h*.45));f.addColorStop(0,'rgba(0,0,0,0)');f.addColorStop(1,'#000');g.globalAlpha=1;g.fillStyle=f;g.fillRect(0,base,W,H-base);
+  g.globalCompositeOperation='lighten';g.drawImage(flat,x,y);g.save();g.globalCompositeOperation='source-over';g.beginPath();MANSION.outline.forEach(([a,b])=>g.lineTo(x+a*w/MANSION.W,y+b*w/MANSION.W));g.clip();g.drawImage(flat,x,y);g.restore();g.globalCompositeOperation='source-over';
+ }else g.drawImage(flat,x,y);
 }
 // 1色につき1行：面・線・点
 export function drawMarks(canvas,p,bg,size){

@@ -1,5 +1,5 @@
 // データの形・色数の計算・検証（画面には触らない）。形は仕様書 08 の schemaVersion 1。
-import {normalizeHex} from './colors.js?v=6';
+import {normalizeHex} from './colors.js?v=7';
 export const FORMAT='artfactory.color-palette',VERSION=1,MAX_BYTES=10*1024*1024;
 export const ROLES={main:'メイン',accent:'アクセント',line:'ライン',background:'背景',neutral:'ニュートラル',other:'その他'};
 export const uid=()=>crypto.randomUUID?crypto.randomUUID():'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16));
