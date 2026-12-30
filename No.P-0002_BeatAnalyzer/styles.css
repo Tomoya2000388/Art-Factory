@@ -1,0 +1,39 @@
+/* No.P-0002 だけの見た目。共通の形は ../No.0000_Home/support/kit/ui.css */
+.song{position:relative;border:1px solid var(--line)}.song.on{border-color:var(--ink)}
+.song .open{display:block;width:100%;background:none;border:0;padding:10px 44px 10px 12px;text-align:left;min-height:62px}
+.song b,.song small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.song small{color:var(--soft);font-size:13px}
+.song .del{position:absolute;right:2px;top:10px;border:0}
+#stage{position:relative;flex:none;height:clamp(230px,38vh,400px);display:flex;flex-direction:column;background:#000}
+#wave{flex:1;min-height:0;width:100%;display:block;touch-action:pan-y;cursor:pointer}
+#over{flex:none;width:100%;height:40px;display:block;touch-action:pan-y;border-top:1px solid var(--line);cursor:pointer}
+#cover{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;text-align:center;background:rgba(0,0,0,.82)}
+#cover.slim{inset:auto 0 40px;flex-direction:row;flex-wrap:wrap;padding:8px 12px;background:rgba(0,0,0,.72)}
+.meter{width:min(360px,80%);height:6px;background:rgba(245,244,240,.18);overflow:hidden}.meter i{display:block;height:100%;background:var(--ink);transition:width .15s}.meter.wait i{width:30%;animation:go 1.1s infinite linear}@keyframes go{from{transform:translateX(-100%)}to{transform:translateX(330%)}}
+#empty{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:16px;padding:24px;margin:var(--gap);border:1px dashed var(--edge)}#empty h2{font-size:24px;text-wrap:balance}#empty p{max-width:34em}
+body.over #empty,body.over #stage{outline:3px solid var(--ink);outline-offset:-3px}
+body.none :is(#stage,#info,#tabs,#view){display:none}
+.now{font-size:22px;font-weight:700;line-height:40px;min-width:118px}#info .soft{white-space:nowrap}
+.count{display:inline-flex;align-items:baseline;gap:6px;min-width:116px;white-space:nowrap}.count b{font-size:22px;line-height:40px}
+#info{column-gap:10px}.vol{display:flex;align-items:center;gap:8px}.vol input{width:56px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 18px;color:var(--soft);font-size:13px}.legend span{display:inline-flex;align-items:center;gap:7px}
+.legend i{display:inline-block;width:2px;height:15px;background:rgba(245,244,240,.5)}.legend .bar{width:3px;background:var(--ink)}.legend .dot{width:7px;height:7px;border-radius:50%;background:var(--ink)}.legend .tri{width:0;height:0;background:none;border:6px solid transparent;border-top:9px solid var(--warn);border-bottom:0}.legend .low{width:14px;height:12px;background:#d9d8d3}
+#house{display:block;width:100%}
+#edit{gap:10px}#edit h2{margin-top:2px}#edit hr{margin:6px 0}
+.bpm{display:grid;grid-template-columns:1fr 52px 52px;gap:8px}.bpm input#f-bpm{height:52px;font-size:26px;font-weight:700}.bpm .btn{padding:0;height:52px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.two .btn,.wide{padding:0 6px;width:100%}
+.opt{display:grid;grid-template-columns:minmax(0,1fr) 138px;gap:8px;align-items:center}
+.time{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:8px;align-items:center}
+.tap{min-height:52px;touch-action:manipulation}
+/* 一覧 */
+.table{border:1px solid var(--line);flex:none;height:clamp(300px,52dvh,640px);display:flex;flex-direction:column}
+.tr{display:grid;grid-template-columns:96px 72px 104px 80px 104px minmax(0,1fr);gap:8px;align-items:center;height:var(--row,36px);padding:0 12px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);white-space:nowrap}
+.tr span{overflow:hidden;text-overflow:ellipsis}.th{color:var(--soft);font-size:13px;flex:none}.scroll{overflow:auto;flex:1;min-height:0;position:relative}.scroll .tr{position:absolute;left:0}
+.tr.down{font-weight:700}.tr.now-row{background:rgba(245,244,240,.16)}.tr[aria-current=true]{box-shadow:inset 3px 0 var(--warn)}.scroll .tr:focus-visible{outline-offset:-2px}
+@media(hover:hover){.scroll .tr:hover{background:rgba(245,244,240,.1)}}
+.kinds{display:grid;gap:4px}.file{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center}.file p{font-size:13px}
+.steps{margin:0;padding-left:1.4em;color:var(--soft);font-size:13px}
+@media(pointer:coarse){.table{--row:44px}}
+@media(max-width:600px){
+ .tr{grid-template-columns:78px 52px 58px 78px minmax(0,1fr);gap:6px;padding:0 8px}.tr .tc{display:none}
+ #info{gap:6px 12px}.now{font-size:19px;min-width:98px}.count{min-width:96px}.vol{display:none}#b-edit{order:3}#name{flex-basis:40%}#empty h2{font-size:20px}
+}

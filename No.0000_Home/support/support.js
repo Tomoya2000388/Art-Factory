@@ -1,5 +1,5 @@
 // 制作支援ツールの画面：大画面は選んだ1つだけ。残りは下に小さく並べ、選ぶと大画面が切り替わる。
-import {TOOLS,GROUPS} from './tools.js?v=2';
+import {TOOLS,GROUPS} from './tools.js?v=3';
 const $=s=>document.querySelector(s),sky=$('#stage'),box=$('.shot'),tiles=$('#tiles'),tabs=$('#groups');
 const list=TOOLS;
 const no=t=>'No.'+t.id.slice(2),src=t=>`./images/${t.id}.webp`,make=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e};
