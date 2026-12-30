@@ -1,0 +1,107 @@
+/* タッチ版の見た目（白と黒）。html[data-skin=black|white] の時だけ効く。
+   色・線・書体だけを変える。ボタンの場所と大きさ、押せる範囲は touch.css のまま（操作感を変えない）。
+   色が付くのは作品と配色見本だけ。例外は注意書きの黄色。選んでいるもの＝反転、押せるもの＝細い枠線。 */
+@font-face{font-family:Archivo;src:url(../fonts/archivo.woff2) format('woff2');font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+html[data-skin]{--k-bg:#000;--k-ink:#f5f4f0;--k-soft:#a9aaa8;--k-line:rgba(245,244,240,.17);--k-edge:rgba(245,244,240,.38);--k-track:rgba(245,244,240,.3);--k-tint:rgba(245,244,240,.09);--k-alert:#ffd27a;--k-shade:rgba(0,0,0,.66);--k-font:Archivo,"Hiragino Sans","Yu Gothic UI","Noto Sans JP",sans-serif}
+html[data-skin=white]{--k-bg:#fff;--k-ink:#0b0b0b;--k-soft:#666;--k-line:rgba(0,0,0,.13);--k-edge:rgba(0,0,0,.36);--k-track:rgba(0,0,0,.24);--k-tint:rgba(0,0,0,.05);--k-alert:#8a5600;--k-shade:rgba(0,0,0,.4);color-scheme:light}
+html[data-skin=white].tc-wait body{background:#fff!important}
+html[data-skin] body.af-studio.af-v2.tc{--bg:var(--k-bg);--panel:var(--k-bg);--panel2:var(--k-bg);--line:var(--k-line);--soft:var(--k-tint);--text:var(--k-ink);--dim:var(--k-soft);--hot:var(--k-ink);--af-text:var(--k-ink);--af-muted:var(--k-soft);--af-border:var(--k-line);--af-mono:var(--k-font);background:var(--k-bg);color:var(--k-ink);font-family:var(--k-font);-webkit-tap-highlight-color:transparent}
+html[data-skin] body.tc #tc{--blue:var(--k-ink);--key:var(--k-ink);--line:var(--k-line);color:var(--k-ink);background:var(--k-bg)}
+html[data-skin] body.tc #tc :focus-visible{outline:2px solid var(--k-ink);outline-offset:2px}
+
+/* 面はすべて同じ地の色。区切りは細い線だけ */
+html[data-skin] body.tc #tc :is(.tc-head,.tc-bar,.tc-panel,.tc-tabs,.tc-strip,.tc-group,.tc-own){background:var(--k-bg)}
+html[data-skin] body.tc #tc .tc-head>b{font-weight:600}
+html[data-skin] body.tc #tc :is(.tc-tool,.tc-group,.tc-lane-name){color:var(--k-ink)}
+html[data-skin] body.tc #tc .tc-view{background:#000}
+html[data-skin] body.tc #tc .tc-icon svg{stroke-width:1.5}
+html[data-skin] body.tc #tc .tc-tool[aria-pressed=true]{background:var(--k-ink);color:var(--k-bg);border-radius:0}
+
+/* ボタン：枠線だけ。選択中と触れた時は反転 */
+html[data-skin] body.tc #tc :is(.v2-block,.v2-extra,.tc-save,.tc-colors,.tc-time,.tc-own,.tc-seg,.tc-job,.tc-resume) button:where(:not(.tc-main,.v2-swatch,.af-palette-swatch)),
+html[data-skin] body.tc #tc :is(.tc-link:not(.tc-main),.tc-move){background:transparent;color:var(--k-ink);border:1px solid var(--k-edge);border-radius:0}
+html[data-skin] body.tc #tc .tc-main{background:var(--k-ink);color:var(--k-bg);border:1px solid var(--k-ink);border-radius:0;font-weight:700}
+html[data-skin] body.tc #tc :is(.v2-block,.v2-extra,.tc-save,.tc-colors,.tc-own,.tc-seg) button:where(:not(.v2-swatch))[aria-pressed=true],
+html[data-skin] body.tc #tc .tc-move[aria-pressed=true]{background:var(--k-ink);color:var(--k-bg);border-color:var(--k-ink);font-weight:600}
+html[data-skin] body.tc #tc :is(.v2-block,.v2-extra,.tc-save,.tc-colors,.tc-time,.tc-own,.tc-seg,.tc-job) button:where(:not(.v2-swatch,.af-palette-swatch,:disabled)):active,
+html[data-skin] body.tc #tc :is(.tc-link,.tc-move,.tc-clock):active{background:var(--k-ink);color:var(--k-bg)}
+html[data-skin] body.tc #tc button[aria-pressed=true] small{color:inherit}
+html[data-skin] body.tc #tc .af-palette-row{background:none;border-color:var(--k-line);border-radius:0}
+html[data-skin] body.tc #tc .af-palette-row .af-palette-action{border-color:transparent}
+html[data-skin] body.tc #tc :is(.v2-swatch,.af-palette-swatch){border:1px solid var(--k-edge);border-radius:0;background:none;padding:0}
+html[data-skin] body.tc #tc :is(.v2-swatch,.af-palette-swatch)::-webkit-color-swatch{border:0;border-radius:0}
+
+/* 見本：絵をそのまま並べる。配色は色の面にする */
+html[data-skin] body.tc #tc .v2-block .v2-card{border-color:transparent;text-align:left;padding:3px 3px 4px}
+html[data-skin] body.tc #tc .v2-block .v2-card[aria-pressed=true]{border-color:var(--k-ink)}
+html[data-skin] body.tc #tc .v2-block .v2-card:active{color:var(--k-bg)}
+html[data-skin] body.tc #tc :is(.v2-card,.fc-slots,.v2-slots) :is(canvas,img){border-radius:0}
+html[data-skin] body.tc #tc .v2-block .v2-themes button{padding:0;border-color:transparent;background:none}
+html[data-skin] body.tc #tc .v2-block .v2-themes button[aria-pressed=true]{box-shadow:0 0 0 2px var(--k-bg),0 0 0 4px var(--k-ink)}
+html[data-skin] body.tc #tc .v2-themes .v2-dot{display:block;width:100%;height:100%;border:0;border-radius:0}
+html[data-skin] body.tc #tc .v2-dot{border-color:var(--k-edge)}
+html[data-skin] body.tc #tc .v2-block h3{color:var(--k-ink);font-weight:700}
+
+/* 再生の帯とつまみ：細い線と点 */
+html[data-skin] body.tc #tc .tc-bar .tc-play{background:transparent;color:var(--k-ink);border:1px solid var(--k-ink)}
+html[data-skin] body.tc #tc .tc-bar .tc-play:active{background:var(--k-ink);color:var(--k-bg)}
+html[data-skin] body.tc #tc :is(.tc-scrub,.tc-slider)>div{height:1px;border-radius:0;background:var(--k-track)}
+html[data-skin] body.tc #tc :is(.tc-scrub,.tc-slider) i{top:-1px;bottom:-1px;border-radius:0}
+html[data-skin] body.tc #tc :is(.tc-scrub,.tc-slider) b{width:18px;height:18px;margin:-9px;background:var(--k-ink);box-shadow:0 0 0 4px var(--k-bg)}
+html[data-skin] body.tc #tc .tc-clock{background:transparent;color:var(--k-ink)}
+html[data-skin] body.tc #tc .tc-panel{border-left-color:var(--k-line)}
+html[data-skin] body.tc #tc .tc-tabs{border:solid var(--k-line);border-width:0}
+html[data-skin] body.tc #tc .tc-tabs button{color:var(--k-soft);box-shadow:inset 0 -1px var(--k-line)}
+html[data-skin] body.tc.tc-phone #tc .tc-tabs button{box-shadow:inset 0 1px var(--k-line)}
+html[data-skin] body.tc #tc .tc-tabs button[aria-selected=true]{color:var(--k-ink);font-weight:700;box-shadow:inset 0 -2px var(--k-ink)}
+html[data-skin] body.tc.tc-phone #tc .tc-tabs button[aria-selected=true]{box-shadow:inset 0 2px var(--k-ink)}
+
+/* 設定の行 */
+html[data-skin] body.tc #tc :is(.v2-extra,.v2-block,.tc-row){border-bottom-color:var(--k-line)}
+html[data-skin] body.tc #tc .tc-group:before{border-color:var(--k-ink);border-width:0 1px 1px 0}
+html[data-skin] body.tc #tc .tc-row.off .tc-name,html[data-skin] body.tc #tc .tc-lock{color:var(--k-soft)}
+html[data-skin] body.tc #tc .tc-row.flash{background:var(--k-tint)}
+html[data-skin] body.tc #tc :is(.v2-hot,.v2-value label){color:var(--k-ink)}
+html[data-skin] body.tc #tc :is(select,input[type=text],input[type=search],input[type=number],textarea,.v2-hot-input){background:var(--k-bg);color:var(--k-ink);border:1px solid var(--k-edge);border-radius:0}
+html[data-skin] body.tc #tc input.af-palette-hex{border-color:transparent}
+html[data-skin] body.tc #tc .af-palette-hex[aria-invalid=true]{outline:1px solid var(--k-alert);border-radius:0}
+html[data-skin] body.tc #tc input[type=checkbox]{accent-color:var(--k-ink)}
+html[data-skin] body.tc #tc :is(.tc-note,.tc-empty,.v2-help,.af-note,.v2-sub){color:var(--k-soft)}
+html[data-skin] body.tc #tc :is(.tc-alert,.v2-warn,.af-palette-error){color:var(--k-alert)}
+html[data-skin] body.tc #tc .af-control input[type=range]{accent-color:var(--k-ink)}
+
+/* キーフレーム：今の時刻のキー＝塗り、ほかのキー＝枠 */
+html[data-skin] body.tc #tc .tc-key i{border:1px solid var(--k-soft)}
+html[data-skin] body.tc #tc .tc-key.has i{border:2px solid var(--k-ink)}
+html[data-skin] body.tc #tc .tc-move i{border:1px solid currentColor}
+html[data-skin] body.tc #tc .tc-move.has i{background:currentColor}
+html[data-skin] body.tc #tc .tc-track{background:linear-gradient(var(--k-track),var(--k-track)) center/100% 1px no-repeat}
+html[data-skin] body.tc #tc .tc-dot i{background:var(--k-bg);border:2px solid var(--k-ink);border-radius:0}
+html[data-skin] body.tc #tc .tc-dot.soft i{border-radius:7px}
+html[data-skin] body.tc #tc .tc-dot.on i{background:var(--k-ink)}
+html[data-skin] body.tc #tc .tc-dot[data-time]:after{background:var(--k-ink);color:var(--k-bg);border-radius:0}
+html[data-skin] body.tc #tc .tc-playline{width:1px;margin-left:0}
+
+/* 重なる画面 */
+html[data-skin] body.tc #tc .tc-sheet{background:var(--k-shade)}
+html[data-skin] body.tc #tc :is(.tc-sheet-card,.tc-job-card,.tc-resume){background:var(--k-bg);border-radius:0;box-shadow:0 0 0 1px var(--k-edge)}
+html[data-skin] body.tc #tc .tc-job:before{background:var(--k-shade)}
+html[data-skin] body.tc #tc .tc-meter{height:2px;margin:3px 0;border-radius:0;background:var(--k-track)}
+html[data-skin] body.tc #tc .tc-save :is(video,img){border-radius:0}
+html[data-skin] body.tc :is(.v2-menu,.v2-dialog){background:var(--k-bg);color:var(--k-ink);border:1px solid var(--k-edge);border-radius:0;box-shadow:none}
+html[data-skin] body.tc .v2-menu hr{border-color:var(--k-line)}
+html[data-skin] body.tc .v2-menu small{color:var(--k-soft)}
+html[data-skin] body.tc .v2-menu button{color:var(--k-ink);border-radius:0}
+html[data-skin] body.tc .v2-menu button:is(:active,:focus-visible,:hover):not(:disabled){background:var(--k-ink);color:var(--k-bg);outline:0}
+html[data-skin] body.tc .v2-dialog::backdrop{background:var(--k-shade)}
+html[data-skin] body.tc .v2-dialog button{background:transparent;color:var(--k-ink);border:1px solid var(--k-edge);border-radius:0}
+html[data-skin] body.tc .v2-dialog button:active{background:var(--k-ink);color:var(--k-bg)}
+html[data-skin] body.tc .v2-dialog input{background:var(--k-bg);color:var(--k-ink);border:1px solid var(--k-edge);border-radius:0}
+
+/* 作品ごとの部品 */
+html[data-skin] body.tc #tc .af-link{display:flex;align-items:center;justify-content:center;min-height:44px;margin-top:8px;padding:6px 10px;color:var(--k-ink);border:1px solid var(--k-edge);text-decoration:none;font-size:14px;text-align:center}
+html[data-skin] body.tc #tc .af-link:active{background:var(--k-ink);color:var(--k-bg)}
+/* グラフの凡例は線の色と対なので、白い画面でもグラフと同じ黒の上に置く */
+html[data-skin=white] body.tc #tc .lab-stats{background:#000;color:#a9aaa8;padding:10px 12px;margin-top:0;--af-text:#f5f4f0;--af-muted:#a9aaa8;color-scheme:dark}
+/* No.T-0015：クリップの並びは黒い台のままなので、再生位置の線を白くする */
+html[data-skin=white] body.tc #tc .sq-head{background:#fff;box-shadow:0 0 0 1px #000}

@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex">
+<title>スマホ・タブレット版の新しい見た目（試作）</title>
+<style>
+@font-face{font-family:Archivo;src:url(../../fonts/archivo.woff2) format('woff2');font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100dvh;background:#000;color:#f5f4f0;font:400 15px/1.7 Archivo,"Hiragino Sans","Yu Gothic UI","Noto Sans JP",sans-serif;padding:max(24px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(28px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left))}
+main{max-width:1040px;margin:auto}h1{font-size:24px;line-height:1.35;margin:0 0 6px}p{margin:0;color:#a9aaa8}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:36px 28px;margin:28px 0 36px}
+img{display:block;width:100%;height:auto;outline:1px solid rgba(245,244,240,.25)}h2{font-size:18px;margin:0 0 10px}
+nav{display:grid;gap:8px;margin-top:12px}a{display:grid;place-items:center;min-height:48px;padding:6px 12px;border:1px solid rgba(245,244,240,.38);color:inherit;text-decoration:none;text-align:center}a.main{background:#f5f4f0;color:#000;font-weight:700}a:active{background:#f5f4f0;color:#000}
+:focus-visible{outline:2px solid #f5f4f0;outline-offset:3px}
+</style></head><body><main>
+<h1>スマホ・タブレット版の<br>新しい見た目（試作）</h1><p>操作と配置は今までと同じです。選ぶと、このタブで開く全作品がその見た目になります。</p>
+<div class="two" id="two"></div>
+<a href="#" id="off">今までの見た目に戻す</a>
+</main><script>
+// 選んだ見た目は sessionStorage（このタブだけ）に入れ、touch-boot.js が読む
+const ui=Math.min(innerWidth,innerHeight)>=600?'tablet':'phone',set=s=>{try{sessionStorage.setItem('af_skin',s)}catch{}},two=document.getElementById('two');
+for(const [id,name] of [['black','黒'],['white','白']]){
+ const s=document.createElement('section'),link=(text,href,c='')=>`<a class="${c}" href="${href}">${text}</a>`;
+ s.innerHTML=`<h2>${name}</h2><img src="${ui}-${id}.webp" alt="${name}の画面"><nav>${link('全作品の一覧から試す',`../../${ui}/`,'main')}${link('Shockwaveを開く',`../../../No.T-0004_Shockwave/?ui=${ui}&skin=${id}`)}${link('Facade Peelingを開く（建物）',`../../../No.T-0057_FacadePeeling/?ui=${ui}&skin=${id}`)}</nav>`;
+ s.addEventListener('click',e=>{if(e.target.closest('a'))set(id)});two.append(s)}
+const off=document.getElementById('off');off.href=`../../${ui}/`;off.onclick=()=>set('off');
+</script></body></html>
