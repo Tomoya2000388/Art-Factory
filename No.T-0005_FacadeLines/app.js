@@ -1,9 +1,9 @@
-import {createSuite,P,BACKGROUNDS,h} from '../No.0000_Home/studio/suite.js?v=20261231-6';
-import {createShots} from '../No.0000_Home/studio/shots.js?v=20261231-6';
-import {createEngine,cycleFrames,timing,tracing,FPS} from './engine.js?v=20261231-6';
+import {createSuite,P,BACKGROUNDS,h} from '../No.0000_Home/studio/suite.js?v=20261231-8';
+import {createShots} from '../No.0000_Home/studio/shots.js?v=20261231-8';
+import {createEngine,cycleFrames,timing,tracing,FPS} from './engine.js?v=20261231-8';
 import {STYLES,COLOR_THEMES} from './styles.js?v=20261228-2';
 import {readSvg} from './svgpath.js?v=20261228-2';
-import {SAMPLES} from './samples.js?v=20261231-6';
+import {SAMPLES} from './samples.js?v=20261231-8';
 
 const DIR={up:'下から上',down:'上から下',right:'左から右',left:'右から左',out:'中心から',in:'外側から'};
 const SHOW={draw:'描く',center:'中央から描く',fade:'フェード',flicker:'明滅',fly:'飛ぶ',dots:'点線'};
@@ -143,14 +143,16 @@ async function loadSvg(file){
  }catch(e){console.error(e);toast('このSVGは読み込めませんでした：'+(e.message||e))}
 }
 async function loadFile(file){if(file&&(file.type==='image/svg+xml'||/\.svg$/i.test(file.name)))return loadSvg(file);const c=await readImage(file);if(c&&!locked()){fileName=file.name;usePicture(c,'')}}
-async function loadBackdrop(file){const c=await readImage(file);if(c){backdrop=c;engine?.setPhoto(backdropImage());suite.edit({backMode:'image'});backName.textContent=file.name;suite.redraw()}}
+async function loadBackdrop(file){const c=await readImage(file);if(c){backdrop=c;engine?.setPhoto(backdropImage());suite.edit({backMode:'image'});backName.textContent=file.name;backOff.hidden=false;suite.redraw()}}
+function removeBackdrop(){if(!backdrop||locked())return;backdrop=null;engine?.setPhoto(backdropImage());backName.textContent='';backOff.hidden=true;suite.edit(state.backMode==='image'?{backMode:'color'}:{});suite.redraw();toast('背景の写真を外しました')}
+const backOff=h('button',{type:'button',hidden:true,text:'外す',style:'width:100%;margin-top:4px',onclick:removeBackdrop});
 const file=h('input',{type:'file',accept:'image/*,.svg',hidden:true,onchange(){void loadFile(file.files[0]);file.value=''}}),backFile=h('input',{type:'file',accept:'image/*',hidden:true,onchange(){void loadBackdrop(backFile.files[0]);backFile.value=''}});
 const pick=h('button',{type:'button',style:'width:100%',onclick:()=>file.click()}),backName=h('p',{class:'v2-help'}),count=h('p',{class:'v2-help'});
 const samples=Object.entries(SAMPLES).map(([k,v])=>h('button',{type:'button',text:v[0],onclick(){if(!locked())usePicture(SAMPLES[k][1](),k)}}));
 function markSamples(){Object.keys(SAMPLES).forEach((k,i)=>samples[i].setAttribute('aria-pressed',String(k===sampleId)));pick.textContent=sampleId?'透過画像・線画・写真を読み込む':`別の画像を読み込む（今は ${fileName}）`}
 suite.block('project','建物の絵',pick,file,h('div',{class:'v2-grid',style:'--cols:2'},...samples),count,h('p',{class:'v2-help',text:'Illustratorで窓などを黒く塗った透過画像がいちばんきれいに取り出せます。SVGは、パスを線のまま正確に読み込みます。ドラッグ＆ドロップでも読み込めます。画像は外部に送信されません。'}));
 suite.block('project','線の編集・保存',h('div',{class:'v2-grid',style:'--cols:2'},h('button',{type:'button',text:'線と面を編集（E）',onclick:()=>setEditing(!editing)}),h('button',{type:'button',text:'線をSVGで保存',onclick:saveSvg})),h('p',{class:'v2-help',text:'足りない窓を四角で描き足したり、いらない線を消したりできます。SVGはIllustratorなどで開けます。'}));
-suite.block('project','背景の写真',h('button',{type:'button',text:'写真を選ぶ…',style:'width:100%',onclick:()=>backFile.click()}),backFile,backName,h('p',{class:'v2-help',text:'補正済みの建物写真を敷くと、投影したときの見え方を確認できます。書き出す前に「単色」へ戻してください。'}));
+suite.block('project','背景の写真',h('button',{type:'button',text:'写真を選ぶ…',style:'width:100%',onclick:()=>backFile.click()}),backFile,backName,backOff,h('p',{class:'v2-help',text:'補正済みの建物写真を敷くと、投影したときの見え方を確認できます。書き出す前に「単色」へ戻してください。'}));
 addEventListener('dragover',e=>e.preventDefault());
 addEventListener('drop',e=>{e.preventDefault();void loadFile(e.dataTransfer?.files[0])});
 

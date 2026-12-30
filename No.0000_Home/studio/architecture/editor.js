@@ -1,5 +1,5 @@
 // 建物の領域を手で直す画面。種類・奥行き・形・階・対称軸・左右の対・つながりを編集する。録画には映らない
-import {TYPES,PROFILES,DEPTH,isOpening,newId,rectLoop} from './core.js?v=20261231-6';
+import {TYPES,PROFILES,DEPTH,isOpening,newId,rectLoop} from './core.js?v=20261231-8';
 const NS='http://www.w3.org/2000/svg',COLOR={window:'#4db7ff',door:'#7d8bff',column:'#ffb14d',wall:'#7e8790',beam:'#ff7d5c',roof:'#c77dff',ornament:'#5fe0a0'};
 const TOOLS={select:'選ぶ・動かす',rect:'四角を足す',poly:'多角形を足す',floor:'階',axis:'対称軸',pair:'左右の対',link:'つながり'};
 const HELP={select:'領域を押すと選べます。Shiftで複数。ドラッグで動かし、丸い点で形を直します（点をダブルクリックで消す）。',rect:'ドラッグで囲んだ所が、新しい領域になります。',poly:'角を順に押し、最初の点に戻ると閉じます（Enterでも閉じます）。',floor:'横線が階の境目です。ドラッグで動かし、ダブルクリックで消します。何もない所を押すと足せます。',axis:'縦線が対称軸です。ドラッグで動かします。',pair:'同じ動きをさせる2つを順に押すと、対になります。同じ領域を2回押すと「対なし」になります。',link:'2つを順に押すと、つながりを足します。もう一度同じ2つを押すと外します。'};

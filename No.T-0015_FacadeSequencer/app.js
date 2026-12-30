@@ -1,11 +1,11 @@
-import {createTool,download,h,f1,f2,pct,sec,or0} from './kit.js?v=20261231-6';
-import {sanitize} from '../No.0000_Home/studio/suite.js?v=20261231-6';
-import {ORDERS} from './building.js?v=20261231-6';
-import {createEngine} from './engine.js?v=20261231-6';
-import {analyzeAudio} from './audio.js?v=20261231-6';
-import {createSequence} from './timeline.js?v=20261231-6';
-import {CLIP,PATTERNS,TARGETS,FILLS,PARTS,RATES,REACTS,BLENDS,COLOR_BY,ROWS,duration} from './pattern.js?v=20261231-6';
-import {DEFAULTS,STYLES,THEMES,makeClip} from './looks.js?v=20261231-6';
+import {createTool,download,h,f1,f2,pct,sec,or0} from './kit.js?v=20261231-8';
+import {sanitize} from '../No.0000_Home/studio/suite.js?v=20261231-8';
+import {ORDERS} from './building.js?v=20261231-8';
+import {createEngine} from './engine.js?v=20261231-8';
+import {analyzeAudio} from './audio.js?v=20261231-8';
+import {createSequence} from './timeline.js?v=20261231-8';
+import {CLIP,PATTERNS,TARGETS,FILLS,PARTS,RATES,REACTS,BLENDS,COLOR_BY,ROWS,duration} from './pattern.js?v=20261231-8';
+import {DEFAULTS,STYLES,THEMES,makeClip} from './looks.js?v=20261231-8';
 
 // 右の設定欄とタイムラインは、選んでいるクリップのもの。値は設定（kf）側にあり、ほかのクリップの値とキーは
 // clips[i] の中（keys:{設定:[{frame,value,ease}]}）にしまっておく。選び直す時に、まとめて入れ替える
@@ -21,7 +21,7 @@ createTool({
  no:'T-0015',name:'FacadeSequencer',title:'Facade Sequencer',duration,defaults:{...DEFAULTS,sel:0},styles:STYLES,themes:THEMES,styleTitle:'演出の見本',alpha:true,
  fixed:['bpm','beats','audioStart','snap','idSet'],
  engine:o=>engine=createEngine(o),
- media:{tex:{label:'写真・動画',note:'「塗り方」で写真・動画を選ぶと、領域の形に映します。まとめて読み込むとき、名前にCompareがあれば自動でここに入ります。'}},
+ media:{tex:{label:'写真・動画',note:'「塗り方」で写真・動画を選ぶと、領域の形に映します。まとめて読み込むとき、名前にCompareがあれば自動でここに入ります。',onclear:s=>{if(s.base==='photo')s.base='none'}}},
  ranges:{
   bpm:['BPM',60,200,.5,String],beats:['全体の長さ',4,256,4,v=>`${v/4} 小節（${v} 拍）`],tile:['タイルの細かさ',3,24,1,v=>'高さを '+v+' 分割'],audioStart:['音声の始まり',0,60,.01,v=>f2(v)+' 秒から'],
   spread:['波の数・ずれの大きさ',0,4,.05,f2,is('chase','wave','ripple')],attack:['立ち上がり',0,.5,.01,or0(pct,'すぐ'),s=>timed(s)&&!['bounce','wave','stack'].includes(s.kind)],release:['光の残り',0,1,.01,or0(pct,'すぐ消える'),s=>timed(s)&&!['build','drain','inout','stack'].includes(s.kind)],density:['光る割合',.05,1,.05,pct,is('random','twinkle')],

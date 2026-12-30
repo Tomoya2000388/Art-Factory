@@ -1,7 +1,7 @@
 // Art Factory Studio V2：素材・物理の作品（No.T-0022〜）の画面。設定の一覧（cfg）から、カメラ・建物マスク・音の連動・仕上げまでをまとめて用意する。
 // 描画の道具（gl.js）と音の解析（audio.js）は各作品のものを受け取る。使い方は各作品の kit.js と README.md を参照。
-import {mansionBlack} from './mansion.js?v=20261231-6';
-import {createSuite,P,h,normalizeHex} from './suite.js?v=20261231-6';
+import {mansionBlack} from './mansion.js?v=20261231-8';
+import {createSuite,P,h,normalizeHex} from './suite.js?v=20261231-8';
 export const FPS=30;
 const SIZES={hd:[1920,1080,'1920×1080'],wide:[3840,1080,'3840×1080'],uhd:[3840,2160,'3840×2160'],square:[1920,1920,'1920×1920'],tall:[1080,1920,'1080×1920']};
 const f2=v=>v.toFixed(2),pct=v=>Math.round(v*100)+'%',sec=v=>v+' 秒';
@@ -102,6 +102,12 @@ export function createTool(cfg,{createGL,createPost,distanceField,camera,lin,srg
    names[slot]=file.name;mediaChanged();
   }catch(e){console.error(e);toast('このファイルは読み込めませんでした'+(e?.jp?'：'+e.jp:''))}
  }
+ // 読み込んだ画像・動画・モデルを外す。作品側で後始末が要るものは cfg.unload[slot] に書く
+ function removeSlot(slot){
+  if(!names[slot]||suite.busy())return;delete names[slot];delete images[slot];
+  if(slot==='logo'){suite.edit({shapeSrc:'text'});updateShape()}
+  cfg.unload?.[slot]?.(api,v=>suite.edit(v));mediaChanged();toast('外しました');
+ }
  async function loadAudio(f){if(!f)return;trackName='解析しています…';suite.schedule();try{track=await analyze(f);trackName=f.name;suite.edit({sync:'audio'});mediaChanged()}catch(e){trackName='';toast(e.message)}suite.schedule()}
 
  // ---- 設定の並び ----
@@ -157,7 +163,8 @@ export function createTool(cfg,{createGL,createPost,distanceField,camera,lin,srg
  // ---- 素材（左のパネル） ----
  const picker=(slot,label,accept)=>{const f=h('input',{type:'file',accept,hidden:true,onchange(){void loadImage(slot,f.files[0]);f.value=''}});return h('div',{},h('button',{type:'button',text:label,style:'width:100%',onclick:()=>f.click()}),f)};
  const status=[],nameOf=slot=>{const p=h('p',{class:'v2-help'});status.push(()=>{p.hidden=!names[slot];p.textContent=names[slot]||''});return p};
- const seen=new Set;for(const f of files){if(seen.has(f.slot))continue;seen.add(f.slot);suite.block('project',f.label,picker(f.slot,'読み込む…',f.accept),nameOf(f.slot),f.note?h('p',{class:'v2-help',text:f.note}):null)}
+ const offOf=slot=>{const b=h('button',{type:'button',hidden:true,text:'外す',style:'width:100%;margin-top:4px',onclick:()=>removeSlot(slot)});status.push(()=>{b.hidden=!names[slot]});return b};
+ const seen=new Set;for(const f of files){if(seen.has(f.slot))continue;seen.add(f.slot);suite.block('project',f.label,picker(f.slot,'読み込む…',f.accept),nameOf(f.slot),offOf(f.slot),f.note?h('p',{class:'v2-help',text:f.note}):null)}
  {const p=h('p',{class:'v2-help'});status.push(()=>{p.textContent=sources.sample?'見本の建物を使っています。':'Black1枚だけでも、窓と建物の外を自動で見分けます。画像は外部に送信されません。'});
   suite.block('project','建物の画像',h('div',{class:'v2-stack'},...[['black','Black（窓・外が黒）…'],['nothing','Nothing（外枠だけ）…'],['compare','Compare（建物の写真）…']].flatMap(([k,l])=>[picker(k,l,'image/*'),nameOf(k)])),h('div',{class:'v2-stack two',style:'margin-top:4px'},h('button',{type:'button',text:'見本を使う',onclick:()=>{if(!suite.busy())useSample()}}),h('button',{type:'button',text:'外す',onclick:()=>{if(!suite.busy())clearBuilding()}})),p)}
  if(cfg.pulse){

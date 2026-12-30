@@ -1,6 +1,6 @@
-import {createLab,fmt} from '../No.0000_Home/studio/lab/lab.js?v=20261231-6';
-import {LOOKS} from './looks.js?v=20261231-6';
-import {createEngine} from './engine.js?v=20261231-6';
+import {createLab,fmt} from '../No.0000_Home/studio/lab/lab.js?v=20261231-8';
+import {LOOKS} from './looks.js?v=20261231-8';
+import {createEngine} from './engine.js?v=20261231-8';
 const three=s=>['mesh','dots'].includes(s.view),points=s=>['line','ring','random'].includes(s.src),osc=s=>s.src!=='rain'&&s.src!=='none',has=s=>s.obst!=='none'||s.wallUse!=='pass',lit=s=>['liquid','mesh'].includes(s.view);
 let engine=null;
 export const lab=createLab({

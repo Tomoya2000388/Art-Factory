@@ -1,5 +1,5 @@
 // 建物の上の道を計算する。窓・ひさし・柱・屋根を行き先として、1人ずつ「いつ・どこで・何をするか」を並べる
-import {TAU,clamp,lerp,smooth} from '../No.0000_Home/studio/architecture/kit.js?v=20261231-6';
+import {TAU,clamp,lerp,smooth} from '../No.0000_Home/studio/architecture/kit.js?v=20261231-8';
 const PI=Math.PI;
 // W = {H:身長, wins, cols, wall, topY(x), roofY(x), rnd, dur, sync, beat, speed, jump}
 export function world(W){

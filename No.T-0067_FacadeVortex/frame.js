@@ -1,5 +1,5 @@
 // 前の映像の最後の1コマ（PNGなど）を読み込み、その絵のまま崩し始められるようにする
-import {current} from '../No.0000_Home/studio/architecture/store.js?v=20261231-6';
+import {current} from '../No.0000_Home/studio/architecture/store.js?v=20261231-8';
 const BUILDING=/black|line|nothing|compare/i;
 const onSample=()=>{const q=new URLSearchParams(location.search).get('building'),c=current();return !!q||!c||c.startsWith('sample:')};
 // 透明な所がある絵なら、透明な所を建物の外とみなした Nothing を作る（なければ null）

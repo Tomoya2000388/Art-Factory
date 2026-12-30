@@ -1,9 +1,9 @@
 // 数理・シミュレーション系の作品で共通の制作画面（Studio V2）。
 // 作品は「見本・設定項目・エンジン」だけを渡し、画面づくり、再生、書き出し、自動変化、音楽連動、建物画像、お気に入りをここで受け持つ。
 // 画面・タイムライン・書き出しは共通の suite.js を使う。設定項目の書き方は変わらず、すべての項目にキーフレームを打てる。
-import {mansionBlack} from '../mansion.js?v=20261231-6';
-import {createSuite,P,h,normalizeHex,swatch,download} from '../suite.js?v=20261231-6';
-import {formerNo} from '../keyframes.js?v=20261231-6';
+import {mansionBlack} from '../mansion.js?v=20261231-8';
+import {createSuite,P,h,normalizeHex,swatch,download} from '../suite.js?v=20261231-8';
+import {formerNo} from '../keyframes.js?v=20261231-8';
 import {hexToRgb} from '../studio.js?v=20261228-3';
 import {createKit,createPost,cameraMatrices} from './gl.js?v=20261229-6';
 import {parseFormula} from './formula.js?v=20261229-6';
@@ -47,7 +47,7 @@ export function createLab(spec){
  let kit,post,engine,frame=0,origin=0,now=0,music=null,player=null,maskTex=null,copies=[],collect=null,ready=false;
  const items=new Map,binders=[],texts=[],resets=['seed'],made=new Set;
  const api={state,live,items,images,suite,onRefresh:f=>binders.push(f)};
- if(!document.querySelector('link[href*="lab/lab.css"]'))document.head.append(h('link',{rel:'stylesheet',href:new URL('./lab.css?v=20261231-6',import.meta.url).href}));
+ if(!document.querySelector('link[href*="lab/lab.css"]'))document.head.append(h('link',{rel:'stylesheet',href:new URL('./lab.css?v=20261231-8',import.meta.url).href}));
 
  // ---------- 設定項目 ----------
  // 選んだ時に合う設定も変える処理（pick）の途中なら、変更をまとめて一度に反映する

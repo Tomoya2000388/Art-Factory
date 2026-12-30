@@ -1,6 +1,6 @@
-import {createLab,fmt} from '../No.0000_Home/studio/lab/lab.js?v=20261231-6';
-import {RULES,PATTERNS,LOOKS,VARS,parseRule,parseRLE} from './rules.js?v=20261231-6';
-import {createEngine} from './engine.js?v=20261231-6';
+import {createLab,fmt} from '../No.0000_Home/studio/lab/lab.js?v=20261231-8';
+import {RULES,PATTERNS,LOOKS,VARS,parseRule,parseRLE} from './rules.js?v=20261231-8';
+import {createEngine} from './engine.js?v=20261231-8';
 const is=(...m)=>s=>m.includes(s.model),solid=s=>['blocks','tower'].includes(s.style),smooth=s=>['relief','metal','neon','glow'].includes(s.style),labels=o=>Object.fromEntries(Object.entries(o).map(([k,v])=>[k,v[0]]));
 let engine=null,show=null;
 const FORMULAS=[['ライフゲーム','max(step(abs(n-3),0.5), c*step(abs(n-2),0.5))',{levels:2,radius:1,init:'random'}],['めぐる波','mod(m+a*0.1, 1)',{levels:0,radius:2,a:.35,init:'random'}],['増える市松','mod(n+c, 2)',{levels:2,radius:1,init:'symmetric',rate:12}],['連続の生命','c+0.12*(2*exp(-((m-a)/(b*0.2))^2)-1)',{levels:0,radius:5,a:.25,b:.3,init:'random',density:.5}]];

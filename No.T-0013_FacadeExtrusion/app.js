@@ -1,8 +1,8 @@
-import {createTool,f1,f2,pct,sec,px,or0} from './kit.js?v=20261231-6';
-import {ORDERS,WALLS} from './building.js?v=20261231-6';
-import {MOTIONS} from './motion.js?v=20261231-6';
-import {createEngine} from './engine.js?v=20261231-6';
-import {DEFAULTS,STYLES,THEMES} from './looks.js?v=20261231-6';
+import {createTool,f1,f2,pct,sec,px,or0} from './kit.js?v=20261231-8';
+import {ORDERS,WALLS} from './building.js?v=20261231-8';
+import {MOTIONS} from './motion.js?v=20261231-8';
+import {createEngine} from './engine.js?v=20261231-8';
+import {DEFAULTS,STYLES,THEMES} from './looks.js?v=20261231-8';
 
 let tool;
 const duration=s=>s.timeBy==='bpm'?s.beats*60/s.bpm:s.cycle;
@@ -10,7 +10,7 @@ const out=v=>v?(v>0?'手前へ ':'奥へ ')+Math.round(Math.abs(v)*100)+'%':'動
 createTool({
  no:'T-0013',name:'FacadeExtrusion',title:'Facade Extrusion',duration,defaults:DEFAULTS,styles:STYLES,themes:THEMES,
  fixed:['timeBy','cycle','bpm','beats'],rates:{repeat:'rate',lampTurns:'rate'},engine:createEngine,
- media:{tex:{label:'壁に貼る写真・動画',note:'画像はCompare（建物写真）など。まとめて読み込むとき、名前にCompareがあれば自動でここに入ります。動画はH.264のMP4です。',onload:s=>{s.skin='photo'}}},
+ media:{tex:{label:'壁に貼る写真・動画',note:'画像はCompare（建物写真）など。まとめて読み込むとき、名前にCompareがあれば自動でここに入ります。動画はH.264のMP4です。',onload:s=>{s.skin='photo'},onclear:s=>{if(s.skin==='photo')s.skin='clay'}}},
  ranges:{
   winOut:['窓を動かす量',-.45,.45,.01,out],wallOut:['壁を動かす量',-.3,.3,.01,out],base:['窓の基準の位置',-.2,.2,.01,v=>v?out(v):'壁と同じ'],
   tilt:['傾き',0,75,1,or0(v=>v+'°')],wallTilt:['壁も傾ける',0,1,.05,or0(pct),s=>s.tilt>0],tile:['タイルの細かさ',3,16,1,v=>'高さを '+v+' 分割',s=>s.walls==='tile'],

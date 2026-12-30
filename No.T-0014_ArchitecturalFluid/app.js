@@ -1,7 +1,7 @@
-import {createTool,f1,f2,pct,sec,or0} from './kit.js?v=20261231-6';
-import {ORDERS} from './building.js?v=20261231-6';
-import {createEngine} from './engine.js?v=20261231-6';
-import {DEFAULTS,STYLES,THEMES} from './looks.js?v=20261231-6';
+import {createTool,f1,f2,pct,sec,or0} from './kit.js?v=20261231-8';
+import {ORDERS} from './building.js?v=20261231-8';
+import {createEngine} from './engine.js?v=20261231-8';
+import {DEFAULTS,STYLES,THEMES} from './looks.js?v=20261231-8';
 
 const MAX=8,liquid=s=>s.solver==='liquid',gas=s=>!liquid(s),strip=s=>['top','bottom','left','right'].includes(s.inlet),flows=s=>s.inlet!=='none'||s.points.length>0,num=(v,a,z)=>Number.isFinite(v)?Math.min(z,Math.max(a,v)):null;
 const LIQUIDS={water:'水',paint:'絵の具・光る液',lava:'溶岩'},GASES={smoke:'煙・インク',fire:'炎',glow:'光'};
@@ -9,7 +9,7 @@ let tool;
 createTool({
  no:'T-0014',name:'ArchitecturalFluid',title:'Architectural Fluid',duration:s=>s.length,fixed:['length','pre','quality'],defaults:DEFAULTS,styles:STYLES,themes:THEMES,styleTitle:'流体のタイプ',sim:true,thumbs:false,alpha:true,
  engine:o=>createEngine(o),
- media:{tex:{label:'壁の写真・動画',note:'水ごしに見える壁の絵です。まとめて読み込むとき、名前にCompareがあれば自動でここに入ります。',onload:s=>{s.backdrop='photo'}}},
+ media:{tex:{label:'壁の写真・動画',note:'水ごしに見える壁の絵です。まとめて読み込むとき、名前にCompareがあれば自動でここに入ります。',onload:s=>{s.backdrop='photo'},onclear:s=>{if(s.backdrop==='photo')s.backdrop='color'}}},
  ranges:{
   length:['書き出す長さ',1,60,.5,sec],pre:['始まる前に流しておく時間',0,8,.5,or0(sec)],
   amount:['流す量',.02,1,.01,pct,flows],speed:['勢い',.02,2,.01,v=>'1秒に高さの '+pct(v),flows],inCount:['流れの本数',1,24,1,v=>v+' 本',strip],inWidth:['流す範囲の広さ',.03,1,.01,pct,strip],inPos:['流す範囲の位置',0,1,.01,pct,s=>strip(s)&&s.inWidth<1],inFill:['1本の太さ',.05,1,.01,pct,s=>s.inlet==='windows'||strip(s)&&s.inCount>1],spread:['散らばり',0,2,.05,or0(pct),liquid],

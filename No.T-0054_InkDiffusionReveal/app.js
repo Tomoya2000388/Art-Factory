@@ -1,5 +1,5 @@
-import {createWorkbench,range,choice,palette,color,media,note,action,fmt,samplePicture} from '../No.0000_Home/studio/workbench.js?v=20261231-6';
-import {createEngine} from './engine.js?v=20261231-6';
+import {createWorkbench,range,choice,palette,color,media,note,action,fmt,samplePicture} from '../No.0000_Home/studio/workbench.js?v=20261231-8';
+import {createEngine} from './engine.js?v=20261231-8';
 const kinds={image:'画像・動画',color:'色',none:'透明'};
 createWorkbench({
  no:'T-0054',file:'InkDiffusionReveal',title:'Ink Diffusion Reveal',engine:createEngine,plays:{once:'切り替え',loop:'行き来するループ'},keep:['points','fit','rest'],vary:['place','count','flow','freq','rough','detail','fingers','band','curve','stagger','drip','rise'],

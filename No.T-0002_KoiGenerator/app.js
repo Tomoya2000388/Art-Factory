@@ -1,5 +1,5 @@
-import {createSuite,P,BACKGROUNDS,h} from '../No.0000_Home/studio/suite.js?v=20261231-6';
-import {createKoiEngine,createSeededRandom} from './koi.js?v=20261231-6';
+import {createSuite,P,BACKGROUNDS,h} from '../No.0000_Home/studio/suite.js?v=20261231-8';
+import {createKoiEngine,createSeededRandom} from './koi.js?v=20261231-8';
 
 const DEFAULTS={paletteMode:'mixed',koiCount:26,swimSpeed:1,waveStrength:1.05,cohesion:.15,fishScale:1,pectoralScale:.58,finGrace:1.18,glowIntensity:.95,causticsIntensity:.55,cameraMode:'top',cameraOrbitSpeed:0,zoom:1};
 const PALETTES={mixed:'混合',golden:'黄金',kohaku:'紅白',mystic:'青紫',crimson:'深紅',custom:'自由配色'};

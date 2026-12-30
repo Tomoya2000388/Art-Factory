@@ -1,8 +1,8 @@
 // 押し出しの描画エンジン（WebGL2）。窓と壁の区画を1つずつ「柱」にして、影・回り込みの陰・漏れる光を付ける
 // 座標はAfter Effectsと同じく x右・y下・z奥。壁は z=0 で、押し出すと手前（zがマイナス）へ動く
 // 視点は壁の正面 z=-D。押し出していない面は、視点を動かしても必ず元の画素の位置に写る
-import {edgeDistance,orderKeys,rnd} from './building.js?v=20261231-6';
-import {amount} from './motion.js?v=20261231-6';
+import {edgeDistance,orderKeys,rnd} from './building.js?v=20261231-8';
+import {amount} from './motion.js?v=20261231-8';
 export const OUTPUTS=['normal','shade','light','depth','ids','windows'];
 const hex=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)/255),TAU=Math.PI*2;
 const HEAD=`#version 300 es

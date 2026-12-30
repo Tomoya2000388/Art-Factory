@@ -1,4 +1,4 @@
-import {runWork,R,C,K,N,f,THREE,TAU,clamp,lerp,smooth} from '../No.0000_Home/studio/architecture/kit.js?v=20261231-6';
+import {runWork,R,C,K,N,f,THREE,TAU,clamp,lerp,smooth} from '../No.0000_Home/studio/architecture/kit.js?v=20261231-8';
 import {CUTS} from './fracture.js?v=5';
 import {FORMS,ENDS,ORDERS} from './motion.js?v=5';
 import {setupFrame} from './frame.js?v=5';

@@ -378,6 +378,7 @@ export function createShockwaveEngine({canvas,state,onLost=()=>{}}){
  return {
   render(frame){draw(frame/FPS,OUTPUTS.indexOf(state.output),null)},
   setBackground(image){
+   if(!image){backAspect=0;return} // 画像を外した
    gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,backTex);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);
    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,gl.RGBA,gl.UNSIGNED_BYTE,image);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);backAspect=image.width/image.height;
   },

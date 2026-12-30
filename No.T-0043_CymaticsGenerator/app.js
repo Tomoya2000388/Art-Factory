@@ -1,7 +1,7 @@
-import {createLab,fmt} from '../No.0000_Home/studio/lab/lab.js?v=20261231-6';
+import {createLab,fmt} from '../No.0000_Home/studio/lab/lab.js?v=20261231-8';
 import {BANDS,bandOf,bandHz} from '../No.0000_Home/studio/lab/audio.js?v=20261229-6';
-import {BODIES,DRIVE,LOOKS,modesOf,slots} from './modes.js?v=20261231-6';
-import {createEngine} from './engine.js?v=20261231-6';
+import {BODIES,DRIVE,LOOKS,modesOf,slots} from './modes.js?v=20261231-8';
+import {createEngine} from './engine.js?v=20261231-8';
 const three=s=>['surface','dots'].includes(s.view)||s.view==='sand'&&s.space,sand=s=>s.view==='sand',manual=s=>s.source==='modes',heard=s=>['music','mic'].includes(s.source),split=s=>['tile','window'].includes(s.area),hz=v=>Math.round(v)+' Hz';
 let engine=null,drawSpec=null;
 const slot=i=>[{k:'n'+i,label:`${i}つ目：横（円では、まわりの数）`,min:0,max:14,step:1,show:s=>manual(s)&&s.modes>=i},{k:'m'+i,label:`${i}つ目：縦（円では、輪の数）`,min:0,max:12,step:1,show:s=>manual(s)&&s.modes>=i&&s.body!=='water'},{k:'a'+i,label:`${i}つ目の強さ`,min:-1,max:1,step:.05,fmt:fmt.f2,show:s=>manual(s)&&s.modes>=i&&s.modes>1}];

@@ -1,7 +1,7 @@
 // 3Dの動きを、After Effectsの3Dレイヤー＋キーフレームを組み立てるスクリプト（.jsx）に書き出す
 import {apply,aeOrientation} from './rigid.js?v=20261228-5';
-import {evaluate} from './transitions.js?v=20261231-6';
-import {viewOf} from './engine.js?v=20261231-6';
+import {evaluate} from './transitions.js?v=20261231-8';
+import {viewOf} from './engine.js?v=20261231-8';
 const KIND={A:0,B:1,side:2};
 const r2=v=>Math.round(v*100)/100+0,r3=v=>Math.round(v*1000)/1000+0;
 

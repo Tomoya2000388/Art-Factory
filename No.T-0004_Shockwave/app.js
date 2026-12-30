@@ -1,7 +1,7 @@
-import {createSuite,P,BACKGROUNDS,h} from '../No.0000_Home/studio/suite.js?v=20261231-6';
-import {createShots} from '../No.0000_Home/studio/shots.js?v=20261231-6';
+import {createSuite,P,BACKGROUNDS,h} from '../No.0000_Home/studio/suite.js?v=20261231-8';
+import {createShots} from '../No.0000_Home/studio/shots.js?v=20261231-8';
 import {hexToRgb} from '../No.0000_Home/studio/studio.js?v=20261228-3';
-import {createShockwaveEngine,cycleFrames,WIDTH,HEIGHT,FPS,MAX_WAVES,MAX_SPARKS} from './shockwave.js?v=20261228-1';
+import {createShockwaveEngine,cycleFrames,WIDTH,HEIGHT,FPS,MAX_WAVES,MAX_SPARKS} from './shockwave.js?v=20261228-2';
 import {STYLES,COLOR_THEMES} from './styles.js?v=20261228-1';
 
 const FORMS={ring:'リング',sphere:'球',dome:'ドーム'},VIEWS={0:'正面',45:'斜め',76:'地面'},BACKS={color:'単色',image:'画像',grid:'方眼'},OUTPUTS={normal:'通常',matte:'白黒マット',map:'ゆがみマップ'};
@@ -62,14 +62,15 @@ const local=()=>Math.min(cycleFrames(state),shot);
 const place=(name,extra={})=>Object.entries(RANGES).filter(([,r])=>r[0]===name).map(([id,[,label,min,max,step,format]])=>P.range(id,label,min,max,step,{format,...extra[id],...(TIMING.includes(id)?{hint:'キーを打つと、次に発生した時から変わります'}:{})}));
 const help=(text,show=()=>true)=>{const p=h('p',{class:'v2-help'});return {el:h('div',{class:'v2-extra'},p),show,update(v){p.textContent=typeof text==='function'?text(v):text}}};
 const buttons=(list,note)=>({el:h('div',{class:'v2-extra'},h('div',{class:'v2-grid',style:`--cols:${list.length}`},...list.map(([text,onclick])=>h('button',{type:'button',text,onclick}))),note?h('p',{class:'v2-help',text:note}):null),show:()=>true});
-const f=h('input',{type:'file',accept:'image/*',hidden:true,onchange(){void loadImage(f.files[0]);f.value=''}}),imageName=h('p',{class:'v2-help'});
-suite.block('project','背景の画像',h('button',{type:'button',text:'画像を選ぶ…',style:'width:100%',onclick:()=>f.click()}),f,imageName);
+const f=h('input',{type:'file',accept:'image/*',hidden:true,onchange(){void loadImage(f.files[0]);f.value=''}}),imageName=h('p',{class:'v2-help'}),imageOff=h('button',{type:'button',hidden:true,text:'外す',style:'width:100%;margin-top:4px',onclick:removeImage});
+function removeImage(){if(!hasImage)return;if(suite.busy()){toast('書き出しが終わってから操作してください');return}engine.setBackground(null);hasImage=false;imageName.textContent='';imageOff.hidden=true;suite.edit(state.backMode==='image'?{backMode:'color'}:{});suite.redraw();toast('背景の画像を外しました')}
+suite.block('project','背景の画像',h('button',{type:'button',text:'画像を選ぶ…',style:'width:100%',onclick:()=>f.click()}),f,imageName,imageOff);
 async function loadImage(file){
  if(!file||!engine)return;if(!file.type.startsWith('image/')){toast('画像ファイルを選んでください');return}if(suite.busy()){toast('書き出しが終わってから読み込んでください');return}
  try{
   const bmp=await createImageBitmap(file),k=Math.min(1,3840/Math.max(bmp.width,bmp.height)),c=document.createElement('canvas');
   c.width=Math.max(1,Math.round(bmp.width*k));c.height=Math.max(1,Math.round(bmp.height*k));c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);bmp.close();
-  engine.setBackground(c);hasImage=true;imageName.textContent=file.name;suite.edit({backMode:'image'});suite.redraw();
+  engine.setBackground(c);hasImage=true;imageName.textContent=file.name;imageOff.hidden=false;suite.edit({backMode:'image'});suite.redraw();
  }catch{toast('この画像は読み込めませんでした')}
 }
 addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e.preventDefault();void loadImage(e.dataTransfer?.files[0])});

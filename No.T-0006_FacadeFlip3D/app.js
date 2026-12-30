@@ -1,10 +1,10 @@
-import {createSuite,P,h} from '../No.0000_Home/studio/suite.js?v=20261231-6';
+import {createSuite,P,h} from '../No.0000_Home/studio/suite.js?v=20261231-8';
 import {analyze,inkRatio} from './building.js?v=20261228-5';
-import {sampleBuilding,footage,testCard} from './samples.js?v=20261231-6';
-import {TRANSITIONS,EASES,ORDERS,DIVS,buildScene} from './transitions.js?v=20261231-6';
-import {FRAGS,MODES,POINT_MAX} from './demolish.js?v=20261231-6';
-import {createEngine} from './engine.js?v=20261231-6';
-import {bake,makeScript} from './aescript.js?v=20261231-6';
+import {sampleBuilding,footage,testCard} from './samples.js?v=20261231-8';
+import {TRANSITIONS,EASES,ORDERS,DIVS,buildScene} from './transitions.js?v=20261231-8';
+import {FRAGS,MODES,POINT_MAX} from './demolish.js?v=20261231-8';
+import {createEngine} from './engine.js?v=20261231-8';
+import {bake,makeScript} from './aescript.js?v=20261231-8';
 import {makeZip} from '../No.0000_Home/studio/zip.js?v=20261229-3';
 
 const AE=document.body.dataset.mode==='ae',FPS=30;
@@ -62,6 +62,7 @@ function upload(id){
 function clipThumb(id){
  const c=clips[id],p=c.video||c.image||c.sample,g=c.canvas?.getContext('2d');if(!g||!p)return;
  const w=p.videoWidth||p.width,h=p.videoHeight||p.height;c.canvas.width=240;c.canvas.height=Math.max(30,Math.round(240*h/w));try{g.drawImage(p,0,0,c.canvas.width,c.canvas.height)}catch{}
+ if(c.off)c.off.hidden=!(c.video||c.image);
  c.label.textContent=c.name||(AE?'テストカード':'見本の映像');
 }
 function dropClip(id){const c=clips[id];if(c.video){c.video.pause();c.video.removeAttribute('src');c.video.load();URL.revokeObjectURL(c.url)}c.image?.close?.();delete c.video;delete c.image;delete c.sample;c.name=''}
@@ -78,6 +79,8 @@ async function loadClip(id,file){
  }
  upload(id);clipThumb(id);queueThumbs();suite.redraw();suite.schedule();suite.edit({[id==='A'?'aIn':'bIn']:0});
 }
+// 外すと、見本の映像（Ae合成版ではテストカード）に戻る
+function removeClip(id){const c=clips[id];if(!(c.video||c.image)||locked())return;dropClip(id);upload(id);clipThumb(id);queueThumbs();suite.redraw();suite.schedule();suite.edit({[id==='A'?'aIn':'bIn']:0});toast(`映像${id}を外しました`)}
 const seekVideo=(v,t,patience)=>new Promise((res,rej)=>{
  t=Math.min(Math.max(0,v.duration-.02)||0,t+.002);if(!v.seeking&&Math.abs(v.currentTime-t)<.001&&v.readyState>=2){res();return}
  // 頭出しが終わっても、新しいコマが届くのは少し後のことがある。同じコマのままなら短い待ちで進む
@@ -179,10 +182,11 @@ const pickFiles=h('input',{type:'file',accept:'image/*',multiple:true,hidden:tru
 const slots=Object.entries(SLOTS).map(([k,[name,title]])=>{const c=h('canvas'),l=h('small');slotUI[k]={canvas:c,label:l};return h('button',{type:'button',title,onclick(){slotPick=k;pickFiles.multiple=false;pickFiles.click()}},c,name,l)});
 const clipButtons=['A','B'].map(id=>{const c=h('canvas'),l=h('small'),e=h('button',{type:'button',class:'fc-clip',onclick(){clipPick=id;clipFile.click()}},c,id==='A'?'A：切り替え前':'B：切り替え後',l);
  e.addEventListener('drop',ev=>{ev.preventDefault();ev.stopPropagation();void loadClip(id,ev.dataTransfer?.files[0])});Object.assign(clips[id],{canvas:c,label:l});return e});
+const clipOffs=['A','B'].map(id=>clips[id].off=h('button',{type:'button',hidden:true,text:`${id}を外す`,onclick:()=>removeClip(id)}));
 const found=h('p',{class:'v2-help'}),sampleBtn=h('button',{type:'button',text:'見本の建物に戻す',style:'width:100%',onclick(){if(!locked())void useSample()}});
 if(AE)suite.block('project','',h('details',{class:'ff-help'},h('summary',{text:'Aeでの使い方'}),...HELP()));
 suite.block('project','建物の画像（3枚）',h('button',{type:'button',text:'Black・Line・Nothingをまとめて読み込む',style:'width:100%',onclick(){slotPick='';pickFiles.multiple=true;pickFiles.click()}}),pickFiles,h('div',{class:'fc-slots'},...slots),found,h('p',{class:'v2-help',text:'Black＝窓の位置で分割、Line＝窓枠と光の線、Nothing＝書き出す形。ドラッグ＆ドロップでも読み込めます。画像も映像も外部に送信されません。'}),sampleBtn);
-suite.block('project',AE?'プレビュー用の映像（書き出しには入りません）':'切り替える映像',h('div',{class:'v2-grid',style:'--cols:2'},...clipButtons),clipFile,h('p',{class:'v2-help',text:AE?'入れなくても作れます。本番の映像はAfter Effectsの中で差し替えます。':'H.264のMP4か、PNG・JPEGの静止画が使えます。ProResなどのMOVは、MP4に変換してから読み込んでください。'}));
+suite.block('project',AE?'プレビュー用の映像（書き出しには入りません）':'切り替える映像',h('div',{class:'v2-grid',style:'--cols:2'},...clipButtons),h('div',{class:'v2-stack',style:'margin-top:4px'},...clipOffs),clipFile,h('p',{class:'v2-help',text:AE?'入れなくても作れます。本番の映像はAfter Effectsの中で差し替えます。':'H.264のMP4か、PNG・JPEGの静止画が使えます。ProResなどのMOVは、MP4に変換してから読み込んでください。'}));
 addEventListener('dragover',e=>e.preventDefault());
 addEventListener('drop',e=>{
  e.preventDefault();const f=[...(e.dataTransfer?.files||[])],v=f.filter(x=>x.type.startsWith('video/')),p=f.filter(x=>x.type.startsWith('image/'));

@@ -1,6 +1,6 @@
 // 石を1つの形にまとめ、石ごとの位置・向き・素材をテクスチャで渡して描く
-import {THREE,rng} from '../No.0000_Home/studio/architecture/kit.js?v=20261231-6';
-import {layout,inset,polyArea} from './masonry.js?v=20261231-6';
+import {THREE,rng} from '../No.0000_Home/studio/architecture/kit.js?v=20261231-8';
+import {layout,inset,polyArea} from './masonry.js?v=20261231-8';
 const COLS=4,PER=64,TW=COLS*PER,cache=new Map;
 // 素材。c=色 v=色むら r=粗さ m=金属 g=ざらつき e=発光 l=筋
 export const MATS={stone:['石灰岩',{c:'#CFC3AE',v:.32,r:.9,m:0,g:.9,e:0,l:.15}],brick:['れんが',{c:'#A9492F',v:.55,r:.92,m:0,g:.7,e:0,l:0}],dark:['黒い石',{c:'#2C2F36',v:.35,r:.5,m:.1,g:.5,e:0,l:.2}],marble:['大理石',{c:'#ECEAE6',v:.1,r:.22,m:0,g:.1,e:0,l:1}],wood:['木',{c:'#8A5A34',v:.45,r:.75,m:0,g:.35,e:0,l:.8}],gold:['金',{c:'#E9B44C',v:.12,r:.26,m:1,g:.18,e:0,l:0}],steel:['鋼',{c:'#AEB8C4',v:.2,r:.32,m:1,g:.2,e:0,l:.1}],glass:['青いガラス',{c:'#2C7FB8',v:.4,r:.06,m:.35,g:0,e:.12,l:0}],lava:['溶岩',{c:'#241815',v:.3,r:.9,m:0,g:1,e:.9,l:0}],light:['光る石',{c:'#9FB6C8',v:.3,r:.6,m:0,g:.1,e:.42,l:0}],media:['読み込んだ映像',{c:'#FFFFFF',v:.06,r:.85,m:0,g:.25,e:0,l:0}]};

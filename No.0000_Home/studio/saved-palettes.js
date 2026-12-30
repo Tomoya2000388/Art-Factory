@@ -48,7 +48,19 @@ function bind(S){
   h('a',{class:'af-link',href:new URL('../../No.P-0001_ColorPaletteManager/',import.meta.url).href,target:'_blank',rel:'noopener',text:'パレットを作る（Color Palette Manager）'}));
  const blocks=[...pane.children],themes=blocks.find(b=>b.querySelector('.v2-themes,#themes')),make=blocks.find(b=>b.querySelector('h3')?.textContent.startsWith('生成'));
  if(!tablet)pane.prepend(block);else themes?themes.after(block):make?make.before(block):pane.append(block);
- const apply=p=>{if(S.edit(changeFor(S.params||S.kf.params,p,no,id=>S.kf.value(id,S.transport.frame)))!==false)toast(`「${p.name}」の配色にしました`)};
+ // last＝最後に選んだ配色と、選ぶ前の色。その配色を消した時に、元の色へ戻すために覚えておく
+ let last=null;const now=id=>structuredClone(S.kf.value(id,S.transport.frame)),is=v=>Object.entries(v).every(([k,x])=>JSON.stringify(now(k))===JSON.stringify(x));
+ const apply=p=>{
+  const next=changeFor(S.params||S.kf.params,p,no,now),chain=last&&is(last.next),before={...Object.fromEntries(Object.keys(next).map(k=>[k,now(k)])),...(chain?last.before:{})};
+  if(S.edit(next)!==false){last={key:same(p),next:Object.fromEntries(Object.keys(next).map(k=>[k,now(k)])),before};toast(`「${p.name}」の配色にしました`)}
+ };
+ // 読み込んだ配色を一覧から消す。今その配色を使っていれば、選ぶ前の色に戻す
+ function remove(p){
+  try{localStorage.setItem(LOADED,JSON.stringify(loaded().filter(q=>same(q)!==same(p))))}catch{}
+  const back=last?.key===same(p)&&is(last.next)&&!Object.keys(last.before).some(k=>S.kf.isAnimated?.(k)),stays=saved().some(q=>same(q)===same(p));
+  if(back&&S.edit(last.before)!==false)last=null;refresh();
+  toast(stays?`読み込んだ「${p.name}」を外しました。Color Palette Managerに保存されている配色なので、一覧には残ります`:back?`「${p.name}」を消して、元の色に戻しました`:`「${p.name}」を一覧から消しました`);
+ }
  async function load(f){
   const r=await readPaletteImage(f);let p=null;
   if(r?.json)try{p=fromDoc(JSON.parse(r.json))[0]}catch{}else if(r)p=tidy('png-'+Date.now(),r.name,r.colors);
@@ -58,9 +70,9 @@ function bind(S){
  }
  let shown=null;
  function refresh(){
-  const seen=new Set,all=[...loaded(),...saved()].filter(p=>!seen.has(same(p))&&seen.add(same(p))),key=JSON.stringify(all);if(key===shown)return;shown=key;list.hidden=!all.length;
-  list.replaceChildren(...all.map(p=>h('button',{type:'button',class:'v2-look',title:p.items.map(x=>x.hex).join(' '),onclick:()=>apply(p)},
-   h('span',{style:'display:flex;width:64px;height:14px;flex:none;border:1px solid #fff5'},...p.items.map(x=>h('i',{style:'flex:1;background:'+x.hex}))),h('span',{text:p.name,style:'min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap'}))));
+  const seen=new Set,all=[...loaded(),...saved()].filter(p=>!seen.has(same(p))&&seen.add(same(p))),mine=new Set(loaded().map(same)),key=JSON.stringify([all,[...mine]]);if(key===shown)return;shown=key;list.hidden=!all.length;
+  list.replaceChildren(...all.map(p=>h('div',{style:'display:flex;gap:4px'},h('button',{type:'button',class:'v2-look',style:'flex:1;min-width:0',title:p.items.map(x=>x.hex).join(' '),onclick:()=>apply(p)},
+   h('span',{style:'display:flex;width:64px;height:14px;flex:none;border:1px solid #fff5'},...p.items.map(x=>h('i',{style:'flex:1;background:'+x.hex}))),h('span',{text:p.name,style:'min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap'})),...(mine.has(same(p))?[h('button',{type:'button',title:`「${p.name}」を消す`,'aria-label':`「${p.name}」を消す`,style:'flex:none;width:28px',text:'×',onclick:()=>remove(p)})]:[]))));
  }
  refresh();addEventListener('storage',refresh);addEventListener('focus',refresh);
  const id=new URLSearchParams(location.search).get('palette'),first=id&&saved().find(p=>p.id===id);if(first)apply(first);
