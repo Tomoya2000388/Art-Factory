@@ -3,7 +3,7 @@
 // 建物は、作品の見本と同じ洋館（studio/mansion.js の寸法）を、そのまま立体にしたもの。
 // 投影する絵（stills/）はその洋館に合わせて作った3840×1080の素材で、1画素ずつ壁や窓の位置に重なる。
 import {context,program,texture,release} from '../gl.js';
-import {works} from '../catalog.js?v=3';
+import {works} from '../catalog.js?v=4';
 import {MANSION as M} from '../studio/mansion.js?v=20261231-4';
 const EACH=4,SWAP=1.2; // 1作品の秒数と、そのうち切り替わりにかける秒数
 const U=150,GL=1030,X=1790/U,TOP=996/U,px=x=>(x-1920)/U,py=y=>(GL-y)/U,L=(v=>{const l=Math.hypot(...v);return v.map(a=>a/l)})([-.55,.65,.8]);
@@ -151,7 +151,7 @@ export async function start(canvas,{touch,say,still}){
    time=still?DONE:Math.min(DONE,time+dt);
    if(ptr.tap&&!still){if(time<LIT)time=time<5.2?5.2:LIT;else{time=DONE;want=1;ptr={...ptr,at:cellAt(ptr.tap.x,ptr.tap.y)};if(swap>=0)settle()}}
    if(time>=DONE&&!still){age+=dt;if(swap<0&&(want||age>=EACH)&&queue.length){begin(ptr.at);want=0}if(swap>=0){swap+=dt/SWAP;ageB+=dt;if(swap>=1)settle()}}
-   const on=swap>.4?b:a;say(time<5.2?'図面を描いています':time<LIT?'立体に起こしています':`投影中：No.${on.w.no} ${on.w.name}${still?'':touch?'\nタップで次の作品へ':'\nクリックで次の作品へ'}`);
+   const on=swap>.4?b:a;say(time<5.2?'図面を描いています':time<LIT?'立体に起こしています':`投影中：No.${on.w.no} ${on.w.name} ${on.w.ja}${still?'':touch?'\nタップで次の作品へ':'\nクリックで次の作品へ'}`);
    const ink=Math.min(1,time/5),up=S(5.2,9,time),lit=S(LIT,DONE,time),nx=b||a;
    // カメラ：起き上がった後は、左右・上下・遠近をゆっくり回り続ける
    if(time>5.2)turn+=dt;const k=1-Math.exp(-dt*2.5);ptrs[0]+=((ptr.seen&&!touch?(ptr.x-.5)*2:0)-ptrs[0])*k;ptrs[1]+=((ptr.seen&&!touch?(.5-ptr.y)*2:0)-ptrs[1])*k;

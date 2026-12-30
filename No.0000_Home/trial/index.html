@@ -1,28 +1,5 @@
 <!doctype html>
-<html lang="ja">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="robots" content="noindex">
-<title>作品選択（試作）｜Art Factory</title>
-<link rel="preload" href="../fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="./select.css?v=12">
-</head>
-<body>
-<canvas id="flow" aria-hidden="true"></canvas>
-<header>
-  <a class="mark" href="../">Art Factory</a>
-  <button id="pm" type="button" aria-pressed="false">PM特化だけ</button>
-  <input id="search" type="search" placeholder="作品名・番号・キーワード" aria-label="作品名・番号・キーワードで検索" enterkeyhint="search">
-</header>
-<nav id="areas" aria-label="カテゴリー"></nav>
-<main id="main">
-  <div class="title"><h1 id="name"></h1><p id="count" aria-live="polite"></p><div class="turn"><button id="prev" type="button">前へ</button><button id="next" type="button">次へ</button></div></div>
-  <section id="stage" aria-label="大きく見せている作品" hidden><div id="screen"></div><div id="panel"><div id="info" class="info"></div></div></section>
-  <ul id="grid"></ul>
-  <p id="none" hidden>条件に合う作品がありません。</p>
-</main>
-<dialog id="work" aria-labelledby="work-name"></dialog>
-<script type="module" src="./select.js?v=11"></script>
-</body>
-</html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Art Factory</title>
+<!-- 試作の時のURL。本番へ送る（分け方は入口の entrance.js と同じ） -->
+<script>location.replace('../'+(!matchMedia('(pointer:coarse)').matches?'desktop':Math.min(screen.width,screen.height)<600?'phone':'tablet')+'/')</script></head>
+<body><a href="../">Art Factory</a></body></html>

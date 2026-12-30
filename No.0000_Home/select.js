@@ -1,14 +1,14 @@
-// 作品選択（試作）。カテゴリーごとに1画面へ収め、作品をはっきり並べる。スクロールの代わりに画面を切り替える。
-import {works} from '../catalog.js?v=3';
-import * as devices from '../devices.js?v=8';
+// 作品選択。端末は各ページの body の data-device で決まる。カテゴリーごとに1画面へ収め、作品をはっきり並べる。スクロールの代わりに画面を切り替える。
+import {works} from './catalog.js?v=4';
+import * as devices from './devices.js?v=8';
 import {flow} from './flow.js?v=5';
-const $=id=>document.getElementById(id),q=new URLSearchParams(location.search),coarse=matchMedia('(pointer:coarse)').matches,still=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const auto=!coarse?'desktop':Math.min(screen.width,screen.height)<600?'phone':'tablet',device=['phone','tablet','desktop'].includes(q.get('device'))?q.get('device'):auto,short=device==='phone'?'スマホ':'タブレット';
+const $=id=>document.getElementById(id),q=new URLSearchParams(location.search),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const device=document.body.dataset.device,short=device==='phone'?'スマホ':'タブレット';
 const h=(tag,props={},...kids)=>{const e=document.createElement(tag);for(const [k,v] of Object.entries(props))k in e?e[k]=v:e.setAttribute(k,v);e.append(...kids.filter(x=>x!=null&&x!==false));return e};
 const norm=s=>String(s||'').normalize('NFKC').toLowerCase(),fit=w=>device==='desktop'?'ok':devices[device][w.no]||'wait'; // ok / warn / wait / no
 const ALL='all',order=['建築物特化系','建築錯視・空間変形系','数理・パーティクル系','幾何学・空間構造系','物理シミュレーション系','光学・マテリアル系','人体・生命・生物表現系','映像変換・トランジション系','特殊演出・インタラクティブ系','実験的表現・数理アート系'];
 const areas=[ALL,...order.filter(c=>works.some(w=>w.category===c)),...new Set(works.map(w=>w.category).filter(c=>!order.includes(c)))],HOME=ALL;
-const state={area:areas.includes(q.get('area'))?q.get('area'):HOME,q:q.get('q')||'',pm:q.get('pm')==='1'};
+const at=q.get('area')||q.get('cat'),state={area:areas.includes(at)?at:HOME,q:q.get('q')||'',pm:q.get('pm')==='1'};
 const text=new Map(works.map(w=>[w,norm([w.no,'no.'+w.no,w.name,w.ja,w.category,w.text,w.meta,w.pm,w.search,...w.tags].join(' '))]));
 const LIFT={'0001':2.4}; // 線が細く暗い作品だけ、見本を明るくする
 const root='../../',MAX=device==='desktop'?12:device==='tablet'?11:8;
@@ -27,16 +27,16 @@ document.addEventListener('visibilitychange',tend);
 // ───── 並べる：1画面に収まる中で、いちばん大きくなる列の数を選ぶ
 let list=[];const zoned=()=>$('main').classList.contains('zone')&&list.length>0;
 // カテゴリーの画面：下のタイルが読める大きさで並ぶ行数を決め、残りの高さを大きな映像に使う
-function sizeZone(){
- const g=$('grid'),W=g.clientWidth,A=$('main').clientHeight,n=list.length,gap=14,row=8,label=W<900?26:44,tall=innerHeight>innerWidth,least=tall?215:W<900?130:138,floor=tall?430:270;let r=1,w=0;
+function sizeZone(label=44){
+ const g=$('grid'),W=g.clientWidth,A=$('main').clientHeight,n=list.length,gap=14,row=8,tall=innerHeight>innerWidth,least=tall?215:W<900?130:138,floor=tall?430:270;let r=1,w=0;
  for(let k=1;k<=5;k++){const c=Math.ceil(n/k),x=Math.min((W-gap*(c-1))/c,A*.24*16/9,((A-floor-34-(k-1)*row)/k-label)*16/9);if(x>w){w=x;r=k}if(w>=least)break}
- w=Math.max(w,96);const c=Math.ceil(n/r),deck=r*(w*9/16+label)+(r-1)*row+34;let H=A-deck;const lim=innerWidth*.62*9/16;H=Math.max(floor,Math.min(H,tall?floor:lim+60));
+ w=Math.max(w,96);if(w<240&&label<60)return sizeZone(60);$('grid').classList.toggle('stack',label===60);const c=Math.ceil(n/r),deck=r*(w*9/16+label)+(r-1)*row+34;let H=A-deck;const lim=innerWidth*.62*9/16;H=Math.max(floor,Math.min(H,tall?floor:lim+60));
  $('stage').style.height=Math.floor(H)+'px';$('stage').style.setProperty('--screen',Math.floor(Math.min(H*16/9,innerWidth*.62))+'px');
  g.style.setProperty('--cols',c);g.style.setProperty('--w',Math.floor(w)+'px');g.style.setProperty('--row',row+'px');g.style.setProperty('--label',label+'px');g.style.justifyContent=(W-w*c)/Math.max(1,c-1)>40?'start':'space-between';g.style.columnGap=(W-w*c)/Math.max(1,c-1)>40?'20px':'';
 }
 function size(){
  $('stage').style.height='';$('grid').style.removeProperty('--label');if(zoned()&&innerWidth>=620){sizeZone();return}
- const g=$('grid'),W=g.clientWidth,H=$('main').clientHeight-$('grid').offsetTop+$('main').offsetTop-20,n=list.length,phone=W<620,row=phone?10:16,gap=phone?12:20,label=46;if(!n)return;
+ const g=$('grid'),W=g.clientWidth,H=$('main').clientHeight-$('grid').offsetTop+$('main').offsetTop-20,n=list.length,phone=W<620,row=phone?10:16,gap=phone?12:20,label=phone?62:46;g.classList.toggle('stack',phone);if(!n)return;
  let cols=phone?2:3,w=0;const least=phone?150:n>12?230:200;
  if(phone||n>12||W>H*5){cols=phone?(n===1?1:2):Math.max(3,Math.floor((W+gap)/(270+gap)));w=(W-gap*(cols-1))/cols}
  else{for(let c=1;c<=6;c++){const r=Math.ceil(n/c),a=Math.min((W-gap*(c-1))/c,((H-row*(r-1))/r-label)*16/9,760);if(a>=w*.95){w=a;cols=c}}
@@ -66,13 +66,13 @@ function show(first){
  $('name').textContent=find?'検索結果':state.area===ALL?'すべての作品':state.area;$('count').textContent=list.length+'作品';$('none').hidden=list.length>0;
  $('prev').parentNode.hidden=find;
  $('grid').replaceChildren(...list.map(w=>{const box=shot(w),k=fit(w);boxes.add(box);seen.observe(box);
-  const b=h('button',{type:'button',onclick:()=>zoned()?swap(w,box):enter(w,box),disabled:k==='no'},box,h('span',{className:'label'},h('b',{},w.name),k==='no'||k==='warn'?h('i',{className:'alert'},k==='no'?`${short}版では動作しません`:'動作しない可能性があります'):h('i',{},'No.'+w.no+(w.ja?'　'+w.ja:''))));
+  const b=h('button',{type:'button',onclick:()=>zoned()?swap(w,box):enter(w,box),disabled:k==='no'},box,h('span',{className:'label'},h('b',{},w.name),h('i',{},h('span',{},'No.'+w.no),h('span',{},w.ja))));if(k==='no'||k==='warn')box.append(h('i',{className:'alert'},k==='no'?`${short}版では動作しません`:'動作しない可能性があります'));
   b.onpointerenter=e=>{if(e.pointerType==='mouse'){box.hot=true;play(box);tint(w,260)}};b.onpointerleave=()=>{box.hot=false;tint(zoned()&&face?works.find(x=>x.no===face.no):null,500);if(!(box.vis>.3))halt(box)};return h('li',{className:k==='no'?'off':''},b)}));
  $('main').scrollTop=0;zone(!find&&state.area!==ALL,first);size();gather(old);
  for(const b of $('areas').children){const on=!find&&b.dataset.area===state.area;b.setAttribute('aria-pressed',String(on));if(on)$('areas').scrollTo({left:b.offsetLeft-($('areas').clientWidth-b.offsetWidth)/2,behavior:first||still?'auto':'smooth'})}
  $('pm').setAttribute('aria-pressed',String(state.pm));if($('search').value!==state.q)$('search').value=state.q;
  if(!zoned())tint(null);if(!first)surge();
- if(!first){const u=new URLSearchParams;for(const k of ['device','test'])if(q.has(k))u.set(k,q.get(k));if(state.area!==HOME)u.set('area',state.area);if(state.q)u.set('q',state.q);if(state.pm)u.set('pm','1');history.replaceState(null,'',u.size?'?'+u:location.pathname)}
+ if(!first){const u=new URLSearchParams;if(q.has('test'))u.set('test',q.get('test'));if(state.area!==HOME)u.set('area',state.area);if(state.q)u.set('q',state.q);if(state.pm)u.set('pm','1');history.replaceState(null,'',u.size?'?'+u:location.pathname)}
 }
 // 部屋の色：並んでいる作品の色で満たし、触れている作品があればその色に染まる
 let dye=0;const tint=(w,ms=0)=>{clearTimeout(dye);dye=setTimeout(()=>back?.show(w?[w.no]:list.slice(0,9).map(x=>x.no)),ms)};
@@ -92,8 +92,8 @@ addEventListener('keydown',e=>{if($('work').open||e.target===$('search')||e.meta
 const morph=(from,to,f)=>{if(still||!document.startViewTransition){f();return}if(from)from.style.viewTransitionName='work';const t=document.startViewTransition(()=>{if(from)from.style.viewTransitionName='';f();const e=to();if(e)e.style.viewTransitionName='work'});t.ready.catch(()=>{});t.finished.finally(()=>{const e=to();if(e)e.style.viewTransitionName=''})};
 let came=null;const enter=(w,box)=>{came=box;tint(w);morph(box,()=>$('work').box,()=>open(w))},leave=()=>{const b=$('work').box;morph(b,()=>came?.isConnected?came:null,()=>$('work').close())};
 // 作品の光：映像を32×18の小さな絵に写し、引きのばして部屋の色にする
-function lamp(){const el=h('canvas',{className:'light',width:32,height:18}),c=el.getContext('2d');el.setAttribute('aria-hidden','true');let t=0;const off=()=>clearInterval(t);
- return {el,off,on(box){off();const im=box.querySelector('img'),put=()=>{c.globalAlpha=1;c.drawImage(im,0,0,32,18)};if(im.complete&&im.naturalWidth)put();else im.decode().then(put).catch(()=>{});t=setInterval(()=>{const v=box.v;if(v&&v.readyState>1){c.globalAlpha=.25;c.drawImage(v,0,0,32,18)}},100)}}}
+function lamp(){const el=h('canvas',{className:'light',width:64,height:36}),c=el.getContext('2d'),s=h('canvas',{width:32,height:18}),k=s.getContext('2d');el.setAttribute('aria-hidden','true');c.filter='blur(4px)';let t=0;const off=()=>clearInterval(t),put=(from,a)=>{k.globalAlpha=a;k.drawImage(from,0,0,32,18);c.fillRect(0,0,64,36);c.drawImage(s,-6,-4,76,44)};
+ return {el,off,on(box){off();const im=box.querySelector('img');if(im.complete&&im.naturalWidth)put(im,1);else im.decode().then(()=>put(im,1)).catch(()=>{});t=setInterval(()=>{const v=box.v;if(v&&v.readyState>1)put(v,.25)},100)}}}
 const light=lamp();
 // 作品の説明と開くボタン。大きな映像の横と、選んだ作品の画面で同じものを使う
 function about(w,info,back){

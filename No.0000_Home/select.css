@@ -1,4 +1,4 @@
-@font-face{font-family:Archivo;src:url(../fonts/archivo.woff2) format('woff2');font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+@font-face{font-family:Archivo;src:url(./fonts/archivo.woff2) format('woff2');font-weight:100 900;font-stretch:62% 125%;font-display:swap}
 @view-transition{navigation:auto}
 :root{--bg:#050608;--ink:#f5f4f0;--soft:#b4b6b5;--line:rgba(245,244,240,.26);--pad:clamp(16px,3.2vw,56px);color-scheme:dark}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
@@ -44,12 +44,13 @@ main{scrollbar-gutter:stable}main.fly{overflow:hidden}
 .label{display:block;height:46px;padding-top:7px;line-height:1.3;overflow:hidden}
 .label b{display:block;font-weight:700;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .label i{font-style:normal;font-weight:400;font-size:13px;color:var(--soft);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.label i.alert{color:#ffd27a}
+.label i span+span{margin-left:.9em}.stack .label i span{display:block;overflow:hidden;text-overflow:ellipsis}.stack .label i span+span{margin-left:0}.stack .label{height:62px}
+.shot .alert{position:absolute;z-index:1;left:0;right:0;bottom:0;padding:4px 8px;background:rgba(0,0,0,.78);color:#ffd27a;font-style:normal;font-size:12px;line-height:1.35;text-align:left}
 .off .shot img{filter:grayscale(1) brightness(.5)}
 /* カテゴリーの画面：大きな映像と説明を端から端まで、その下に作品のタイル */
 main.zone{padding-top:0}
 #stage{position:relative;display:flex;flex:none;margin:0 calc(var(--pad)*-1) 16px;background:#0d0f10;overflow:hidden}
-#stage .light{position:absolute;inset:-12%;width:124%;height:124%;opacity:.38;filter:blur(30px)}
+#stage .light{position:absolute;inset:-12%;width:124%;height:124%;opacity:.38}
 #screen{position:relative;flex:none;width:var(--screen,60%);height:100%}
 #screen .shot{width:100%;height:100%;aspect-ratio:auto;outline:0}
 #panel{position:relative;flex:1;min-width:0;display:flex;flex-direction:column;padding:clamp(12px,2.4vh,28px) var(--pad) clamp(14px,2.6vh,30px) clamp(20px,3vw,60px);background:rgba(8,10,11,.5)}
@@ -59,6 +60,7 @@ main.zone{padding-top:0}
 .info p{margin:10px 0 0;max-width:38em}#info .about{display:none}.info .alert{color:#ffd27a;font-size:14px}
 #panel .go{margin-top:16px}#panel .go a{min-height:46px}
 .zone #grid .label{height:var(--label,46px)}.zone #grid .label b{font-size:14px}.zone #grid .label i{font-size:12px}
+#grid.stack .label b{font-size:13px}
 #grid button[aria-current=true] .shot::after{content:'';position:absolute;inset:0;z-index:1;border:3px solid var(--ink)}
 #grid button[aria-current=true] .label b{text-decoration:underline;text-underline-offset:4px}
 #none{margin:12vh auto}
@@ -67,7 +69,7 @@ dialog{width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:ma
 dialog[open]{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(280px,1fr);align-content:center;align-items:center;gap:clamp(24px,3.4vw,60px)}
 dialog::backdrop{background:none}
 /* 作品の光で空間全体を染める。32×18の小さな絵を引きのばすだけなので軽い */
-dialog .light{position:fixed;inset:-6%;width:112%;height:112%;opacity:.42;filter:blur(28px);pointer-events:none}
+dialog .light{position:fixed;inset:-6%;width:112%;height:112%;opacity:.42;pointer-events:none}
 dialog>:not(.light){position:relative}
 ::view-transition-group(work){animation-duration:.5s;animation-timing-function:cubic-bezier(.2,.7,.2,1)}
 dialog .info small{color:#d0d1cf;font-size:15px}

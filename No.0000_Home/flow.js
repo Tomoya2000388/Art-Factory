@@ -1,5 +1,5 @@
 // 背景の粒。今並んでいる作品の絵から色をもらい、画面全体をゆっくり流れる。主役は作品なので、毎秒30コマまでに抑え、スクロール中は止める。
-import {context,program,texture} from '../gl.js';
+import {context,program,texture} from './gl.js';
 const NOISE=`uniform float uT;
 float psi(vec2 p){return sin(p.x*1.9+uT*.13+1.4*sin(p.y*1.1-uT*.09))+.55*sin(p.y*3.1+uT*.17+1.2*sin(p.x*2.3+uT*.07))+.3*sin((p.x+p.y)*4.7-uT*.21);}
 vec2 flow(vec2 p){float e=.02,a=psi(p);return vec2(psi(p+vec2(0,e))-a,a-psi(p+vec2(e,0)))/e*.3;}`;

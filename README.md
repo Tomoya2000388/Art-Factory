@@ -8,24 +8,24 @@ ChatGPT・Claude・Geminiで制作するジェネラティブアート、映像�
 | No. | 作品 | 内容 | 実行環境 |
 |---|---|---|---|
 | 0000 | [Home](No.0000_Home/) | 作品選択・共通制作UI | Web |
-| 0001 | [ParticleTrail](No.0001_ParticleTrail/) | 粒子が流れに乗って漂い、マウスを押すと渦を巻く | Web / Processing 4（制作ツール型） |
-| 0002 | [GazeSwirl](No.0002_GazeSwirl/) | 視線・マウスで粒子の渦を作る（試作中） | Google Chrome推奨（体験型 / 録画版） |
-| 0003 | [KoiGenerator](No.0003_KoiGenerator/) | 泳ぐ3D錦鯉の映像を生成し、MP4で書き出す | Web・Google Chrome推奨（制作ツール型） |
-| 0004 | [Plexus](No.0004_Plexus/) | 粒子と線がつながる3Dの網目を、合成用の映像として書き出す | Web・Google Chrome推奨（制作ツール型） |
-| 0005 | [Shockwave](No.0005_Shockwave/) | 12種類の衝撃波を、合成用の映像として書き出す | Web・Google Chrome推奨（制作ツール型） |
-| 0006 | [FacadeLines](No.0006_FacadeLines/) | 建物線画アニメーション。窓などの輪郭に沿って線が走る映像や、経路をたどる光・一筆書きを書き出す | Web・Google Chrome推奨（制作ツール型） |
-| 0007 | [FacadeFlip 3D](No.0007_FacadeFlip3D/) | 建物3Dトランジション39種類（物理で壊れる破壊を含む）。[WEB完結版](No.0007_FacadeFlip3D/)と[Ae合成用版](No.0007_FacadeFlip3D/ae.html) | Web・Google Chrome推奨（制作ツール型） |
-| 0008 | [Phyllotaxis](No.0008_Phyllotaxis/) | 黄金角で並ぶ立体（フィロタキシス）の動きを、合成用の映像素材として書き出す | Web・Google Chrome推奨（制作ツール型） |
+| 0001 | [ParticleTrail 粒子の軌跡](No.0001_ParticleTrail/) | 粒子が流れに乗って漂い、マウスを押すと渦を巻く | Web / Processing 4（制作ツール型） |
+| 0002 | [GazeSwirl 視線の渦](No.0002_GazeSwirl/) | 視線・マウスで粒子の渦を作る（試作中） | Google Chrome推奨（体験型 / 録画版） |
+| 0003 | [KoiGenerator 錦鯉](No.0003_KoiGenerator/) | 泳ぐ3D錦鯉の映像を生成し、MP4で書き出す | Web・Google Chrome推奨（制作ツール型） |
+| 0004 | [Plexus プレクサス](No.0004_Plexus/) | 粒子と線がつながる3Dの網目を、合成用の映像として書き出す | Web・Google Chrome推奨（制作ツール型） |
+| 0005 | [Shockwave 衝撃波](No.0005_Shockwave/) | 12種類の衝撃波を、合成用の映像として書き出す | Web・Google Chrome推奨（制作ツール型） |
+| 0006 | [FacadeLines 建物の線画](No.0006_FacadeLines/) | 建物線画アニメーション。窓などの輪郭に沿って線が走る映像や、経路をたどる光・一筆書きを書き出す | Web・Google Chrome推奨（制作ツール型） |
+| 0007 | [FacadeFlip 3D 建物3Dトランジション](No.0007_FacadeFlip3D/) | 建物3Dトランジション39種類（物理で壊れる破壊を含む）。[WEB完結版](No.0007_FacadeFlip3D/)と[Ae合成用版](No.0007_FacadeFlip3D/ae.html) | Web・Google Chrome推奨（制作ツール型） |
+| 0008 | [Phyllotaxis フィロタキシス](No.0008_Phyllotaxis/) | 黄金角で並ぶ立体（フィロタキシス）の動きを、合成用の映像素材として書き出す | Web・Google Chrome推奨（制作ツール型） |
 | 0009 | [Lotus 蓮](No.0009_Lotus/) | 3Dの蓮の花が流れ、咲き、散る映像を、合成用の素材として書き出す | Web・Google Chrome推奨（制作ツール型） |
-| 0010 | [Reaction Diffusion](No.0010_ReactionDiffusion/) | 反応拡散方程式で、珊瑚・迷路・細胞分裂などの模様が育つ映像を書き出す | Web・Google Chrome推奨（制作ツール型） |
-| 0011 | [Swarm Dynamics](No.0011_SwarmDynamics/) | 最大20万の鳥・魚・光が群れ、逃げ、文字に集まる映像を書き出す | Web・Google Chrome推奨（制作ツール型） |
-| 0012 | [Fractal Space](No.0012_FractalSpace/) | 6種類のフラクタルの空間を飛ぶ・無限ズームする・移り変わる映像を書き出す | Web・Google Chrome推奨（制作ツール型） |
-| 0013 | [Differential Growth](No.0013_DifferentialGrowth/) | 線が押し合いながら育つ有機的な模様・立体を、合成用の映像として書き出す | Web・Google Chrome推奨（制作ツール型） |
-| 0014 | [Facade Extrusion](No.0014_FacadeExtrusion/) | 建物の窓・柱・壁を1つずつ押し出し、動く光と影で立体に見せる映像を書き出す | Web・Google Chrome推奨（制作ツール型） |
-| 0015 | [Architectural Fluid](No.0015_ArchitecturalFluid/) | 窓や柱にぶつかり、避け、溜まる水・溶岩・煙・インク・炎の映像を流体計算で作る | Web・Google Chrome推奨（制作ツール型） |
-| 0016 | [Facade Sequencer](No.0016_FacadeSequencer/) | 窓や柱を1つずつ、拍と音に合わせて光らせる演出をタイムラインで組み立てる | Web・Google Chrome推奨（制作ツール型） |
-| 0017 | [Particle Morphing](No.0017_ParticleMorph/) | 3Dモデル・画像・文字の間を粒子が連続して変形する | Web・Google Chrome推奨（制作ツール型） |
-| 0018 | [Organic Network](No.0018_OrganicNetwork/) | 菌糸・血管・神経・根のように枝分かれする網目が、育ち、光り、縮む映像を書き出す | Web・Google Chrome推奨（制作ツール型） |
+| 0010 | [Reaction Diffusion 反応拡散](No.0010_ReactionDiffusion/) | 反応拡散方程式で、珊瑚・迷路・細胞分裂などの模様が育つ映像を書き出す | Web・Google Chrome推奨（制作ツール型） |
+| 0011 | [Swarm Dynamics 群れの動き](No.0011_SwarmDynamics/) | 最大20万の鳥・魚・光が群れ、逃げ、文字に集まる映像を書き出す | Web・Google Chrome推奨（制作ツール型） |
+| 0012 | [Fractal Space フラクタル空間](No.0012_FractalSpace/) | 6種類のフラクタルの空間を飛ぶ・無限ズームする・移り変わる映像を書き出す | Web・Google Chrome推奨（制作ツール型） |
+| 0013 | [Differential Growth 差分成長](No.0013_DifferentialGrowth/) | 線が押し合いながら育つ有機的な模様・立体を、合成用の映像として書き出す | Web・Google Chrome推奨（制作ツール型） |
+| 0014 | [Facade Extrusion 建物の押し出し](No.0014_FacadeExtrusion/) | 建物の窓・柱・壁を1つずつ押し出し、動く光と影で立体に見せる映像を書き出す | Web・Google Chrome推奨（制作ツール型） |
+| 0015 | [Architectural Fluid 建物を流れる流体](No.0015_ArchitecturalFluid/) | 窓や柱にぶつかり、避け、溜まる水・溶岩・煙・インク・炎の映像を流体計算で作る | Web・Google Chrome推奨（制作ツール型） |
+| 0016 | [Facade Sequencer 建物シーケンサー](No.0016_FacadeSequencer/) | 窓や柱を1つずつ、拍と音に合わせて光らせる演出をタイムラインで組み立てる | Web・Google Chrome推奨（制作ツール型） |
+| 0017 | [Particle Morphing パーティクルモーフィング](No.0017_ParticleMorph/) | 3Dモデル・画像・文字の間を粒子が連続して変形する | Web・Google Chrome推奨（制作ツール型） |
+| 0018 | [Organic Network 生命の網目](No.0018_OrganicNetwork/) | 菌糸・血管・神経・根のように枝分かれする網目が、育ち、光り、縮む映像を書き出す | Web・Google Chrome推奨（制作ツール型） |
 | 0019 | [Infinite Tunnel 無限トンネル](No.0019_InfiniteTunnel/) | 建物の形や窓を入口にした、無限に続くトンネル12種類 | Web・Google Chrome推奨（制作ツール型） |
 | 0020 | [Facade Origami 建物折り紙](No.0020_FacadeOrigami/) | 建物を紙のように折る映像12種類。画面に折り目を引いて自由にも折れる | Web・Google Chrome推奨（制作ツール型） |
 | 0021 | [Impossible Architecture 不可能建築](No.0021_ImpossibleArchitecture/) | 無限階段や巻き上がる街など、だまし絵の空間10種類 | Web・Google Chrome推奨（制作ツール型） |
@@ -33,27 +33,27 @@ ChatGPT・Claude・Geminiで制作するジェネラティブアート、映像�
 | 0023 | [Granular Matter 砂と粒](No.0023_GranularMatter/) | 文字・3Dモデル・建物の壁が砂になって崩れ、積もり、組み上がる映像を書き出す | Web・Google Chrome推奨（制作ツール型） |
 | 0024 | [Liquid Metal 液体金属](No.0024_LiquidMetal/) | 溶けて混ざり合う液体金属。文字・人・建物の壁への変形をループ映像で書き出す | Web・Google Chrome推奨（制作ツール型） |
 | 0025 | [Crystal Growth 結晶](No.0025_CrystalGrowth/) | 霜・雪の結晶の成長と、光を屈折する宝石の成長を映像で書き出す | Web・Google Chrome推奨（制作ツール型） |
-| 0026 | [Ribbon Body](No.0026_RibbonBody/) | 動く人体や動物を、体に沿うリボンに変える | Web・Google Chrome推奨（制作ツール型） |
-| 0027 | [Point Cloud Performer](No.0027_PointCloudPerformer/) | 動く人体や動物を点群にし、放出・軌跡・分解・スキャンを加える | Web・Google Chrome推奨（制作ツール型） |
+| 0026 | [Ribbon Body リボンの身体](No.0026_RibbonBody/) | 動く人体や動物を、体に沿うリボンに変える | Web・Google Chrome推奨（制作ツール型） |
+| 0027 | [Point Cloud Performer 点群パフォーマー](No.0027_PointCloudPerformer/) | 動く人体や動物を点群にし、放出・軌跡・分解・スキャンを加える | Web・Google Chrome推奨（制作ツール型） |
 | 0028 | [Living Wall 生きている壁](No.0028_LivingWall/) | 壁の裏から表情のある顔・手・動物・どくろが押し出る演出。11通りの壁の割れ方と22種類の質感、3Dモデルと文字の読み込みに対応。26種類 | Web・Google Chrome推奨（制作ツール型） |
-| 0029 | [Artificial Life](No.0029_ArtificialLife/) | 架空の生き物を数値から作り、脈動・分裂・進化する映像を書き出す | Web・Google Chrome推奨（制作ツール型） |
+| 0029 | [Artificial Life 人工生命](No.0029_ArtificialLife/) | 架空の生き物を数値から作り、脈動・分裂・進化する映像を書き出す | Web・Google Chrome推奨（制作ツール型） |
 | 0030 | [Ferrofluid 磁性流体](No.0030_Ferrofluid/) | 磁石に反応してとげが生える、黒い鏡面の液体の映像を書き出す | Web・Google Chrome推奨（制作ツール型） |
 | 0031 | [Fiber Optics 光ファイバー](No.0031_FiberOptics/) | 数千〜4万本の光ファイバーが文字や建物の縁へ伸びるループ映像を書き出す | Web・Google Chrome推奨（制作ツール型） |
-| 0032 | [Voxel Transformation](No.0032_VoxelTransformation/) | 3Dモデルや画像をボクセルにし、分離・落下・浮遊・再集合させる | Web・Google Chrome推奨（制作ツール型） |
-| 0033 | [Slice Displacement](No.0033_SliceDisplacement/) | 動く3Dモデルを切り分け、ずらす・回す・拡大する・戻す | Web・Google Chrome推奨（制作ツール型） |
-| 0034 | [Symmetry Breaking](No.0034_SymmetryBreaking/) | 対称な形が不安定になって崩れ、また戻る過程を、分岐の方程式で描いて書き出す | Web・Google Chrome推奨（制作ツール型） |
-| 0035 | [Surface Evolution](No.0035_SurfaceEvolution/) | 3Dモデルの表面で模様が増え、隆起し、形まで変わる映像を書き出す | Web・Google Chrome推奨（制作ツール型） |
-| 0036 | [Crowd Morphing](No.0036_CrowdMorphing/) | 人や生き物の群れが、文字・ロゴ・立体の形に集まり、また散る | Web・Google Chrome推奨（制作ツール型） |
-| 0037 | [Emergence Engine](No.0037_EmergenceEngine/) | 近所どうしの単純な規則を組み合わせ、細胞・網・群れがひとりでに生まれる映像を書き出す | Web・Google Chrome推奨（制作ツール型） |
-| 0038 | [Strange Attractor](No.0038_StrangeAttractor/) | カオス力学系の3D軌跡を、光の線・帯・粒子の映像として書き出す | Web・Google Chrome推奨（制作ツール型） |
-| 0039 | [Vector Field Flow](No.0039_VectorFieldFlow/) | 数式・ノイズ・画像・吸引点から流れの場を作り、流線や残像の映像にする | Web・Google Chrome推奨（制作ツール型） |
-| 0040 | [Cellular Automata](No.0040_CellularAutomata/) | ライフゲーム、Lenia、自作の規則で、増殖・進化・絶滅する映像を作る | Web・Google Chrome推奨（制作ツール型） |
-| 0041 | [Dynamic Voronoi](No.0041_DynamicVoronoi/) | 動くボロノイ構造を、平面・押し出しパネル・立体の割れ目として書き出す | Web・Google Chrome推奨（制作ツール型） |
-| 0042 | [Kinetic Tessellation](No.0042_KineticTessellation/) | 敷き詰めたパネルが、波を伝えながら開閉・反転・分離する映像を書き出す | Web・Google Chrome推奨（制作ツール型） |
-| 0043 | [Recursive Geometry](No.0043_RecursiveGeometry/) | 再帰的な分割・複製で、分解と再構築をくり返す幾何学の映像を書き出す | Web・Google Chrome推奨（制作ツール型） |
-| 0044 | [Cymatics Generator](No.0044_CymaticsGenerator/) | 板・膜・水面の共鳴から、砂の図形や節線の映像を作る | Web・Google Chrome推奨（制作ツール型） |
-| 0045 | [Spatial Feedback](No.0045_SpatialFeedback/) | 前のコマを回転・拡縮・変形しながら重ね続ける、映像フィードバックを書き出す | Web・Google Chrome推奨（制作ツール型） |
-| 0046 | [Wave Field](No.0046_WaveField/) | 複数の波源と障害物から、干渉・反射・回折・屈折する波の映像を作る | Web・Google Chrome推奨（制作ツール型） |
+| 0032 | [Voxel Transformation ボクセル変形](No.0032_VoxelTransformation/) | 3Dモデルや画像をボクセルにし、分離・落下・浮遊・再集合させる | Web・Google Chrome推奨（制作ツール型） |
+| 0033 | [Slice Displacement 輪切り変形](No.0033_SliceDisplacement/) | 動く3Dモデルを切り分け、ずらす・回す・拡大する・戻す | Web・Google Chrome推奨（制作ツール型） |
+| 0034 | [Symmetry Breaking 対称性の破れ](No.0034_SymmetryBreaking/) | 対称な形が不安定になって崩れ、また戻る過程を、分岐の方程式で描いて書き出す | Web・Google Chrome推奨（制作ツール型） |
+| 0035 | [Surface Evolution 表面の進化](No.0035_SurfaceEvolution/) | 3Dモデルの表面で模様が増え、隆起し、形まで変わる映像を書き出す | Web・Google Chrome推奨（制作ツール型） |
+| 0036 | [Crowd Morphing 群衆モーフィング](No.0036_CrowdMorphing/) | 人や生き物の群れが、文字・ロゴ・立体の形に集まり、また散る | Web・Google Chrome推奨（制作ツール型） |
+| 0037 | [Emergence Engine 創発エンジン](No.0037_EmergenceEngine/) | 近所どうしの単純な規則を組み合わせ、細胞・網・群れがひとりでに生まれる映像を書き出す | Web・Google Chrome推奨（制作ツール型） |
+| 0038 | [Strange Attractor ストレンジアトラクター](No.0038_StrangeAttractor/) | カオス力学系の3D軌跡を、光の線・帯・粒子の映像として書き出す | Web・Google Chrome推奨（制作ツール型） |
+| 0039 | [Vector Field Flow 流れの場](No.0039_VectorFieldFlow/) | 数式・ノイズ・画像・吸引点から流れの場を作り、流線や残像の映像にする | Web・Google Chrome推奨（制作ツール型） |
+| 0040 | [Cellular Automata セルオートマトン](No.0040_CellularAutomata/) | ライフゲーム、Lenia、自作の規則で、増殖・進化・絶滅する映像を作る | Web・Google Chrome推奨（制作ツール型） |
+| 0041 | [Dynamic Voronoi 動くボロノイ](No.0041_DynamicVoronoi/) | 動くボロノイ構造を、平面・押し出しパネル・立体の割れ目として書き出す | Web・Google Chrome推奨（制作ツール型） |
+| 0042 | [Kinetic Tessellation 動くテッセレーション](No.0042_KineticTessellation/) | 敷き詰めたパネルが、波を伝えながら開閉・反転・分離する映像を書き出す | Web・Google Chrome推奨（制作ツール型） |
+| 0043 | [Recursive Geometry 再帰する幾何学](No.0043_RecursiveGeometry/) | 再帰的な分割・複製で、分解と再構築をくり返す幾何学の映像を書き出す | Web・Google Chrome推奨（制作ツール型） |
+| 0044 | [Cymatics Generator サイマティクス](No.0044_CymaticsGenerator/) | 板・膜・水面の共鳴から、砂の図形や節線の映像を作る | Web・Google Chrome推奨（制作ツール型） |
+| 0045 | [Spatial Feedback 映像フィードバック](No.0045_SpatialFeedback/) | 前のコマを回転・拡縮・変形しながら重ね続ける、映像フィードバックを書き出す | Web・Google Chrome推奨（制作ツール型） |
+| 0046 | [Wave Field 波の場](No.0046_WaveField/) | 複数の波源と障害物から、干渉・反射・回折・屈折する波の映像を作る | Web・Google Chrome推奨（制作ツール型） |
 | 0047 | [Elastic Architecture 弾む建物](No.0047_ElasticArchitecture/) | 建物の弾む変形。ねじり、伸び縮み、引っ張り、波紋、溶け。テンポと音楽に連動。10種類 | Web・Google Chrome推奨（制作ツール型） |
 | 0048 | [Fabric Dynamics 布と幕](No.0048_FabricDynamics/) | ゆれる・開く・落ちる・裂ける布の映像。建物を包んで除幕する演出も書き出す | Web・Google Chrome推奨（制作ツール型） |
 | 0049 | [Volumetric Vortex 煙・雲・炎・星雲](No.0049_VolumetricVortex/) | 煙・雲・炎・星雲の立体的なループ映像。文字への変化や、窓から出る炎も書き出す | Web・Google Chrome推奨（制作ツール型） |
@@ -61,10 +61,10 @@ ChatGPT・Claude・Geminiで制作するジェネラティブアート、映像�
 | 0051 | [Prism Distortion プリズム屈折](No.0051_PrismDistortion/) | 画像・動画をガラスやプリズムで屈折させ、割れて飛び散る演出まで書き出す | Web・Google Chrome推奨（制作ツール型） |
 | 0052 | [Caustics Generator 集光模様](No.0052_Caustics/) | 水面・ガラス・結晶を通った光の模様と、光が文字や窓に集まるループ映像を書き出す | Web・Google Chrome推奨（制作ツール型） |
 | 0053 | [Iridescence Lab 虹色の薄膜](No.0053_Iridescence/) | シャボン玉・油膜・真珠・ホログラム箔など、虹色の薄膜のループ映像を書き出す | Web・Google Chrome推奨（制作ツール型） |
-| 0054 | [Advanced Pixel Sorting](No.0054_AdvancedPixelSorting/) | 画像・動画の画素を、円や螺旋、流れ、描いた線に沿って並べ替える映像を書き出す | Web・Google Chrome推奨（制作ツール型） |
-| 0055 | [Ink Diffusion Reveal](No.0055_InkDiffusionReveal/) | インクの拡散で画像・動画を切り替え、白黒マットやインクだけも書き出す | Web・Google Chrome推奨（制作ツール型） |
-| 0056 | [Reality Scanner](No.0056_RealityScanner/) | 点群→線→面→素材→完成と、3Dモデルを段階的に組み上げる | Web・Google Chrome推奨（制作ツール型） |
-| 0057 | [Hyperdimensional Space](No.0057_HyperdimensionalSpace/) | 超立方体や120胞体など、高次元の図形の回転・射影・断面を正確な座標で書き出す | Web・Google Chrome推奨（制作ツール型） |
+| 0054 | [Advanced Pixel Sorting ピクセルソート](No.0054_AdvancedPixelSorting/) | 画像・動画の画素を、円や螺旋、流れ、描いた線に沿って並べ替える映像を書き出す | Web・Google Chrome推奨（制作ツール型） |
+| 0055 | [Ink Diffusion Reveal インクのにじみ](No.0055_InkDiffusionReveal/) | インクの拡散で画像・動画を切り替え、白黒マットやインクだけも書き出す | Web・Google Chrome推奨（制作ツール型） |
+| 0056 | [Reality Scanner リアリティスキャナー](No.0056_RealityScanner/) | 点群→線→面→素材→完成と、3Dモデルを段階的に組み上げる | Web・Google Chrome推奨（制作ツール型） |
+| 0057 | [Hyperdimensional Space 超次元空間](No.0057_HyperdimensionalSpace/) | 超立方体や120胞体など、高次元の図形の回転・射影・断面を正確な座標で書き出す | Web・Google Chrome推奨（制作ツール型） |
 | 0058 | [Facade Peeling 建物の皮をはがす](No.0058_FacadePeeling/) | 壁を皮のようにはがし、内側の映像や3Dモデルを見せて元に戻す。15種類 | Web・Google Chrome推奨（制作ツール型） |
 | 0059 | [Window Portal 異世界への窓](No.0059_WindowPortal/) | 窓ごとに奥行きのある3D空間を作り、窓枠で隠しながら見せたり、物を飛び出させたりする | Web・Google Chrome推奨（制作ツール型） |
 | 0060 | [Architectural Cutaway 建物の断面](No.0060_ArchitecturalCutaway/) | 外壁を取り払って、階・部屋・住人・配管・血管などの建物の断面を見せる | Web・Google Chrome推奨（制作ツール型） |
@@ -79,7 +79,7 @@ ChatGPT・Claude・Geminiで制作するジェネラティブアート、映像�
 
 ## 作品のカテゴリーとタグ
 
-[作品一覧（GitHub Pages）](https://tomoya2000388.github.io/Art-Factory/) では、67作品を10カテゴリーに分類し、入力・操作・表現技法・出力のタグで絞り込めます。カテゴリー・検索語・タグ・PM特化を組み合わせられます。作品番号と個別URLは変更していません。
+[作品一覧（GitHub Pages）](https://tomoya2000388.github.io/Art-Factory/) では、67作品を10カテゴリーに分類しています。検索欄には作品名・番号のほか、下のタグの名前も入れられ、PM特化だけに絞り込めます。作品番号と個別URLは変更していません。
 
 - **PM特化**：Black・Line・Nothingなど、建物の窓・壁・輪郭・投影範囲を扱う専用の建物画像入力がある作品（共通Lab／Workbenchの建物画像、Black・Nothingのマスク機能を含む）。3枚すべてが必須という意味ではありません。汎用画像／範囲マスクのみ、または位置合わせ用の下絵のみの作品は対象外です。
 - **入力・素材**：画像入力、動画入力、SVG入力、3Dモデル入力、アニメーション付きモデル。画像入力には専用の建物画像も含みます。SVG入力は画像として読み込む場合も含み、パス編集対応を保証するものではありません。
@@ -1301,7 +1301,7 @@ No.0001とNo.0002は同様の粒子・渦の考え方を使っていますが、
 
 1. 次の未使用の4桁番号（No.0067まで登録済みのため、次は `No.0068_作品名`）で独立フォルダを作る。
 2. Web作品はそのフォルダの `index.html` を入口にし、制作ツール型ならNo.0000の共通UIを適用し、体験型なら独立した作品UIを使用する。必要に応じてオリジナルの制作ファイルを同梱する。
-3. `No.0000_Home/catalog.js`（カテゴリー・タグも指定）とこのREADMEの一覧に登録する。
+3. `No.0000_Home/catalog.js`（カテゴリー・タグも指定）とこのREADMEの一覧に、英語名と日本語名の両方で登録する（例：`Lotus 蓮`）。
 4. 相対URLと個別起動を確認する。既存作品やNo.0000を改変せずに追加できるようにする（一覧登録は例外）。
 
 詳細は [AGENTS.md](AGENTS.md) を参照してください。
