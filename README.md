@@ -1,89 +1,97 @@
 # Art Factory
 
 ChatGPT・Claude・Geminiで制作するジェネラティブアート、映像制作ツールの作品集です。
-作品ごとに独立したフォルダを割り当て、4桁の通し番号で管理します。
+作品ごとに独立したフォルダを割り当て、4桁の番号で管理します。`T-` は制作ツール、`I-` はインタラクティブ作品で、この文字は管理用です（作品の画面には `No.0001` のように出します）。番号は2026-12-30に振り直しました。以前のURLは新しい番号へ自動で移動します。
 
 **[Art Factory を開く（GitHub Pages）](https://tomoya2000388.github.io/Art-Factory/)**
 
 | No. | 作品 | 内容 | 実行環境 |
 |---|---|---|---|
 | 0000 | [Home](No.0000_Home/) | 作品選択・共通制作UI | Web |
-| 0001 | [ParticleTrail 粒子の軌跡](No.0001_ParticleTrail/) | 粒子が流れに乗って漂い、マウスを押すと渦を巻く | Web / Processing 4（制作ツール型） |
-| 0002 | [GazeSwirl 視線の渦](No.0002_GazeSwirl/) | 視線・マウスで粒子の渦を作る（試作中） | Google Chrome推奨（体験型 / 録画版） |
-| 0003 | [KoiGenerator 錦鯉](No.0003_KoiGenerator/) | 泳ぐ3D錦鯉の映像を生成し、MP4で書き出す | Web・Google Chrome推奨（制作ツール型） |
-| 0004 | [Plexus プレクサス](No.0004_Plexus/) | 粒子と線がつながる3Dの網目を、合成用の映像として書き出す | Web・Google Chrome推奨（制作ツール型） |
-| 0005 | [Shockwave 衝撃波](No.0005_Shockwave/) | 12種類の衝撃波を、合成用の映像として書き出す | Web・Google Chrome推奨（制作ツール型） |
-| 0006 | [FacadeLines 建物の線画](No.0006_FacadeLines/) | 建物線画アニメーション。窓などの輪郭に沿って線が走る映像や、経路をたどる光・一筆書きを書き出す | Web・Google Chrome推奨（制作ツール型） |
-| 0007 | [FacadeFlip 3D 建物3Dトランジション](No.0007_FacadeFlip3D/) | 建物3Dトランジション39種類（物理で壊れる破壊を含む）。[WEB完結版](No.0007_FacadeFlip3D/)と[Ae合成用版](No.0007_FacadeFlip3D/ae.html) | Web・Google Chrome推奨（制作ツール型） |
-| 0008 | [Phyllotaxis フィロタキシス](No.0008_Phyllotaxis/) | 黄金角で並ぶ立体（フィロタキシス）の動きを、合成用の映像素材として書き出す | Web・Google Chrome推奨（制作ツール型） |
-| 0009 | [Lotus 蓮](No.0009_Lotus/) | 3Dの蓮の花が流れ、咲き、散る映像を、合成用の素材として書き出す | Web・Google Chrome推奨（制作ツール型） |
-| 0010 | [Reaction Diffusion 反応拡散](No.0010_ReactionDiffusion/) | 反応拡散方程式で、珊瑚・迷路・細胞分裂などの模様が育つ映像を書き出す | Web・Google Chrome推奨（制作ツール型） |
-| 0011 | [Swarm Dynamics 群れの動き](No.0011_SwarmDynamics/) | 最大20万の鳥・魚・光が群れ、逃げ、文字に集まる映像を書き出す | Web・Google Chrome推奨（制作ツール型） |
-| 0012 | [Fractal Space フラクタル空間](No.0012_FractalSpace/) | 6種類のフラクタルの空間を飛ぶ・無限ズームする・移り変わる映像を書き出す | Web・Google Chrome推奨（制作ツール型） |
-| 0013 | [Differential Growth 差分成長](No.0013_DifferentialGrowth/) | 線が押し合いながら育つ有機的な模様・立体を、合成用の映像として書き出す | Web・Google Chrome推奨（制作ツール型） |
-| 0014 | [Facade Extrusion 建物の押し出し](No.0014_FacadeExtrusion/) | 建物の窓・柱・壁を1つずつ押し出し、動く光と影で立体に見せる映像を書き出す | Web・Google Chrome推奨（制作ツール型） |
-| 0015 | [Architectural Fluid 建物を流れる流体](No.0015_ArchitecturalFluid/) | 窓や柱にぶつかり、避け、溜まる水・溶岩・煙・インク・炎の映像を流体計算で作る | Web・Google Chrome推奨（制作ツール型） |
-| 0016 | [Facade Sequencer 建物シーケンサー](No.0016_FacadeSequencer/) | 窓や柱を1つずつ、拍と音に合わせて光らせる演出をタイムラインで組み立てる | Web・Google Chrome推奨（制作ツール型） |
-| 0017 | [Particle Morphing パーティクルモーフィング](No.0017_ParticleMorph/) | 3Dモデル・画像・文字の間を粒子が連続して変形する | Web・Google Chrome推奨（制作ツール型） |
-| 0018 | [Organic Network 生命の網目](No.0018_OrganicNetwork/) | 菌糸・血管・神経・根のように枝分かれする網目が、育ち、光り、縮む映像を書き出す | Web・Google Chrome推奨（制作ツール型） |
-| 0019 | [Infinite Tunnel 無限トンネル](No.0019_InfiniteTunnel/) | 建物の形や窓を入口にした、無限に続くトンネル12種類 | Web・Google Chrome推奨（制作ツール型） |
-| 0020 | [Facade Origami 建物折り紙](No.0020_FacadeOrigami/) | 建物を紙のように折る映像12種類。画面に折り目を引いて自由にも折れる | Web・Google Chrome推奨（制作ツール型） |
-| 0021 | [Impossible Architecture 不可能建築](No.0021_ImpossibleArchitecture/) | 無限階段や巻き上がる街など、だまし絵の空間10種類 | Web・Google Chrome推奨（制作ツール型） |
-| 0022 | [Mechanical Facade 機械仕掛けの建物](No.0022_MechanicalFacade/) | 建物の機械化。かみ合う歯車、ピストン、ベルト、配管、大時計、開く壁など10種類 | Web・Google Chrome推奨（制作ツール型） |
-| 0023 | [Granular Matter 砂と粒](No.0023_GranularMatter/) | 文字・3Dモデル・建物の壁が砂になって崩れ、積もり、組み上がる映像を書き出す | Web・Google Chrome推奨（制作ツール型） |
-| 0024 | [Liquid Metal 液体金属](No.0024_LiquidMetal/) | 溶けて混ざり合う液体金属。文字・人・建物の壁への変形をループ映像で書き出す | Web・Google Chrome推奨（制作ツール型） |
-| 0025 | [Crystal Growth 結晶](No.0025_CrystalGrowth/) | 霜・雪の結晶の成長と、光を屈折する宝石の成長を映像で書き出す | Web・Google Chrome推奨（制作ツール型） |
-| 0026 | [Ribbon Body リボンの身体](No.0026_RibbonBody/) | 動く人体や動物を、体に沿うリボンに変える | Web・Google Chrome推奨（制作ツール型） |
-| 0027 | [Point Cloud Performer 点群パフォーマー](No.0027_PointCloudPerformer/) | 動く人体や動物を点群にし、放出・軌跡・分解・スキャンを加える | Web・Google Chrome推奨（制作ツール型） |
-| 0028 | [Living Wall 生きている壁](No.0028_LivingWall/) | 壁の裏から表情のある顔・手・動物・どくろが押し出る演出。11通りの壁の割れ方と22種類の質感、3Dモデルと文字の読み込みに対応。26種類 | Web・Google Chrome推奨（制作ツール型） |
-| 0029 | [Artificial Life 人工生命](No.0029_ArtificialLife/) | 架空の生き物を数値から作り、脈動・分裂・進化する映像を書き出す | Web・Google Chrome推奨（制作ツール型） |
-| 0030 | [Ferrofluid 磁性流体](No.0030_Ferrofluid/) | 磁石に反応してとげが生える、黒い鏡面の液体の映像を書き出す | Web・Google Chrome推奨（制作ツール型） |
-| 0031 | [Fiber Optics 光ファイバー](No.0031_FiberOptics/) | 数千〜4万本の光ファイバーが文字や建物の縁へ伸びるループ映像を書き出す | Web・Google Chrome推奨（制作ツール型） |
-| 0032 | [Voxel Transformation ボクセル変形](No.0032_VoxelTransformation/) | 3Dモデルや画像をボクセルにし、分離・落下・浮遊・再集合させる | Web・Google Chrome推奨（制作ツール型） |
-| 0033 | [Slice Displacement 輪切り変形](No.0033_SliceDisplacement/) | 動く3Dモデルを切り分け、ずらす・回す・拡大する・戻す | Web・Google Chrome推奨（制作ツール型） |
-| 0034 | [Symmetry Breaking 対称性の破れ](No.0034_SymmetryBreaking/) | 対称な形が不安定になって崩れ、また戻る過程を、分岐の方程式で描いて書き出す | Web・Google Chrome推奨（制作ツール型） |
-| 0035 | [Surface Evolution 表面の進化](No.0035_SurfaceEvolution/) | 3Dモデルの表面で模様が増え、隆起し、形まで変わる映像を書き出す | Web・Google Chrome推奨（制作ツール型） |
-| 0036 | [Crowd Morphing 群衆モーフィング](No.0036_CrowdMorphing/) | 人や生き物の群れが、文字・ロゴ・立体の形に集まり、また散る | Web・Google Chrome推奨（制作ツール型） |
-| 0037 | [Emergence Engine 創発エンジン](No.0037_EmergenceEngine/) | 近所どうしの単純な規則を組み合わせ、細胞・網・群れがひとりでに生まれる映像を書き出す | Web・Google Chrome推奨（制作ツール型） |
-| 0038 | [Strange Attractor ストレンジアトラクター](No.0038_StrangeAttractor/) | カオス力学系の3D軌跡を、光の線・帯・粒子の映像として書き出す | Web・Google Chrome推奨（制作ツール型） |
-| 0039 | [Vector Field Flow 流れの場](No.0039_VectorFieldFlow/) | 数式・ノイズ・画像・吸引点から流れの場を作り、流線や残像の映像にする | Web・Google Chrome推奨（制作ツール型） |
-| 0040 | [Cellular Automata セルオートマトン](No.0040_CellularAutomata/) | ライフゲーム、Lenia、自作の規則で、増殖・進化・絶滅する映像を作る | Web・Google Chrome推奨（制作ツール型） |
-| 0041 | [Dynamic Voronoi 動くボロノイ](No.0041_DynamicVoronoi/) | 動くボロノイ構造を、平面・押し出しパネル・立体の割れ目として書き出す | Web・Google Chrome推奨（制作ツール型） |
-| 0042 | [Kinetic Tessellation 動くテッセレーション](No.0042_KineticTessellation/) | 敷き詰めたパネルが、波を伝えながら開閉・反転・分離する映像を書き出す | Web・Google Chrome推奨（制作ツール型） |
-| 0043 | [Recursive Geometry 再帰する幾何学](No.0043_RecursiveGeometry/) | 再帰的な分割・複製で、分解と再構築をくり返す幾何学の映像を書き出す | Web・Google Chrome推奨（制作ツール型） |
-| 0044 | [Cymatics Generator サイマティクス](No.0044_CymaticsGenerator/) | 板・膜・水面の共鳴から、砂の図形や節線の映像を作る | Web・Google Chrome推奨（制作ツール型） |
-| 0045 | [Spatial Feedback 映像フィードバック](No.0045_SpatialFeedback/) | 前のコマを回転・拡縮・変形しながら重ね続ける、映像フィードバックを書き出す | Web・Google Chrome推奨（制作ツール型） |
-| 0046 | [Wave Field 波の場](No.0046_WaveField/) | 複数の波源と障害物から、干渉・反射・回折・屈折する波の映像を作る | Web・Google Chrome推奨（制作ツール型） |
-| 0047 | [Elastic Architecture 弾む建物](No.0047_ElasticArchitecture/) | 建物の弾む変形。ねじり、伸び縮み、引っ張り、波紋、溶け。テンポと音楽に連動。10種類 | Web・Google Chrome推奨（制作ツール型） |
-| 0048 | [Fabric Dynamics 布と幕](No.0048_FabricDynamics/) | ゆれる・開く・落ちる・裂ける布の映像。建物を包んで除幕する演出も書き出す | Web・Google Chrome推奨（制作ツール型） |
-| 0049 | [Volumetric Vortex 煙・雲・炎・星雲](No.0049_VolumetricVortex/) | 煙・雲・炎・星雲の立体的なループ映像。文字への変化や、窓から出る炎も書き出す | Web・Google Chrome推奨（制作ツール型） |
-| 0050 | [Botanical Takeover 植物の侵食](No.0050_BotanicalTakeover/) | 蔓・葉・花が建物を覆い、咲いて枯れる映像。植物だけの書き出しと植物モデルの読み込みに対応。10種類 | Web・Google Chrome推奨（制作ツール型） |
-| 0051 | [Prism Distortion プリズム屈折](No.0051_PrismDistortion/) | 画像・動画をガラスやプリズムで屈折させ、割れて飛び散る演出まで書き出す | Web・Google Chrome推奨（制作ツール型） |
-| 0052 | [Caustics Generator 集光模様](No.0052_Caustics/) | 水面・ガラス・結晶を通った光の模様と、光が文字や窓に集まるループ映像を書き出す | Web・Google Chrome推奨（制作ツール型） |
-| 0053 | [Iridescence Lab 虹色の薄膜](No.0053_Iridescence/) | シャボン玉・油膜・真珠・ホログラム箔など、虹色の薄膜のループ映像を書き出す | Web・Google Chrome推奨（制作ツール型） |
-| 0054 | [Advanced Pixel Sorting ピクセルソート](No.0054_AdvancedPixelSorting/) | 画像・動画の画素を、円や螺旋、流れ、描いた線に沿って並べ替える映像を書き出す | Web・Google Chrome推奨（制作ツール型） |
-| 0055 | [Ink Diffusion Reveal インクのにじみ](No.0055_InkDiffusionReveal/) | インクの拡散で画像・動画を切り替え、白黒マットやインクだけも書き出す | Web・Google Chrome推奨（制作ツール型） |
-| 0056 | [Reality Scanner リアリティスキャナー](No.0056_RealityScanner/) | 点群→線→面→素材→完成と、3Dモデルを段階的に組み上げる | Web・Google Chrome推奨（制作ツール型） |
-| 0057 | [Hyperdimensional Space 超次元空間](No.0057_HyperdimensionalSpace/) | 超立方体や120胞体など、高次元の図形の回転・射影・断面を正確な座標で書き出す | Web・Google Chrome推奨（制作ツール型） |
-| 0058 | [Facade Peeling 建物の皮をはがす](No.0058_FacadePeeling/) | 壁を皮のようにはがし、内側の映像や3Dモデルを見せて元に戻す。15種類 | Web・Google Chrome推奨（制作ツール型） |
-| 0059 | [Window Portal 異世界への窓](No.0059_WindowPortal/) | 窓ごとに奥行きのある3D空間を作り、窓枠で隠しながら見せたり、物を飛び出させたりする | Web・Google Chrome推奨（制作ツール型） |
-| 0060 | [Architectural Cutaway 建物の断面](No.0060_ArchitecturalCutaway/) | 外壁を取り払って、階・部屋・住人・配管・血管などの建物の断面を見せる | Web・Google Chrome推奨（制作ツール型） |
-| 0061 | [Architectural Gravity 建物の重力](No.0061_ArchitecturalGravity/) | 建物の窓台・屋根・柱に当たって動く玉、ドミノ、振り子などを物理演算で作る | Web・Google Chrome推奨（制作ツール型） |
-| 0062 | [Architectural Shadow 建築の影](No.0062_ArchitecturalShadow/) | 仮想の光で建物の柱と窓に影を落とす。人や動物の影、裏返る陰影など18種類 | Web・Google Chrome推奨（制作ツール型） |
-| 0063 | [Facade Symmetry 建築の対称性](No.0063_FacadeSymmetry/) | 左右の窓を対にして鏡のように動かし、対称が崩れてまた戻るまでを描く。18種類 | Web・Google Chrome推奨（制作ツール型） |
-| 0064 | [Facade Reconfiguration 建物の組み替え](No.0064_FacadeReconfiguration/) | 階・棟・窓のつながりを保ったまま別の建築へ組み替え、元に戻す。20種類 | Web・Google Chrome推奨（制作ツール型） |
-| 0065 | [Negative Space 実体と空間の反転](No.0065_NegativeSpace/) | 窓と壁の実体と空間を入れ替える。凹凸の交代、巨大な空洞、白黒反転、だまし絵の縞など20種類 | Web・Google Chrome推奨（制作ツール型） |
-| 0066 | [Living Architecture 建物の住人たち](No.0066_LivingArchitecture/) | 窓・柱・ひさし・屋根を通り道にして、キャラクターや自分の3Dモデルを動かす | Web・Google Chrome推奨（制作ツール型） |
-| 0067 | [Facade Masonry 石積みの建物](No.0067_FacadeMasonry/) | 窓・柱・アーチに沿った石積みを作り、積む・押し出す・裏返す。17種類 | Web・Google Chrome推奨（制作ツール型） |
+| T-0001 | [ParticleTrail 粒子の軌跡](No.T-0001_ParticleTrail/) | 粒子が流れに乗って漂い、ポイントを置いた場所に渦を巻く | Web / Processing 4（制作ツール型） |
+| T-0002 | [KoiGenerator 錦鯉](No.T-0002_KoiGenerator/) | 泳ぐ3D錦鯉の映像を生成し、MP4で書き出す | Web・Google Chrome推奨（制作ツール型） |
+| T-0003 | [Plexus プレクサス](No.T-0003_Plexus/) | 粒子と線がつながる3Dの網目を、合成用の映像として書き出す | Web・Google Chrome推奨（制作ツール型） |
+| T-0004 | [Shockwave 衝撃波](No.T-0004_Shockwave/) | 12種類の衝撃波を、合成用の映像として書き出す | Web・Google Chrome推奨（制作ツール型） |
+| T-0005 | [FacadeLines 建物の線画](No.T-0005_FacadeLines/) | 建物線画アニメーション。窓などの輪郭に沿って線が走る映像や、経路をたどる光・一筆書きを書き出す | Web・Google Chrome推奨（制作ツール型） |
+| T-0006 | [FacadeFlip 3D 建物3Dトランジション](No.T-0006_FacadeFlip3D/) | 建物3Dトランジション39種類（物理で壊れる破壊を含む）。[WEB完結版](No.T-0006_FacadeFlip3D/)と[Ae合成用版](No.T-0006_FacadeFlip3D/ae.html) | Web・Google Chrome推奨（制作ツール型） |
+| T-0007 | [Phyllotaxis フィロタキシス](No.T-0007_Phyllotaxis/) | 黄金角で並ぶ立体（フィロタキシス）の動きを、合成用の映像素材として書き出す | Web・Google Chrome推奨（制作ツール型） |
+| T-0008 | [Lotus 蓮](No.T-0008_Lotus/) | 3Dの蓮の花が流れ、咲き、散る映像を、合成用の素材として書き出す | Web・Google Chrome推奨（制作ツール型） |
+| T-0009 | [Reaction Diffusion 反応拡散](No.T-0009_ReactionDiffusion/) | 反応拡散方程式で、珊瑚・迷路・細胞分裂などの模様が育つ映像を書き出す | Web・Google Chrome推奨（制作ツール型） |
+| T-0010 | [Swarm Dynamics 群れの動き](No.T-0010_SwarmDynamics/) | 最大20万の鳥・魚・光が群れ、逃げ、文字に集まる映像を書き出す | Web・Google Chrome推奨（制作ツール型） |
+| T-0011 | [Fractal Space フラクタル空間](No.T-0011_FractalSpace/) | 6種類のフラクタルの空間を飛ぶ・無限ズームする・移り変わる映像を書き出す | Web・Google Chrome推奨（制作ツール型） |
+| T-0012 | [Differential Growth 差分成長](No.T-0012_DifferentialGrowth/) | 線が押し合いながら育つ有機的な模様・立体を、合成用の映像として書き出す | Web・Google Chrome推奨（制作ツール型） |
+| T-0013 | [Facade Extrusion 建物の押し出し](No.T-0013_FacadeExtrusion/) | 建物の窓・柱・壁を1つずつ押し出し、動く光と影で立体に見せる映像を書き出す | Web・Google Chrome推奨（制作ツール型） |
+| T-0014 | [Architectural Fluid 建物を流れる流体](No.T-0014_ArchitecturalFluid/) | 窓や柱にぶつかり、避け、溜まる水・溶岩・煙・インク・炎の映像を流体計算で作る | Web・Google Chrome推奨（制作ツール型） |
+| T-0015 | [Facade Sequencer 建物シーケンサー](No.T-0015_FacadeSequencer/) | 窓や柱を1つずつ、拍と音に合わせて光らせる演出をタイムラインで組み立てる | Web・Google Chrome推奨（制作ツール型） |
+| T-0016 | [Particle Morphing パーティクルモーフィング](No.T-0016_ParticleMorph/) | 3Dモデル・画像・文字の間を粒子が連続して変形する | Web・Google Chrome推奨（制作ツール型） |
+| T-0017 | [Organic Network 生命の網目](No.T-0017_OrganicNetwork/) | 菌糸・血管・神経・根のように枝分かれする網目が、育ち、光り、縮む映像を書き出す | Web・Google Chrome推奨（制作ツール型） |
+| T-0018 | [Infinite Tunnel 無限トンネル](No.T-0018_InfiniteTunnel/) | 建物の形や窓を入口にした、無限に続くトンネル12種類 | Web・Google Chrome推奨（制作ツール型） |
+| T-0019 | [Facade Origami 建物折り紙](No.T-0019_FacadeOrigami/) | 建物を紙のように折る映像12種類。画面に折り目を引いて自由にも折れる | Web・Google Chrome推奨（制作ツール型） |
+| T-0020 | [Impossible Architecture 不可能建築](No.T-0020_ImpossibleArchitecture/) | 無限階段や巻き上がる街など、だまし絵の空間10種類 | Web・Google Chrome推奨（制作ツール型） |
+| T-0021 | [Mechanical Facade 機械仕掛けの建物](No.T-0021_MechanicalFacade/) | 建物の機械化。かみ合う歯車、ピストン、ベルト、配管、大時計、開く壁など10種類 | Web・Google Chrome推奨（制作ツール型） |
+| T-0022 | [Granular Matter 砂と粒](No.T-0022_GranularMatter/) | 文字・3Dモデル・建物の壁が砂になって崩れ、積もり、組み上がる映像を書き出す | Web・Google Chrome推奨（制作ツール型） |
+| T-0023 | [Liquid Metal 液体金属](No.T-0023_LiquidMetal/) | 溶けて混ざり合う液体金属。文字・人・建物の壁への変形をループ映像で書き出す | Web・Google Chrome推奨（制作ツール型） |
+| T-0024 | [Crystal Growth 結晶](No.T-0024_CrystalGrowth/) | 霜・雪の結晶の成長と、光を屈折する宝石の成長を映像で書き出す | Web・Google Chrome推奨（制作ツール型） |
+| T-0025 | [Ribbon Body リボンの身体](No.T-0025_RibbonBody/) | 動く人体や動物を、体に沿うリボンに変える | Web・Google Chrome推奨（制作ツール型） |
+| T-0026 | [Point Cloud Performer 点群パフォーマー](No.T-0026_PointCloudPerformer/) | 動く人体や動物を点群にし、放出・軌跡・分解・スキャンを加える | Web・Google Chrome推奨（制作ツール型） |
+| T-0027 | [Living Wall 生きている壁](No.T-0027_LivingWall/) | 壁の裏から表情のある顔・手・動物・どくろが押し出る演出。11通りの壁の割れ方と22種類の質感、3Dモデルと文字の読み込みに対応。26種類 | Web・Google Chrome推奨（制作ツール型） |
+| T-0028 | [Artificial Life 人工生命](No.T-0028_ArtificialLife/) | 架空の生き物を数値から作り、脈動・分裂・進化する映像を書き出す | Web・Google Chrome推奨（制作ツール型） |
+| T-0029 | [Ferrofluid 磁性流体](No.T-0029_Ferrofluid/) | 磁石に反応してとげが生える、黒い鏡面の液体の映像を書き出す | Web・Google Chrome推奨（制作ツール型） |
+| T-0030 | [Fiber Optics 光ファイバー](No.T-0030_FiberOptics/) | 数千〜4万本の光ファイバーが文字や建物の縁へ伸びるループ映像を書き出す | Web・Google Chrome推奨（制作ツール型） |
+| T-0031 | [Voxel Transformation ボクセル変形](No.T-0031_VoxelTransformation/) | 3Dモデルや画像をボクセルにし、分離・落下・浮遊・再集合させる | Web・Google Chrome推奨（制作ツール型） |
+| T-0032 | [Slice Displacement 輪切り変形](No.T-0032_SliceDisplacement/) | 動く3Dモデルを切り分け、ずらす・回す・拡大する・戻す | Web・Google Chrome推奨（制作ツール型） |
+| T-0033 | [Symmetry Breaking 対称性の破れ](No.T-0033_SymmetryBreaking/) | 対称な形が不安定になって崩れ、また戻る過程を、分岐の方程式で描いて書き出す | Web・Google Chrome推奨（制作ツール型） |
+| T-0034 | [Surface Evolution 表面の進化](No.T-0034_SurfaceEvolution/) | 3Dモデルの表面で模様が増え、隆起し、形まで変わる映像を書き出す | Web・Google Chrome推奨（制作ツール型） |
+| T-0035 | [Crowd Morphing 群衆モーフィング](No.T-0035_CrowdMorphing/) | 人や生き物の群れが、文字・ロゴ・立体の形に集まり、また散る | Web・Google Chrome推奨（制作ツール型） |
+| T-0036 | [Emergence Engine 創発エンジン](No.T-0036_EmergenceEngine/) | 近所どうしの単純な規則を組み合わせ、細胞・網・群れがひとりでに生まれる映像を書き出す | Web・Google Chrome推奨（制作ツール型） |
+| T-0037 | [Strange Attractor ストレンジアトラクター](No.T-0037_StrangeAttractor/) | カオス力学系の3D軌跡を、光の線・帯・粒子の映像として書き出す | Web・Google Chrome推奨（制作ツール型） |
+| T-0038 | [Vector Field Flow 流れの場](No.T-0038_VectorFieldFlow/) | 数式・ノイズ・画像・吸引点から流れの場を作り、流線や残像の映像にする | Web・Google Chrome推奨（制作ツール型） |
+| T-0039 | [Cellular Automata セルオートマトン](No.T-0039_CellularAutomata/) | ライフゲーム、Lenia、自作の規則で、増殖・進化・絶滅する映像を作る | Web・Google Chrome推奨（制作ツール型） |
+| T-0040 | [Dynamic Voronoi 動くボロノイ](No.T-0040_DynamicVoronoi/) | 動くボロノイ構造を、平面・押し出しパネル・立体の割れ目として書き出す | Web・Google Chrome推奨（制作ツール型） |
+| T-0041 | [Kinetic Tessellation 動くテッセレーション](No.T-0041_KineticTessellation/) | 敷き詰めたパネルが、波を伝えながら開閉・反転・分離する映像を書き出す | Web・Google Chrome推奨（制作ツール型） |
+| T-0042 | [Recursive Geometry 再帰する幾何学](No.T-0042_RecursiveGeometry/) | 再帰的な分割・複製で、分解と再構築をくり返す幾何学の映像を書き出す | Web・Google Chrome推奨（制作ツール型） |
+| T-0043 | [Cymatics Generator サイマティクス](No.T-0043_CymaticsGenerator/) | 板・膜・水面の共鳴から、砂の図形や節線の映像を作る | Web・Google Chrome推奨（制作ツール型） |
+| T-0044 | [Spatial Feedback 映像フィードバック](No.T-0044_SpatialFeedback/) | 前のコマを回転・拡縮・変形しながら重ね続ける、映像フィードバックを書き出す | Web・Google Chrome推奨（制作ツール型） |
+| T-0045 | [Wave Field 波の場](No.T-0045_WaveField/) | 複数の波源と障害物から、干渉・反射・回折・屈折する波の映像を作る | Web・Google Chrome推奨（制作ツール型） |
+| T-0046 | [Elastic Architecture 弾む建物](No.T-0046_ElasticArchitecture/) | 建物の弾む変形。ねじり、伸び縮み、引っ張り、波紋、溶け。テンポと音楽に連動。10種類 | Web・Google Chrome推奨（制作ツール型） |
+| T-0047 | [Fabric Dynamics 布と幕](No.T-0047_FabricDynamics/) | ゆれる・開く・落ちる・裂ける布の映像。建物を包んで除幕する演出も書き出す | Web・Google Chrome推奨（制作ツール型） |
+| T-0048 | [Volumetric Vortex 煙・雲・炎・星雲](No.T-0048_VolumetricVortex/) | 煙・雲・炎・星雲の立体的なループ映像。文字への変化や、窓から出る炎も書き出す | Web・Google Chrome推奨（制作ツール型） |
+| T-0049 | [Botanical Takeover 植物の侵食](No.T-0049_BotanicalTakeover/) | 蔓・葉・花が建物を覆い、咲いて枯れる映像。植物だけの書き出しと植物モデルの読み込みに対応。10種類 | Web・Google Chrome推奨（制作ツール型） |
+| T-0050 | [Prism Distortion プリズム屈折](No.T-0050_PrismDistortion/) | 画像・動画をガラスやプリズムで屈折させ、割れて飛び散る演出まで書き出す | Web・Google Chrome推奨（制作ツール型） |
+| T-0051 | [Caustics Generator 集光模様](No.T-0051_Caustics/) | 水面・ガラス・結晶を通った光の模様と、光が文字や窓に集まるループ映像を書き出す | Web・Google Chrome推奨（制作ツール型） |
+| T-0052 | [Iridescence Lab 虹色の薄膜](No.T-0052_Iridescence/) | シャボン玉・油膜・真珠・ホログラム箔など、虹色の薄膜のループ映像を書き出す | Web・Google Chrome推奨（制作ツール型） |
+| T-0053 | [Advanced Pixel Sorting ピクセルソート](No.T-0053_AdvancedPixelSorting/) | 画像・動画の画素を、円や螺旋、流れ、描いた線に沿って並べ替える映像を書き出す | Web・Google Chrome推奨（制作ツール型） |
+| T-0054 | [Ink Diffusion Reveal インクのにじみ](No.T-0054_InkDiffusionReveal/) | インクの拡散で画像・動画を切り替え、白黒マットやインクだけも書き出す | Web・Google Chrome推奨（制作ツール型） |
+| T-0055 | [Reality Scanner リアリティスキャナー](No.T-0055_RealityScanner/) | 点群→線→面→素材→完成と、3Dモデルを段階的に組み上げる | Web・Google Chrome推奨（制作ツール型） |
+| T-0056 | [Hyperdimensional Space 超次元空間](No.T-0056_HyperdimensionalSpace/) | 超立方体や120胞体など、高次元の図形の回転・射影・断面を正確な座標で書き出す | Web・Google Chrome推奨（制作ツール型） |
+| T-0057 | [Facade Peeling 建物の皮をはがす](No.T-0057_FacadePeeling/) | 壁を皮のようにはがし、内側の映像や3Dモデルを見せて元に戻す。15種類 | Web・Google Chrome推奨（制作ツール型） |
+| T-0058 | [Window Portal 異世界への窓](No.T-0058_WindowPortal/) | 窓ごとに奥行きのある3D空間を作り、窓枠で隠しながら見せたり、物を飛び出させたりする | Web・Google Chrome推奨（制作ツール型） |
+| T-0059 | [Architectural Cutaway 建物の断面](No.T-0059_ArchitecturalCutaway/) | 外壁を取り払って、階・部屋・住人・配管・血管などの建物の断面を見せる | Web・Google Chrome推奨（制作ツール型） |
+| T-0060 | [Architectural Gravity 建物の重力](No.T-0060_ArchitecturalGravity/) | 建物の窓台・屋根・柱に当たって動く玉、ドミノ、振り子などを物理演算で作る | Web・Google Chrome推奨（制作ツール型） |
+| T-0061 | [Architectural Shadow 建築の影](No.T-0061_ArchitecturalShadow/) | 仮想の光で建物の柱と窓に影を落とす。人や動物の影、裏返る陰影など18種類 | Web・Google Chrome推奨（制作ツール型） |
+| T-0062 | [Facade Symmetry 建築の対称性](No.T-0062_FacadeSymmetry/) | 左右の窓を対にして鏡のように動かし、対称が崩れてまた戻るまでを描く。18種類 | Web・Google Chrome推奨（制作ツール型） |
+| T-0063 | [Facade Reconfiguration 建物の組み替え](No.T-0063_FacadeReconfiguration/) | 階・棟・窓のつながりを保ったまま別の建築へ組み替え、元に戻す。20種類 | Web・Google Chrome推奨（制作ツール型） |
+| T-0064 | [Negative Space 実体と空間の反転](No.T-0064_NegativeSpace/) | 窓と壁の実体と空間を入れ替える。凹凸の交代、巨大な空洞、白黒反転、だまし絵の縞など20種類 | Web・Google Chrome推奨（制作ツール型） |
+| T-0065 | [Living Architecture 建物の住人たち](No.T-0065_LivingArchitecture/) | 窓・柱・ひさし・屋根を通り道にして、キャラクターや自分の3Dモデルを動かす | Web・Google Chrome推奨（制作ツール型） |
+| T-0066 | [Facade Masonry 石積みの建物](No.T-0066_FacadeMasonry/) | 窓・柱・アーチに沿った石積みを作り、積む・押し出す・裏返す。17種類 | Web・Google Chrome推奨（制作ツール型） |
+
+### インタラクティブ作品
+
+入口の「インタラクティブ作品で遊ぶ（PC推奨）」に並びます。録画・書き出しの機能はなく、展示でも使えます。
+
+| No. | 作品 | 内容 | 実行環境 |
+|---|---|---|---|
+| I-0001 | [ParticleTrail 粒子の軌跡](No.I-0001_ParticleTrail/) | 画面を押している間、その場所に粒子が渦を巻く | Web（全画面） |
+| I-0002 | [GazeSwirl 視線の渦](No.I-0002_GazeSwirl/) | 視線・マウスで粒子の渦を作る | Google Chrome推奨（全画面） |
 
 
 ## 作品のカテゴリーとタグ
 
-[作品一覧（GitHub Pages）](https://tomoya2000388.github.io/Art-Factory/) では、67作品を10カテゴリーに分類しています。検索欄には作品名・番号のほか、下のタグの名前も入れられ、PM特化だけに絞り込めます。作品番号と個別URLは変更していません。
+[作品一覧（GitHub Pages）](https://tomoya2000388.github.io/Art-Factory/) では、制作ツール66作品を10カテゴリーに分類しています。検索欄には作品名・番号のほか、下のタグの名前も入れられ、PM特化だけに絞り込めます。インタラクティブ作品は別の一覧に分かれています。
 
 - **PM特化**：Black・Line・Nothingなど、建物の窓・壁・輪郭・投影範囲を扱う専用の建物画像入力がある作品（共通Lab／Workbenchの建物画像、Black・Nothingのマスク機能を含む）。3枚すべてが必須という意味ではありません。汎用画像／範囲マスクのみ、または位置合わせ用の下絵のみの作品は対象外です。
 - **入力・素材**：画像入力、動画入力、SVG入力、3Dモデル入力、アニメーション付きモデル。画像入力には専用の建物画像も含みます。SVG入力は画像として読み込む場合も含み、パス編集対応を保証するものではありません。
-- **音・操作**：音楽連動、BPM同期、視線認識、マイク入力、マウス反応（カメラ移動だけでなく、映像自体への操作）。
+- **音・操作**：音楽連動、BPM同期、マイク入力。マウスや視線で遊べることを示すタグは、制作ツールには付けません。
 - **技法**：数式入力、数理モデル、物理演算、3D表現。物理演算は一部の演出が該当する場合もあります。
 - **出力・連携**：ループ出力、透過PNG連番、白黒マット、奥行き・高さマップ、AEスクリプト、Processing版。ループは作品の設定・見本によって異なり、共通Labのクロスフェードによる接続も含みます。マットや奥行き素材の内容・範囲は作品ごとの仕様を確認してください。
 
@@ -95,21 +103,17 @@ Art-Factory/
 ├── No.0000_Home/                 # 作品選択UI
 │   ├── index.html
 │   └── studio/                  # 共通UI・録画・テンプレート
-├── No.0001_ParticleTrail/
+├── No.T-0001_ParticleTrail/
 │   ├── index.html                # 画面の入口
-│   ├── legacy.html               # 従来のWeb版
+│   ├── legacy.html               # 従来のWeb版（画面からのリンクなし）
 │   └── ParticleTrail/
 │       └── ParticleTrail.pde     # オリジナルProcessing版
-├── No.0002_GazeSwirl/
-│   ├── index.html                # オリジナルの全画面体験版
-│   ├── studio.html               # 任意で利用できる制作コンソール版
-│   └── legacy.html               # 旧URL互換（オリジナル版と同一）
-├── No.0003_KoiGenerator/
+├── No.T-0002_KoiGenerator/
 │   ├── index.html                # 画面の入口
 │   ├── koi.js                    # 鯉の造形・遊泳・描画エンジン
 │   ├── legacy.html               # 4K対応のオリジナル版
 │   └── vendor/                   # Three.js r128（MIT）
-├── No.0004_Plexus/
+├── No.T-0003_Plexus/
 │   ├── index.html                # Studio V2（キーフレーム対応）の版
 │   ├── plexus-timeline.js        # Studio V2用の描画エンジン
 │   ├── classic.html              # 従来の共通UIの版
@@ -118,12 +122,12 @@ Art-Factory/
 │   ├── audio.js                  # 曲の解析と試聴
 │   ├── legacy.html               # 共通UI適用前のオリジナル版
 │   └── vendor/                   # Three.js r170（MIT）
-├── No.0005_Shockwave/
+├── No.T-0004_Shockwave/
 │   ├── index.html                # 画面の入口
 │   ├── app.js                    # 設定・操作と画面の接続
 │   ├── styles.js                 # 衝撃波のタイプと配色
 │   └── shockwave.js              # 描画エンジン（WebGL2）
-├── No.0006_FacadeLines/
+├── No.T-0005_FacadeLines/
 │   ├── index.html                # 画面の入口
 │   ├── app.js                    # 設定・線の編集と画面の接続
 │   ├── trace.js                  # 画像から線と面を取り出す（Web Worker）
@@ -131,7 +135,7 @@ Art-Factory/
 │   ├── engine.js                 # 描画エンジン（WebGL2）
 │   ├── styles.js                 # 動きのタイプと配色
 │   └── samples.js                # 見本の絵
-├── No.0007_FacadeFlip3D/
+├── No.T-0006_FacadeFlip3D/
 │   ├── index.html                # WEB完結版
 │   ├── ae.html                   # Ae合成用版
 │   ├── app.js・ui.js・style.css  # 2つの版で共通の画面と操作
@@ -141,7 +145,7 @@ Art-Factory/
 │   ├── engine.js                 # 描画エンジン（WebGL2）
 │   ├── aescript.js       # Aeスクリプトの生成とZIP
 │   └── samples.js                # 見本の建物と映像
-├── No.0008_Phyllotaxis/
+├── No.T-0007_Phyllotaxis/
 │   ├── index.html                # 画面の入口
 │   ├── app.js                    # 設定・操作と画面の接続
 │   ├── phyllotaxis.js            # 配置・動き・描画のエンジン
@@ -149,7 +153,7 @@ Art-Factory/
 │   ├── zip.js                    # 透過PNG連番のZIP
 │   ├── legacy.html               # 共通UI適用前のオリジナル版
 │   └── vendor/                   # Three.js r128（MIT）
-├── No.0009_Lotus/
+├── No.T-0008_Lotus/
 │   ├── index.html                # 画面の入口
 │   ├── app.js                    # 設定・操作と画面の接続
 │   ├── lotus.js                  # 花の形・配置・動きのエンジン
@@ -158,88 +162,88 @@ Art-Factory/
 │   ├── zip.js                    # 透過PNG連番のZIP
 │   ├── legacy.html               # 共通UI適用前のオリジナル版
 │   └── vendor/                   # Three.js r128（MIT）
-├── No.0010_ReactionDiffusion/
+├── No.T-0009_ReactionDiffusion/
 │   ├── index.html・app.js        # 画面と設定項目
 │   ├── models.js                # 反応のモデルと見本
 │   └── engine.js                # 計算と描画（WebGL2）
-├── No.0011_SwarmDynamics/
+├── No.T-0010_SwarmDynamics/
 │   ├── index.html・app.js        # 画面・見本・設定項目
 │   └── engine.js                # 群れの計算と描画（WebGL2）
-├── No.0012_FractalSpace/
-├── No.0013_DifferentialGrowth/
-├── No.0014_FacadeExtrusion/
+├── No.T-0011_FractalSpace/
+├── No.T-0012_DifferentialGrowth/
+├── No.T-0013_FacadeExtrusion/
 │   ├── index.html・app.js           # 画面と設定
 │   ├── kit.js              # 画像の読み込み・再生・録画・保存
 │   ├── building.js                  # 画像から窓・柱・壁を読み取る
 │   ├── engine.js・motion.js         # 立体の描画（WebGL2）と動き
 │   └── looks.js・samples.js # タイプと配色・見本の建物
-├── No.0015_ArchitecturalFluid/
+├── No.T-0014_ArchitecturalFluid/
 │   ├── index.html・app.js           # 画面と設定
 │   ├── kit.js              # 画像の読み込み・再生・録画・保存
 │   ├── building.js                  # 画像から窓・柱・壁を読み取る
 │   ├── engine.js・shaders.js        # 流体の計算と描画（WebGL2）
 │   └── looks.js・samples.js # タイプと配色・見本の建物
-├── No.0016_FacadeSequencer/
+├── No.T-0015_FacadeSequencer/
 │   ├── index.html・app.js           # 画面と設定
 │   ├── timeline.js・kit.js # タイムラインと、読み込み・再生・録画
 │   ├── building.js                  # 画像から窓・柱・壁を読み取る
 │   ├── pattern.js・audio.js         # 光る順番と明るさの計算・音声の解析
 │   ├── engine.js                    # 描画（WebGL2）
 │   └── looks.js・samples.js # 演出の見本と配色・見本の建物
-├── No.0017_ParticleMorph/
+├── No.T-0016_ParticleMorph/
 │   ├── index.html                # 画面の入口
 │   ├── app.js                    # 作品固有の設定と描画
-│   └── kit/                      # モデル読み込み・UI・描画の部品と見本モデル（No.0017系で同じ内容）
-├── No.0018_OrganicNetwork/
-├── No.0019_InfiniteTunnel/
+│   └── kit/                      # モデル読み込み・UI・描画の部品と見本モデル（No.T-0016系で同じ内容）
+├── No.T-0017_OrganicNetwork/
+├── No.T-0018_InfiniteTunnel/
 │   ├── index.html               # 画面の入口
 │   ├── work.js                  # タイプと設定、壁の開閉
 │   ├── tunnel.js                # トンネルの形と8種類の質感（シェーダー）
 │   ├── base/                    # 建物の読み込み・画面・録画の土台（この作品用の複製）
 │   └── vendor/                  # Three.js r170（MIT）
-├── No.0020_FacadeOrigami/
+├── No.T-0019_FacadeOrigami/
 │   ├── index.html               # 画面の入口
 │   ├── work.js                  # 折り方ごとの動きと設定
 │   ├── folds.js                 # 折り線まわりの回転、面の分割、鶴の形
 │   ├── base/                    # 建物の読み込み・画面・録画の土台（この作品用の複製）
 │   └── vendor/                  # Three.js r170（MIT）
-├── No.0021_ImpossibleArchitecture/
+├── No.T-0020_ImpossibleArchitecture/
 │   ├── index.html               # 画面の入口
 │   ├── work.js                  # タイプと設定
 │   ├── scenes.js                # 平行投影の錯視（階段・三角・列柱・立方体）
 │   ├── rooms.js                 # 遠近法の錯視（部屋・街・入れ子・破片・梁）
 │   ├── base/                    # 建物の読み込み・画面・録画の土台（この作品用の複製）
 │   └── vendor/                  # Three.js r170（MIT）
-├── No.0022_MechanicalFacade/
+├── No.T-0021_MechanicalFacade/
 │   ├── index.html               # 画面の入口
 │   ├── work.js                  # 部品の配置と動き、設定項目
 │   ├── parts.js                 # 歯車・管・ベルト・文字盤の形
 │   ├── base/                    # 建物の読み込み・画面・録画の土台（この作品用の複製）
 │   └── vendor/                  # Three.js r170（MIT）
-├── No.0023_GranularMatter/
+├── No.T-0022_GranularMatter/
 │   ├── index.html
 │   ├── app.js                    # 設定の一覧と見本
 │   ├── engine.js                 # 描画エンジン（粒の衝突・摩擦のGPU計算と描画）
 │   └── kit.js・gl.js・audio.js  # 画面の組み立て・WebGL2・書き出し・曲の解析
-├── No.0024_LiquidMetal/
+├── No.T-0023_LiquidMetal/
 │   ├── index.html
 │   ├── app.js                    # 設定の一覧と見本
 │   ├── engine.js                 # 描画エンジン（SDFのレイマーチング）
 │   └── kit.js・gl.js・audio.js  # 画面の組み立て・WebGL2・書き出し・曲の解析
-├── No.0025_CrystalGrowth/
+├── No.T-0024_CrystalGrowth/
 │   ├── index.html
 │   ├── app.js                    # 設定の一覧と見本
 │   ├── engine.js                 # 描画エンジン（霜の成長計算と宝石の屈折）
 │   └── kit.js・gl.js・audio.js  # 画面の組み立て・WebGL2・書き出し・曲の解析
-├── No.0026_RibbonBody/
+├── No.T-0025_RibbonBody/
 │   ├── index.html                # 画面の入口
 │   ├── app.js                    # 作品固有の設定と描画
-│   └── kit/                      # モデル読み込み・UI・描画の部品と見本モデル（No.0017系で同じ内容）
-├── No.0027_PointCloudPerformer/
+│   └── kit/                      # モデル読み込み・UI・描画の部品と見本モデル（No.T-0016系で同じ内容）
+├── No.T-0026_PointCloudPerformer/
 │   ├── index.html                # 画面の入口
 │   ├── app.js                    # 作品固有の設定と描画
-│   └── kit/                      # モデル読み込み・UI・描画の部品と見本モデル（No.0017系で同じ内容）
-├── No.0028_LivingWall/
+│   └── kit/                      # モデル読み込み・UI・描画の部品と見本モデル（No.T-0016系で同じ内容）
+├── No.T-0027_LivingWall/
 │   ├── index.html               # 画面の入口
 │   ├── work.js                  # モデルの配置と動き、壁の見た目、設定項目
 │   ├── membrane.js              # 壁の膜の計算
@@ -248,77 +252,77 @@ Art-Factory/
 │   ├── models/                  # 見本のモデルとライセンス
 │   ├── base/                    # 建物の読み込み・画面・録画の土台（この作品用の複製）
 │   └── vendor/                  # Three.js r170 と読み込み用モジュール（MIT）
-├── No.0029_ArtificialLife/
-├── No.0030_Ferrofluid/
+├── No.T-0028_ArtificialLife/
+├── No.T-0029_Ferrofluid/
 │   ├── index.html
 │   ├── app.js                    # 設定の一覧と見本
 │   ├── engine.js                 # 描画エンジン（とげの計算と3D表示）
 │   └── kit.js・gl.js・audio.js  # 画面の組み立て・WebGL2・書き出し・曲の解析
-├── No.0031_FiberOptics/
+├── No.T-0030_FiberOptics/
 │   ├── index.html
 │   ├── app.js                    # 設定の一覧と見本
 │   ├── engine.js                 # 描画エンジン（光の線の計算と3D表示）
 │   └── kit.js・gl.js・audio.js  # 画面の組み立て・WebGL2・書き出し・曲の解析
-├── No.0032_VoxelTransformation/
+├── No.T-0031_VoxelTransformation/
 │   ├── index.html                # 画面の入口
 │   ├── app.js                    # 作品固有の設定と描画
-│   └── kit/                      # モデル読み込み・UI・描画の部品と見本モデル（No.0017系で同じ内容）
-├── No.0033_SliceDisplacement/
+│   └── kit/                      # モデル読み込み・UI・描画の部品と見本モデル（No.T-0016系で同じ内容）
+├── No.T-0032_SliceDisplacement/
 │   ├── index.html                # 画面の入口
 │   ├── app.js                    # 作品固有の設定と描画
-│   └── kit/                      # モデル読み込み・UI・描画の部品と見本モデル（No.0017系で同じ内容）
-├── No.0034_SymmetryBreaking/
+│   └── kit/                      # モデル読み込み・UI・描画の部品と見本モデル（No.T-0016系で同じ内容）
+├── No.T-0033_SymmetryBreaking/
 │   ├── index.html・app.js        # 画面・見本・設定項目
 │   └── engine.js                # 4つのモデルの計算と描画（WebGL2）
-├── No.0035_SurfaceEvolution/
-├── No.0036_CrowdMorphing/
+├── No.T-0034_SurfaceEvolution/
+├── No.T-0035_CrowdMorphing/
 │   ├── index.html                # 画面の入口
 │   ├── app.js                    # 作品固有の設定と描画
-│   └── kit/                      # モデル読み込み・UI・描画の部品と見本モデル（No.0017系で同じ内容）
-├── No.0037_EmergenceEngine/
+│   └── kit/                      # モデル読み込み・UI・描画の部品と見本モデル（No.T-0016系で同じ内容）
+├── No.T-0036_EmergenceEngine/
 │   ├── index.html・app.js        # 画面・見本・設定項目・観測パネル
 │   └── engine.js                # 規則の計算と描画（WebGL2）
-├── No.0038_StrangeAttractor/
+├── No.T-0037_StrangeAttractor/
 │   ├── index.html・app.js        # 画面・見本・設定項目
 │   ├── systems.js               # 方程式と係数の一覧
 │   └── engine.js                # 数値積分と描画（WebGL2）
-├── No.0039_VectorFieldFlow/
+├── No.T-0038_VectorFieldFlow/
 │   ├── index.html・app.js        # 画面・見本・設定項目
 │   └── engine.js                # 流れの場・粒の計算・描画（WebGL2）
-├── No.0040_CellularAutomata/
+├── No.T-0039_CellularAutomata/
 │   ├── index.html・app.js        # 画面・設定項目
 │   ├── rules.js                 # 規則・図形・見本の一覧、RLEの読み書き
 │   └── engine.js                # 更新の計算と描画（WebGL2）
-├── No.0041_DynamicVoronoi/
-├── No.0042_KineticTessellation/
-├── No.0043_RecursiveGeometry/
-├── No.0044_CymaticsGenerator/
+├── No.T-0040_DynamicVoronoi/
+├── No.T-0041_KineticTessellation/
+├── No.T-0042_RecursiveGeometry/
+├── No.T-0043_CymaticsGenerator/
 │   ├── index.html・app.js        # 画面・設定項目・マイク・周波数の表示
 │   ├── modes.js                 # 固有モードと共鳴の計算、見本
 │   └── engine.js                # 振動の場・砂の動き・描画（WebGL2）
-├── No.0045_SpatialFeedback/
-├── No.0046_WaveField/
+├── No.T-0044_SpatialFeedback/
+├── No.T-0045_WaveField/
 │   ├── index.html・app.js        # 画面・設定項目
 │   ├── looks.js                 # 見本の一覧
 │   └── engine.js                # 波動方程式の計算と描画（WebGL2）
-├── No.0047_ElasticArchitecture/
+├── No.T-0046_ElasticArchitecture/
 │   ├── index.html               # 画面の入口
 │   ├── work.js                  # 合図の曲線と設定項目
 │   ├── elastic.js               # 窓の付いた建物の形と変形
 │   ├── sound.js                 # 音楽の解析
 │   ├── base/                    # 建物の読み込み・画面・録画の土台（この作品用の複製）
 │   └── vendor/                  # Three.js r170（MIT）
-├── No.0048_FabricDynamics/
+├── No.T-0047_FabricDynamics/
 │   ├── index.html
 │   ├── app.js                    # 設定の一覧と見本
 │   ├── engine.js                 # 描画エンジン（布の物理計算と描画）
 │   └── kit.js・gl.js・audio.js  # 画面の組み立て・WebGL2・書き出し・曲の解析
-├── No.0049_VolumetricVortex/
+├── No.T-0048_VolumetricVortex/
 │   ├── index.html
 │   ├── app.js                    # 設定の一覧と見本
 │   ├── engine.js                 # 描画エンジン（立体のもやの計算と描画）
 │   └── kit.js・gl.js・audio.js  # 画面の組み立て・WebGL2・書き出し・曲の解析
-├── No.0050_BotanicalTakeover/
+├── No.T-0049_BotanicalTakeover/
 │   ├── index.html               # 画面の入口
 │   ├── work.js                  # 成長と枯れの動き、設定項目
 │   ├── grow.js                  # 蔓の伸びる道筋
@@ -326,84 +330,90 @@ Art-Factory/
 │   ├── models.js                # 3Dモデルの読み込み
 │   ├── base/                    # 建物の読み込み・画面・録画の土台（この作品用の複製）
 │   └── vendor/                  # Three.js r170 と読み込み用モジュール（MIT）
-├── No.0051_PrismDistortion/
+├── No.T-0050_PrismDistortion/
 │   ├── index.html
 │   ├── app.js                    # 設定の一覧と見本
 │   ├── engine.js                 # 描画エンジン（屈折・分光とガラスの破砕）
 │   └── kit.js・gl.js・audio.js  # 画面の組み立て・WebGL2・書き出し・曲の解析
-├── No.0052_Caustics/
+├── No.T-0051_Caustics/
 │   ├── index.html
 │   ├── app.js                    # 設定の一覧と見本
 │   ├── engine.js                 # 描画エンジン（光の屈折と集光の計算）
 │   └── kit.js・gl.js・audio.js  # 画面の組み立て・WebGL2・書き出し・曲の解析
-├── No.0053_Iridescence/
+├── No.T-0052_Iridescence/
 │   ├── index.html
 │   ├── app.js                    # 設定の一覧と見本
 │   ├── engine.js                 # 描画エンジン（薄膜の色の計算と描画）
 │   └── kit.js・gl.js・audio.js  # 画面の組み立て・WebGL2・書き出し・曲の解析
-├── No.0054_AdvancedPixelSorting/
-├── No.0055_InkDiffusionReveal/
-├── No.0056_RealityScanner/
+├── No.T-0053_AdvancedPixelSorting/
+├── No.T-0054_InkDiffusionReveal/
+├── No.T-0055_RealityScanner/
 │   ├── index.html                # 画面の入口
 │   ├── app.js                    # 作品固有の設定と描画
-│   └── kit/                      # モデル読み込み・UI・描画の部品と見本モデル（No.0017系で同じ内容）
-├── No.0057_HyperdimensionalSpace/
-├── No.0058_FacadePeeling/
+│   └── kit/                      # モデル読み込み・UI・描画の部品と見本モデル（No.T-0016系で同じ内容）
+├── No.T-0056_HyperdimensionalSpace/
+├── No.T-0057_FacadePeeling/
 │   ├── index.html
 │   ├── work.js                   # 種類・設定・場面
 │   ├── skin.js                   # 皮の分割・曲げ・厚み
 │   ├── inner.js                  # 内側の見た目
 │   └── model.js                  # 3Dモデルの読み込み
-├── No.0059_WindowPortal/
+├── No.T-0058_WindowPortal/
 │   ├── index.html
 │   ├── work.js                   # 演出の一覧・設定・窓と部屋の対応
 │   ├── worlds.js・solid.js       # 11種類の世界と立体の部品
 │   ├── frames.js・poppers.js     # 窓枠と、飛び出す物
 │   └── models.js                 # GLB・FBX・OBJの読み込み
-├── No.0060_ArchitecturalCutaway/
+├── No.T-0059_ArchitecturalCutaway/
 │   ├── index.html
 │   ├── work.js                   # 演出の一覧・設定・外壁と部屋
 │   ├── section.js                # 階と部屋の分割、切り口、がれき
 │   ├── rooms.js・people.js       # 21種類の部屋と住人
 │   ├── organs.js                 # 機械・配管・血管・神経
 │   └── solid.js・frames.js・worlds.js・models.js # 立体の部品とモデルの読み込み
-├── No.0061_ArchitecturalGravity/
+├── No.T-0060_ArchitecturalGravity/
 │   ├── index.html
 │   ├── work.js                   # 演出の一覧・設定・仕掛け・描画
 │   ├── sim.js                    # 固定刻みの剛体計算と記録
 │   ├── models.js                 # GLB・FBX・OBJの読み込み
 │   └── vendor/                   # Planck.js（MIT）
-├── No.0062_ArchitecturalShadow/
+├── No.T-0061_ArchitecturalShadow/
 │   ├── index.html
 │   ├── work.js                   # タイプの一覧・設定・光の動き
 │   ├── figures.js                # 人や動物の影
 │   └── figures/                  # 人の影の連続絵（CC0）
-├── No.0063_FacadeSymmetry/
+├── No.T-0062_FacadeSymmetry/
 │   ├── index.html
 │   ├── work.js                   # タイプの一覧・設定・描画
 │   └── sim.js                    # 対称の動きと崩れの計算
-├── No.0064_FacadeReconfiguration/
+├── No.T-0063_FacadeReconfiguration/
 │   ├── index.html
 │   ├── work.js                   # 種類・設定・場面
 │   ├── structure.js              # 階・棟・区画の構造と配置の計算
 │   └── render.js                 # 描画
-├── No.0065_NegativeSpace/
+├── No.T-0064_NegativeSpace/
 │   ├── index.html
 │   ├── work.js                   # タイプの一覧・設定
 │   └── figure.js                 # 図と地・縞・空洞の描画
-├── No.0066_LivingArchitecture/
+├── No.T-0065_LivingArchitecture/
 │   ├── index.html
 │   ├── work.js                   # 演出の一覧・設定・壁と窓・描画
 │   ├── plan.js                   # 窓から窓への道と、動きの時間割
 │   ├── actors.js                 # キャラクターとモデルの動き
 │   ├── hands.js・solid.js・frames.js・models.js # 手、立体の部品、読み込み
 │   └── models/                   # 見本のロボットと人（CC0）
-├── No.0067_FacadeMasonry/
+├── No.T-0066_FacadeMasonry/
 │   ├── index.html
 │   ├── work.js                   # 種類・設定・場面
 │   ├── masonry.js                # 石の割り付け
 │   ├── stones.js                 # 石の立体と素材
 │   └── back.js                   # 石の後ろ
+├── No.I-0001_ParticleTrail/
+│   ├── index.html・app.js        # 画面と操作
+│   └── particles.js              # 粒子の計算と描画
+├── No.I-0002_GazeSwirl/
+│   └── index.html                # 全画面の体験版
+├── 404.html                      # 以前の番号のURLを新しい番号へ送る
 ├── AGENTS.md
 ├── CLAUDE.md
 ├── GEMINI.md
@@ -418,40 +428,20 @@ No.0000の [studio/](No.0000_Home/studio/) に、制作ツール型の画面を�
 
 [共通UIテンプレート](https://tomoya2000388.github.io/Art-Factory/No.0000_Home/studio/template.html)・[実装仕様](No.0000_Home/studio/README.md)
 
-## No.0001 ParticleTrail
+## No.T-0001 ParticleTrail
 
-Web版はCanvas 2Dで実行でき、マウスまたはタッチで渦を作ります。Cで色プリセット切替、Rでリセット、Fで全画面、Spaceで再生・停止、ボタンでPNG保存できます。粒子数（10〜2,000、初期値50）・速度・線の太さ・尾の長さ・渦の大きさ・配色（複数HEX）・背景にキーフレームを打てます。プレビューを押して作った渦は、押した時刻と動きが記録され、書き出しにも同じように入ります。元のWeb版はlegacy.htmlに残しています。Processing版の運動方程式を移植していますが、ノイズや描画処理に差があるため完全に同一の描画ではありません。多数の粒子を描画できるよう軌跡を年齢別にまとめて描画します（実時間の性能は端末依存）。Safariなどで録画機能が非対応の場合も、プレビューとPNG保存は利用できます。
+Web版はCanvas 2Dで実行でき、「ポイント」を置いた場所に渦ができます。ポイントはAfter Effectsの位置と同じ座標（左上が0, 0）で、数値でもプレビューのドラッグでも動かせます。「渦の強さ」は100%が標準、0%で渦なし、マイナスで逆回りです。Cで色プリセット切替、Rでリセット、Fで全画面、Spaceで再生・停止、ボタンでPNG保存できます。粒子数（10〜2,000、初期値50）・速度・線の太さ・尾の長さ・ポイント・渦の強さ・渦の大きさ・配色（複数HEX）・背景にキーフレームを打てます。画面を押して遊ぶ版は、インタラクティブ作品のNo.I-0001に分けました。以前の版で保存した設定も読めますが、画面をなぞって記録した渦は引き継ぎません。元のWeb版はlegacy.htmlに残しています。Processing版の運動方程式を移植していますが、ノイズや描画処理に差があるため完全に同一の描画ではありません。多数の粒子を描画できるよう軌跡を年齢別にまとめて描画します（実時間の性能は端末依存）。Safariなどで録画機能が非対応の場合も、プレビューとPNG保存は利用できます。
 
-連番PNGの書き出しなど従来の機能は、`No.0001_ParticleTrail/ParticleTrail/ParticleTrail.pde` をProcessing 4で開いて実行します。Processingの仕様上、スケッチのフォルダ名とPDE名は同じにしてください。PDE単体をダウンロードした場合は `ParticleTrail` フォルダを作ってその中に配置してください。
+連番PNGの書き出しなど従来の機能は、`No.T-0001_ParticleTrail/ParticleTrail/ParticleTrail.pde` をProcessing 4で開いて実行します。Processingの仕様上、スケッチのフォルダ名とPDE名は同じにしてください。PDE単体をダウンロードした場合は `ParticleTrail` フォルダを作ってその中に配置してください。
+
+Processing版の操作：
 
 - マウスを押す：渦を巻く
 - `c`：色の切り替え
 - `r`：連番PNGの書き出し開始／停止（`frames` フォルダに保存）
 - スペース：最初からやり直す
 
-## No.0002 GazeSwirl
-
-作品ページをGoogle Chromeで開き、カメラを許可します。顔認識の読み込みにはインターネット接続が必要です。カメラ映像はブラウザ内で処理します。カメラを使わずマウスでも体験できます。
-
-1. 「カメラで始める」を押す
-2. 「位置合わせを始める」を押し、光る点を目だけで追う（約25秒）
-3. 好きな場所を見つめる
-
-- `K`：位置合わせのやり直し
-- `C`：色の切り替え
-- `G`：カメラと視線の表示
-- `M`：マウス操作に切り替え
-- `F`：全画面
-
-視線の検出には [MediaPipe Face Landmarker](https://ai.google.dev/edge/mediapipe/solutions/vision/face_landmarker) を使います。
-選択画面から用途に合わせて2種類の版を開けます。
-
-- [インタラクティブ版を開く（index.html）](https://tomoya2000388.github.io/Art-Factory/No.0002_GazeSwirl/)：オリジナルの全画面体験版。常設サイドバーおよび共通録画コンソールはありません。全画面でないときは、左上の「← ART FACTORY」からホームへ戻れます。
-- [録画版を開く（studio.html）](https://tomoya2000388.github.io/Art-Factory/No.0002_GazeSwirl/studio.html)：No.0000の共通制作UIを利用する独立した録画版。1920×1080・30fps・H.264 MP4対応ブラウザ向け。
-
-2つのHTMLは別々に管理し、一方の作品固有のコード変更をもう一方へ自動反映しません。
-
-## No.0003 KoiGenerator
+## No.T-0002 KoiGenerator
 
 Three.jsで泳ぐ錦鯉を描く、プロジェクションマッピング向けの映像素材ジェネレーターです。鯉の匹数・配色・泳ぎ・カメラなどにキーフレームを打てます。
 
@@ -462,9 +452,9 @@ Three.jsで泳ぐ錦鯉を描く、プロジェクションマッピング向け
 - **書き出し**：1コマずつ計算して書き出すので、処理が遅いPCでも動きが滑らかです。
 - お気に入りはブラウザ内（localStorage）に保存し、オリジナル版と共有します。
 
-[オリジナル版（legacy.html）](https://tomoya2000388.github.io/Art-Factory/No.0003_KoiGenerator/legacy.html) は、3840×2160で書き出せる共通UI適用前の版です。インターネット接続が必要です。
+[オリジナル版（legacy.html）](https://tomoya2000388.github.io/Art-Factory/No.T-0002_KoiGenerator/legacy.html) は、3840×2160で書き出せる共通UI適用前の版です。インターネット接続が必要です。
 
-## No.0004 Plexus
+## No.T-0003 Plexus
 
 粒子と線がつながる3Dの網目（プレクサス）を作る、合成向けの映像素材ジェネレーターです。**After Effectsに近い編集画面（Studio V2）を最初に作った作品**で、映像に関わる全項目にキーフレームを打てます。
 
@@ -485,9 +475,9 @@ Three.jsで泳ぐ錦鯉を描く、プロジェクションマッピング向け
 - **発色**：「濃いめ」はオリジナル版と同じ描画、「HEXどおり」はカラーコードそのままの色です。
 - **保存**：プロジェクトファイル（JSON）に固定値・キー・尺・範囲・カメラを保存します。お気に入りは今の見た目だけをブラウザ内に保存し、以前の画面と共通です。
 
-[以前の画面（classic.html）](https://tomoya2000388.github.io/Art-Factory/No.0004_Plexus/classic.html) は従来の共通UIの版、[オリジナル版（legacy.html）](https://tomoya2000388.github.io/Art-Factory/No.0004_Plexus/legacy.html) は共通UI適用前の版です。オリジナル版はインターネット接続が必要です。
+[以前の画面（classic.html）](https://tomoya2000388.github.io/Art-Factory/No.T-0003_Plexus/classic.html) は従来の共通UIの版、[オリジナル版（legacy.html）](https://tomoya2000388.github.io/Art-Factory/No.T-0003_Plexus/legacy.html) は共通UI適用前の版です。オリジナル版はインターネット接続が必要です。
 
-## No.0005 Shockwave
+## No.T-0004 Shockwave
 
 モーショングラフィックスや実写合成で使う、衝撃波の映像素材ジェネレーターです。外部ライブラリを使わず、WebGL2だけで描画します。
 
@@ -500,7 +490,7 @@ Three.jsで泳ぐ錦鯉を描く、プロジェクションマッピング向け
 - **書き出し**：1コマずつ計算して書き出すので、重い設定でもコマ落ちしません。
 - お気に入りはブラウザ内（localStorage）に保存します。背景画像は保存せず、外部にも送信しません。
 
-## No.0006 FacadeLines（建物線画アニメーション）
+## No.T-0005 FacadeLines（建物線画アニメーション）
 
 プロジェクションマッピング用に、建物の輪郭に沿って線が走る映像を作ります。外部ライブラリは使わず、画像も外部に送信しません。
 
@@ -519,7 +509,7 @@ Three.jsで泳ぐ錦鯉を描く、プロジェクションマッピング向け
 - **書き出し**：1コマずつ計算して書き出すので、重い設定でもコマ落ちしません。
 - お気に入りは動きの設定だけをブラウザ内（localStorage）に保存します。
 
-## No.0007 FacadeFlip 3D（建物3Dトランジション）
+## No.T-0006 FacadeFlip 3D（建物3Dトランジション）
 
 プロジェクションマッピング用に、映像Aから映像Bへ3Dで切り替わる映像を作ります。外部ライブラリは使わず、画像も映像も外部に送信しません。
 
@@ -535,7 +525,7 @@ Three.jsで泳ぐ錦鯉を描く、プロジェクションマッピング向け
 - **書き出し**：動画の頭出しを待ちながら、1コマずつ書き出します。
 - お気に入りは動きの設定だけをブラウザ内（localStorage）に保存します。
 
-## No.0008 Phyllotaxis（フィロタキシス）
+## No.T-0007 Phyllotaxis（フィロタキシス）
 
 ひまわりの種のように、黄金角（約137.508°）ずつ回しながら立体を並べた、合成向けの映像素材ジェネレーターです。初期値は元のツールと同じ動き・見た目です。
 
@@ -551,9 +541,9 @@ Three.jsで泳ぐ錦鯉を描く、プロジェクションマッピング向け
 - **書き出し**：ビットレートは元のツールと同じ約14Mbpsです。1コマずつ計算して書き出します。
 - お気に入りはカメラの位置も含めてブラウザ内（localStorage）に保存します。
 
-[オリジナル版（legacy.html）](https://tomoya2000388.github.io/Art-Factory/No.0008_Phyllotaxis/legacy.html) は共通UI適用前の版です。インターネット接続が必要です。
+[オリジナル版（legacy.html）](https://tomoya2000388.github.io/Art-Factory/No.T-0007_Phyllotaxis/legacy.html) は共通UI適用前の版です。インターネット接続が必要です。
 
-## No.0009 Lotus（蓮）
+## No.T-0008 Lotus（蓮）
 
 3Dの蓮の花を並べて動かす、合成向けの映像素材ジェネレーターです。初期値は元のツールの設定（32輪が右から左へ流れる）に合わせ、出力サイズは1920×1080です。元の1920×1920も選べます。
 
@@ -570,9 +560,9 @@ Three.jsで泳ぐ錦鯉を描く、プロジェクションマッピング向け
 - **書き出し**：1920×1920で約24Mbps（元のツールと同じ）。1コマずつ計算して書き出します。
 - お気に入りはカメラの位置も含めてブラウザ内（localStorage）に保存します。
 
-[オリジナル版（legacy.html）](https://tomoya2000388.github.io/Art-Factory/No.0009_Lotus/legacy.html) は共通UI適用前の版です。インターネット接続が必要です。
+[オリジナル版（legacy.html）](https://tomoya2000388.github.io/Art-Factory/No.T-0008_Lotus/legacy.html) は共通UI適用前の版です。インターネット接続が必要です。
 
-## No.0010 Reaction Diffusion
+## No.T-0009 Reaction Diffusion
 
 反応拡散方程式を実際に解いて、模様が育つ映像を作ります。画面と書き出しは `No.0000_Home/studio/lab/` の共通部品を使います。
 
@@ -582,7 +572,7 @@ Three.jsで泳ぐ錦鯉を描く、プロジェクションマッピング向け
 - **端**：反対側とつなぐ（周期境界）か、壁で止める（零流束境界）。建物の黒い所を障害物にもできます。
 - **質感**：平面、浮き彫り、光の線、液体金属、3Dの立体。
 
-## No.0011 Swarm Dynamics
+## No.T-0010 Swarm Dynamics
 
 Boidsモデルの群れを、GPUで1羽ずつ計算します。形をまねた動きではなく、近くの仲間だけを見る規則から群れの形が生まれます。
 
@@ -594,7 +584,7 @@ Boidsモデルの群れを、GPUで1羽ずつ計算します。形をまねた�
 - **見え方**：鳥・魚・紙飛行機・光の粒・光の筋と、軌跡の帯。
 - 数が多いほどGPUの性能が必要です。プレビューが重くても、録画は1コマずつ計算するのでコマ落ちしません。
 
-## No.0012 Fractal Space
+## No.T-0011 Fractal Space
 
 距離関数とレイマーチングで、フラクタルの立体を描きます。外部ライブラリは使いません。
 
@@ -603,7 +593,7 @@ Boidsモデルの群れを、GPUで1羽ずつ計算します。形をまねた�
 - **見せ方**：外から眺める、中を飛ぶ、無限ズーム（同じ形を3倍ずつの入れ子にして近づき続ける）。どれもループにできます。
 - **画質**：プレビューは端末の速さに合わせて自動で粗くなります。録画とPNGは「書き出しの画質」で描くため、重い設定では実時間より長くかかります。
 
-## No.0013 Differential Growth
+## No.T-0012 Differential Growth
 
 曲線の点が、となりとは離れすぎず、ほかの線とは近づきすぎないように動き、点を足しながら育ちます。
 
@@ -612,7 +602,7 @@ Boidsモデルの群れを、GPUで1羽ずつ計算します。形をまねた�
 - **成長→保持→巻き戻し**：育つ途中を全コマ記録し、同じ道すじで戻ります。「育ち続ける」には終わりがないため、好きな長さで録画します。
 - 点の上限と「育つ速さ」を上げるほど重くなります。録画は1コマずつ書き出すので、重くてもコマ落ちしません。
 
-## No.0014 Facade Extrusion（建物の押し出し）
+## No.T-0013 Facade Extrusion（建物の押し出し）
 
 プロジェクションマッピング用に、建物の窓・柱・壁を1つずつ押し出し、影で立体に見せる映像を作ります。外部ライブラリは使わず、画像も映像も外部に送信しません。
 
@@ -621,11 +611,11 @@ Boidsモデルの群れを、GPUで1羽ずつ計算します。形をまねた�
 - **領域**：窓は黒い部分ごと、壁は「柱と壁・窓ごと・階ごと・縦の列・タイル」に分けます。四角や多角形で足したり、消したりもできます。
 - **影**：点光源の影、すみの陰、裏から漏れる光を計算します。光源は画面の目印でも動かせます。
 - **くり返し**：どの動きも1周で最初の形に戻るため、継ぎ目なくつながります。長さは秒か、BPMと拍数で決めます。
-- **座標**：No.0007と同じく壁は z=0 で、押し出していない面は視点を変えても元の画素の位置からずれません。
+- **座標**：No.T-0006と同じく壁は z=0 で、押し出していない面は視点を変えても元の画素の位置からずれません。
 - **合成用の素材**：影だけ（乗算）、光だけ（加算）、奥行き、領域の色分け、窓のマット。1本ずつ録画すると動きがそろいます。
 - **録画**：共通モジュールの `prepareFrame` で1コマずつ書き出します。出力サイズは読み込んだ画像と同じか、1920×1080です。
 
-## No.0015 Architectural Fluid（建物と流体）
+## No.T-0014 Architectural Fluid（建物と流体）
 
 プロジェクションマッピング用に、建物の窓や柱を障害物にした流体の映像を作ります。外部ライブラリは使わず、画像も映像も外部に送信しません。
 
@@ -638,7 +628,7 @@ Boidsモデルの群れを、GPUで1羽ずつ計算します。形をまねた�
 - **合成用の素材**：流体のマット、流れの向き、背景なしの透過PNG（1枚・連番）。1本ずつ録画すると動きがそろいます。
 - **計算の細かさ**：動きが重いときは「軽い」を選びます。細かさを変えると、しぶきや渦の形も変わります。
 
-## No.0016 Facade Sequencer（建物の点灯シーケンサー）
+## No.T-0015 Facade Sequencer（建物の点灯シーケンサー）
 
 プロジェクションマッピング用に、建物の領域を1つずつ光らせる演出を、タイムラインで組み立てます。外部ライブラリは使わず、画像・映像・音声を外部に送信しません。
 
@@ -650,9 +640,9 @@ Boidsモデルの群れを、GPUで1羽ずつ計算します。形をまねた�
 - **音声**：MP3・WAVなどを読み込むと、BPMと最初の拍を見積もり、周波数の強さで光らせます。解析は先に済ませるので、録画でもずれません。書き出すMP4に音声は入りません。
 - **合成用の素材**：光だけ、光のマット、番号の色分け、窓のマット、背景なしの透過PNG（1枚・連番）。
 
-## No.0017 Particle Morphing（粒子の変形）
+## No.T-0016 Particle Morphing（粒子の変形）
 
-3Dモデル、透過PNG、SVG、文字の間を、最大30万個の粒子が連続して変形する映像素材ジェネレーターです。No.0004 Plexusのロゴ変形に対し、動く3Dモデルどうしの変形と、2〜6個の形の連続に対応します。
+3Dモデル、透過PNG、SVG、文字の間を、最大30万個の粒子が連続して変形する映像素材ジェネレーターです。No.T-0003 Plexusのロゴ変形に対し、動く3Dモデルどうしの変形と、2〜6個の形の連続に対応します。
 
 - `Space`：再生／停止、`F`：全画面、`T`：最初から、`1`〜`9`・`V`：見本、`C`：配色、`M`：出力する素材、`N`：おまかせ、`R`：初期値に戻す
 - **モデルの読み込み**：GLB、glTF、FBX、OBJ（MTLと画像も一緒に選べます）。ドロップでも読めます。ファイルは外部に送信しません。BlenderのDraco圧縮には対応していません。
@@ -664,7 +654,7 @@ Boidsモデルの群れを、GPUで1羽ずつ計算します。形をまねた�
 - **途中の軌道**：乱流、渦、弾ける、浮き上がる、手前へ膨らむ。形が決まる瞬間には必ず0に戻るので、形は崩れません。
 - **ひとめぐり**：すべての形を通って最初に戻るまでを、継ぎ目のない1本にします。
 
-## No.0018 Organic Network
+## No.T-0017 Organic Network
 
 Space Colonizationアルゴリズムで、栄養源に引かれて枝が伸びます。太さは、子の枝から親の枝へマレーの法則で受け継ぎます。
 
@@ -675,7 +665,7 @@ Space Colonizationアルゴリズムで、栄養源に引かれて枝が伸び�
 - **流れる光**：根元から枝先へ光が走ります。「ループ」は、育ちきった姿のまま継ぎ目なくつながります。
 - 全体の形は最初に計算するため、再生位置を自由に動かせます。
 
-## No.0019 Infinite Tunnel 無限トンネル
+## No.T-0018 Infinite Tunnel 無限トンネル
 
 プロジェクションマッピング用に、建物の内側へどこまでも続くトンネルを作ります。
 
@@ -687,7 +677,7 @@ Space Colonizationアルゴリズムで、栄養源に引かれて枝が伸び�
 - **始まりと終わり**：「進み続ける」は、進む量をマスの整数倍にそろえるため、最後のコマが最初につながります（速さの変化が「だんだん速く・遅く」のときは、速さはつながりません）。壁が奥へ落ちる、左右や上下に割れるなどで始めることもできます。
 - **消失点**：「視点の動き」で、視点を左右や円に動かせます。
 
-## No.0020 Facade Origami 建物折り紙
+## No.T-0019 Facade Origami 建物折り紙
 
 プロジェクションマッピング用に、建物を1枚の紙として折る映像を作ります。
 
@@ -700,7 +690,7 @@ Space Colonizationアルゴリズムで、栄養源に引かれて枝が伸び�
 - **区画の展開**：Blackの窓から分けた区画を、隣どうしの親子でつなぎ、中央から開きます。
 - **紙の向こう側**：黒、光、障子の灯り、もう1枚の壁、読み込んだ映像。裏の色と和柄も選べます。
 
-## No.0021 Impossible Architecture 不可能建築
+## No.T-0020 Impossible Architecture 不可能建築
 
 プロジェクションマッピング用に、現実には建てられない建物の映像を作ります。
 
@@ -712,7 +702,7 @@ Space Colonizationアルゴリズムで、栄養源に引かれて枝が伸び�
 - **仕組み**：平行投影では、視線の向きに動かしても見た目が変わりません。これを使い、離れた端どうしをつながって見せています。階段は1周で3マスぶん高くなり、3マスぶん手前へずれています。
 - **建物に合わせるタイプ**：重力の違う部屋・ばらばらの消失点は、Blackから読み取った窓か区画に合わせて穴を開けます。
 
-## No.0022 Mechanical Facade 機械仕掛けの建物
+## No.T-0021 Mechanical Facade 機械仕掛けの建物
 
 歯車やピストンで動く、機械仕掛けの建物を作る制作ツールです。蒸気機関、歯車の壁、開くからくり、窓の奥の機械、大時計、ピストン機関、ベルトと滑車、配管と圧力計、押し出す壁、SFの機構の10種類があります。
 
@@ -725,7 +715,7 @@ Space Colonizationアルゴリズムで、栄養源に引かれて枝が伸び�
 - **部品**：ピストン、大時計、ベルト、配管、圧力計、蒸気、光の輪を、それぞれ足せます。金属は6種類です。
 - **ループ**：回転の量をそろえてあるため、最後のコマは最初のコマにつながります。
 
-## No.0023 Granular Matter 砂と粒
+## No.T-0022 Granular Matter 砂と粒
 
 文字・3Dモデル・建物の壁が砂の粒になって崩れ、積もり、もう一度組み上がる映像を作ります。
 
@@ -739,7 +729,7 @@ Space Colonizationアルゴリズムで、栄養源に引かれて枝が伸び�
 - **共通の機能**：`Space` 再生／停止、`F` 全画面、`T` 最初から、`1`〜`9`・`V` 見本、`C` 配色、`M` 出力する素材、`N` おまかせ、`S` シード変更、`R` 初期値。白黒マット、透過PNG連番（ZIP）、出力サイズ5種、お気に入りを使えます。
 - **建物マスク**：Black（窓・外が黒）、Nothing（外枠だけ）、Compare（写真）を読み込み、建物の形・壁だけ・窓だけで切り抜けます。Black1枚でも、窓と建物の外を自動で見分けます。
 
-## No.0024 Liquid Metal 液体金属
+## No.T-0023 Liquid Metal 液体金属
 
 溶けて混ざり合う液体金属のループ映像を作ります。しずくが集まって文字・ロゴ・人・建物の壁になり、またほどけます。
 
@@ -751,7 +741,7 @@ Space Colonizationアルゴリズムで、栄養源に引かれて枝が伸び�
 - **共通の機能**：`Space` 再生／停止、`F` 全画面、`T` 最初から、`1`〜`9`・`V` 見本、`C` 配色、`M` 出力する素材、`N` おまかせ、`S` シード変更、`R` 初期値。白黒マット、透過PNG連番（ZIP）、出力サイズ5種、お気に入りを使えます。
 - **建物マスク**：Black（窓・外が黒）、Nothing（外枠だけ）、Compare（写真）を読み込み、建物の形・壁だけ・窓だけで切り抜けます。Black1枚でも、窓と建物の外を自動で見分けます。
 
-## No.0025 Crystal Growth 結晶
+## No.T-0024 Crystal Growth 結晶
 
 霜・雪の結晶が枝を伸ばす映像と、宝石が伸びて光る映像を作ります。
 
@@ -763,7 +753,7 @@ Space Colonizationアルゴリズムで、栄養源に引かれて枝が伸び�
 - **共通の機能**：`Space` 再生／停止、`F` 全画面、`T` 最初から、`1`〜`9`・`V` 見本、`C` 配色、`M` 出力する素材、`N` おまかせ、`S` シード変更、`R` 初期値。白黒マット、透過PNG連番（ZIP）、出力サイズ5種、お気に入りを使えます。
 - **建物マスク**：Black（窓・外が黒）、Nothing（外枠だけ）、Compare（写真）を読み込み、建物の形・壁だけ・窓だけで切り抜けます。Black1枚でも、窓と建物の外を自動で見分けます。
 
-## No.0026 Ribbon Body（リボンの体）
+## No.T-0025 Ribbon Body（リボンの体）
 
 アニメーション付きの3Dモデルを、体の表面に沿うリボンに変える映像素材ジェネレーターです。
 
@@ -778,7 +768,7 @@ Space Colonizationアルゴリズムで、栄養源に引かれて枝が伸び�
 - **残像・遅れ**：動きに遅れて付いてくる量と、残像の枚数・間隔を変えられます。
 - **中の体**：「裏側を隠す」は体を描かずに奥のリボンだけを隠すので、透過素材のまま立体に見えます。
 
-## No.0027 Point Cloud Performer（動く点群）
+## No.T-0026 Point Cloud Performer（動く点群）
 
 アニメーション付きの3Dモデルを、動いたまま点群に変える映像素材ジェネレーターです。
 
@@ -794,7 +784,7 @@ Space Colonizationアルゴリズムで、栄養源に引かれて枝が伸び�
 - **スキャン**：光の面が通る、または通った所だけが現れます。
 - 絵は設定と時刻だけで決まるため、放出や軌跡を使ってもループの継ぎ目がつながります。
 
-## No.0028 Living Wall 生きている壁
+## No.T-0027 Living Wall 生きている壁
 
 壁の裏側から、手や顔、人が押し出てくる映像を作る制作ツールです。無数の手、巨大な顔、壁の中を歩く人、突き破る手、壁を泳ぐ大蛇、押し寄せる球、叫ぶ顔の群れ、呼吸する壁、踊るロボット、文字が浮き出る、の10種類があります。
 
@@ -807,7 +797,7 @@ Space Colonizationアルゴリズムで、栄養源に引かれて枝が伸び�
 - **モデル**：GLB・FBX・OBJを読み込めます。動きの付いたモデルは、その動きのまま壁を押します。文字とロゴ画像も浮き出させられます。
 - **見本のモデル**：手・顔・大蛇・球は計算で作っています。人は MakeHuman（CC0）とCMUのモーションキャプチャ、ロボットは RobotExpressive（CC0）です。詳しくは `models/LICENSE.txt` にあります。
 
-## No.0029 Artificial Life
+## No.T-0028 Artificial Life
 
 3Dモデルを使わず、体・触手・毛・器官のすべてを設定の数値から組み立てます。
 
@@ -817,7 +807,7 @@ Space Colonizationアルゴリズムで、栄養源に引かれて枝が伸び�
 - **変異・進化**：「変異」は、シードごとに設定を少しずつ変えた個体を作ります。「別の姿へ進化」は、2つの変異の間を行き来します。
 - **ループ**と**登場→退場**（小さな卵から育つ）に対応し、16匹までの群れにできます。
 
-## No.0030 Ferrofluid 磁性流体
+## No.T-0029 Ferrofluid 磁性流体
 
 磁石に引かれて、黒い鏡のような液体からとげが生える映像を作ります。磁石は8個まで置けて、プレビューの印のドラッグか、After Effectsと同じ座標の入力で動かせます。
 
@@ -830,7 +820,7 @@ Space Colonizationアルゴリズムで、栄養源に引かれて枝が伸び�
 - **共通の機能**：`Space` 再生／停止、`F` 全画面、`T` 最初から、`1`〜`9`・`V` 見本、`C` 配色、`M` 出力する素材、`N` おまかせ、`S` シード変更、`R` 初期値。白黒マット、透過PNG連番（ZIP）、出力サイズ5種、お気に入りを使えます。
 - **建物マスク**：Black（窓・外が黒）、Nothing（外枠だけ）、Compare（写真）を読み込み、建物の形・壁だけ・窓だけで切り抜けます。Black1枚でも、窓と建物の外を自動で見分けます。
 
-## No.0031 Fiber Optics 光ファイバー
+## No.T-0030 Fiber Optics 光ファイバー
 
 数千〜4万本の光の線が束になり、ねじれ、枝分かれしながら光を運ぶループ映像を作ります。
 
@@ -842,7 +832,7 @@ Space Colonizationアルゴリズムで、栄養源に引かれて枝が伸び�
 - **共通の機能**：`Space` 再生／停止、`F` 全画面、`T` 最初から、`1`〜`9`・`V` 見本、`C` 配色、`M` 出力する素材、`N` おまかせ、`S` シード変更、`R` 初期値。白黒マット、透過PNG連番（ZIP）、出力サイズ5種、お気に入りを使えます。
 - **建物マスク**：Black（窓・外が黒）、Nothing（外枠だけ）、Compare（写真）を読み込み、建物の形・壁だけ・窓だけで切り抜けます。Black1枚でも、窓と建物の外を自動で見分けます。
 
-## No.0032 Voxel Transformation（ボクセルの変形）
+## No.T-0031 Voxel Transformation（ボクセルの変形）
 
 3Dモデルや画像をボクセルに変え、ばらばらにして元へ戻す映像素材ジェネレーターです。
 
@@ -858,7 +848,7 @@ Space Colonizationアルゴリズムで、栄養源に引かれて枝が伸び�
 - **分離と再集合**：崩れ落ちて山になる、浮かぶ、弾ける、竜巻、ずれる、降って積む、波打つ。動き出す順番と差も選べます。
 - 個数の上限は60,000個です。落下は物理計算ではなく、跳ね返りを式で表した動きなので、巻き戻しやループにも使えます。
 
-## No.0033 Slice Displacement（断面の分割）
+## No.T-0032 Slice Displacement（断面の分割）
 
 動く3Dモデルを切り分けて、ずらしたり回したりしながら元に戻す映像素材ジェネレーターです。
 
@@ -874,7 +864,7 @@ Space Colonizationアルゴリズムで、栄養源に引かれて枝が伸び�
 - **動きの時間差**：1枚ごとに少し前の動きを見せるので、踊る体が時間方向にずれます。
 - 面の多いモデルでは、分割数の上限を自動で下げます（1万3千面の人体で100枚まで）。
 
-## No.0034 Symmetry Breaking
+## No.T-0033 Symmetry Breaking
 
 対称な状態が不安定になり、微小なゆらぎが育って非対称な形が決まる過程を、方程式を解いて描きます。乱数で形をくずしているわけではありません。
 
@@ -885,7 +875,7 @@ Space Colonizationアルゴリズムで、栄養源に引かれて枝が伸び�
 - **μの動かし方**：対称→破れ→再対称、対称→破れ、固定。最初のゆらぎ、続くゆらぎ、左右の偏り、内から外への時間差も変えられます。
 - **秩序変数**：ゆらぎの育ち、左右への偏り、鏡映・回転対称性の破れを数値とグラフで表示します。グラフは映像の中にも入れられます。
 
-## No.0035 Surface Evolution
+## No.T-0034 Surface Evolution
 
 メッシュの点の上でGray-Scottモデルの反応拡散を直接解くため、UV展開がなくても模様に継ぎ目が出ません。
 
@@ -895,7 +885,7 @@ Space Colonizationアルゴリズムで、栄養源に引かれて枝が伸び�
 - **質感**：地と模様に別々の質感を付けられます。「模様の所だけを残す」で透かし彫りになります。
 - 前のコマから計算を続けるため、ループには対応しません。
 
-## No.0036 Crowd Morphing（群衆の変形）
+## No.T-0035 Crowd Morphing（群衆の変形）
 
 たくさんの人や生き物が群れで動き、形に集まってはまた散る映像素材ジェネレーターです。
 
@@ -912,7 +902,7 @@ Space Colonizationアルゴリズムで、栄養源に引かれて枝が伸び�
 - 動きは先に1周分を計算して記録するので、ループの継ぎ目がつながり、何度録画しても同じ動きになります。数や時間を変えると計算し直します（数百体で約1秒）。
 - 密集したときは、ぶつかり合いを完全には避けきれず、少し重なることがあります。
 
-## No.0037 Emergence Engine
+## No.T-0036 Emergence Engine
 
 目標の形を与えず、近所どうしのやりとりだけから構造を生む、Art Factoryの旗艦作品です。6つの規則の強さを自由に混ぜられます。
 
@@ -924,7 +914,7 @@ Space Colonizationアルゴリズムで、栄養源に引かれて枝が伸び�
 - **再現**：条件とシードを設定ファイルに保存できます。同じ端末なら、同じ条件から画素まで同じ絵になることを確認しています。画面をなぞる操作は記録されません。
 - **見え方**：生きた膜、光の粒、球、尾のある粒、残像、密度場。後ろに化学物質や模様の場も重ねられます。
 
-## No.0038 Strange Attractor
+## No.T-0037 Strange Attractor
 
 連立常微分方程式を4次のルンゲ・クッタ法で解き、その軌跡を描きます。
 
@@ -933,7 +923,7 @@ Space Colonizationアルゴリズムで、栄養源に引かれて枝が伸び�
 - **表し方**：光の線、立体の帯、粒子。線を走る光、先頭の光、色の付け方（速さ・高さ・1本ずつ・新しさ）も選べます。
 - **出発点**：アトラクターの上、ほぼ同じ1点、広く散らす。ほぼ同じ1点から始めると、わずかな差が広がるカオスの性質が見えます。
 
-## No.0039 Vector Field Flow
+## No.T-0038 Vector Field Flow
 
 流れの場に粒を浮かべ、進んだ跡を線や帯として描きます。
 
@@ -942,7 +932,7 @@ Space Colonizationアルゴリズムで、栄養源に引かれて枝が伸び�
 - **表し方**：流線、残像、点、立体のリボン。2次元と3次元を切り替えられます。
 - **マウス**：2次元では、画面を押している間だけ渦や吸い込みが加わります。
 
-## No.0040 Cellular Automata
+## No.T-0039 Cellular Automata
 
 マス目の1つ1つが、まわりの様子だけを見て次の状態を決めるモデルです。
 
@@ -951,7 +941,7 @@ Space Colonizationアルゴリズムで、栄養源に引かれて枝が伸び�
 - **進化と絶滅**：Leniaでは性質が受け継がれて少しずつ変わります。突然変異、まとめて消える出来事、滅びかけたときの種まきも選べます。
 - **建物**：黒を障害物にする、黒の中だけで生かす、窓1つを1マスとして点灯させる、の3通りです。
 
-## No.0041 Dynamic Voronoi
+## No.T-0040 Dynamic Voronoi
 
 母点（セルの中心）が動くと、壁一面の割れ方が変わり続けます。
 
@@ -962,7 +952,7 @@ Space Colonizationアルゴリズムで、栄養源に引かれて枝が伸び�
 - **モザイク**：画像か動画を読み込むと、セルの色をその絵から取ります。
 - 建物の透過PNGを読み込むと、窓の中心を母点にできます。
 
-## No.0042 Kinetic Tessellation
+## No.T-0041 Kinetic Tessellation
 
 キネティックファサードのように、壁一面のパネルが連鎖して動きます。
 
@@ -972,7 +962,7 @@ Space Colonizationアルゴリズムで、栄養源に引かれて枝が伸び�
 - **奥の光る面**：パネルの向こうに光る面を置き、すき間から光をもらします。
 - **モザイク**：表と裏に画像か動画を割り当てると、裏返しで絵が切り替わります。
 
-## No.0043 Recursive Geometry
+## No.T-0042 Recursive Geometry
 
 1つの形が同じ規則で何段も分かれ、また1つに戻ります。
 
@@ -983,7 +973,7 @@ Space Colonizationアルゴリズムで、栄養源に引かれて枝が伸び�
 - **分解・再構築**：外側の段から順に開いて戻る、呼吸する、開いたままの3種類。「登場して消える」では、1つの塊から分かれるか、散った部品が集まります。
 - 「終わらない枠」は、1周でちょうどつながる無限ズームです。
 
-## No.0044 Cymatics Generator
+## No.T-0043 Cymatics Generator
 
 板や膜の固有モードを、周波数に応じた強さで重ねて、振動の形を作ります。
 
@@ -992,7 +982,7 @@ Space Colonizationアルゴリズムで、栄養源に引かれて枝が伸び�
 - **表し方**：節線に集まる砂、光の線、色の面、浮き彫り、水面、立体の面、光の粒。砂は立体で跳ねさせることもできます。
 - **置き方**：画面全体、正方形、円、並べる、窓ごと。並べる・窓ごとでは、1枚ずつ音の高さを変えられます。
 
-## No.0045 Spatial Feedback
+## No.T-0044 Spatial Feedback
 
 1コマ前の絵を少し変形し、その上に素材を重ねることを、毎コマくり返します。
 
@@ -1002,7 +992,7 @@ Space Colonizationアルゴリズムで、栄養源に引かれて枝が伸び�
 - **安定**：平均の明るさを見て自動で抑える機能と、明るさの上限で、白飛びと発散を防ぎます。
 - **ループ**：頭のコマより前に1周ぶん計算しておくので、終わりと頭がほぼつながります。
 
-## No.0046 Wave Field
+## No.T-0045 Wave Field
 
 2次元の波動方程式を差分法で解いています。干渉・反射・回折・屈折は、個別に描かず計算の結果として現れます。
 
@@ -1011,7 +1001,7 @@ Space Colonizationアルゴリズムで、栄養源に引かれて枝が伸び�
 - **表し方**：山と谷の光、色の面、水面、波の線、強さの時間平均、立体の面や網、光の粒。
 - **操作**：画面をなぞると波が起き、障害物も描けます。
 
-## No.0047 Elastic Architecture 弾む建物
+## No.T-0046 Elastic Architecture 弾む建物
 
 建物がゴムやゼリーのように弾む映像を作る制作ツールです。ゼリーのビル、雑巾しぼり、踊るビル、つまんで引っ張る、衝撃の波紋、風船の壁、旗のようになびく、音で伸びる建物、とろける建物、揺れる階、の10種類があります。
 
@@ -1024,7 +1014,7 @@ Space Colonizationアルゴリズムで、栄養源に引かれて枝が伸び�
 - **音楽**：MP3などを読み込むと、低音から高音までの強さを先に解析し、ばねのように動かします。書き出す動画に音は入らないので、編集ソフトで同じ曲を重ねてください。
 - **ひずみの光**：伸びた部分ほど強く光らせたり、変形に沿う格子線を出したりできます。
 
-## No.0048 Fabric Dynamics 布と幕
+## No.T-0047 Fabric Dynamics 布と幕
 
 ゆれる、開く、落ちる、裂ける布の映像を作ります。建物を包んで除幕したり、文字・ロゴを布の向こうから押し出したりできます。
 
@@ -1038,7 +1028,7 @@ Space Colonizationアルゴリズムで、栄養源に引かれて枝が伸び�
 - **共通の機能**：`Space` 再生／停止、`F` 全画面、`T` 最初から、`1`〜`9`・`V` 見本、`C` 配色、`M` 出力する素材、`N` おまかせ、`S` シード変更、`R` 初期値。白黒マット、透過PNG連番（ZIP）、出力サイズ5種、お気に入りを使えます。
 - **建物マスク**：Black（窓・外が黒）、Nothing（外枠だけ）、Compare（写真）を読み込み、建物の形・壁だけ・窓だけで切り抜けます。Black1枚でも、窓と建物の外を自動で見分けます。
 
-## No.0049 Volumetric Vortex 煙・雲・炎・星雲
+## No.T-0048 Volumetric Vortex 煙・雲・炎・星雲
 
 煙・雲・炎・星雲・インクの立体的なループ映像を作ります。煙が文字・ロゴになる動きや、建物の窓から出る炎も作れます。
 
@@ -1052,7 +1042,7 @@ Space Colonizationアルゴリズムで、栄養源に引かれて枝が伸び�
 - **共通の機能**：`Space` 再生／停止、`F` 全画面、`T` 最初から、`1`〜`9`・`V` 見本、`C` 配色、`M` 出力する素材、`N` おまかせ、`S` シード変更、`R` 初期値。白黒マット、透過PNG連番（ZIP）、出力サイズ5種、お気に入りを使えます。
 - **建物マスク**：Black（窓・外が黒）、Nothing（外枠だけ）、Compare（写真）を読み込み、建物の形・壁だけ・窓だけで切り抜けます。Black1枚でも、窓と建物の外を自動で見分けます。
 
-## No.0050 Botanical Takeover 植物の侵食
+## No.T-0049 Botanical Takeover 植物の侵食
 
 植物が建物を覆っていく映像を作る制作ツールです。蔦が覆う、輪郭をなぞる蔓、バラの壁、桜が咲く、朝顔、ジャングル、垂れ下がる藤、光る植物、紅葉、窓からあふれる花、の10種類があります。
 
@@ -1066,7 +1056,7 @@ Space Colonizationアルゴリズムで、栄養源に引かれて枝が伸び�
 - **終わり方**：枯れて散る、巻き戻る、満開で終わる、から選べます。前の2つは最後に何もない壁へ戻り、ループします。
 - **植物だけ**：壁を消すと、実際の建物に植物だけを重ねられます。白黒マットも書き出せます。
 
-## No.0051 Prism Distortion プリズム屈折
+## No.T-0050 Prism Distortion プリズム屈折
 
 画像や動画をガラスやプリズムごしに屈折させ、虹のにじみを加えます。ガラスごと割れて飛び散る演出や、破片が集まって組み上がる動きも作れます。
 
@@ -1079,7 +1069,7 @@ Space Colonizationアルゴリズムで、栄養源に引かれて枝が伸び�
 - **共通の機能**：`Space` 再生／停止、`F` 全画面、`T` 最初から、`1`〜`9`・`V` 見本、`C` 配色、`M` 出力する素材、`N` おまかせ、`S` シード変更、`R` 初期値。白黒マット、透過PNG連番（ZIP）、出力サイズ5種、お気に入りを使えます。
 - **建物マスク**：Black（窓・外が黒）、Nothing（外枠だけ）、Compare（写真）を読み込み、建物の形・壁だけ・窓だけで切り抜けます。Black1枚でも、窓と建物の外を自動で見分けます。
 
-## No.0052 Caustics Generator 集光模様
+## No.T-0051 Caustics Generator 集光模様
 
 水面・ガラス・結晶を通った光がゆれる、集光模様のループ映像を作ります。ゆらめく光が集まって、文字・ロゴ・画像・建物の窓になる動きも作れます。
 
@@ -1092,7 +1082,7 @@ Space Colonizationアルゴリズムで、栄養源に引かれて枝が伸び�
 - **共通の機能**：`Space` 再生／停止、`F` 全画面、`T` 最初から、`1`〜`9`・`V` 見本、`C` 配色、`M` 出力する素材、`N` おまかせ、`S` シード変更、`R` 初期値。白黒マット、透過PNG連番（ZIP）、出力サイズ5種、お気に入りを使えます。
 - **建物マスク**：Black（窓・外が黒）、Nothing（外枠だけ）、Compare（写真）を読み込み、建物の形・壁だけ・窓だけで切り抜けます。Black1枚でも、窓と建物の外を自動で見分けます。
 
-## No.0053 Iridescence Lab 虹色の薄膜
+## No.T-0052 Iridescence Lab 虹色の薄膜
 
 シャボン玉、油膜、真珠、ホログラム箔など、見る角度で色が変わる虹色のループ映像を作ります。
 
@@ -1106,7 +1096,7 @@ Space Colonizationアルゴリズムで、栄養源に引かれて枝が伸び�
 - **共通の機能**：`Space` 再生／停止、`F` 全画面、`T` 最初から、`1`〜`9`・`V` 見本、`C` 配色、`M` 出力する素材、`N` おまかせ、`S` シード変更、`R` 初期値。白黒マット、透過PNG連番（ZIP）、出力サイズ5種、お気に入りを使えます。
 - **建物マスク**：Black（窓・外が黒）、Nothing（外枠だけ）、Compare（写真）を読み込み、建物の形・壁だけ・窓だけで切り抜けます。Black1枚でも、窓と建物の外を自動で見分けます。
 
-## No.0054 Advanced Pixel Sorting
+## No.T-0053 Advanced Pixel Sorting
 
 画素をぼかしたり伸ばしたりせず、本当に並べ替えます。画素の数と色は、元の絵のままです。
 
@@ -1116,7 +1106,7 @@ Space Colonizationアルゴリズムで、栄養源に引かれて枝が伸び�
 - **登場→退場**：すっかり並べ替えた状態から絵が現れ、またくずれて消えます。
 - **範囲の画像**：白い所、または透過PNGの絵のある所だけに効かせられます。
 
-## No.0055 Ink Diffusion Reveal
+## No.T-0054 Ink Diffusion Reveal
 
 インクが渦を巻きながら広がり、通ったあとに次の絵が現れます。
 
@@ -1127,7 +1117,7 @@ Space Colonizationアルゴリズムで、栄養源に引かれて枝が伸び�
 - **書き出し**：通常、透明度のマットのほか、「切り替えマット」（後の絵が白）と「インクだけ」を選べます。
 - 時刻だけで形が決まるので、何度書き出しても同じになり、最後は必ず画面全体が切り替わります。
 
-## No.0056 Reality Scanner（現実のスキャン）
+## No.T-0055 Reality Scanner（現実のスキャン）
 
 3Dモデルを、点群・線・面・素材の色・完成形の5段階で組み上げる映像素材ジェネレーターです。
 
@@ -1143,7 +1133,7 @@ Space Colonizationアルゴリズムで、栄養源に引かれて枝が伸び�
 - **線の種類**：「角だけ」にすると、建物の輪郭や窓枠だけの設計図のような線になります。
 - **終わり方**：逆に戻る、一気に消える、完成のまま（登場→退場のとき）。
 
-## No.0057 Hyperdimensional Space
+## No.T-0056 Hyperdimensional Space
 
 4次元以上の図形を、定義どおりの座標から計算して描きます。
 
@@ -1163,7 +1153,7 @@ Space Colonizationアルゴリズムで、栄養源に引かれて枝が伸び�
 | 120胞体 | 600 | 1200 | 720 | 120 |
 | 600胞体 | 120 | 720 | 1200 | 600 |
 
-## No.0058 Facade Peeling 建物の皮をはがす
+## No.T-0057 Facade Peeling 建物の皮をはがす
 
 建物の壁を、厚みと裏面のある皮としてはがす映像素材ジェネレーターです。
 
@@ -1176,7 +1166,7 @@ Space Colonizationアルゴリズムで、栄養源に引かれて枝が伸び�
 - **時間と書き出し**：秒またはBPMと拍数、キーフレーム、シード、設定ファイル、画像と同じ大きさの出力、MP4、白黒マット、透過PNG連番。
 - 奥行きは画像から組み立てた仮想のものです。実物の凹凸を測ったものではありません。
 
-## No.0059 Window Portal 異世界への窓
+## No.T-0058 Window Portal 異世界への窓
 
 建物の窓を、別の3D空間への入口にします。
 
@@ -1188,7 +1178,7 @@ Space Colonizationアルゴリズムで、栄養源に引かれて枝が伸び�
 
 Black・Line・Nothingの読み込み、領域の編集、キーフレーム、BPM、出力サイズ、MP4・静止画・透過PNG連番・白黒マットは、建物エンジン共通です（`No.0000_Home/studio/architecture/`）。素材は外部に送信しません。奥行きは画像からは分からないため、仮の値を手で直せます。
 
-## No.0060 Architectural Cutaway 建物の断面
+## No.T-0059 Architectural Cutaway 建物の断面
 
 外壁を取り払って、建物の断面を見せます。
 
@@ -1200,7 +1190,7 @@ Black・Line・Nothingの読み込み、領域の編集、キーフレーム、B
 
 Black・Line・Nothingの読み込み、領域の編集、キーフレーム、BPM、出力サイズ、MP4・静止画・透過PNG連番・白黒マットは、建物エンジン共通です（`No.0000_Home/studio/architecture/`）。素材は外部に送信しません。奥行きは画像からは分からないため、仮の値を手で直せます。
 
-## No.0061 Architectural Gravity 建物の重力
+## No.T-0060 Architectural Gravity 建物の重力
 
 建物の形をそのまま障害物にする、物理演算の制作ツールです。
 
@@ -1213,7 +1203,7 @@ Black・Line・Nothingの読み込み、領域の編集、キーフレーム、B
 
 Black・Line・Nothingの読み込み、領域の編集、キーフレーム、BPM、出力サイズ、MP4・静止画・透過PNG連番・白黒マットは、建物エンジン共通です（`No.0000_Home/studio/architecture/`）。素材は外部に送信しません。奥行きは画像からは分からないため、仮の値を手で直せます。
 
-## No.0062 Architectural Shadow 建築の影
+## No.T-0061 Architectural Shadow 建築の影
 
 プロジェクションマッピング用に、平らな建物の画像へ領域ごとの奥行きを与え、仮想の光と影で立体に見せます。画像も映像も外部に送信しません。
 
@@ -1224,9 +1214,9 @@ Black・Line・Nothingの読み込み、領域の編集、キーフレーム、B
 - **人や動物の影**：歩く・走る・踊る・回る人、行き交う人々、鹿・猫・鳥・蝶・魚・枝葉と、読み込んだ画像・映像。
 - **出力**：完成、影だけ（乗算）、光だけ（加算）、影のマット、奥行き、窓のマット、建物のマット。
 - **しくみの限界**：奥行きは高さの地図（2.5D）なので、柱の裏側のような隠れた面はありません。3Dモデルやカメラの読み込みには対応していません。
-- 人の影は [MakeHuman（CC0）とCMUモーションキャプチャ](No.0062_ArchitecturalShadow/figures/LICENSE.txt) から作りました。
+- 人の影は [MakeHuman（CC0）とCMUモーションキャプチャ](No.T-0061_ArchitecturalShadow/figures/LICENSE.txt) から作りました。
 
-## No.0063 Facade Symmetry 建築の対称性
+## No.T-0062 Facade Symmetry 建築の対称性
 
 プロジェクションマッピング用に、建物の左右対称を「そろえる・崩す・戻す」映像を作ります。画像も映像も外部に送信しません。
 
@@ -1240,9 +1230,9 @@ Black・Line・Nothingの読み込み、領域の編集、キーフレーム、B
 - **出力**：完成、光だけ（加算）、影だけ（乗算）、崩れのマット、奥行き、窓のマット、建物のマット。
 - **しくみの限界**：対の推定は、種類・位置・大きさの近さで決めています。写真の模様までは見ていません。
 
-## No.0064 Facade Reconfiguration 建物の組み替え
+## No.T-0063 Facade Reconfiguration 建物の組み替え
 
-建物を部品にばらさず、構造として組み替える映像素材ジェネレーターです。No.0007の破片が個別に動くのに対し、こちらは隣どうしが離れず、窓が動くと間の壁が伸び縮みします。
+建物を部品にばらさず、構造として組み替える映像素材ジェネレーターです。No.T-0006の破片が個別に動くのに対し、こちらは隣どうしが離れず、窓が動くと間の壁が伸び縮みします。
 
 - **組み替え方20種類**：階層スライド、回り続ける階、引き出し、階の回転、積み直し、窓の間隔・増減・並べかえ、左右に分かれる、複数の棟、ねじれ、格子、ピラミッド、逆さの塔、脱構築など。
 - **続けて変わる**：最大4つの建築を順に通って、元の建物へ戻せます。拍ごとに進む動きも選べます。
@@ -1252,7 +1242,7 @@ Black・Line・Nothingの読み込み、領域の編集、キーフレーム、B
 - **時間と書き出し**：秒またはBPMと拍数、キーフレーム、シード、設定ファイル、画像と同じ大きさの出力、MP4、白黒マット、透過PNG連番。
 - 奥行きは画像から組み立てた仮想のものです。実物の凹凸を測ったものではありません。
 
-## No.0065 Negative Space 実体と空間の反転
+## No.T-0064 Negative Space 実体と空間の反転
 
 プロジェクションマッピング用に、建物の窓を「空間」、壁や柱を「実体」として扱い、その関係を裏返す映像を作ります。画像も映像も外部に送信しません。
 
@@ -1266,7 +1256,7 @@ Black・Line・Nothingの読み込み、領域の編集、キーフレーム、B
 - **出力**：完成、図と地のマット、影だけ（乗算）、奥行き、窓のマット、建物のマット。
 - **しくみの限界**：錯視の感じ方には個人差があります。空洞の奥行きは窓と壁の輪郭をまっすぐ掘ったものです。
 
-## No.0066 Living Architecture 建物の住人たち
+## No.T-0065 Living Architecture 建物の住人たち
 
 窓・柱・ひさし・屋根を通り道にして、キャラクターを動かします。
 
@@ -1275,11 +1265,11 @@ Black・Line・Nothingの読み込み、領域の編集、キーフレーム、B
 - **自分のモデル**：GLB・FBX・OBJ。歩く、走る、跳ぶ、登る、待つ、手をふる、踊る、座るの動きを名前から自動で割り当て、手でも選べます。複数のファイルをまとめて選ぶと、動きを1体にまとめます（同じ骨の構成が必要）。前へ進む動きは、その場の動きに直して使います。
 - **道と隠れ方**：窓を順に押して道を登録できます。領域編集で、よく通る窓、のぞくだけの窓、登る柱、裏に隠れる柱、足場にするひさしを指定できます。部屋の中にいる間は、その窓の形からはみ出しません。
 - **制約**：同じ窓に2人が重ならないように時間をずらしますが、移動の途中ですれ違うときは重なることがあります。モデルに登る動きがないときは、歩く動きで代用します。
-- No.0028 Living Wallは壁そのものが動く作品で、こちらは壁の上と中をキャラクターが動く作品です。
+- No.T-0027 Living Wallは壁そのものが動く作品で、こちらは壁の上と中をキャラクターが動く作品です。
 
 Black・Line・Nothingの読み込み、領域の編集、キーフレーム、BPM、出力サイズ、MP4・静止画・透過PNG連番・白黒マットは、建物エンジン共通です（`No.0000_Home/studio/architecture/`）。素材は外部に送信しません。奥行きは画像からは分からないため、仮の値を手で直せます。
 
-## No.0067 Facade Masonry 石積みの建物
+## No.T-0066 Facade Masonry 石積みの建物
 
 壁を、窓・柱・アーチを避けた石積みに組み直す映像素材ジェネレーターです。
 
@@ -1291,15 +1281,39 @@ Black・Line・Nothingの読み込み、領域の編集、キーフレーム、B
 - **時間と書き出し**：秒またはBPMと拍数、キーフレーム、シード、設定ファイル、画像と同じ大きさの出力、MP4、白黒マット、透過PNG連番。
 - 奥行きは画像から組み立てた仮想のものです。実物の凹凸を測ったものではありません。
 
+## No.I-0001 ParticleTrail
+
+画面を押している間、その場所に粒子が渦を巻きます。録画や保存の機能はありません。タッチでは複数の指で同時に渦を作れます。
+
+- `C`：色を変える、`V`：見た目を変える（元のツール・光の流れ・細い糸・短い火花・大きな渦）
+- `F`：全画面（案内とボタンを隠し、作品だけを表示）、`Space`：最初からやり直す
+
+## No.I-0002 GazeSwirl
+
+作品ページをGoogle Chromeで開き、カメラを許可します。顔認識の読み込みにはインターネット接続が必要です。カメラ映像はブラウザ内で処理します。カメラを使わずマウスでも体験できます。
+
+1. 「カメラで始める」を押す
+2. 「位置合わせを始める」を押し、光る点を目だけで追う（約25秒）
+3. 好きな場所を見つめる
+
+- `K`：位置合わせのやり直し
+- `C`：色の切り替え
+- `G`：カメラと視線の表示
+- `M`：マウス操作に切り替え
+- `F`：全画面
+
+視線の検出には [MediaPipe Face Landmarker](https://ai.google.dev/edge/mediapipe/solutions/vision/face_landmarker) を使います。
+全画面でないときは、左上の「← ART FACTORY」から一覧へ戻れます。録画版（studio.html）は2026-12-30になくしました。
+
 ## 作品の独立性
 
-No.0001とNo.0002は同様の粒子・渦の考え方を使っていますが、相互のコードやアセットを読み込まず、状態も共有しません。制作ツール型のみNo.0000の共通UI・録画モジュールを読み込みます。GazeSwirlの標準体験版は共通モジュールを読み込みません。
+No.T-0001とNo.I-0002は同様の粒子・渦の考え方を使っていますが、相互のコードやアセットを読み込まず、状態も共有しません。制作ツール型のみNo.0000の共通UI・録画モジュールを読み込みます。GazeSwirlの標準体験版は共通モジュールを読み込みません。
 トップ画面は作品を同じHTMLに埋め込むのではなく、各作品ページに遷移します。複数の作品を同時に開く場合はブラウザ・GPUの負荷に注意してください。
 旧フォルダ名から番号付きフォルダへ移動したため、既存の直接リンクは番号付きURLに更新してください。
 
 ## 作品を追加する
 
-1. 次の未使用の4桁番号（No.0067まで登録済みのため、次は `No.0068_作品名`）で独立フォルダを作る。
+1. 次の未使用の4桁番号（制作ツールはNo.T-0066まで登録済みのため、次は `No.T-0067_作品名`。インタラクティブ作品の次は `No.I-0003_作品名`）で独立フォルダを作る。
 2. Web作品はそのフォルダの `index.html` を入口にし、制作ツール型ならNo.0000の共通UIを適用し、体験型なら独立した作品UIを使用する。必要に応じてオリジナルの制作ファイルを同梱する。
 3. `No.0000_Home/catalog.js`（カテゴリー・タグも指定）とこのREADMEの一覧に、英語名と日本語名の両方で登録する（例：`Lotus 蓮`）。
 4. 相対URLと個別起動を確認する。既存作品やNo.0000を改変せずに追加できるようにする（一覧登録は例外）。

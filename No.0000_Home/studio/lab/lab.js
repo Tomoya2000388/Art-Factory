@@ -1,8 +1,9 @@
 // 数理・シミュレーション系の作品で共通の制作画面（Studio V2）。
 // 作品は「見本・設定項目・エンジン」だけを渡し、画面づくり、再生、書き出し、自動変化、音楽連動、建物画像、お気に入りをここで受け持つ。
 // 画面・タイムライン・書き出しは共通の suite.js を使う。設定項目の書き方は変わらず、すべての項目にキーフレームを打てる。
-import {mansionBlack} from '../mansion.js?v=20261231-4';
-import {createSuite,P,h,normalizeHex,swatch,download} from '../suite.js?v=20261231-4';
+import {mansionBlack} from '../mansion.js?v=20261231-5';
+import {createSuite,P,h,normalizeHex,swatch,download} from '../suite.js?v=20261231-5';
+import {formerNo} from '../keyframes.js?v=20261231-5';
 import {hexToRgb} from '../studio.js?v=20261228-3';
 import {createKit,createPost,cameraMatrices} from './gl.js?v=20261229-6';
 import {parseFormula} from './formula.js?v=20261229-6';
@@ -46,7 +47,7 @@ export function createLab(spec){
  let kit,post,engine,frame=0,origin=0,now=0,music=null,player=null,maskTex=null,copies=[],collect=null,ready=false;
  const items=new Map,binders=[],texts=[],resets=['seed'],made=new Set;
  const api={state,live,items,images,suite,onRefresh:f=>binders.push(f)};
- if(!document.querySelector('link[href*="lab/lab.css"]'))document.head.append(h('link',{rel:'stylesheet',href:new URL('./lab.css?v=20261231-4',import.meta.url).href}));
+ if(!document.querySelector('link[href*="lab/lab.css"]'))document.head.append(h('link',{rel:'stylesheet',href:new URL('./lab.css?v=20261231-5',import.meta.url).href}));
 
  // ---------- 設定項目 ----------
  // 選んだ時に合う設定も変える処理（pick）の途中なら、変更をまとめて一度に反映する
@@ -261,8 +262,8 @@ precision highp float;in vec2 uv;out vec4 o;uniform sampler2D a,b;uniform float 
   follow(f,playing,started){if(!player)return;const t=f/FPS;if(playing&&t<player.duration){if(started||Math.abs(player.currentTime-t)>.25)player.currentTime=t;if(player.paused)player.play().catch(()=>{})}else if(!player.paused)player.pause()},
   looks:lookIds.map(id=>({id,label:looks[id][0],colors:looks[id][1].colors||D.colors})),looksTitle:'見本',look:v=>v.look,pick:id=>suite.edit(lookOf(id)),
   themes:THEMES.map(([label,c])=>({label,colors:c,change:{colors:[...c]}})),random,reseed:true,reset:()=>({frameSize:state.frameSize}),
-  favorites:{key:'lab_'+spec.no+'_favs_v1',max:12,label:(v,c)=>({colors:c.colors||D.colors,text:`${looks[c.look]?.[0]||'設定'}・シード ${c.seed}`}),read(v,c){const m=modern(v),o={...c};for(const p of suite.params)if(p.id in m&&!(p.id in v)&&p.id!=='output')o[p.id]=m[p.id];if(typeof v.size==='string'&&items.get('size'))o.size=D.size;o.look=Object.hasOwn(looks,String(c.look))?c.look:lookIds[0];return o}},
-  oldFile:j=>j?.work===spec.no&&j.state?j.state:null,
+  favorites:{key:'lab_'+spec.no+'_favs_v1',former:'lab_'+formerNo(spec.no)+'_favs_v1',max:12,label:(v,c)=>({colors:c.colors||D.colors,text:`${looks[c.look]?.[0]||'設定'}・シード ${c.seed}`}),read(v,c){const m=modern(v),o={...c};for(const p of suite.params)if(p.id in m&&!(p.id in v)&&p.id!=='output')o[p.id]=m[p.id];if(typeof v.size==='string'&&items.get('size'))o.size=D.size;o.look=Object.hasOwn(looks,String(c.look))?c.look:lookIds[0];return o}},
+  oldFile:j=>(j?.work===spec.no||j?.work===formerNo(spec.no))&&j.state?j.state:null,
   media:()=>[...Object.values(images).map(i=>i.name),...(music?[music.name]:[])],
   refresh(v){canvas.dataset.drag=dragMode(v);for(const f of binders)f(v)}
  });

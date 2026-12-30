@@ -1,0 +1,70 @@
+import {createLab,fmt,el,rng} from '../No.0000_Home/studio/lab/lab.js?v=20261231-5';
+import {createEngine} from './engine.js?v=20261231-5';
+const M=(...r)=>r.flatMap(x=>[...x,...Array(5-x.length).fill(0)]).concat(Array(25)).slice(0,25).map(v=>v??0);
+export function makeMatrix(kind,seed,n=5){const r=rng(seed+31),m=Array(25).fill(0);for(let i=0;i<5;i++)for(let j=0;j<5;j++){let v=r()*2-1;if(kind==='cycle')v=i===j?.6:j===(i+1)%n?.75:j===(i+n-1)%n?-.55:0;if(kind==='sort')v=i===j?.9:-.25;if(kind==='layer')v=i===j?.7:.7-Math.abs(i-j)*.45;if(kind==='mutual'&&i>j)v=m[j*5+i];m[i*5+j]=+v.toFixed(2)}return m}
+// 使わない規則を0にしておく土台。見本はここに必要な規則だけを足す
+const OFF={rep:1,life:0,ali:0,coh:0,chemo:0,slime:0,sync:0,syncJ:0,rdOn:false,phiOn:false,v0:0,noise:0,chir:0};
+const L=(o)=>({...OFF,...o});
+const LOOKS={
+ cells:['細胞が生まれる',L({life:1,species:4,matrix:makeMatrix('random',12),count:9000,view:'liquid',colors:['#5B1AFF','#FF2E9A','#FFB13B','#6CF6FF']})],
+ chase:['追いかけ合う種',L({life:1,species:3,matrix:makeMatrix('cycle',1,3),count:10000,radius:.1,view:'liquid',size:1.6,colors:['#17408B','#E8E4D8','#E0452F']})],
+ slime:['粘菌の網',L({slime:1,rep:0,v0:.45,noise:.12,count:120000,species:1,chemDecay:3.5,chemDiff:.12,res:'high',view:'trail',size:.6,trailA:.35,trailSec:.5,back:'chem',backMix:.75,init:'disc',initSize:.6,colors:['#030A06','#0F5132','#6FCF7A','#F2FFD9'],colorBy:'density'})],
+ vicsek:['帯になる群れ',L({ali:1,rep:.5,v0:.5,noise:.45,radius:.07,count:26000,species:1,view:'comet',size:1.1,alpha:.7,colorBy:'dir',colors:['#FF3B5C','#FFB13B','#5BE36B','#3BC4FF','#8A5BFF','#FF5BD6']})],
+ travel:['旅する群れ',L({ali:.7,coh:.7,rep:1,v0:.5,noise:.25,radius:.18,repR:.4,count:12000,species:1,boundary:'wrap',init:'disc',initSize:.7,view:'comet',size:1.5,colorBy:'dir',colors:['#0B3C6F','#2FA8E0','#E8FBFF']})],
+ chemo:['匂いに集まる（走化性）',L({chemo:2,rep:.8,v0:.12,noise:.8,radius:.05,count:30000,species:1,chemDecay:.8,chemDiff:.8,view:'heat',size:1.4,blobR:5,back:'none',colors:['#0A0202','#7A1206','#FF5A1F','#FFE9A8']})],
+ swarmalator:['位相がそろう虹',L({sync:-.25,syncJ:1,coh:.35,rep:1.1,omega:.2,radius:.3,repR:.3,count:3600,species:1,init:'disc',initSize:.7,view:'ball',size:3,colorBy:'phase',quality:'fine',colors:['#FF3B5C','#FFB13B','#5BE36B','#3BC4FF','#8A5BFF','#FF5BD6']})],
+ oil:['水と油（質量保存）',L({phiOn:true,phiPull:1,phiMean:.1,phiPull:2,res:'low',rep:.5,noise:.2,radius:.05,count:14000,species:2,view:'ball',size:2.2,back:'phi',backMix:.18,colors:['#050A18','#17408B','#E8E4D8','#E0452F']})],
+ garden:['模様をたどる群れ',L({rdOn:true,rdPull:1,rdSeed:.2,feed:.0367,kill:.0615,rep:.6,ali:.3,v0:.15,noise:.4,radius:.05,count:30000,species:1,view:'glow',size:1.1,back:'rd',backMix:.6,colorBy:'density',colors:['#07040E','#3C1D7A','#A66BFF','#F6E8FF']})],
+ mandala:['くずれる曼荼羅',L({life:.9,species:4,matrix:makeMatrix('layer',3),init:'sym',initFold:8,initSize:.95,perturb:.4,noise:0,count:9000,radius:.13,view:'liquid',size:1.5,colors:['#0E5E6F','#FFE6D5','#FF7A6B','#7A1206']})],
+ life3d:['立体の生命',L({dims:'3d',life:2.4,species:4,matrix:makeMatrix('layer',12),count:20000,radius:.26,depth:.9,init:'disc',initSize:.95,view:'ball',size:4,boundary:'wrap',area:.8,autoCam:'turn',camSec:40,cam:{yaw:.4,pitch:.25,dist:3.2},colors:['#0A7D78','#52F2A0','#C78BFF','#FFF4F6']})],
+ nebula:['立体の網',L({dims:'3d',slime:1,rep:0,v0:.35,noise:.15,count:90000,species:1,chemDecay:3,chemDiff:.12,senseD:.09,res:'high',depth:.9,boundary:'wrap',area:.8,init:'uniform',view:'glow',size:1.3,alpha:.7,colorBy:'dir',autoCam:'turn',camSec:50,cam:{yaw:.4,pitch:.2,dist:3},bloom:.9,colors:['#5B1AFF','#FF2E9A','#6CF6FF']})],
+ all:['すべてを混ぜる',L({life:.6,ali:.35,chemo:.5,sync:.6,syncJ:.3,rdOn:true,rdPull:.35,rdSeed:.3,feed:.03,kill:.0585,v0:.18,noise:.15,species:3,matrix:makeMatrix('cycle',4,3),count:16000,radius:.09,view:'comet',size:1.6,back:'rd',backMix:.35,colorBy:'phase',colors:['#0E8E9F','#FF7A6B','#FFF0E0','#8A5BFF']})]
+};
+const f2=fmt.f2,off=fmt.off(f2),d3=s=>s.dims==='3d',scr=s=>['liquid','heat'].includes(s.view),near=s=>[s.rep,s.life,s.ali,s.coh,s.sync,s.syncJ].some(v=>v);
+// 関係の表は、1マスずつ別の設定（mij）として持つ。だから1マスごとにキーを打てる
+const cell=(i,j)=>`m${i+1}${j+1}`,cells=m=>Object.fromEntries(m.map((v,i)=>[cell(Math.floor(i/5),i%5),Math.max(-1,Math.min(1,v))]));
+export const lab=createLab({
+ no:'T-0036',name:'Emergence Engine',file:'EmergenceEngine',
+ acts:true,
+ defaults:{look:'cells',dims:'2d',count:9000,species:4,area:1,depth:.8,radius:.12,quality:'normal',sub:2,fric:6,vmax:2,boundary:'wrap',rep:1,repR:.3,life:1,matrix:makeMatrix('random',12),ali:0,coh:0,v0:0,noise:0,chir:0,sync:0,syncJ:0,omega:0,chemo:0,chemOut:1,chemDecay:2,chemDiff:.3,slime:0,senseA:28,senseD:.045,turn:9,rdOn:false,rdPull:1,rdSeed:.2,feed:.0367,kill:.0615,phiOn:false,phiPull:1,phiMean:0,kappa:.6,
+  init:'uniform',initSize:.8,initFold:6,initShape:'生命',perturb:1,pulseSec:0,pulseKind:'blast',pulseAmt:1,wallUse:false,res:'mid',view:'liquid',size:1.8,blobR:4.5,level:.5,grow:0,alpha:.8,gloss:.7,trailSec:.6,trailA:.5,colorBy:'species',fog:.7,back:'none',backMix:.6,colors:['#5B1AFF','#FF2E9A','#FFB13B','#6CF6FF'],bloom:.35,cam:{yaw:0,pitch:0,dist:2.75},fov:40},
+ looks:LOOKS,jitter:['radius','noise','v0','ali','species'],colorsLabel:'作品の配色（種・値の順）',randomize(o){if(o.life||Math.random()<.35){o.life=o.life||.6;o.matrix=makeMatrix(['random','random','random','cycle','layer'][Math.floor(Math.random()*5)],Math.random()*9999|0,o.species)}},
+ expand(o){const {matrix,...r}=o;return Array.isArray(matrix)&&matrix.length===25&&matrix.every(Number.isFinite)?{...r,...cells(matrix)}:r},
+ drag:s=>d3(s)?'camera':'paint',camera:()=>true,
+ maskHint:'「黒い所を壁にする」をONにすると、窓などが粒の入れない障害物になります。',
+ sections:[
+  {title:'実験の舞台',items:[
+   {k:'dims',label:'空間',cols:2,reset:true,opts:{'2d':'2次元','3d':'3次元'},pick:(v,l)=>l.set({cam:v==='3d'?{yaw:.4,pitch:.25,dist:3.2}:{yaw:0,pitch:0,dist:2.75}})},{k:'count',label:'粒の数（ずっと一定）',min:500,max:200000,step:500,fmt:v=>v.toLocaleString()+' 個',reset:true,fixed:true},{k:'species',label:'種の数',min:1,max:5,step:1,fmt:v=>v+' 種',reset:true,fixed:true},{k:'radius',label:'相互作用が届く距離',min:.03,max:.4,step:.005,fmt:fmt.f3},
+   {k:'boundary',label:'端の扱い',cols:2,opts:{wrap:'反対側とつなぐ',wall:'壁'},reset:true},{k:'depth',label:'奥行き',min:.2,max:1.5,step:.05,fmt:f2,show:d3,reset:true,fixed:true},{k:'area',label:'舞台の広さ',min:.5,max:1.5,step:.05,fmt:fmt.x,reset:true,fixed:true},{k:'fric',label:'まわりの粘り',min:1,max:20,step:.5,fmt:fmt.f1},{k:'vmax',label:'速さの上限',min:.2,max:5,step:.1,fmt:fmt.f1},
+   {k:'quality',label:'1つの升で調べる粒の数',cols:3,opts:{fast:'10（軽い）',normal:'20',fine:'40（重い）'}},{k:'sub',label:'1コマの計算回数',min:1,max:6,step:1,fmt:v=>v+' 回'},{k:'res',label:'場の細かさ',cols:3,reset:true,opts:{low:'粗い',mid:'標準',high:'細かい'}},{k:'wallUse',toggle:true,label:'建物の黒い所を壁にする'}]},
+  {title:'規則1：引力・斥力',items:[{k:'rep',label:'ぶつからない力',min:0,max:4,step:.05,fmt:off},{k:'repR',label:'ぶつかる大きさ',min:.05,max:.9,step:.01,fmt:fmt.pct},{k:'life',label:'種どうしの引力・斥力',min:-2,max:3,step:.05,fmt:off},{custom:matrixEditor,show:s=>s.life!==0}]},
+  {title:'規則1：関係の表（1マスずつキーを打つ）',show:s=>s.life!==0,items:Array.from({length:25},(_,i)=>[Math.floor(i/5),i%5]).map(([i,j])=>({k:cell(i,j),label:`種${i+1} → 種${j+1}`,min:-1,max:1,step:.01,fmt:f2,show:s=>Math.max(i,j)<s.species}))},
+  {title:'規則2：群れ（Boids・Vicsek）',items:[{k:'v0',label:'自分で進む速さ',min:0,max:1.5,step:.01,fmt:off},{k:'ali',label:'向きをそろえる',min:0,max:3,step:.05,fmt:off},{k:'coh',label:'仲間に寄る',min:0,max:2,step:.02,fmt:off},{k:'noise',label:'ゆらぎ',min:0,max:2,step:.01,fmt:off},{k:'chir',label:'回る向きの偏り（左右の対称性を破る）',min:-3,max:3,step:.05,fmt:off}]},
+  {title:'規則3：化学走性・粘菌',items:[{k:'chemo',label:'濃い方へ進む（走化性）',min:-3,max:4,step:.05,fmt:off},{k:'slime',label:'3方向をかいで曲がる（粘菌）',min:0,max:2,step:.05,fmt:off},{k:'senseA',label:'かぐ角度',min:5,max:120,step:1,fmt:fmt.deg,show:s=>s.slime>0},{k:'senseD',label:'かぐ距離',min:.01,max:.2,step:.002,fmt:fmt.f3,show:s=>s.slime>0},{k:'turn',label:'曲がる速さ',min:1,max:25,step:.5,fmt:fmt.f1,show:s=>s.slime>0},{k:'chemOut',label:'出す量',min:.1,max:4,step:.05,fmt:fmt.x},{k:'chemDecay',label:'消える速さ',min:.1,max:8,step:.1,fmt:fmt.f1},{k:'chemDiff',label:'広がる速さ',min:0,max:3,step:.02,fmt:f2}]},
+  {title:'規則4：位相の同期',items:[{k:'sync',label:'リズムをそろえる（負でばらける）',min:-2,max:3,step:.05,fmt:off},{k:'syncJ',label:'同じリズムどうしが引き合う',min:-1.5,max:2,step:.05,fmt:off},{k:'omega',label:'リズムの個体差',min:0,max:4,step:.05,fmt:off,reset:true}]},
+  {title:'規則5：反応拡散と結びつける',items:[{k:'rdOn',toggle:true,label:'反応拡散（Gray-Scott）',reset:true},{k:'rdPull',label:'模様に寄る力',min:-2,max:3,step:.05,fmt:off,show:s=>s.rdOn},{k:'rdSeed',label:'粒が模様を生む量',min:0,max:2,step:.02,fmt:off,show:s=>s.rdOn},{k:'feed',label:'供給 feed',min:.01,max:.1,step:.0005,fmt:fmt.f4,show:s=>s.rdOn},{k:'kill',label:'除去 kill',min:.04,max:.07,step:.0002,fmt:fmt.f4,show:s=>s.rdOn}]},
+  {title:'規則6：相分離（質量保存）',items:[{k:'phiOn',toggle:true,label:'相分離（Cahn-Hilliard）',reset:true},{k:'phiPull',label:'粒が寄る力（種ごとに逆の相へ）',min:-2,max:3,step:.05,fmt:off,show:s=>s.phiOn},{k:'phiMean',label:'2つの相の割合',min:-.6,max:.6,step:.02,fmt:f2,show:s=>s.phiOn,reset:true},{k:'kappa',label:'境目の厚み',min:.3,max:1,step:.05,fmt:f2,show:s=>s.phiOn},{note:'濃度は移動するだけで増減しません。下の「観測」で総量のずれを確かめられます。',show:s=>s.phiOn}]},
+  {title:'初期条件・ゆさぶり',items:[{k:'init',label:'最初の並べ方',cols:3,reset:true,opts:{uniform:'一様',disc:'円',ring:'輪',split:'種ごとに分ける',sym:'n回対称',shape:'文字・画像'}},{k:'initSize',label:'大きさ',min:.1,max:1,step:.02,fmt:fmt.pct,reset:true,show:s=>['disc','ring','sym'].includes(s.init)},{k:'initFold',label:'対称の回数',min:2,max:24,step:1,reset:true,show:s=>s.init==='sym'},{k:'perturb',label:'対称からのごく小さなずれ',min:0,max:5,step:.05,fmt:off,reset:true,show:s=>s.init==='sym'},{k:'initShape',shape:true,label:'最初の形',reset:true,show:s=>s.init==='shape',hint:'最初の置き場所だけに使います。その後の形は規則が決めます。'},
+   {buttons:[['かき混ぜる',l=>l.act('kick')],['中心から押す',l=>l.act('blast')]]},{k:'pulseAmt',label:'ゆさぶりの強さ',min:.1,max:4,step:.05,fmt:fmt.x},{k:'pulseSec',label:'自動でゆさぶる間隔',min:0,max:30,step:1,fmt:fmt.off(fmt.sec)},{k:'pulseKind',label:'自動のゆさぶり方',cols:2,opts:{kick:'かき混ぜる',blast:'中心から押す'},show:s=>s.pulseSec>0},{note:'2次元では、画面をなぞると粒を押しのけます（Shiftか右ボタンで引き寄せ）。',show:s=>!d3(s)}]},
+  {title:'観測',items:[{custom:observer}]},
+  {title:'見え方',items:[{k:'view',label:'表し方',cols:3,opts:{liquid:'生きた膜',glow:'光の粒',ball:'球',comet:'尾のある粒',trail:'残像',heat:'密度場'}},{k:'colorBy',label:'色の付け方',cols:5,opts:{species:'種',dir:'向き',density:'密集',phase:'位相',speed:'速さ'}},{k:'size',label:'粒の大きさ',min:.2,max:10,step:.1,fmt:fmt.x},{k:'grow',label:'密集で大きくする',min:-.45,max:2,step:.05,fmt:off},{k:'alpha',label:'粒の濃さ',min:.02,max:1,step:.02,fmt:fmt.pct,show:s=>['glow','comet'].includes(s.view)},{k:'blobR',label:'膜の広がり',min:2,max:12,step:.1,fmt:fmt.x,show:scr},{k:'level',label:'膜になる濃さ',min:.05,max:3,step:.05,fmt:f2,show:s=>s.view==='liquid'},{k:'gloss',label:'つや',min:0,max:2,step:.05,fmt:off,show:s=>s.view==='liquid'},{k:'trailSec',label:'残像の長さ',min:.1,max:6,step:.1,fmt:fmt.sec,show:s=>s.view==='trail'},{k:'trailA',label:'残像の濃さ',min:.02,max:1,step:.02,fmt:fmt.pct,show:s=>s.view==='trail'},{k:'fog',label:'遠くを暗くする',min:0,max:3,step:.05,fmt:off,show:d3},
+   {k:'back',label:'後ろに場を描く',cols:4,opts:{none:'なし',chem:'化学物質',rd:'反応拡散',phi:'相分離'},show:s=>!d3(s)},{k:'backMix',label:'場の濃さ',min:0,max:1,step:.02,fmt:fmt.pct,show:s=>!d3(s)&&s.back!=='none'}]}
+ ],
+ engine:l=>l.engine=createEngine(l)
+});
+// 種どうしの関係表。行の種が、列の種にどう引かれるか
+function matrixEditor(box,l){
+ const g=el('div',{style:'display:grid;gap:4px;margin-top:9px'}),cells=[];box.append(el('div',{className:'af-row',textContent:'関係の表（行の種が、列の種に）'}),g,el('p',{className:'af-note',textContent:'クリックで＋（近づく）、右クリックか長押しで−（離れる）。'}));
+ const set=(i,d)=>{const k=cell(Math.floor(i/5),i%5);l.set({[k]:+Math.max(-1,Math.min(1,l.state[k]+d)).toFixed(2)})};
+ for(let i=0;i<25;i++){let held=0;const b=el('button',{type:'button',style:'padding:7px 0;font:11px var(--af-mono)',onclick:()=>{if(held){held=0;return}set(i,.2)},oncontextmenu:e=>{e.preventDefault();held=e.pointerType==='touch'?1:0;set(i,-.2)}});cells.push(b);g.append(b)}
+ box.append(el('div',{className:'lab-grid',style:'--cols:2'},[['random','ランダム'],['cycle','追いかけ合う'],['sort','同じ種で集まる'],['layer','層になる'],['mutual','お互いさま']].map(([k,t])=>el('button',{type:'button',textContent:t,onclick:()=>l.set(cells(makeMatrix(k,Math.random()*9999|0,l.state.species)))}))));
+ l.onRefresh(()=>{const n=l.state.species;g.style.gridTemplateColumns=`repeat(${n},1fr)`;cells.forEach((b,i)=>{const v=l.state[cell(Math.floor(i/5),i%5)],r=Math.floor(i/5),c=i%5;b.hidden=r>=n||c>=n;b.textContent=(v>0?'+':'')+v.toFixed(1);b.style.background=v>0?`rgba(46,160,110,${.15+v*.7})`:`rgba(217,38,48,${.15-v*.7})`;b.ariaLabel=`種${r+1}から種${c+1}：${v}`})});
+}
+function observer(box,l){
+ const c=el('canvas',{className:'lab-panel',width:720,height:240}),s=el('div',{className:'lab-stats'}),out={},R=[['polar','向きのそろい（極性秩序）','#ffffff'],['mill','渦のそろい','#ffb13b'],['phase','位相のそろい','#ff7ad0'],['cluster','密度のむら','#6cf6ff'],['speed','平均の速さ'],['alive','粒の総数'],['phi','相分離の総量（平均）'],['phiDrift','　最初からのずれ']];
+ for(const [k,t,col] of R){out[k]=el('output');const n=el('span',{textContent:t});if(col)n.style.color=col;s.append(n,out[k])}
+ box.append(c,s,el('div',{className:'lab-grid',style:'--cols:1'},el('button',{type:'button',textContent:'観測の記録をCSVで保存',onclick:()=>{const g=l.engine.log;if(!g.length)return;const k=Object.keys(g[0]);l.download(new Blob([k.join(',')+'\n'+g.map(r=>k.map(x=>r[x]).join(',')).join('\n')],{type:'text/csv'}),`EmergenceEngine-seed${l.state.seed}.csv`)}})),el('p',{className:'af-note',textContent:'実験の条件は「設定ファイル」に書き出せます。同じ条件とシードなら、同じ端末で同じ結果になります。'}));
+ let was=-1;l.showStats=(st,log)=>{if(st.t===was)return;was=st.t;for(const k in out)out[k].textContent=k==='alive'?(st[k]||0).toLocaleString():k==='phiDrift'?(st[k]||0).toExponential(1):(st[k]||0).toFixed(3);
+  const g=c.getContext('2d'),n=log.slice(-300);g.clearRect(0,0,720,240);for(const [k,,col] of R){if(!col)continue;g.strokeStyle=col;g.lineWidth=2;g.beginPath();n.forEach((r,i)=>{const v=k==='cluster'?1-Math.exp(-r[k]*.5):r[k],x=8+i/Math.max(1,n.length-1)*704,y=230-Math.min(1,v)*218;i?g.lineTo(x,y):g.moveTo(x,y)});g.stroke()}};
+}
+window.lab=lab;

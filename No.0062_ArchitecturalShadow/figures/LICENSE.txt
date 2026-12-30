@@ -1,6 +1,0 @@
-walk.png・run.png・dance.png・turn.png は、No.0028 Living Wall の human.glb を真横・正面から描いて影絵にしたものです。
-Body: MakeHuman base mesh (c) MakeHuman team, CC0 1.0 Universal. https://github.com/makehumancommunity/makehuman
-Motion: CMU Graphics Lab Motion Capture Database (mocap.cs.cmu.edu), BVH conversion by Bruce Hahne.
-"This data is free for use in research and commercial projects worldwide." The database was created with funding from NSF EIA-0196217.
-
-鳥・蝶・獣・魚・枝葉の影は figures.js が計算で描くもので、素材ファイルを使っていません。

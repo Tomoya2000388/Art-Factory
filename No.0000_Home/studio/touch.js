@@ -1,7 +1,7 @@
 // Art Factory タッチ版：同じ作品を、タブレット（横持ち）とスマホ（縦持ち）用の画面で操作する。
 // 作品のURLに ?ui=tablet か ?ui=phone を付けた時だけ読み込まれる。PC版の部品（suite.js など）は変更しない。
 // PC版の画面を裏で動かしたまま、映像・見本・素材の部品をこちらの画面へ移し、設定の行は指用に組み直す。
-import {EASES,isHold,h,ask,openMenu,timecode} from './timeline-touch-deps.js?v=20261231-4';
+import {EASES,isHold,h,ask,openMenu,timecode} from './timeline-touch-deps.js?v=20261231-5';
 const ui=new URLSearchParams(location.search).get('ui')==='phone'?'phone':'tablet',phone=ui==='phone',FPS=30;
 const alias={},$=id=>document.getElementById(alias[id]||id),clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),sec=f=>(f/FPS).toFixed(1);
 const icon=(d,label)=>{const b=h('span',{class:'tc-icon'});b.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;return label?h('span',{class:'tc-iconed'},b,h('small',{text:label})):b};
@@ -17,7 +17,7 @@ addEventListener('click',e=>{const a=e.target.closest?.('a[download]');if(!a||a.
 const wait=()=>new Promise((ok,no)=>{const t0=Date.now(),t=setInterval(()=>{if(window.__studio?.kf&&window.__studio.edit){clearInterval(t);ok(window.__studio)}else if(Date.now()-t0>60000){clearInterval(t);no(Error('作品を読み込めませんでした。'))}},50)});
 wait().then(S=>build(adapt(S))).catch(e=>{document.documentElement.classList.remove('tc-wait');console.error(e);const m=$('v2-error-text');if(m)m.textContent=e.message});
 
-// No.0004は画面を自前で組んでいるため、ほかの作品と同じ形にそろえる
+// No.T-0003は画面を自前で組んでいるため、ほかの作品と同じ形にそろえる
 function adapt(S){
  if(S.stage)return S;
  for(const [a,b] of [['v2-loop','loop-export'],['v2-png','png'],['v2-alpha','alpha-png'],['v2-toast','toast'],['v2-warning','warning'],['v2-error-text','error-text']])alias[a]=b;
@@ -48,7 +48,7 @@ function build(S){
  const bar=h('div',{class:'tc-bar'},playBtn,scrub,clock,moveBtn,zoomBtn,fullBtn),strip=h('section',{class:'tc-strip',hidden:true,'aria-label':'キーフレーム'});
  const tabs=h('nav',{class:'tc-tabs',role:'tablist'}),panes=h('div',{class:'tc-panes'}),panel=h('aside',{class:'tc-panel'});
  panel.append(...(phone?[panes,tabs]:[tabs,panes]));
- // 作品が下のパネルに足した独自の欄（No.0016のクリップの並びなど）は、映像の下に置く
+ // 作品が下のパネルに足した独自の欄（No.T-0015のクリップの並びなど）は、映像の下に置く
  const own=phone?null:document.querySelector('#time>[data-pane]:not([data-pane=timeline]):not([data-pane=render])'),ownTab=own&&document.querySelector(`#time [data-tab="${own.dataset.pane}"]`);
  if(own){own.classList.add('tc-own');own.hidden=false;const b=btn(ownTab.textContent.split('：').pop(),()=>{own.hidden=!own.hidden;b.setAttribute('aria-pressed',String(!own.hidden));layout()},'tc-move');b.setAttribute('aria-pressed','true');moveBtn.before(b)}
  const root=h('div',{id:'tc'},header,h('div',{class:'tc-left'},view,bar,own,strip),panel);document.body.append(root);

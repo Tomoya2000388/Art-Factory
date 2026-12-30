@@ -1,9 +1,10 @@
-// Art Factory 制作ツールの組み立て部品（No.0010番台以降で任意に利用）。
+// Art Factory 制作ツールの組み立て部品（No.T-0009番台以降で任意に利用）。
 // 設定の一覧（spec）を渡すと、Studio V2（suite.js）の画面に、見本・配色・建物画像・カメラ・仕上げなどをまとめて用意する。
 // 作品固有の計算と描画は、各作品の engine に書く。同じフレームは、いつ・どの順に描いても同じ絵にすること。
 import {hexToRgb} from './studio.js?v=20261228-3';
-import {mansionBlack} from './mansion.js?v=20261231-4';
-import {createSuite,P,BACKGROUNDS} from './suite.js?v=20261231-4';
+import {mansionBlack} from './mansion.js?v=20261231-5';
+import {createSuite,P,BACKGROUNDS} from './suite.js?v=20261231-5';
+import {formerNo} from './keyframes.js?v=20261231-5';
 export {hexToRgb};
 export const FPS=30;
 const TAU=Math.PI*2,$=id=>document.getElementById(id);
@@ -240,11 +241,11 @@ export function createWorkbench(spec){
   size:sizeOf,resize(w,h){width=canvas.width=w;height=canvas.height=h;engine?.resize?.(w,h)},quality:1.7,file:v=>`${spec.file}-${v.preset}`,cycle:total,
   looks:lookIds.map(id=>({id,label:spec.looks[id][0],colors:spec.looks[id][1][colorKey]||DEFAULTS[colorKey]||['#888888']})),look:v=>v.preset,pick:id=>suite.edit(lookChange(id)),
   themes:spec.themes?.map(([label,change])=>({label,colors:change[colorKey],change})),random:random_,reseed:true,reset:()=>({}),
-  favorites:{key:`artfactory_${spec.no}_favorites`,max:20,
+  favorites:{key:`artfactory_${spec.no}_favorites`,former:`artfactory_${formerNo(spec.no)}_favorites`,max:20,
    // 以前の画面では、見本の名前を look に保存していた
    read:(v,c)=>({...c,preset:Object.hasOwn(spec.looks,String(v.preset??v.look))?v.preset??v.look:lookIds[0]}),
    label:(v,c)=>({colors:c[colorKey],text:`${spec.looks[v.preset??v.look]?.[0]||'設定'}（シード ${Number(v.seed)||1}）`})},
-  oldFile:d=>d?.work===spec.no&&d.state&&typeof d.state==='object'?d.state:null,
+  oldFile:d=>(d?.work===spec.no||d?.work===formerNo(spec.no))&&d.state&&typeof d.state==='object'?d.state:null,
   media:()=>Object.values(sources).filter(s=>s&&s.name!=='見本').map(s=>s.name),
   refresh(){for(const f of files)f.update()}
  });

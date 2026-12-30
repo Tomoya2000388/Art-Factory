@@ -16,11 +16,11 @@ textarea{width:100%;height:130px;background:#181818;color:#ddd;border:1px solid 
 <button class="main" id="start"></button><button id="again" hidden>最初から測り直す</button>
 <section id="result" hidden><h2 id="sum"></h2><button id="copy" class="main">結果をコピー</button><textarea id="text" readonly aria-label="結果の文字"></textarea><h2>90%を下回った作品・動かなかった作品</h2><ul id="bad"></ul><h2>そのほか</h2><ul id="good"></ul></section>
 </main><script type="module">
-import {works} from '../../catalog.js';
-const $=id=>document.getElementById(id),q=new URLSearchParams(location.search).get('ui'),SKIP=['0002'];// 0002は体験型で、タッチ版の画面がない
+import {works} from '../../catalog.js?v=5';
+const $=id=>document.getElementById(id),q=new URLSearchParams(location.search).get('ui');
 let ui=q==='phone'||q==='tablet'?q:/iPhone|Android.*Mobile/.test(navigator.userAgent)?'phone':'tablet';
-const list=works.filter(w=>!SKIP.includes(w.no)).map(w=>({no:w.no,name:w.name,href:w.links[0].href}));
-const key=()=>'artfactory_speedcheck_'+ui,read=()=>{try{return JSON.parse(localStorage.getItem(key()))}catch{return null}};
+const list=works.filter(w=>w.id.startsWith('T-')).map(w=>({no:w.no,name:w.name,href:w.links[0].href}));
+const key=()=>'artfactory_speedcheck2_'+ui,read=()=>{try{return JSON.parse(localStorage.getItem(key()))}catch{return null}};
 const go=s=>{localStorage.setItem(key(),JSON.stringify(s));location.href='../../../'+s.list[s.i].href+'?ui='+ui+'&bench=1'};
 function show(){
  for(const b of document.querySelectorAll('[data-ui]'))b.setAttribute('aria-pressed',String(b.dataset.ui===ui));

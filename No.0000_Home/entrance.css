@@ -14,7 +14,7 @@ h1{margin:0;font-weight:700;font-size:clamp(44px,min(6.4vw,12vh),120px);line-hei
 .tag{margin:clamp(8px,1.4vh,16px) 0 0;font-size:clamp(14px,1.15vw,19px)}
 .note{margin:0;font-size:14px;line-height:1.55;color:var(--ink);text-align:right;white-space:pre-line;font-variant-numeric:tabular-nums}
 /* 3つの入口：端から端まですき間なく並ぶ、暗いパネル */
-.doors{display:grid;grid-template-columns:repeat(3,1fr);background:var(--panel);pointer-events:auto;padding-bottom:var(--foot)}
+.doors{display:grid;grid-template-columns:repeat(3,1fr);background:var(--panel);pointer-events:auto}
 .doors a{display:grid;grid-template-columns:1fr auto;align-items:center;align-content:center;gap:4px 16px;padding:clamp(20px,3.6vh,40px) var(--pad);color:inherit;text-decoration:none;border-left:1px solid var(--line);transition:background-color .35s}
 .doors a:first-child{border-left:0}
 .doors b{grid-column:1/-1;font-weight:700;font-size:clamp(21px,1.9vw,34px);line-height:1.3;letter-spacing:-.01em;white-space:nowrap}
@@ -22,9 +22,13 @@ h1{margin:0;font-weight:700;font-size:clamp(44px,min(6.4vw,12vh),120px);line-hei
 .use{grid-column:1/-1;font-size:15px;color:var(--soft)}
 .go{grid-column:1;grid-row:3;justify-self:start;display:flex;align-items:center;min-height:46px;margin-top:clamp(10px,1.8vh,20px);padding:0 28px;border:1px solid rgba(245,244,240,.5);font-weight:700;font-size:15px;white-space:nowrap;transition:background-color .25s,color .25s,border-color .25s}
 .doors em{grid-column:2;grid-row:3;margin-top:clamp(10px,1.8vh,20px);font-style:normal;font-size:13px;color:#ffd27a}
+/* 4つ目の入口：遊ぶ作品。制作ツールとは別の行に、細く置く */
+.play{display:flex;align-items:center;gap:4px 28px;padding:12px var(--pad) calc(12px + var(--foot));background:var(--panel);border-top:1px solid var(--line);color:inherit;text-decoration:none;pointer-events:auto;transition:background-color .35s}
+.play b{font-weight:700;font-size:clamp(17px,1.25vw,22px);line-height:1.35}.play i{font-style:normal;font-weight:400;font-size:.8em;color:#ffd27a}
+.play .use{font-size:15px}.play .go{margin:0 0 0 auto;min-height:44px}
 /* カーソルを合わせると白くなる（触る画面では押している間） */
-@media(hover:hover){.doors a:hover{background:rgba(245,244,240,.07)}.doors a:hover .go{background:#fff;border-color:#fff;color:#111}}
-.doors a:is(:active,:focus-visible) .go{background:#fff;border-color:#fff;color:#111}
+@media(hover:hover){:is(.doors a,.play):hover{background:rgba(245,244,240,.07)}:is(.doors a,.play):hover .go{background:#fff;border-color:#fff;color:#111}}
+:is(.doors a,.play):is(:active,:focus-visible) .go{background:#fff;border-color:#fff;color:#111}
 a:focus-visible{outline:2px solid var(--ink);outline-offset:-3px}
 
 @media(max-width:1100px){.doors a{padding-inline:clamp(16px,2.4vw,28px)}.doors em{grid-column:1/-1;grid-row:4;margin-top:6px}.doors a{align-content:start}}
@@ -34,8 +38,10 @@ a:focus-visible{outline:2px solid var(--ink);outline-offset:-3px}
  .doors{grid-template-columns:1fr}.doors a{border-left:0;border-top:1px solid var(--line);padding:14px var(--pad);gap:0 12px;align-content:center}.doors a:first-child{border-top:0}
  .doors b{grid-column:1;font-size:19px}.doors i{font-size:13px;margin-left:.7em}.use{grid-column:1;font-size:13px}
  .doors em{grid-column:1;grid-row:3;margin:2px 0 0;font-size:12px}.go{grid-column:2;grid-row:1/4;margin:0;padding:0 16px;font-size:14px;min-height:44px}
+
+ .play{padding:10px var(--pad) calc(10px + var(--foot));gap:12px}.play b{font-size:16px}.play .use{display:none}.play .go{padding:0 16px;white-space:nowrap}
 }
 @media(max-width:760px) and (max-height:700px){.tag{display:none}.doors a{padding-block:8px}.note{margin-top:4px}.top{padding-bottom:8px}}
 /* 横向きのスマホ */
-@media(max-height:520px){.note,.use,.tag{display:none}.top{padding-bottom:10px}h1{font-size:36px}.doors{grid-template-columns:repeat(3,1fr)}.doors a{grid-template-columns:1fr;border-top:0;border-left:1px solid var(--line);padding:10px 14px;align-content:start}.doors b{font-size:17px}.go{grid-column:1;grid-row:auto;margin-top:6px;min-height:40px}.doors em{grid-row:auto}}
+@media(max-height:520px){.note,.use,.tag{display:none}.top{padding-bottom:10px}h1{font-size:36px}.doors{grid-template-columns:repeat(3,1fr)}.doors a{grid-template-columns:1fr;border-top:0;border-left:1px solid var(--line);padding:10px 14px;align-content:start}.doors b{font-size:17px}.go{grid-column:1;grid-row:auto;margin-top:6px;min-height:40px}.doors em{grid-row:auto}.play{padding-block:6px}.play .go{margin:0 0 0 auto}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}@view-transition{navigation:none}}

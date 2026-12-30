@@ -68,6 +68,11 @@ export function parseTime(text,unit='f',fps=30){
 }
 
 // params: [{id,label,type,min,max,step,value,…}]
+// 作品番号。管理用の番号は T-0003（制作ツール）・I-0001（インタラクティブ）で、画面では先頭の文字を出さない。
+// 2026-12-30に振り直したため、以前の番号（0004など）で保存された設定も同じ作品として読む
+export const shownNo=no=>String(no).replace(/^[TI]-/,'').slice(0,8);
+export const formerNo=no=>{const n=Number(/^T-(\d{4})$/.exec(no)?.[1]);return !n||n>66?'':n===1?'0001':String(n+1).padStart(4,'0')};
+const renumbered=no=>{const n=/^\d{4}$/.test(no)?Number(no):0;return n>2&&n<68?String(n-1).padStart(4,'0'):shownNo(no)};
 export function createKeyframes({work,params,fps=30,durationFrames=300}){
  const map=new Map(params.map(p=>[p.id,p]));
  const defaults=()=>Object.fromEntries(params.map(p=>[p.id,structuredClone(p.value)]));
@@ -229,7 +234,7 @@ export function createKeyframes({work,params,fps=30,durationFrames=300}){
   // 壊れた・古いデータでも、使える値だけを取り出す。作品が違う時は例外
   load(data){
    if(!data||typeof data!=='object'||data.version!==2)throw Error('このツールで保存した設定ファイルではありません。');
-   if(data.work!==work)throw Error(`別の作品（No.${String(data.work).slice(0,8)}）の設定ファイルです。`);
+   if(data.work!==work&&!(data.work&&data.work===formerNo(work)))throw Error(`別の作品（No.${renumbered(String(data.work))}）の設定ファイルです。`);
    if(data.fps!==fps)throw Error(`${fps}fps以外の設定ファイルには対応していません。`);
    const n=Number.isInteger(data.durationFrames)?Math.max(1,Math.min(MAX_FRAMES,data.durationFrames)):durationFrames;
    const base=defaults(),tracks={};let skipped=0;

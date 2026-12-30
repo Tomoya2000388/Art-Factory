@@ -1,9 +1,9 @@
 // Art Factory Studio V2：After Effectsに近い制作画面を丸ごと用意する。作品（または作品群の部品）側は、
 // 「設定の一覧」と「1フレームの計算・描画」だけを渡す。使い方は README.md の「Studio V2」を参照。
 import {createStudio,bindPalette,isShortcut,normalizeHex} from './studio.js?v=20261228-3';
-import {createKeyframes,parseTime,timecode,same,sanitize,MAX_FRAMES} from './keyframes.js?v=20261231-4';
-import {createTransport} from './transport.js?v=20261231-4';
-import {h,ask,dialog,hotNumber,createMenuBar,openMenu,createEditing,createControls,createTimeline,createSplitters,createTabs} from './timeline.js?v=20261231-4';
+import {createKeyframes,shownNo,formerNo,parseTime,timecode,same,sanitize,MAX_FRAMES} from './keyframes.js?v=20261231-5';
+import {createTransport} from './transport.js?v=20261231-5';
+import {h,ask,dialog,hotNumber,createMenuBar,openMenu,createEditing,createControls,createTimeline,createSplitters,createTabs} from './timeline.js?v=20261231-5';
 import {makeZip} from './zip.js?v=20261229-3';
 // 作品一覧。指で使う端末からは、その端末用の一覧へ戻す（分け方は入口の entrance.js と同じ）
 const HOME=new URL(`../${!matchMedia('(pointer:coarse)').matches?'desktop':Math.min(screen.width,screen.height)<600?'phone':'tablet'}/`,import.meta.url).href;
@@ -45,9 +45,9 @@ export const P={
 // canvasは suite.canvas。作品の画像・見本などの操作は suite.block() で左のパネルに置く
 export function createSuite({no,title,links=[],canvasId='canvas'}){
  const css=(name,version)=>{if(!document.querySelector(`link[href*="studio/${name}"]`))document.head.append(h('link',{rel:'stylesheet',href:new URL(`./${name}?v=${version}`,import.meta.url).href}))};
- css('studio.css','20261228-3');css('timeline.css','20261231-4');
+ css('studio.css','20261228-3');css('timeline.css','20261231-5');
  document.title=`${title} | Art Factory`;document.body.className='af-studio af-v2';document.body.dataset.mobile='time';
- document.body.innerHTML=`<header class="v2-bar"><a class="v2-brand" href="${HOME}" title="作品一覧へ戻る"><span></span> <small>No.${no}</small></a><nav id="menubar" class="v2-menubar" aria-label="メニュー"></nav>
+ document.body.innerHTML=`<header class="v2-bar"><a class="v2-brand" href="${HOME}" title="作品一覧へ戻る"><span></span> <small>No.${shownNo(no)}</small></a><nav id="menubar" class="v2-menubar" aria-label="メニュー"></nav>
 <div class="v2-bar-right"><span class="v2-codec-wrap"><span id="af-codec" class="af-codec">MP4 · 確認中</span></span><button id="save-project" type="button">保存</button><button id="af-full" type="button">全画面 <span class="af-key">F</span></button><button id="go-export" class="main" type="button">書き出し</button></div></header>
 <aside class="v2-panel v2-left" id="left"><div class="v2-tabs" role="tablist"><button type="button" role="tab" data-tab="presets">プリセット</button><button type="button" role="tab" data-tab="project">素材・プロジェクト</button></div>
 <div class="v2-pane" data-pane="presets"></div><div class="v2-pane" data-pane="project" hidden></div></aside>
@@ -103,6 +103,7 @@ export function createSuite({no,title,links=[],canvasId='canvas'}){
   changed(keys,values,stepping,frame)   値が変わった時。形の作り直しなどに使う。steppingは、計算を1コマ進める時の変化
   intercept(changes)→true  編集を作品側で済ませた時（クリップの総入れ替えなど）
   prepare(frame)  動画などの準備（書き出し前に待つ）。準備が要らなければfalseを返す
+  upgrade(data)→data  以前の版で保存した設定ファイルを、今の形に直す
   follow(frame,playing)  再生中・停止中の動画や曲を合わせる
   size(values)→{width,height}、resize(w,h)、quality、file(values)→ファイル名、ready()
   cycle(values)→1周・1回のフレーム数（無ければInfinity）、duration 最初の尺
@@ -117,6 +118,7 @@ function startSuite(suite,o,setFail){
  // ---------- 設定 ----------
  const groups=o.groups.filter(Boolean).map((g,i)=>({id:g.id||'g'+i,label:g.label,open:g.open,extra:g.extra,params:g.items.filter(Boolean).map(it=>it.el?it:it.id)}));
  const params=[...o.groups.filter(Boolean).flatMap(g=>g.items).filter(p=>p&&!p.el),...(o.params||[])],byId=new Map;
+ suite.params=params; // お気に入りの読み込み（start の途中）でも使うので、先に渡す
  if(o.outputs&&!params.some(p=>p.id==='output'))params.push(P.choice('output','出力する素材',o.outputs));
  for(const p of params){
   if(byId.has(p.id))throw Error('設定のIDが重複しています：'+p.id);byId.set(p.id,p);
@@ -256,7 +258,7 @@ function startSuite(suite,o,setFail){
  presets.append(h('div',{class:'v2-block'},h('h3',{text:'生成'}),h('div',{class:'v2-stack'},...tools)));
  // お気に入り（以前の画面と同じ保存場所を使う）
  const fav=o.favorites,favCount=h('output'),favBox=h('div',{class:'v2-stack'});
- const loadFavs=()=>{try{const v=JSON.parse(localStorage.getItem(fav.key));return Array.isArray(v)?v.filter(x=>x&&typeof x==='object'):[]}catch{return []}};
+ const loadFavs=()=>{try{const v=JSON.parse(localStorage.getItem(fav.key)||(fav.former?localStorage.getItem(fav.former):null));return Array.isArray(v)?v.filter(x=>x&&typeof x==='object'):[]}catch{return []}};
  const saveFavs=l=>{try{localStorage.setItem(fav.key,JSON.stringify(l));return true}catch{toast('このブラウザには保存できませんでした');return false}};
  // 保存データが古い・壊れている場合も、使える値だけを取り出す
  const clean=v=>{const out={};for(const p of params){if(v[p.id]===undefined)continue;const x=sanitize(p,v[p.id]);if(x!==undefined)out[p.id]=x}return out};
@@ -405,7 +407,7 @@ function startSuite(suite,o,setFail){
  const AUTO=`artfactory_${no}_v2_autosave`;
  function saveProject(){download(new Blob([JSON.stringify({...kf.serialize(),media:o.media?.()||[],...(o.projectData?{extra:o.projectData()}:{})})],{type:'application/json'}),`${title.replace(/\s+/g,'')}-project-${stamp()}.json`);toast('プロジェクトを保存しました')}
  async function loadDoc(data,message){
-  transport.stop();const skipped=kf.load(data);if(data.extra)await o.loadProject?.(data.extra);
+  transport.stop();if(o.upgrade)data=o.upgrade(data);const skipped=kf.load(data);if(data.extra)await o.loadProject?.(data.extra);
   void seek(0);timeline.fitAll();const have=o.media?.()||[],need=(Array.isArray(data.media)?data.media:[]).filter(x=>typeof x==='string'&&!have.includes(x));
   toast(message+(need.length?`。${need.join('・').slice(0,120)}をもう一度選んでください`:'')+(skipped?`（読めなかった項目${skipped}個は飛ばしました）`:''));
  }
@@ -417,7 +419,7 @@ function startSuite(suite,o,setFail){
    await loadDoc(data,'プロジェクトを開きました')}catch(e){toast(e.message)}
  }
  function recover(){if(!previous)return;const d=previous;previous=null;recoverBtn.hidden=true;loadDoc(d,'前回の作業を復元しました').catch(e=>toast(e.message))}
- try{previous=JSON.parse(localStorage.getItem(AUTO))}catch{}
+ try{previous=JSON.parse(localStorage.getItem(AUTO)||(formerNo(no)?localStorage.getItem(`artfactory_${formerNo(no)}_v2_autosave`):null))}catch{}
  recoverBtn.hidden=!previous;
  let autoTimer=0;
  kf.on(()=>{if(fitRate())studio.resize();schedule();settle();clearTimeout(autoTimer);autoTimer=setTimeout(()=>{try{localStorage.setItem(AUTO,JSON.stringify(kf.doc))}catch{}},700)});

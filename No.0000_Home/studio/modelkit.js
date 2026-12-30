@@ -1,7 +1,7 @@
-// Art Factory Studio V2：3Dモデル・人体の作品（No.0017・0026・0027・0032・0033・0036・0056）の画面。
+// Art Factory Studio V2：3Dモデル・人体の作品（No.T-0016・T-0025・T-0026・T-0031・T-0032・T-0035・T-0055）の画面。
 // 設定の一覧（spec）から、モデルの読み込み・カメラ・光・再生のしかた・書き出しまでをまとめて用意する。
 // 描画（stage.js）とモデルの読み込み（model.js）は各作品のものを受け取る。使い方は各作品の kit/ui.js と README.md を参照。
-import {createSuite,P,h,normalizeHex} from './suite.js?v=20261231-4';
+import {createSuite,P,h,normalizeHex} from './suite.js?v=20261231-5';
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e};
 const SIZES={hd:[1920,1080,'1920×1080'],wide:[3840,1080,'3840×1080'],tall:[1080,1920,'1080×1920'],square:[1920,1920,'1920×1920'],uhd:[3840,2160,'3840×2160']};
 const OUTPUTS={normal:'通常',matte:'白黒マット',depth:'奥行きマップ'};

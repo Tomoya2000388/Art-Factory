@@ -1,6 +1,6 @@
 # 建物コア（Architecture Core）
 
-建物を1回登録すれば、建物を使う全エンジン（No.0058〜）でそのまま使える共通の土台。画面・キーフレーム・再生・書き出しもまとめて面倒を見る。既存の作品（No.0057まで）は使っておらず、影響を受けない。
+建物を1回登録すれば、建物を使う全エンジン（No.T-0057〜）でそのまま使える共通の土台。画面・キーフレーム・再生・書き出しもまとめて面倒を見る。既存の作品（No.T-0056まで）は使っておらず、影響を受けない。
 
 | ファイル | 中身 |
 | --- | --- |
@@ -15,11 +15,11 @@
 ## 使い方
 ```html
 <link rel="stylesheet" href="../No.0000_Home/studio/studio.css?v=20261228-3">
-<link rel="stylesheet" href="../No.0000_Home/studio/timeline.css?v=20261231-4">
-<link rel="stylesheet" href="../No.0000_Home/studio/architecture/style.css?v=20261231-4">
+<link rel="stylesheet" href="../No.0000_Home/studio/timeline.css?v=20261231-5">
+<link rel="stylesheet" href="../No.0000_Home/studio/architecture/style.css?v=20261231-5">
 ```
 ```js
-import {runWork,R,C,K,N,f,THREE} from '../No.0000_Home/studio/architecture/kit.js?v=20261231-4';
+import {runWork,R,C,K,N,f,THREE} from '../No.0000_Home/studio/architecture/kit.js?v=20261231-5';
 runWork({no,slug,title,types,sections,defaults,colors,media,outputs,
  build(c,s){ /* c.sceneに物を足す */ return {update(t,s){…},dispose(){…},draw(rt,camera){…}}}});
 ```
@@ -47,4 +47,4 @@ runWork({no,slug,title,types,sections,defaults,colors,media,outputs,
 - 動作確認：`?building=palace|tower|house` で見本を指定できる。`window.artwork.still(0〜1)` で1コマを描く。
 
 ## relief.js（高さの地図の陰影）
-`createRelief(c,{thumb})` は、領域ごとの高さから1枚の凹凸を作り、視差・複数の光の影・すみの陰・窓明かり・縞模様を1回の描画で求めます。`regions[]` の `h`（高さ）、`color`、`emit` などを毎コマ変え、`draw(rt,{lights,eye,amb,…})` を呼びます。使い方の例は No.0062。高さの地図なので、隠れた面や突き抜ける穴は扱いません。
+`createRelief(c,{thumb})` は、領域ごとの高さから1枚の凹凸を作り、視差・複数の光の影・すみの陰・窓明かり・縞模様を1回の描画で求めます。`regions[]` の `h`（高さ）、`color`、`emit` などを毎コマ変え、`draw(rt,{lights,eye,amb,…})` を呼びます。使い方の例は No.T-0061。高さの地図なので、隠れた面や突き抜ける穴は扱いません。
