@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Color Palette Manager｜Art Factory</title>
+<link rel="preload" href="../No.0000_Home/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css?v=1">
+</head>
+<body>
+<header id="bar">
+ <a class="home" href="../No.0000_Home/support/">Art Factory</a>
+ <button id="b-list" class="btn">一覧</button>
+ <input id="name" aria-label="パレットの名前" maxlength="100" autocomplete="off" spellcheck="false">
+ <span id="state" role="status"></span>
+ <button id="b-undo" class="btn icon" aria-label="元に戻す" title="元に戻す（Ctrl+Z）"><svg viewBox="0 0 24 24"><path d="M8 5 4 9l4 4M4 9h10a5 5 0 0 1 0 10H8"/></svg></button>
+ <button id="b-redo" class="btn icon" aria-label="やり直す" title="やり直す（Ctrl+Shift+Z）"><svg viewBox="0 0 24 24"><path d="m16 5 4 4-4 4M20 9H10a5 5 0 0 0 0 10h6"/></svg></button>
+ <button id="b-export" class="btn solid">書き出し</button>
+</header>
+<div id="banner" role="alert" hidden></div>
+<div id="app">
+ <aside id="list" aria-label="パレット一覧"></aside>
+ <main>
+  <section id="strips" aria-label="配色"></section>
+  <section id="info"></section>
+  <nav id="tabs" role="tablist"></nav>
+  <section id="view" role="tabpanel"></section>
+ </main>
+ <aside id="edit" aria-label="色の編集"></aside>
+</div>
+<div id="shade" hidden></div>
+<dialog id="dlg"></dialog>
+<div id="toast" role="status"></div>
+<noscript>このツールにはJavaScriptが必要です。</noscript>
+<script type="module" src="app.js?v=1"></script>
+</body>
+</html>
