@@ -6,9 +6,8 @@
  const P='4',Q='2',part=n=>import(new URL(n,base).href).then(m=>m.ready).catch(()=>{}),palettes=async()=>{await part('saved-palettes.js?v='+P);await part('saved-beats.js?v='+Q)};
  if(ui!=='tablet'&&ui!=='phone'){addEventListener('DOMContentLoaded',palettes);return}
  const link=d.createElement('link');link.rel='stylesheet';link.href=new URL('touch.css?v='+V,base).href;d.head.append(link);
- // 見た目の試作（白と黒。touch-skin.css）。?skin=black / ?skin=white で開いたタブだけに効き、?skin=off で戻る。付けなければ何も読まない
- let skin=q.get('skin');try{if(skin)sessionStorage.setItem('af_skin',skin);else skin=sessionStorage.getItem('af_skin')}catch{}
- if(skin==='black'||skin==='white'){d.documentElement.dataset.skin=skin;const s=d.createElement('link');s.rel='stylesheet';s.href=new URL('touch-skin.css?v=1',base).href;d.head.append(s)}
+ // 見た目（黒地に白。2026-12-31に標準になった）。直したら S を上げる
+ const S='2',s2=d.createElement('link');s2.rel='stylesheet';s2.href=new URL('touch-skin.css?v='+S,base).href;d.head.append(s2);d.documentElement.dataset.skin='black';
  d.documentElement.classList.add('tc-wait');d.querySelector('meta[name=viewport]').content='width=device-width,initial-scale=1,viewport-fit=cover';
  addEventListener('DOMContentLoaded',async()=>{if(ui==='tablet')await palettes();void import(new URL('touch.js?v='+V,base).href)});
  // 速さの自動測定（studio/check/）から開かれた時。途中で落ちて読み込み直された作品は「落ちた」と記録して先へ進む
