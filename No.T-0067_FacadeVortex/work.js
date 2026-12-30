@@ -1,7 +1,6 @@
 import {runWork,R,C,K,N,f,THREE,TAU,clamp,lerp,smooth} from '../No.0000_Home/studio/architecture/kit.js?v=20261231-8';
 import {CUTS} from './fracture.js?v=5';
 import {FORMS,ENDS,ORDERS} from './motion.js?v=5';
-import {setupFrame} from './frame.js?v=5';
 import {uniforms,createShards,createPoints,createCore,createStreaks,createLines,createBehind,linesOf} from './render.js?v=5';
 const T=(name,group,note,look,thumb=.55)=>({name,group,note,look,thumb}),A='渦の形で選ぶ',B='崩れ方で選ぶ',D='最後で選ぶ';
 const WHITE=['#FFFFFF','#CFE6F2','#6F93A8'];
@@ -62,18 +61,21 @@ function hookGrade(r){
 }
 const each=v=>v===0?'なし':v.toFixed(1),L={live:true};
 
-runWork({no:'T-0067',slug:'FacadeVortex',title:'Facade Vortex 建物の崩壊と渦',types,typeTitle:'演出',colors:WHITE,colorLabel:'粒と光の色',media:{A:'前の映像の1コマ・壁の絵',B:'後ろに見せる映像'},
+runWork({no:'T-0067',slug:'FacadeVortex',title:'Facade Vortex 建物の崩壊と渦',types,typeTitle:'演出',colors:WHITE,colorLabel:'粒と光の色',media:{A:'壁に貼る映像',B:'後ろに見せる映像'},
  defaults:{persp:.75,eyeY:-.1,light:1.15,lightX:-.55,lightY:.7,amb:.08,shadow:.9,env:.45,winGlow:.3,glow:.75,dur:12,wallColor:'#E2DED6'},
  sections:[
-  {title:'読み込んだ1コマ',when:s=>s.wall==='media',items:[
-   C('still','始まりの見え方',{flat:'元の絵のまま',lit:'光を当てる'},'flat',{cols:2,note:'「元の絵のまま」では、崩れ始めるまで読み込んだ絵と同じ色で出るので、前の映像からつながります。',...L}),
+  {title:'壁に貼った絵',when:s=>s.wall==='media',items:[
+   C('still','始まりの見え方',{flat:'元の絵のまま',lit:'光を当てる'},'flat',{cols:2,note:'「元の絵のまま」では、崩れ始めるまで読み込んだ絵と同じ色で出るので、前の映像の最後の1コマからつなげられます。',...L}),
    R('keep','崩れた後も絵の色を保つ',0,1,.02,.45,f.off(f.pct,'光と影だけ'),{when:s=>s.still==='flat',...L}),
    C('dark','絵の真っ黒な所',{skip:'崩さない',keep:'壁として崩す'},'skip',{cols:2,note:'「崩さない」では、何も映っていない黒い所からは、かけらも粒も出しません。'}),
    R('dye','粒にも絵の色を使う',0,1,.02,.6,f.off(f.pct),L)]},
   {title:'流れと時間',items:[
    C('flow','流れ',{fwd:'崩れて消える',rev:'生まれて建つ',both:'消えて戻る'},'fwd',{cols:3,...L}),
-   N('5つの場面の長さの割合です。合計が「1本の長さ」に収まるように配分します。'),
-   R('tHold','① 元の建物',0,6,.1,.7,each,L),R('tFall','② 崩れる',.3,8,.1,2.4,each,L),R('tGather','③ 中央に集まる',.3,8,.1,2.2,each,L),R('tSwirl','④ 渦を巻く',.3,10,.1,3.6,each,L),R('tEnd','⑤ 消える',.3,8,.1,2.6,each,L)]},
+   C('startBy','崩れ始める時刻',{ratio:'割合で決める',sec:'秒で決める'},'ratio',{cols:2,...L}),
+   R('startAt','崩れ始めるまで',0,60,.01,2,v=>v.toFixed(2)+' 秒（'+Math.round(v*30)+'コマ）',{when:s=>s.startBy==='sec',note:'この時刻に、最初のかけらが動きます。残りの時間を②〜⑤で分けます。「生まれて建つ」では、建ち終わってから最後までの長さになります。',...L}),
+   R('omen','ひびと震えの長さ',0,5,.05,.9,v=>v===0?'なし':'崩れる '+v.toFixed(2)+' 秒前から',L),
+   N('場面の長さの割合です。合計が「1本の長さ」に収まるように配分します。'),
+   R('tHold','① 元の建物',0,6,.1,.7,each,{when:s=>s.startBy!=='sec',...L}),R('tFall','② 崩れる',.3,8,.1,2.4,each,L),R('tGather','③ 中央に集まる',.3,8,.1,2.2,each,L),R('tSwirl','④ 渦を巻く',.3,10,.1,3.6,each,L),R('tEnd','⑤ 消える',.3,8,.1,2.6,each,L)]},
   {title:'渦',items:[
    C('form','渦の形',FORMS,'sphere',{cols:3,rnd:true,...L}),R('radius','大きさ',.1,1.2,.01,.46,v=>'壁の高さの '+f.pct(v),{rnd:[.34,.55],...L}),R('wide','横への広がり',.5,4,.05,1,f.x,L),C('fit','建物の幅に合わせる',{on:'はみ出さない',off:'そのまま'},'on',{cols:2,note:'「はみ出さない」では、幅のせまい建物で渦を自動で縮めます。',...L}),
    R('turns','回る回数',-10,10,.1,2.4,v=>(v<0?'逆に ':'')+Math.abs(v).toFixed(1)+' 回',{rnd:[1.5,4],...L}),R('acc','だんだん速く',0,1,.02,.7,f.off(f.pct),L),R('diff','内側ほど速く',0,1,.02,.6,f.off(f.pct),L),R('squeeze','最後に縮む大きさ',.05,1.5,.01,.62,f.pct,L),
@@ -93,9 +95,7 @@ runWork({no:'T-0067',slug:'FacadeVortex',title:'Facade Vortex 建物の崩壊と
    C('coreKind','渦の中心',{glow:'光',hole:'黒い穴',none:'なし'},'glow',{cols:3,...L}),R('core','中心の光の強さ',0,4,.05,.8,f.off(f.pct),L),R('after','窓と輪郭の光',0,3,.05,0,f.off(f.pct),{note:'建物が崩れた後に、窓の形が光の線で残ります。',...L}),R('vline','縦に走る光',0,2,.05,0,f.off(f.pct),L),R('hline','横に走る光',0,2,.05,0,f.off(f.pct),L),
    C('behind','壁の後ろ',{black:'黒',media:'映像B'},'black',{cols:2,note:'「映像B」にすると、崩れた所から次の映像が見えます。',...L})]}
  ],
- setup(a){api=a;setupFrame(a);if(atlas.image)a.queueThumbs()},
- refresh:a=>a.refreshFrame?.(),
- drop:(files,a)=>a.dropFrame?.(files),
+ setup(a){api=a;if(atlas.image)a.queueThumbs()},
  build(c,s){
   hookGrade(c.renderer);
   if(c.thumb)return still(c,s);
@@ -103,8 +103,8 @@ runWork({no:'T-0067',slug:'FacadeVortex',title:'Facade Vortex 建物の崩壊と
   U.uH.value=H;U.uFloor.value=wall.y0;U.uBox.value.set(wall.cx,wall.cy,wall.w,wall.h);st.u.sd.value=s.seed%97;
   return {
    update(t,s){
-    const dur=t.total/30,W=[s.tHold,s.tFall,s.tGather,s.tSwirl,s.tEnd],sum=W.reduce((a,b)=>a+b,0),back=s.flow==='rev'||s.flow==='both'&&t.p>=.5,x=s.flow==='fwd'?t.p*t.total/Math.max(1,t.total-1):s.flow==='rev'?1-t.p*t.total/Math.max(1,t.total-1):t.p<.5?t.p*2:2-t.p*2,len=s.flow==='both'?dur/2:dur,k=len/sum,P=[W[0]*k,(W[0]+W[1])*k,(W[0]+W[1]+W[2])*k,(sum-W[4])*k],now=clamp(x)*len;
-    U.uP.value.set(...P);U.uL.value=len;U.uT.value=now;U.uBack.value=back?1:0;const v={uGrav:s.grav*H*.8,uPush:s.push,uBlast:s.blast,uBnc:s.bounceK,uPile:s.pile*H,uFloat:s.float,uSpin:s.spin,uSpread:s.spread,uTurns:s.turns,uAcc:s.acc,uDiff:s.diff,uRad:s.radius*H,uWide:s.wide,uSqz:s.squeeze,uShake:s.shake,uLead:Math.min(.9,P[0]*.8+.02),uMelt:s.melt,uSmall:s.small,uSlide:s.slide,uOrd:keys(ORDERS).indexOf(s.order),uCrack:s.crackK,uEdge:s.edgeK,uVH:t.rt.height,uPs:s.psize,uPw:s.power,uTint:s.wall==='media'&&c.wallTex?.media?Math.max(s.tint,s.dye):s.tint,uTwk:s.twinkle,uLag:s.lag,uScat:s.scat,uDust:s.dust,uFade:s.endK};for(const i in v)U[i].value=v[i];
+    const dur=t.total/30,W=[s.tHold,s.tFall,s.tGather,s.tSwirl,s.tEnd],rest=W[1]+W[2]+W[3]+W[4],back=s.flow==='rev'||s.flow==='both'&&t.p>=.5,x=s.flow==='fwd'?t.p*t.total/Math.max(1,t.total-1):s.flow==='rev'?1-t.p*t.total/Math.max(1,t.total-1):t.p<.5?t.p*2:2-t.p*2,len=s.flow==='both'?dur/2:dur,p0=s.startBy==='sec'?Math.min(s.startAt*(s.flow==='both'?1:t.total/Math.max(1,t.total-1)),len*.9):len*W[0]/(W[0]+rest),k=(len-p0)/rest,P=[p0,p0+W[1]*k,p0+(W[1]+W[2])*k,len-W[4]*k],now=clamp(x)*len;
+    U.uP.value.set(...P);U.uL.value=len;U.uT.value=now;U.uBack.value=back?1:0;const v={uGrav:s.grav*H*.8,uPush:s.push,uBlast:s.blast,uBnc:s.bounceK,uPile:s.pile*H,uFloat:s.float,uSpin:s.spin,uSpread:s.spread,uTurns:s.turns,uAcc:s.acc,uDiff:s.diff,uRad:s.radius*H,uWide:s.wide,uSqz:s.squeeze,uShake:s.shake,uLead:Math.max(.001,Math.min(s.omen,P[0]*.8+.02)),uMelt:s.melt,uSmall:s.small,uSlide:s.slide,uOrd:keys(ORDERS).indexOf(s.order),uCrack:s.crackK,uEdge:s.edgeK,uVH:t.rt.height,uPs:s.psize,uPw:s.power,uTint:s.wall==='media'&&c.wallTex?.media?Math.max(s.tint,s.dye):s.tint,uTwk:s.twinkle,uLag:s.lag,uScat:s.scat,uDust:s.dust,uFade:s.endK};for(const i in v)U[i].value=v[i];
     const FI=Math.max(0,keys(FORMS).indexOf(s.form)),EI=Math.max(0,keys(ENDS).indexOf(s.end));for(const m of [...sh.mats,pt.m])if(m.defines.FORM!==FI||m.defines.END!==undefined&&m.defines.END!==EI){m.defines.FORM=FI;if(m===pt.m)m.defines.END=EI;m.needsUpdate=true}
     const n=clamp(Math.round(s.centers),1,5);U.uNc.value=n;if(s.fit==='on'){const half=({disc:1.4,infinity:1.95,dragon:1.95,ripple:1.4,whirl:1.4,saturn:1.6,torus:1.35,helix:1.55,flower:1.25,star:1.2,heart:1.15,mobius:1.65})[s.form]||1.05,k=wall.w/2/n/(U.uRad.value*half*s.wide);if(k<1){const w=Math.max(Math.min(1,s.wide),s.wide*k);U.uWide.value=w;U.uRad.value*=s.wide*k/w}}for(let i=0;i<5;i++)U.uCs.value[i].set(wall.cx+(n>1?((i+.5)/n-.5)*wall.w:0)+s.cx*wall.w/2/n,wall.cy+s.cy*H/2);
     const g=Math.PI/180,q=s.prec*.35;E.set(s.tilt*g+Math.sin(now*.7)*q,0,s.lean*g+Math.cos(now*.55)*q,'ZXY');U.uTilt.value.setFromMatrix4(M4.makeRotationFromEuler(E));
@@ -113,7 +113,7 @@ runWork({no:'T-0067',slug:'FacadeVortex',title:'Facade Vortex 建物の崩壊と
     // 中心の光：集まるほど強く、消える瞬間にいちばん光る
     const end=clamp((now-P[3])/(len-P[3])),rise=smooth(P[1],P[2],now),flash={burst:3.2,implode:1.6,ring:2.6}[s.end]||.6,env=rise*(.35+.65*smooth(P[2],P[3],now))*(1-smooth(.0,s.end==='implode'?1:.55,end))+flash*Math.exp(-(((now-P[3]-(s.end==='implode'?(len-P[3])*.62:.06))/.22)**2)),kc=s.coreKind==='none'?0:s.core*env;U.uCore.value=kc;
     core.forEach((o,i)=>{o.o.visible=i<n&&kc>.002;if(!o.o.visible)return;const p=U.uCs.value[i],hole=s.coreKind==='hole'?smooth(P[1],P[2],now)*(1-smooth(.75,1,end)):0,z=U.uRad.value*(hole?1.5:1.9)*(1+.6*Math.min(1.5,Math.max(0,kc-1)));o.o.position.set(p.x,p.y,0);o.o.scale.set(z,z,1);o.u.k.value=kc;o.u.hole.value=hole>0?1:0;o.o.renderOrder=hole>0?5:3;o.u.r.value=.17*hole+.0001});
-    const mid=smooth(P[0],lerp(P[0],P[1],.5),now)*(1-smooth(.1,.7,end));st.u.v.value=s.vline*mid;st.u.h.value=s.hline*Math.max(mid*.6,smooth(P[0]*.2,P[0],now)*(1-smooth(P[1],P[2],now)));st.o.visible=st.u.v.value+st.u.h.value>.001;
+    const mid=smooth(P[0],lerp(P[0],P[1],.5),now)*(1-smooth(.1,.7,end));st.u.v.value=s.vline*mid;st.u.h.value=s.hline*Math.max(mid*.6,smooth(Math.max(P[0]*.2,P[0]-1.2),P[0],now)*(1-smooth(P[1],P[2],now)));st.o.visible=st.u.v.value+st.u.h.value>.001;
     ln.u.k.value=s.after*(.25*smooth(P[1],P[2],now)+.75*smooth(P[2],lerp(P[3],len,.4),now))*(1-smooth(.8,1,end))*.8;ln.o.visible=ln.u.k.value>.001;
     const tb=s.behind==='media'?c.clipTexture('B'):null;be.o.visible=!!tb&&!early;if(tb)c.fitClip(tb,'B');if(tb&&be.m.map!==tb){be.m.map=tb;be.m.needsUpdate=true}
    },
