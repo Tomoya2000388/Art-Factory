@@ -1,5 +1,5 @@
 // 参照画像から色を取り出す。画像は外へ送らず、保存もしない。
-import {rgbToHex} from './colors.js?v=3';
+import {rgbToHex} from './colors.js?v=4';
 export const LIMIT_BYTES=20*1024*1024,LIMIT_EDGE=16384;
 // 画像 → 表示とスポイト用のcanvas（長辺1600まで）
 export async function open(file){

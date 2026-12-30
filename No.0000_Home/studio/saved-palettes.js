@@ -1,36 +1,67 @@
-// Color Palette Manager（No.P-0001）で保存した配色を、作品の中で選べるようにする部品。
-// 同じブラウザに保存されたパレットを読むだけで、書き込みはしない。
-//   bindSavedPalettes(suite,{h,change})   suite.start() の後に呼ぶ
-//   change({colors,roles})→設定の変更     colorsは背景を除いた色（パレットの順）、rolesは {main:[…],accent:[…],…}
-// パレットを選ぶと1回の編集になるので、元に戻すで戻せる。URLに ?palette=ID があれば、開いた時にその配色にする。
-const KEY='artfactory:p0001:state:v1',HEX=/^#[0-9A-F]{6}$/;
-export function readPalettes(){
- try{
-  const d=JSON.parse(localStorage.getItem(KEY));if(d?.format!=='artfactory.color-palette'||d.schemaVersion!==1)return [];
-  return d.palettes.map(p=>{
-   const hex=new Map(p.colors.map(c=>[c.id,c.hex])),roles={},all=[];
-   for(const s of p.defaultSet){const c=hex.get(s.colorId);if(!HEX.test(c))continue;(roles[s.role]??=[]).push(c);all.push({c,role:s.role})}
-   const front=all.filter(x=>x.role!=='background').map(x=>x.c);
-   return {id:String(p.id),name:String(p.name),at:String(p.updatedAt),all:all.map(x=>x.c),colors:[...new Set(front.length?front:all.map(x=>x.c))],roles};
-  }).filter(p=>p.colors.length).sort((a,b)=>a.at<b.at?1:-1);
- }catch{return []}
+// Color Palette Manager（No.P-0001）の配色を、作品の中で呼び出す部品。
+// touch-boot.js が、PC版とタブレット版の全作品で読み込む（スマホ版では読み込まない）。作品側に書くことは何もない。
+//   ・書き出したPNGを読み込む（読み込んだ配色は、このブラウザに8個まで覚える）
+//   ・同じブラウザのColor Palette Managerに保存されている配色も並べる（読むだけ）
+//   ・URLに ?palette=ID があれば、開いた時にその配色にする
+// 選ぶと1回の編集になり、元に戻すで戻せる。背景・壁・窓など、素材そのものの色は変えない。
+import {readPaletteImage} from './palette-image.js?v=1';
+const SAVED='artfactory:p0001:state:v1',LOADED='artfactory:loaded-palettes:v1',HEX=/^#[0-9A-F]{6}$/,MAX=8;
+const h=(tag,props={},...kids)=>{const e=document.createElement(tag);for(const [k,v] of Object.entries(props))k==='text'?e.textContent=v:k.startsWith('on')?e.addEventListener(k.slice(2),v):e.setAttribute(k,v);e.append(...kids);return e};
+
+// ---------- 配色を読む ----------
+// {id,name,items:[{hex,role}]} にそろえる。正しい色だけを残す
+const tidy=(id,name,items)=>({id:String(id),name:String(name).slice(0,200),items:items.filter(x=>HEX.test(x.hex)).map(x=>({hex:x.hex,role:String(x.role)}))});
+function fromDoc(d){
+ if(d?.format!=='artfactory.color-palette'||d.schemaVersion!==1||!Array.isArray(d.palettes))return [];
+ return d.palettes.map(p=>{const hex=new Map(p.colors.map(c=>[c.id,c.hex]));return {...tidy(p.id,p.name,p.defaultSet.map(s=>({hex:hex.get(s.colorId),role:s.role}))),at:String(p.updatedAt)}}).filter(p=>p.items.length);
 }
-export function bindSavedPalettes(suite,{h,change}){
- const url=new URL('../../No.P-0001_ColorPaletteManager/',import.meta.url).href,list=h('div',{class:'v2-stack',style:'max-height:220px;overflow:auto'}),note=h('p',{class:'v2-help'});
- const link=h('a',{class:'af-link',href:url,target:'_blank',rel:'noopener',text:'Color Palette Managerを開く'});
- // 見出しが「配色」で始まると、タブレット・スマホでは「色」のタブに入る
- const block=h('div',{class:'v2-block'},h('h3',{text:'配色：保存したパレット'}),list,note,link);
- const pane=suite.pane('presets'),themes=pane.querySelector('.v2-themes')?.closest('.v2-block');themes?themes.after(block):pane.append(block);
- function apply(p){if(suite.edit(structuredClone(change(p)))!==false)suite.toast(`「${p.name}」の配色にしました`)}
+const read=(key,f)=>{try{return f(JSON.parse(localStorage.getItem(key)))}catch{return []}};
+const saved=()=>read(SAVED,d=>fromDoc(d).sort((a,b)=>a.at<b.at?1:-1));
+const loaded=()=>read(LOADED,l=>l.map(p=>tidy(p.id,p.name,p.items)).filter(p=>p.items.length).slice(0,MAX));
+const same=p=>p.name+p.items.map(x=>x.hex+x.role);
+
+// ---------- 作品の設定に割り当てる ----------
+const ACCENT=new Set(['accent','core','coreC','coreCol','pulse','pulseColor','dustC','stamenC']),LINE=new Set(['line','lineColor','edgeColor','rimColor']);
+const KEEP=new Set(['faces','lights']);// 壁の色・宝石の照明
+// 色を使うのに、ほかの設定も要る作品（鯉の模様を「自分の色」に、照明を「色の照明」に、など）。nowは今の値
+const ALSO={'T-0002':()=>({paletteMode:'custom'}),'T-0023':()=>({env:'color'}),'T-0029':()=>({env:'color'}),'T-0052':()=>({colorMode:'palette'}),'T-0053':now=>now('mapAmt')?{}:{mapAmt:1}};
+export function changeFor(params,{items},no='',now=()=>null){
+ const front=items.filter(x=>x.role!=='background'),list=[...new Set((front.length?front:items).map(x=>x.hex))],role=r=>items.find(x=>x.role===r)?.hex,out={};let n=0;
+ for(const p of params){
+  if(p.type==='colors'&&!KEEP.has(p.id)){const k=n++%list.length;out[p.id]=[...list.slice(k),...list.slice(0,k)].slice(0,p.max||6)}// 2つ目からは、1色ずつずらす
+  else if(p.type==='color'&&ACCENT.has(p.id))out[p.id]=role('accent')||list[0];
+  else if(p.type==='color'&&LINE.has(p.id)&&role('line'))out[p.id]=role('line');
+  else if(p.type==='color'&&p.id==='backCol')out[p.id]=list.at(-1);// 布の裏
+ }
+ return {...out,...ALSO[no]?.(now)};
+}
+
+// ---------- 画面 ----------
+const wait=()=>new Promise((ok,no)=>{const t0=Date.now(),t=setInterval(()=>{if(window.__studio?.kf&&window.__studio.edit){clearInterval(t);ok(window.__studio)}else if(Date.now()-t0>60000){clearInterval(t);no(Error('timeout'))}},50)});
+function bind(S){
+ const pane=document.querySelector('[data-pane="presets"]');if(!pane)return;
+ const no=/No\.(T-\d{4})_/.exec(decodeURIComponent(location.pathname))?.[1],toast=t=>{if(S.toast)return S.toast(t);const e=document.getElementById('toast');if(e){e.textContent=t;e.style.opacity=1;clearTimeout(toast.t);toast.t=setTimeout(()=>{e.style.opacity=0},3500)}};
+ const file=h('input',{type:'file',accept:'image/png,image/jpeg,image/webp',hidden:'',onchange:()=>{const f=file.files[0];file.value='';if(f)void load(f)}});
+ const list=h('div',{class:'v2-stack',style:'max-height:118px;overflow:auto;margin-top:4px'});
+ const block=h('div',{class:'v2-block'},h('h3',{text:'配色：パレット'}),h('button',{type:'button',text:'パレットのPNGを読み込む…',style:'width:100%',onclick:()=>file.click()}),file,list,
+  h('a',{class:'af-link',href:new URL('../../No.P-0001_ColorPaletteManager/',import.meta.url).href,target:'_blank',rel:'noopener',text:'パレットを作る（Color Palette Manager）'}));
+ const blocks=[...pane.children],themes=blocks.find(b=>b.querySelector('.v2-themes,#themes')),make=blocks.find(b=>b.querySelector('h3')?.textContent.startsWith('生成'));
+ themes?themes.after(block):make?make.before(block):pane.append(block);
+ const apply=p=>{if(S.edit(changeFor(S.params||S.kf.params,p,no,id=>S.kf.value(id,S.transport.frame)))!==false)toast(`「${p.name}」の配色にしました`)};
+ async function load(f){
+  const r=await readPaletteImage(f);let p=null;
+  if(r?.json)try{p=fromDoc(JSON.parse(r.json))[0]}catch{}else if(r)p=tidy('png-'+Date.now(),r.name,r.colors);
+  if(!p?.items.length){toast('配色データが見つかりません。Color Palette Managerで書き出した画像を、切り取らずに選んでください');return}
+  try{localStorage.setItem(LOADED,JSON.stringify([{id:p.id,name:p.name,items:p.items},...loaded().filter(q=>same(q)!==same(p))].slice(0,MAX)))}catch{}
+  refresh();apply(p);
+ }
  let shown=null;
  function refresh(){
-  const all=readPalettes(),key=JSON.stringify(all);if(key===shown)return;shown=key;
-  list.replaceChildren(...all.map(p=>{
-   const strip=h('span',{style:'display:flex;width:64px;height:16px;flex:none;border:1px solid #fff5'},...p.all.map(c=>h('i',{style:`flex:1;background:${c}`})));
-   return h('button',{type:'button',class:'v2-look',title:p.all.join(' '),onclick:()=>apply(p)},strip,h('span',{text:p.name,style:'overflow:hidden;text-overflow:ellipsis;white-space:nowrap'}));
-  }));
-  note.textContent=all.length?'押すと、作品の色がまとめて変わります。背景の色は変わりません。':'保存したパレットはまだありません。下のツールで配色を作ると、ここに並びます。';
+  const seen=new Set,all=[...loaded(),...saved()].filter(p=>!seen.has(same(p))&&seen.add(same(p))),key=JSON.stringify(all);if(key===shown)return;shown=key;list.hidden=!all.length;
+  list.replaceChildren(...all.map(p=>h('button',{type:'button',class:'v2-look',title:p.items.map(x=>x.hex).join(' '),onclick:()=>apply(p)},
+   h('span',{style:'display:flex;width:64px;height:14px;flex:none;border:1px solid #fff5'},...p.items.map(x=>h('i',{style:'flex:1;background:'+x.hex}))),h('span',{text:p.name,style:'min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap'}))));
  }
- refresh();addEventListener('storage',refresh);addEventListener('focus',refresh);document.addEventListener('visibilitychange',refresh);
- const id=new URLSearchParams(location.search).get('palette'),first=id&&readPalettes().find(p=>p.id===id);if(first)apply(first);
+ refresh();addEventListener('storage',refresh);addEventListener('focus',refresh);
+ const id=new URLSearchParams(location.search).get('palette'),first=id&&saved().find(p=>p.id===id);if(first)apply(first);
 }
+export const ready=wait().then(bind).catch(e=>console.warn('パレットの読み込み欄を出せませんでした',e));

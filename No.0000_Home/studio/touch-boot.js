@@ -1,11 +1,13 @@
-// タッチ版の起動。?ui=tablet / ?ui=phone の時だけ touch.js・touch.css を読む。付いていなければ何もしない（PC版のまま）。
+// タッチ版の起動。?ui=tablet / ?ui=phone の時だけ touch.js・touch.css を読む。付いていなければPC版のまま。
 // touch.js か touch.css を直したら、下の V だけを上げる（作品側の index.html は触らなくてよい）。
 (()=>{
  const V='20261230-t6',d=document,q=new URLSearchParams(location.search),ui=q.get('ui'),base=d.currentScript.src;
- if(ui!=='tablet'&&ui!=='phone')return;
+ // 配色の読み込み（saved-palettes.js）はPC版とタブレット版だけ。直したら P を上げる
+ const P='2',palettes=()=>import(new URL('saved-palettes.js?v='+P,base).href).then(m=>m.ready).catch(()=>{});
+ if(ui!=='tablet'&&ui!=='phone'){addEventListener('DOMContentLoaded',palettes);return}
  const link=d.createElement('link');link.rel='stylesheet';link.href=new URL('touch.css?v='+V,base).href;d.head.append(link);
  d.documentElement.classList.add('tc-wait');d.querySelector('meta[name=viewport]').content='width=device-width,initial-scale=1,viewport-fit=cover';
- addEventListener('DOMContentLoaded',()=>import(new URL('touch.js?v='+V,base).href));
+ addEventListener('DOMContentLoaded',async()=>{if(ui==='tablet')await palettes();void import(new URL('touch.js?v='+V,base).href)});
  // 速さの自動測定（studio/check/）から開かれた時。途中で落ちて読み込み直された作品は「落ちた」と記録して先へ進む
  if(!q.has('bench'))return;
  const KEY='artfactory_speedcheck2_'+ui,read=()=>{try{return JSON.parse(localStorage.getItem(KEY))}catch{return null}},s=read(),job=s?.list[s.i];

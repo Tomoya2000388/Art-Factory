@@ -1,10 +1,11 @@
 // 画面と操作。データの計算は model.js、保存は storage.js、書き出しは exports.js。
-import * as C from './colors.js?v=3';
-import * as M from './model.js?v=3';
-import * as S from './storage.js?v=3';
-import * as X from './extract.js?v=3';
-import * as E from './exports.js?v=3';
-import {drawBuilding,drawMarks} from './preview.js?v=3';
+import * as C from './colors.js?v=4';
+import * as M from './model.js?v=4';
+import * as S from './storage.js?v=4';
+import * as X from './extract.js?v=4';
+import * as E from './exports.js?v=4';
+import {readPaletteImage} from '../No.0000_Home/studio/palette-image.js?v=1';
+import {drawBuilding,drawMarks} from './preview.js?v=4';
 const $=id=>document.getElementById(id);
 // 文字は必ずテキストとして入れる（HTMLとしては扱わない）
 function h(tag,props={},...kids){
@@ -152,6 +153,7 @@ function paint(){const c=$('view').querySelector('canvas');if(!c)return;if(tab==
 /* 画像から取り出す */
 async function useImage(file){
  if(!file)return;
+ const kept=await fromImage(file).catch(()=>null);if(kept?.length){confirmImport(kept);return} // 配色表のPNGなら、色を推測せずそのまま読み込む
  try{const canvas=await X.open(file);ref={canvas,n:ref?.n||5,off:new Set(),extra:[]};ref.found=X.colorsOf(canvas,ref.n);tab='image';render()}catch(e){toast(e.message)}
 }
 const chooseImage=()=>{const i=h('input',{type:'file',accept:'image/png,image/jpeg,image/webp',onchange:()=>useImage(i.files[0])});i.click()};
@@ -282,29 +284,47 @@ function addMany(){
 }
 let png={kind:'sheet',bg:'#000000',gradients:true};
 function exporter(){
- const q=p(),pv=h('div',{className:'pv'}),note=h('p',{className:'warn'}),draw=()=>{pv.replaceChildren(E.drawPng(q,png));const w=M.warnings(q);note.textContent=png.kind==='chips'&&w.length?'⚠ '+w.join('、'):'';note.hidden=!note.textContent};
+ const q=p(),pv=h('div',{className:'pv'}),note=h('p',{className:'warn'}),how=h('p',{className:'soft'}),draw=()=>{pv.replaceChildren(E.drawPng(q,png));const w=M.warnings(q);note.textContent=png.kind==='chips'&&w.length?'⚠ '+w.join('、'):'';note.hidden=!note.textContent;how.textContent=png.kind==='chips'?'作品やメンバーに渡す時は「名前とコード付き」がおすすめです。LINEなどで画質が落ちると、色だけの画像からは読み込めなくなります。':'この1枚に配色のデータも入っています。作品やこのツールで読み込むと、同じ配色を呼び出せます。下の白黒のマス目は切り取らないでください。'};
  const seg=(key,opts)=>{const box=h('div',{className:'seg'}),up=()=>fill(box,...opts.map(([v,t])=>btn(t,()=>{png[key]=v;up();draw()},{'aria-pressed':String(png[key]===v)})));up();return box};
- dialog('書き出し',q.defaultSet.length>0&&h('h3',{},'Art Factoryの作品で使う'),q.defaultSet.length>0&&h('p',{className:'soft'},'押すと、この配色で作品が開きます。作品の中の「保存したパレット」からも選べます。'),q.defaultSet.length>0&&workLinks(q),q.defaultSet.length>0&&h('hr'),
-  h('h3',{},'色見本の画像（PNG）'),pv,note,
+ dialog('書き出し',h('h3',{},'色見本の画像（PNG）'),pv,note,
   h('div',{className:'row'},seg('kind',[['sheet','名前とコード付き'],['chips','色だけ（スポイト用）']]),seg('bg',[['#000000','黒'],['#FFFFFF','白']])),
   q.gradients.length>0&&h('label',{className:'check'},h('input',{type:'checkbox',checked:png.gradients,onchange:e=>{png.gradients=e.target.checked;draw()}}),'グラデーションも入れる'),
-  btn('PNGを保存',()=>pv.firstChild.toBlob(b=>b?send(b,E.fileName(q.name+(png.kind==='chips'?'_色見本':'_配色表'),'png')):toast('画像を作れませんでした'),'image/png'),{className:'btn solid'}),h('hr'),
-  h('h3',{},'編集できるデータ（JSON）'),h('p',{className:'soft'},'ほかの端末やメンバーに渡すと、「ファイルから読み込む」で続きを編集できます。'),btn('このパレットをJSONで保存',()=>send(json([q]),E.fileName(q.name,'json'))));
+  btn('PNGを保存',async()=>{const b=await E.pngBlob(q,pv.firstChild);b?send(b,E.fileName(q.name+(png.kind==='chips'?'_色見本':'_配色表'),'png')):toast('画像を作れませんでした')},{className:'btn solid'}),how,
+  q.defaultSet.length>0&&!phoneUI()&&h('hr'),q.defaultSet.length>0&&!phoneUI()&&workPicker(q));
  draw();
 }
-// 保存したパレットを選べる作品。対応した作品をここに足す
-const WORKS=[['../No.T-0004_Shockwave/','Shockwave 衝撃波']];
-function workLinks(q){
- const ui=matchMedia('(pointer:coarse)').matches?(matchMedia('(max-width:600px)').matches?'&ui=phone':'&ui=tablet'):'';
- return h('div',{className:'row'},WORKS.map(([to,name])=>h('a',{className:'btn go',href:`${to}?palette=${encodeURIComponent(q.id)}${ui}`,target:'_blank',rel:'noopener',onclick:()=>{if(timer)flush()}},name)));
+// 作品を1つ選んで、この配色で開く（作品が増えても1行のまま）
+const phoneUI=()=>matchMedia('(pointer:coarse) and (max-width:600px)').matches;
+let work='No.T-0004_Shockwave/';
+function workPicker(q){
+ const box=h('div',{className:'pick'},h('span',{},'この配色で作品を開く'));
+ import('../No.0000_Home/catalog.js').then(({works})=>{
+  const groups=new Map;for(const w of works)if(w.id.startsWith('T-')){const to=w.links.find(l=>l.main).href;if(!groups.has(w.category))groups.set(w.category,[]);groups.get(w.category).push([to,`${w.no} ${w.name} ${w.ja}`])}
+  const choose=h('select',{'aria-label':'作品',onchange:()=>{work=choose.value}},[...groups].map(([label,l])=>h('optgroup',{label},l.map(([to,t])=>h('option',{value:to,selected:to===work},t)))));
+  box.append(choose,btn('開く',()=>{if(timer)flush();window.open(`../${work}?palette=${encodeURIComponent(q.id)}${matchMedia('(pointer:coarse)').matches?'&ui=tablet':''}`,'_blank','noopener')}));
+ }).catch(()=>box.append(h('span',{className:'soft'},'作品の一覧を読み込めませんでした')));
+ return box;
+}
+// PNGに入っている配色を、パレットの形にする。なければ null
+async function fromImage(file){
+ const r=await readPaletteImage(file);if(!r)return null;if(r.json)return M.parse(r.json);
+ const q=M.newPalette(r.name||'読み込んだ配色');for(const {hex,role} of r.colors){M.addColor(q,hex);q.defaultSet.at(-1).role=role}return [q];
 }
 function importFile(){
- const i=h('input',{type:'file',accept:'.json,application/json',onchange:async()=>{
-  const f=i.files[0];if(!f)return;let got;
-  try{if(f.size>M.MAX_BYTES)throw new Error('ファイルが大きすぎます（10MBまで）');got=M.parse(await f.text());if(!got.length)throw new Error('パレットが入っていません')}catch(e){dialog('読み込めませんでした',h('p',{},e.message),h('p',{className:'soft'},'今あるパレットは変わっていません。'));return}
-  closeList();dialog('読み込む内容',h('p',{className:'soft'},'今あるパレットは残したまま、新しいパレットとして追加します。'),...got.map(q=>h('div',{className:'pal'},h('div',{className:'mini'},M.used(q).map(s=>h('i',{style:{background:s.color.hex}}))),h('p',{style:{padding:'6px 10px'}},`${q.name}（${q.colors.length}色）`))),
-   btn(`${got.length}個のパレットを追加`,()=>{const names=new Set(palettes.map(q=>q.name)),made=got.map(q=>M.clone(q,names.has(q.name)?q.name+'（読み込み）':q.name));palettes.unshift(...made);cur=made[0].id;sel=null;commit();$('dlg').close();toast('読み込みました')},{className:'btn solid'}));
- }});i.click();
+ const i=h('input',{type:'file',accept:'image/png,image/jpeg,image/webp,.json,application/json',onchange:()=>void readFile(i.files[0])});i.click();
+}
+async function readFile(f){
+ if(!f)return;let got;
+ try{
+  if(f.type.startsWith('image/')){got=await fromImage(f);if(!got)throw new Error('この画像には配色データがありません。このツールで書き出した画像を、切り取らずに選んでください。写真から色を取り出す時は「画像から取り出す」を使ってください。')}
+  else{if(f.size>M.MAX_BYTES)throw new Error('ファイルが大きすぎます（10MBまで）');got=M.parse(await f.text())}
+  if(!got.length)throw new Error('パレットが入っていません');
+ }catch(e){dialog('読み込めませんでした',h('p',{},e.message),h('p',{className:'soft'},'今あるパレットは変わっていません。'));return}
+ confirmImport(got);
+}
+function confirmImport(got){
+ closeList();dialog('読み込む内容',h('p',{className:'soft'},'今あるパレットは残したまま、新しいパレットとして追加します。'),...got.map(q=>h('div',{className:'pal'},h('div',{className:'mini'},M.used(q).map(s=>h('i',{style:{background:s.color.hex}}))),h('p',{style:{padding:'6px 10px'}},`${q.name}（${q.colors.length}色）`))),
+  btn(`${got.length}個のパレットを追加`,()=>{const names=new Set(palettes.map(q=>q.name)),made=got.map(q=>M.clone(q,names.has(q.name)?q.name+'（読み込み）':q.name));palettes.unshift(...made);cur=made[0].id;sel=null;commit();$('dlg').close();toast('読み込みました')},{className:'btn solid'}));
 }
 
 /* ---------- 画面全体の操作 ---------- */
