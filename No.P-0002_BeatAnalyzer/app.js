@@ -7,7 +7,7 @@ import {refine} from './dsp.js?v=2';
 import {demoSong,DEMO} from './demo.js?v=2';
 import {makeWave} from './wave.js?v=2';
 import * as L from './library.js?v=2';
-import {drawHouse} from './house.js?v=3';
+import {drawHouse} from './house.js?v=4';
 const $=id=>document.getElementById(id),player=new Player;
 
 /* ---------- 状態 ---------- */
@@ -157,7 +157,7 @@ function tabs(){$('tabs').replaceChildren(...(p()?Object.entries(TABS):[]).map((
 function view(){
  const q=p(),box=$('view');if(!q){fill(box);return}if(tab==='table')return table();
  fill(box,h('div',{className:'legend'},h('span',{},h('i',{className:'bar'}),'小節の頭'),h('span',{},h('i'),'拍'),h('span',{},h('i',{className:'dot'}),'ドン'),h('span',{},h('i',{className:'box'}),'パン'),h('span',{},h('i',{className:'tick'}),'チッ'),h('span',{},h('i',{className:'tri'}),'自分の印'),h('span',{},h('i',{className:'low'}),'低い音の大きさ')),
-  h('canvas',{id:'house',width:1920,height:600,role:'img','aria-label':'タイミングに合わせて光る見本の建物'}),
+  h('canvas',{id:'house',width:1920,height:545,role:'img','aria-label':'タイミングに合わせて光る見本の建物'}),
   h('p',{className:'soft'},'再生すると、選んだタイミングで建物が光ります。小節の頭＝全部の窓、拍＝窓が外から内へ、ドン＝屋根、パン＝柱、チッ＝壁の帯、自分の印＝建物全体。ドン・パン・チッは「音が鳴った瞬間」に印を入れると光ります。'));drawHouse($('house'),ev,head());
 }
 /* 一覧：見えている行だけを作る */

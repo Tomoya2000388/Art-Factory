@@ -17,7 +17,7 @@ body.none :is(#stage,#info,#tabs,#view){display:none}
 #info{column-gap:8px}#info .btn:not(.icon){padding:0 10px}@media (max-width:1600px){.vol span{display:none}}.vol{display:flex;align-items:center;gap:8px}.vol input{width:56px}
 .legend{display:flex;flex-wrap:wrap;gap:4px 18px;color:var(--soft);font-size:13px}.legend span{display:inline-flex;align-items:center;gap:7px}
 .legend i{display:inline-block;width:2px;height:15px;background:rgba(245,244,240,.5)}.legend .bar{width:3px;background:var(--ink)}.legend .dot{width:7px;height:7px;border-radius:50%;background:var(--ink)}.legend .box{width:8px;height:8px;background:var(--ink)}.legend .tick{height:11px;background:var(--ink)}.legend .tri{width:0;height:0;background:none;border:6px solid transparent;border-top:9px solid var(--warn);border-bottom:0}.legend .low{width:14px;height:12px;background:#d9d8d3}
-#house{display:block;width:100%;background:#000}
+#house{display:block;width:100%}
 #edit{gap:10px}#edit h2{margin-top:2px}#edit hr{margin:6px 0}
 .bpm{display:grid;grid-template-columns:1fr 52px 52px;gap:8px}.bpm input#f-bpm{height:52px;font-size:26px;font-weight:700}.bpm .btn{padding:0;height:52px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.two .btn,.wide{padding:0 6px;width:100%}
