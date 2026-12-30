@@ -1,0 +1,47 @@
+// 入口。背景の案（looks/）を1つだけ動かし、離れる時に片付ける。
+const names={projection:'投影',plaster:'石膏',orbit:'軌道',works:'作品'};
+const q=new URLSearchParams(location.search),look=q.get('look') in names?q.get('look'):'projection';
+document.body.dataset.look=look;
+if(look==='plaster')document.body.classList.add('relief'); // 題字は背景の絵（静止画にも）に入っている
+document.querySelectorAll('.looks a').forEach(a=>{if(a.dataset.to===look)a.setAttribute('aria-current','page')});
+const touch=matchMedia('(pointer:coarse)').matches,still=matchMedia('(prefers-reduced-motion:reduce)');
+document.querySelector(touch?'#door-touch em':'#door-desktop em').hidden=false;
+for(const id of ['desktop','touch'])document.getElementById('door-'+id).href=`./${id}/?look=${look}`;
+
+const canvas=document.getElementById('stage'),note=document.getElementById('note');
+document.body.style.backgroundImage=`url(./posters/${look}${innerHeight>innerWidth?'-tall':''}.webp)`;
+const pointer={x:.5,y:.5,down:false,seen:false,tap:null,dx:0,dy:0};
+let art=null,raf=0,last=0,clock=0,scale=1,slow=0,count=0;
+const say=t=>{if(note.textContent!==t)note.textContent=t};
+
+function resize(){
+ const dpr=Math.min(devicePixelRatio||1,2),w=innerWidth,h=innerHeight,max=art?.pixels||1.6e6,s=Math.min(dpr,Math.sqrt(max/(w*h)))*scale;
+ canvas.width=Math.max(2,Math.round(w*s));canvas.height=Math.max(2,Math.round(h*s));
+ art?.resize?.(canvas.width,canvas.height,s);if(still.matches)draw(0);
+}
+function draw(dt){if(!art)return;clock+=dt;art.frame(clock,dt,pointer);pointer.tap=null;pointer.dx=pointer.dy=0}
+function loop(now){
+ raf=requestAnimationFrame(loop);const ms=now-last;last=now;if(ms<=0)return;
+ draw(Math.min(ms/1000,.05));
+ // 重い端末では、描く解像度を段階的に下げる
+ if(!art.fixed&&++count>20){slow=slow*.95+ms*.05;if(slow>26&&scale>.45&&count>60){scale*=.8;count=0;slow=16;resize()}}
+}
+function run(){cancelAnimationFrame(raf);if(!art||document.hidden)return;if(still.matches){draw(0);return}last=performance.now();raf=requestAnimationFrame(loop)}
+function fail(e){cancelAnimationFrame(raf);console.warn(e);canvas.classList.remove('on');art=null}
+
+addEventListener('pointermove',e=>{const x=e.clientX/innerWidth,y=e.clientY/innerHeight;pointer.dx+=x-pointer.x;pointer.dy+=y-pointer.y;pointer.x=x;pointer.y=y;pointer.seen=true;if(still.matches&&art)draw(0)},{passive:true});
+canvas.addEventListener('pointerdown',e=>{pointer.x=e.clientX/innerWidth;pointer.y=e.clientY/innerHeight;pointer.down=pointer.seen=true;pointer.tap={x:pointer.x,y:pointer.y};canvas.setPointerCapture?.(e.pointerId)});
+for(const n of ['pointerup','pointercancel'])addEventListener(n,()=>{pointer.down=false});
+addEventListener('resize',resize);
+document.addEventListener('visibilitychange',run);still.addEventListener('change',run);
+canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();fail('描画が中断されました')});
+addEventListener('pagehide',()=>{cancelAnimationFrame(raf);art?.destroy?.();art=null});
+addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+
+try{
+ const mod=await import(`./looks/${look}.js?v=1`);
+ await document.fonts.load('800 100px Archivo').catch(()=>{});
+ art=await mod.start(canvas,{touch,say,still:still.matches});
+ resize();draw(0);canvas.classList.add('on');run();
+}catch(e){fail(e)}
+if(q.has('test'))window.__home={draw:(t)=>{cancelAnimationFrame(raf);clock=t;draw(0)},pointer,get art(){return art},size(w,h){cancelAnimationFrame(raf);canvas.width=w;canvas.height=h;art.resize(w,h,w/innerWidth)}};

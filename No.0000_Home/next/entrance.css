@@ -1,0 +1,58 @@
+@font-face{font-family:Archivo;src:url(./fonts/archivo.woff2) format('woff2');font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+@view-transition{navigation:auto}
+:root{--bg:#0b0c0d;--ink:#f1f0ec;--soft:#b3b3af;--edge:rgba(241,240,236,.34);--door:rgba(11,12,13,.8);--door-on:#f1f0ec;--door-on-ink:#0b0c0d;
+ --latin:Archivo,"Hiragino Sans","Yu Gothic UI","Noto Sans JP",sans-serif;--pad:clamp(20px,4vw,64px);color-scheme:dark}
+[data-look=plaster]{--bg:#d9d8d4;--ink:#191a1b;--soft:#4a4b4c;--edge:rgba(25,26,27,.45);--door:rgba(233,232,228,.78);--door-on:#191a1b;--door-on-ink:#f3f2ee;color-scheme:light}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg)}
+body{color:var(--ink);font:400 16px/1.6 var(--latin);overflow:hidden;background:var(--bg) center/cover no-repeat}
+#stage{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;opacity:0;transition:opacity .7s}
+#stage.on{opacity:1}
+main{position:fixed;inset:0;padding:max(var(--pad),env(safe-area-inset-top)) var(--pad) calc(max(20px,env(safe-area-inset-bottom)) + 60px);display:flex;flex-direction:column;justify-content:flex-end;pointer-events:none}
+h1{margin:0;font-weight:800;font-stretch:100%;font-size:clamp(56px,10.5vw,176px);line-height:.84;letter-spacing:-.035em}
+h1 span{display:block}
+.tag{margin:22px 0 0;font-size:clamp(15px,1.25vw,19px);color:var(--ink);font-stretch:108%}
+.doors{display:flex;gap:12px;margin-top:clamp(24px,4vh,44px);pointer-events:auto;width:min(100%,620px)}
+.doors a{flex:1 1 0;min-height:84px;padding:14px 18px;display:grid;grid-template-columns:1fr auto;align-content:center;align-items:baseline;gap:2px 12px;border:1px solid var(--edge);background:var(--door);color:var(--ink);text-decoration:none;transition:background .18s,color .18s,border-color .18s}
+.doors a:last-child{flex-grow:1.5}
+.doors b{font-weight:700;font-size:18px;line-height:1.35}
+.doors i{font-style:normal;font-size:15px;color:var(--soft);transition:color .18s}
+.doors em{grid-column:1/-1;font-style:normal;font-size:13px;color:var(--soft);transition:color .18s}
+.doors a:hover,.doors a:focus-visible{background:var(--door-on);border-color:var(--door-on);color:var(--door-on-ink)}
+.doors a:is(:hover,:focus-visible) :is(i,em){color:inherit}
+a:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.note{position:absolute;right:var(--pad);bottom:calc(max(20px,env(safe-area-inset-bottom)) + 60px);margin:0;font-size:14px;line-height:1.55;color:var(--soft);text-align:right;white-space:pre-line;font-variant-numeric:tabular-nums}
+.looks{position:fixed;left:0;right:0;bottom:0;height:calc(44px + env(safe-area-inset-bottom));padding:0 calc(var(--pad) - 12px) env(safe-area-inset-bottom);display:flex;align-items:center;background:rgba(244,196,48,.99);color:#191a1b;font-size:14px;white-space:nowrap;overflow-x:auto}
+.looks span{padding:0 12px;font-weight:700}
+.looks a{height:44px;display:flex;align-items:center;padding:0 12px;color:inherit;text-decoration:none}
+.looks a[aria-current]{background:#191a1b;color:#f4c430}
+.looks a:focus-visible{outline-offset:-4px;outline-color:#191a1b}
+
+/* 1 投影：説明は建物と重ならない右上へ */
+[data-look=projection] .note{top:max(var(--pad),env(safe-area-inset-top));bottom:auto}
+/* 2 石膏：題字は壁のレリーフとして描く。文字は読み上げ用に残す */
+.relief h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+[data-look=plaster] .tag{font-weight:500}
+/* 3 軌道：題字は小さく、図形を主役に */
+[data-look=orbit] h1{font-weight:300;font-size:clamp(46px,6vw,100px);letter-spacing:-.04em;line-height:.92}
+[data-look=orbit] h1 span{display:inline}
+/* 4 作品：帯の上に、細長い大きな題字 */
+[data-look=works] main{justify-content:space-between}
+[data-look=works] h1{font-stretch:62%;font-weight:900;font-size:min(19.4vw,46vh);line-height:.8;letter-spacing:-.02em;text-transform:uppercase;white-space:nowrap}
+[data-look=works] h1 span{display:inline}
+[data-look=works] :is(.tag,.note){background:var(--bg);padding:4px 10px;align-self:flex-start;color:var(--ink)}
+[data-look=works] .title{display:flex;flex-direction:column}
+
+@media(max-width:760px){
+ .doors{flex-direction:column;gap:8px;margin-top:22px}
+ .doors a,.doors a:last-child{flex:none;min-height:62px;padding:10px 16px}
+ h1{font-size:19vw}
+ .tag{margin-top:14px}
+ .note{position:static;text-align:left;margin-top:14px;font-size:13px;min-height:1.55em}
+ .looks{padding-left:4px}.looks span{display:none}.looks a{flex:1;justify-content:center;padding:0 6px}
+}
+@media(max-width:360px){.doors b{font-size:16px}}
+@media(max-height:520px){
+ h1{font-size:15vh}.tag{margin-top:8px}.doors{flex-direction:row;margin-top:14px;width:min(100%,560px)}.doors a,.doors a:last-child{min-height:56px;flex:1 1 0;padding:6px 14px}.doors b{font-size:14px;white-space:nowrap}.note{display:none}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}@view-transition{navigation:none}}

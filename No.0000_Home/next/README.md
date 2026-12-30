@@ -1,0 +1,9 @@
+# 新しいHomeの試作
+
+公開中のHome（`../index.html`）はそのまま。ここは背景と一覧の試作で、どこからもリンクしていない。
+
+- `index.html`・`entrance.js`・`entrance.css`：入口。`?look=` で背景の案を切り替える（`projection`・`plaster`・`orbit`・`works`）。
+- `looks/`：背景の案。1案1ファイルで、`start(canvas,…)` が `frame / resize / destroy` を返す。動きを減らす設定では静止画1枚、描けない時は `posters/` の画像になる。
+- `desktop/`・`touch/`：作品一覧。どちらも `gallery.js`・`gallery.css`・`catalog.js` を共有する。
+- `catalog.js`：作品カタログ。公開中のHomeのカードから作った写し。作品を足したら、ここも作り直す。
+- `../thumbs/`：各作品の実際の画面から撮った静止画（640×360）と短い動画。
