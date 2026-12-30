@@ -7,5 +7,5 @@
 export const GROUPS=['制作','現地調査','品質管理'];
 export const TOOLS=[
  {id:'P-0001',name:'Color Palette Manager',ja:'カラーパレットマネージャー',group:'制作',tags:['配色','画像入力','PNG書き出し','作品連携'],href:'../../No.P-0001_ColorPaletteManager/',light:['#FF4B2B','#FFC145','#B0124A'],play:'./house3d.js?v=2',text:'作品全体で使う色を決めて、チームでそろえるためのツール。建物に当てた時の見え方を確かめ、配色をPNGで保存して共有する。そのPNGは、PC版とタブレット版の全作品で読み込める。'},
- {id:'P-0002',name:'Beat Analyzer',ja:'ビートアナライザー',group:'制作',tags:['音楽解析','BPM','JSX・CSV・JSON書き出し','作品連携'],href:'../../No.P-0002_BeatAnalyzer/',light:['#1F6BFF','#17E5C4','#7A3CFF'],play:'./beat3d.js?v=1',text:'曲を入れると、拍や小節の頭、音が鳴った瞬間の時刻を自動で探すツール。建物の光り方と確認音で確かめて直し、作品制作に連携できる。'}
+ {id:'P-0002',name:'Beat Analyzer',ja:'ビートアナライザー',group:'制作',tags:['音楽解析','BPM','JSX・CSV・JSON書き出し','作品連携'],href:'../../No.P-0002_BeatAnalyzer/',light:['#1F6BFF','#17E5C4','#7A3CFF'],play:'./beat3d.js?v=2',text:'曲を入れると、拍や小節の頭、音が鳴った瞬間の時刻を自動で探すツール。建物の光り方と確認音で確かめて直し、作品制作に連携できる。'}
 ];

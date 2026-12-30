@@ -1,5 +1,6 @@
 // No.P-0002 の「触ってみる」。3Dの洋館と、曲の音を並べた波の景色。音は出さない
-//   押す＝押した所から波紋が広がり、建物に届くと窓が光る。start(置き場所, 背景のcanvas, 映像の再生位置, 押した所) 返り値を呼ぶと片付ける
+//   始めると、紹介映像で流れている音の波は沈み、押した時の波だけになる（2026-12-31の要望）
+//   押す＝押した所から、音の形をした波が広がり、建物に届くと窓が光る。start(置き場所, 背景のcanvas, 映像の再生位置, 押した所) 返り値を呼ぶと片付ける
 //   紹介の画像と映像（media/P-0002.webp・mp4）も、この絵を1コマずつ書き出したもの（?test の __beat3d.frame）
 import * as THREE from './vendor/three.r170.module.min.js';
 import {parts} from './house3d.js?v=2';
@@ -12,7 +13,7 @@ let broken=false;r.debug.onShaderError=(g,p,v,f)=>{broken=true;console.warn(g.ge
 r.setClearColor(0,1);r.outputColorSpace=THREE.LinearSRGBColorSpace;
 pic.colorSpace=THREE.NoColorSpace;pic.flipY=false;pic.generateMipmaps=false;pic.minFilter=pic.magFilter=THREE.LinearFilter;pic.wrapT=THREE.RepeatWrapping;
 const S=new THREE.Scene,cam=new THREE.PerspectiveCamera(FOV,ASPECT,.1,200),own=[pic];
-const U={T:{value:0},hit:{value:0},B:{value:pic},rg:{value:Array.from({length:RINGS},()=>new THREE.Vector3(0,0,-1))},px:{value:1},lw:{value:.004}};
+const U={T:{value:0},live:{value:1},hit:{value:0},B:{value:pic},rg:{value:Array.from({length:RINGS},()=>new THREE.Vector3(0,0,-1))},px:{value:1},lw:{value:.004}};
 // 波紋：広がるほど弱くなる。s は床の上の位置
 const RING=`uniform vec3 rg[${RINGS}];float ring(vec2 s){float a=0.;for(int i=0;i<${RINGS};i++){float t=rg[i].z;if(t>=0.){float d=distance(s,rg[i].xy)-t*${SPEED.toFixed(1)};float f=1.-t/${LIFE.toFixed(1)};a+=exp(-d*d*1.5)*f*f*smoothstep(0.,.12,t);}}return a;}`;
 // ---------- 建物 ----------
@@ -28,11 +29,11 @@ const A=new THREE.Group;A.position.z=BACK;parts().forEach((g,i)=>{const m=wall(i
 {const L=86,V=300,zs=new Float32Array(L).map((_,i)=>i/(L-1));
  for(const line of [false,true]){const p=[],id=[];for(let k=0;k<=V;k++){const x=k/V*2-1;p.push(x,line?1:0,0,x,line?0:-1,0);if(k<V){const a=k*2;id.push(a,a+1,a+2,a+1,a+3,a+2)}}
   const g=new THREE.InstancedBufferGeometry;g.instanceCount=L;g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setIndex(id);g.setAttribute('z0',new THREE.InstancedBufferAttribute(zs,1));
-  const m=new THREE.ShaderMaterial({side:THREE.DoubleSide,uniforms:U,vertexShader:`attribute float z0;uniform float T,lw;uniform sampler2D B;varying float h,x,z,w;${RING}
+  const m=new THREE.ShaderMaterial({side:THREE.DoubleSide,uniforms:U,vertexShader:`attribute float z0;uniform float T,lw,live;uniform sampler2D B;varying float h,x,z,w;${RING}
    float amp(float X,float Z){float u=abs(X)*1.02;float s=texture2D(B,vec2(clamp(u,.005,.995),fract(T-Z*.36)+.5/232.)).r;s=s*s*MAXV;float q=.52+.30*sin(X*47.+Z*31.)*sin(X*23.-Z*17.)+.18*sin(X*131.+Z*53.);return s*q*smoothstep(1.02,.8,abs(X));}
    void main(){x=position.x;z=z0;h=amp(x,z);h=mix(h,(amp(x-.012,z)+amp(x+.012,z))*.5,.5)*(1.-.35*smoothstep(.35,1.,z));vec2 s=vec2(x*(9.5+z*3.),-6.5+z*24.);w=ring(s)*smoothstep(1.,.86,abs(x));
-    float y=h*11.*(.55+z*.7)+w*.95;vec3 q=vec3(s.x,position.y>.5?y:(position.y<-.5?-.6:y-.02),s.y);gl_Position=projectionMatrix*viewMatrix*vec4(q,1.);${line?'gl_Position.y+=position.y>.5?lw*(1.+z*1.2)*gl_Position.w:0.;':''}}`.replace('MAXV',MAX.toFixed(4)),
-   fragmentShader:line?`varying float h,x,z,w;void main(){float u=abs(x);vec3 c=mix(vec3(.45,.10,1.),vec3(.03,.32,1.),smoothstep(0.,.3,u));c=mix(c,vec3(.02,.9,.85),smoothstep(.3,.75,u));float k=h;float b=.10+min(k*14.,1.7);c=mix(c,vec3(.8,.95,1.),max(smoothstep(.12,.26,k)*.6,min(w,1.)*.28));gl_FragColor=vec4(c*(b+w*.75)*(1.-smoothstep(.86,1.,u))*(.35+.65*smoothstep(0.,.25,z))*(1.-.75*smoothstep(.72,1.,z)),1.);}`:`varying float h,x,z,w;void main(){gl_FragColor=vec4(vec3(0.,.004,.012)+vec3(.0,.012,.05)*min(w,1.),1.);}`});
+    float s0=h*11.*(.55+z*.7);float y=s0*live+w*(.75+s0*.55);h*=max(live,min(w,1.));vec3 q=vec3(s.x,position.y>.5?y:(position.y<-.5?-.6:y-.02),s.y);gl_Position=projectionMatrix*viewMatrix*vec4(q,1.);${line?'gl_Position.y+=position.y>.5?lw*(1.+z*1.2)*gl_Position.w:0.;':''}}`.replace('MAXV',MAX.toFixed(4)),
+   fragmentShader:line?`varying float h,x,z,w;void main(){float u=abs(x);vec3 c=mix(vec3(.45,.10,1.),vec3(.03,.32,1.),smoothstep(0.,.3,u));c=mix(c,vec3(.02,.9,.85),smoothstep(.3,.75,u));float k=h;float b=.14+min(k*14.,1.7);c=mix(c,vec3(.8,.95,1.),max(smoothstep(.12,.26,k)*.6,min(w,1.)*.28));gl_FragColor=vec4(c*(b+w*.75)*(1.-smoothstep(.86,1.,u))*(.35+.65*smoothstep(0.,.25,z))*(1.-.75*smoothstep(.72,1.,z)),1.);}`:`varying float h,x,z,w;void main(){gl_FragColor=vec4(vec3(0.,.004,.012)+vec3(.0,.012,.05)*min(w,1.),1.);}`});
   const o=new THREE.Mesh(g,m);o.frustumCulled=false;S.add(o);own.push(g,m)}}
 // ---------- 宙に浮く小さな粒 ----------
 {const rnd=(s=>()=>(s=Math.imul(s^s>>>15,s|1)+0x6D2B79F5|0,((s^s>>>14)>>>0)/4294967296))(77),p=[],c=[],d=[],P=[[.05,.3,1],[.02,.9,.8],[.5,.12,1]];
@@ -49,7 +50,7 @@ const fin=pass(`uniform sampler2D a,b;uniform float T;float h2(vec2 p){return fr
 void main(){vec3 s=texture2D(a,v).rgb+texture2D(b,v).rgb*.2;s*=1.-.55*smoothstep(.45,1.15,length((v-.5)*vec2(1.25,1.1)));s=s*(2.51*s+.03)/(s*(2.43*s+.59)+.14);s=pow(clamp(s,0.,1.),vec3(1./2.2));s=mix(vec3(dot(s,vec3(.3,.6,.1))),s,1.12);s+=(h2(v*vec2(917.,533.)+fract(T*17.))-.5)*.014;gl_FragColor=vec4(s,1.);}`,{a:{value:main.texture},b:{value:b1.texture},T:U.T});
 
 // ---------- 動き ----------
-let w=0,h=0,scale=1,t=0,last=0,raf=0,seen=true,next=4,slow=16,count=0,clock=from/LOOP,sway=[0,0];const rings=[],ptr={x:.5,y:.5,on:false},ray=new THREE.Vector3;
+let w=0,h=0,scale=1,t=0,last=0,raf=0,seen=true,slow=16,count=0,clock=from/LOOP,sway=[0,0];const rings=[],ptr={x:.5,y:.5,on:false},ray=new THREE.Vector3;
 function resize(){
  const b=box.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2),fit=Math.min(d,Math.sqrt(1.8e6/Math.max(1,b.width*b.height)))*scale;view(Math.max(2,Math.round(b.width*fit)),Math.max(2,Math.round(b.height*fit)));if(canvas.isConnected)draw();
 }
@@ -61,10 +62,12 @@ function view(W,H){
 function aim(){const a=clock*TAU;cam.position.copy(EYE);cam.position.x+=Math.sin(a)*.22+sway[0];cam.position.y+=Math.sin(a+1)*.05+sway[1];cam.lookAt(AIM);cam.updateMatrixWorld();cam.updateProjectionMatrix()}
 // 押した所の、床の上の位置。建物や空を押した時は、その下の建物のきわから広がる
 function floor(x,y){ray.set(x*2-1,1-y*2,.5).unproject(cam).sub(cam.position);const k=ray.y<0?-cam.position.y/ray.y:1e9,z=cam.position.z+ray.z*k;if(z>BACK+1)return [cam.position.x+ray.x*k,z];const q=(BACK+.5-cam.position.z)/ray.z;return [Math.max(-8,Math.min(8,cam.position.x+ray.x*q)),BACK+1]}
-function wave(x,z){rings.push({x,z,t:0});if(rings.length>RINGS)rings.shift();next=t+7;sky.light=[[31,107,255],[23,229,196],[122,60,255]]}
+function wave(x,z){rings.push({x,z,t:0});if(rings.length>RINGS)rings.shift();sky.light=[[31,107,255],[23,229,196],[122,60,255]]}
 function step(dt){
  t+=dt;if(!still.matches)clock=(clock+dt/LOOP)%1;for(const v of rings)v.t+=dt;while(rings.length&&rings[0].t>LIFE)rings.shift();
- if(!still.matches){const s=1-Math.exp(-dt*2.5);sway[0]+=((ptr.on?(ptr.x-.5)*1.8:0)-sway[0])*s;sway[1]+=((ptr.on?(.5-ptr.y)*.5:0)-sway[1])*s;if(t>next)wave(-5+Math.random()*10,-3+Math.random()*9)}
+ if(!still.matches){const s=1-Math.exp(-dt*2.5);sway[0]+=((ptr.on?(ptr.x-.5)*1.8:0)-sway[0])*s;sway[1]+=((ptr.on?(.5-ptr.y)*.5:0)-sway[1])*s;}
+ // 始めた後は、元から流れている音の波を沈める。残るのは、押した所から広がる波だけ
+ U.live.value=still.matches?0:Math.max(0,U.live.value-dt/1.1);
  aim();
 }
 function draw(){
@@ -90,6 +93,6 @@ const sizes=new ResizeObserver(resize),sight=new IntersectionObserver(e=>{seen=e
 const stop=()=>{cancelAnimationFrame(raf);sizes.disconnect();sight.disconnect();document.removeEventListener('visibilitychange',run);still.removeEventListener('change',run);box.classList.remove('deep');for(const x of own)x.dispose();r.dispose()};
 if(new URLSearchParams(location.search).has('test'))window.__beat3d={rings,get size(){return [w,h,scale]},go(s){cancelAnimationFrame(raf);for(let i=0;i<s*30;i++)step(1/30);draw()},
  // 紹介の画像と映像の1コマ。波紋は出さない
- frame(f,W,H){cancelAnimationFrame(raf);sizes.disconnect();view(W,H);clock=f/232;sway=[0,0];rings.length=0;aim();draw();return canvas.toDataURL('image/png')}};
+ frame(f,W,H){cancelAnimationFrame(raf);sizes.disconnect();view(W,H);clock=f/232;sway=[0,0];rings.length=0;U.live.value=1;aim();draw();return canvas.toDataURL('image/png')}};
 return stop;
 }

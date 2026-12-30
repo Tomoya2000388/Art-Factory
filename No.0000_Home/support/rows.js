@@ -1,7 +1,7 @@
 // 制作支援ツールの一覧。tools.js を読み、1つのツールを1段にして、映像と説明を左右交互に並べる。
 //   media/id.webp（1600×678）と media/id.mp4（同じ構図の、つなぎ目のない短い映像）を使う。映像は画面に見えている間だけ動く
 //   まん中の丸いボタン（画像のどこを押してもよい）で、その場で触れる3Dに切り替わる。音は出さない
-import {TOOLS,GROUPS} from './tools.js?v=9';
+import {TOOLS,GROUPS} from './tools.js?v=10';
 import {dust} from './dust.js?v=1';
 const $=s=>document.querySelector(s),sky=$('#stage'),rows=$('#rows'),tabs=$('#areas'),none=$('#none'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 dust($('#dust'));
