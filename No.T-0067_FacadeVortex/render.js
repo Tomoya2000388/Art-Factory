@@ -1,10 +1,14 @@
 import {THREE,rng} from '../No.0000_Home/studio/architecture/kit.js?v=20261231-5';
-import {MOTION} from './motion.js?v=3';
-import {fracture,area,centroid} from './fracture.js?v=3';
+import {MOTION} from './motion.js?v=4';
+import {fracture,area,centroid} from './fracture.js?v=4';
 const V2=THREE.Vector2,V3=THREE.Vector3,V4=THREE.Vector4,ADD={transparent:true,depthWrite:false,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneFactor,blendSrcAlpha:THREE.OneFactor,blendDstAlpha:THREE.OneFactor};
-export const uniforms=()=>{const o={};for(const k of 'uT,uH,uFloor,uGrav,uPush,uBlast,uBnc,uPile,uFloat,uSpin,uSpread,uTurns,uAcc,uDiff,uRad,uWide,uSqz,uShake,uLead,uMelt,uSmall,uBack,uL,uSlide,uOrd,uCrack,uCore,uEdge,uVH,uPs,uPw,uTint,uTwk,uLag,uScat,uDust,uFade'.split(','))o[k]={value:0};
+export const uniforms=()=>{const o={};for(const k of 'uT,uH,uFloor,uGrav,uPush,uBlast,uBnc,uPile,uFloat,uSpin,uSpread,uTurns,uAcc,uDiff,uRad,uWide,uSqz,uShake,uLead,uMelt,uSmall,uBack,uL,uSlide,uOrd,uCrack,uCore,uEdge,uVH,uPs,uPw,uTint,uTwk,uLag,uScat,uDust,uFade,uFlat,uKeep,uInv'.split(','))o[k]={value:0};
  Object.assign(o,{uNc:{value:1},uP:{value:new V4},uBox:{value:new V4},uCs:{value:Array.from({length:5},()=>new V2)},uTilt:{value:new THREE.Matrix3},uIn:{value:new THREE.Color},uC0:{value:new THREE.Color},uC1:{value:new THREE.Color},uC2:{value:new THREE.Color},uMap:{value:null},uMx:{value:new THREE.Matrix3},uWall:{value:new THREE.Color}});return o};
 
+// 読み込んだ絵を、光を当てずに元の色で見せる。uInv は、仕上げで明るい色が抑えられる分を先に打ち消す量（1で元の画像と同じ色になる）
+const FLAT=`uniform float uFlat,uKeep,uInv;vec3 gFlat;
+vec3 flatOut(vec3 c){float p=max(c.r,max(c.g,c.b));if(p<=.75)return c;float q=min(1.6,.75-.25*log(max(1e-4,1.-(p-.75)/.25)));return c*mix(1.,q/p,uInv);}
+`;
 // ---------- かけら ----------
 export function createShards(c,s,U){
  const H=c.wall.h,R=rng(s.seed+11),cells=fracture({cut:s.cut,size:s.size*H,vary:s.vary,rnd:R,wall:c.wall,outline:c.outline,center:[c.wall.cx,c.wall.cy],max:c.thumb?700:2600,bays:c.bays,windows:c.windows});
@@ -25,25 +29,32 @@ export function createShards(c,s,U){
   calc='vec3 ctr=path(aC,aR,aS,uT);mat3 rm=turn(aR,uT);float scl=mix(1.,uSmall,gW)*(1.-smoothstep(.55,1.,gE));if(aK>1.5)scl*=smoothstep(0.,.06,uT-gTi);';
  const hook=(m,shadow)=>{m.onBeforeCompile=o=>{Object.assign(o.uniforms,U);o.vertexShader=glsl+o.vertexShader.replace('#include <begin_vertex>',`${shadow?calc:''}vec3 transformed=ctr+rm*(position*scl);vL=position+aR.xyz*7.;vWp=transformed;vO=gO;vK=aK;vEd=aE;vF=vec4(gE,uT-gTi,gW,aR.x);`);
    if(shadow)return;o.vertexShader=o.vertexShader.replace('#include <beginnormal_vertex>',calc+'vec3 objectNormal=rm*normal;');
-   o.fragmentShader=o.fragmentShader.replace('#include <common>',`#include <common>
+   o.fragmentShader=o.fragmentShader.replace('#include <common>','#include <common>\n'+FLAT+`
 uniform float uH,uCrack,uLead,uCore,uRad,uEdge,uPw;uniform vec3 uIn,uC0,uC1,uC2;varying vec3 vL,vWp,vO;varying vec4 vF;varying float vK,vEd;
 float h3(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yzx+33.33);return fract((p.x+p.y)*p.z);}
 float n3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
-float gN,gHot;`).replace('#include <map_fragment>',`#include <map_fragment>
+float gN,gHot;vec3 gAdd;`).replace('#include <map_fragment>',`#include <map_fragment>
+gFlat=diffuseColor.rgb;
 {vec3 q=vL/uH;gN=n3(q*26.)*.55+n3(q*60.)*.3+n3(q*130.)*.15;gHot=0.;if(vF.x>0.){float e=vF.x*1.15-.05;float k=gN*1.25-.12-e;if(k<0.)discard;gHot=(1.-smoothstep(0.,.13,k))*smoothstep(0.,.08,vF.x);}
 if(vK>.5&&vK<1.5)diffuseColor.rgb=uIn*(.45+.95*gN);else if(vK>1.5)diffuseColor.rgb=mix(diffuseColor.rgb,uIn,.5)*(.6+.7*vF.w);}`)
     .replace('#include <emissivemap_fragment>',`if(vK<.5){
 #include <emissivemap_fragment>
 }else totalEmissiveRadiance=vec3(0.);
+if(uFlat>.5)totalEmissiveRadiance=vec3(0.);gAdd=totalEmissiveRadiance;
 {vec3 to=vO-vWp;float d=length(to)/uRad;vec3 nn=normalize(cross(dFdx(vWp),dFdy(vWp)));if(nn.z<0.)nn=-nn;float l=.25+.75*abs(dot(nn,normalize(to)));totalEmissiveRadiance+=diffuseColor.rgb*mix(uC0,uC1,clamp(d*.7,0.,1.))*uCore*l*vF.z*1.6/(.25+d*d);
 float pre=smoothstep(-uLead,-uLead*.25,vF.y);if(uCrack>0.&&vK<.5){float wd=uH*.0006+fwidth(vEd)*.6;float ln=(1.-smoothstep(wd,wd*2.2,vEd))+.12*(1.-smoothstep(0.,uH*.02,vEd));totalEmissiveRadiance+=uC0*ln*pre*uCrack*2.2*(1.-smoothstep(0.,.7,vF.y));}
 if(uCrack>0.&&vK>.5&&vK<1.5)totalEmissiveRadiance+=uC1*uCrack*.5*pre*(1.-smoothstep(0.,1.3,vF.y));
-totalEmissiveRadiance+=mix(uC1,uC0,gHot)*gHot*gHot*uEdge*2.1;}`)};m.defines={...m.defines,FORM:0};m.customProgramCacheKey=()=>'vortex'+(shadow?1:0);return m};
+totalEmissiveRadiance+=mix(uC1,uC0,gHot)*gHot*gHot*uEdge*2.1;}gAdd=totalEmissiveRadiance-gAdd;`)
+    .replace('#include <opaque_fragment>',`if(uFlat>.5&&vK<.5)outgoingLight=mix(outgoingLight-gAdd,flatOut(gFlat),max(uKeep,1.-smoothstep(0.,.7,vF.y)))+gAdd;
+#include <opaque_fragment>`)};m.defines={...m.defines,FORM:0};m.customProgramCacheKey=()=>'vortex'+(shadow?1:0);return m};
  const mat=hook(c.wallMaterial(),false);if(s.skin==='glass'){mat.roughness=.08;mat.metalness=.55;mat.envMapIntensity=2}else if(s.skin==='metal'){mat.roughness=.28;mat.metalness=.95;mat.envMapIntensity=2}
  mat.side=THREE.DoubleSide;const mesh=new THREE.Mesh(g,mat);mesh.customDepthMaterial=hook(new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,side:THREE.DoubleSide}),true);mesh.frustumCulled=false;mesh.castShadow=mesh.receiveShadow=true;c.scene.add(mesh);
  // 割れ始める前は、つなぎ目のない1枚の壁を見せる
  const whole=new THREE.Mesh(c.uv(new THREE.ShapeGeometry(c.outline?.length?c.outline.map(p=>new THREE.Shape(p.map(v=>new V2(...v)))):[new THREE.Shape([[c.wall.x0,c.wall.y0],[c.wall.x1,c.wall.y0],[c.wall.x1,c.wall.y1],[c.wall.x0,c.wall.y1]].map(v=>new V2(...v)))])),c.wallMaterial());if(s.skin!=='wall'){whole.material.roughness=mat.roughness;whole.material.metalness=mat.metalness;whole.material.envMapIntensity=2}c.scene.add(whole);
- return {mesh,whole,mat,mats:[mat,mesh.customDepthMaterial],list,pick,on,R,dispose(){mesh.customDepthMaterial.dispose()}};
+ whole.material.onBeforeCompile=o=>{Object.assign(o.uniforms,{uFlat:U.uFlat,uKeep:U.uKeep,uInv:U.uInv});o.fragmentShader=o.fragmentShader.replace('#include <common>','#include <common>\n'+FLAT).replace('#include <map_fragment>','#include <map_fragment>\ngFlat=diffuseColor.rgb;').replace('#include <opaque_fragment>','if(uFlat>.5)outgoingLight=flatOut(gFlat);\n#include <opaque_fragment>')};whole.material.customProgramCacheKey=()=>'vortex-whole';
+ // 読み込んだ絵のときは、ふちがにじまないよう、少し広い1枚にする（形は仕上げの切り抜きで決まる）
+ const full=new THREE.Mesh(c.sheet(-c.w/2,-5,c.w/2,5),whole.material);full.visible=false;c.scene.add(full);
+ return {mesh,whole,full,mat,mats:[mat,mesh.customDepthMaterial],list,pick,on,R,dispose(){mesh.customDepthMaterial.dispose()}};
 }
 
 // ---------- 窓と外形の線（光の線と、粒の行き先） ----------
