@@ -4,7 +4,7 @@
 // 投影する絵（stills/）はその洋館に合わせて作った3840×1080の素材で、1画素ずつ壁や窓の位置に重なる。
 import {context,program,texture,release} from '../gl.js';
 import {works} from '../catalog.js?v=8';
-import {MANSION as M} from '../studio/mansion.js?v=20261231-8';
+import {MANSION as M} from '../studio/mansion.js?v=20261231-9';
 const EACH=4,SWAP=1.2; // 1作品の秒数と、そのうち切り替わりにかける秒数
 const U=150,GL=1030,X=1790/U,TOP=996/U,px=x=>(x-1920)/U,py=y=>(GL-y)/U,L=(v=>{const l=Math.hypot(...v);return v.map(a=>a/l)})([-.55,.65,.8]);
 const COMMON=`const float X=${X.toFixed(5)},Y=${(860/U).toFixed(5)};

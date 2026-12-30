@@ -1,6 +1,6 @@
-import {runWork,R,C,N,f,THREE,TAU,EASE,clamp,lerp,smooth,DATA} from '../No.0000_Home/studio/architecture/kit.js?v=20261231-8';
-import {Sim} from './sim.js?v=20261231-8';
-import {loadModel,isModel} from './models.js?v=20261231-8';
+import {runWork,R,C,N,f,THREE,TAU,EASE,clamp,lerp,smooth,DATA} from '../No.0000_Home/studio/architecture/kit.js?v=20261231-9';
+import {Sim} from './sim.js?v=20261231-9';
+import {loadModel,isModel} from './models.js?v=20261231-9';
 const V3=THREE.Vector3,FPS=30,store={own:null},points={get list(){return api?.state.points||[]},set list(v){api.state.points=v},placing:false};let api=null;
 const stored=(()=>{try{const v=JSON.parse(localStorage.getItem('gravity_points_v1'));if(Array.isArray(v))return v.filter(p=>Array.isArray(p)&&p.every(Number.isFinite)).slice(0,20)}catch{}return []})();
 const T=(name,note,look,thumb=.5)=>({name,note,look,thumb});
@@ -56,7 +56,8 @@ runWork({no:'T-0060',slug:'ArchitecturalGravity',title:'Architectural Gravity �
   $('pt-add').onclick=()=>{if(a.locked())return;points.placing=!points.placing;save();if(points.placing&&a.state.src!=='points')a.set({src:'points'})};$('pt-clear').onclick=()=>{if(a.locked())return;points.list=[];save()};
   $('af-preview').addEventListener('pointerdown',e=>{if(!points.placing||a.studio.active())return;e.preventDefault();e.stopPropagation();const [x,y]=a.toPixel(e),b=a.b,p=[x/b.W,y/b.H];if(!p.every(v=>v>=0&&v<=1))return;const i=points.list.findIndex(q=>Math.hypot((q[0]-p[0])*b.W,(q[1]-p[1])*b.H)<b.H*.025);if(i>=0)points.list=points.list.filter((_,j)=>j!==i);else if(points.list.length<20)points.list=[...points.list,p];save()},true);save();
   const m=document.createElement('div');m.className='af-control';m.innerHTML='<div class="ff-grid" style="--cols:1;margin-top:0"><button type="button" id="model-pick">落とす物に3Dモデルを使う（GLB・FBX・OBJ）</button></div><input id="model-file" type="file" accept=".glb,.gltf,.bin,.fbx,.obj,.png,.jpg,.jpeg" multiple hidden><p id="model-name" class="af-note">当たり判定は、モデルを囲む箱で行います。外部には送信しません。</p>';a.panel('3Dモデル').append(m);
-  a.openModel=async files=>{if(a.locked())return;a.setBusy(true,'モデルを読み込んでいます…');try{store.own=await loadModel(files);$('model-name').textContent=store.own.name;a.rebuildScene();a.set({mix:'own'})}catch(e){a.toast(e.message||'このモデルは読み込めませんでした')}a.setBusy(false)};$('model-pick').onclick=()=>$('model-file').click();$('model-file').onchange=e=>{const x=[...e.target.files];e.target.value='';if(x.length)void a.openModel(x)};
+  const note=$('model-name').textContent,off=a.unloadButton($('model-name'),{keys:{mix:'ball'},clear(){store.own=null;$('model-name').textContent=note}});
+  a.openModel=async files=>{if(a.locked())return;a.setBusy(true,'モデルを読み込んでいます…');try{store.own=await loadModel(files);$('model-name').textContent=store.own.name;off.remember();off.show();a.rebuildScene();a.set({mix:'own'})}catch(e){a.toast(e.message||'このモデルは読み込めませんでした')}a.setBusy(false)};$('model-pick').onclick=()=>$('model-file').click();$('model-file').onchange=e=>{const x=[...e.target.files];e.target.value='';if(x.length)void a.openModel(x)};
  },
  rebuild:['dur'],
  refresh(a){a.savePoints?.()},

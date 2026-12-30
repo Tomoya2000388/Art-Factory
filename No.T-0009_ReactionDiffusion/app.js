@@ -1,6 +1,6 @@
-import {createLab,fmt} from '../No.0000_Home/studio/lab/lab.js?v=20261231-8';
-import {MODELS,LOOKS,VARS} from './models.js?v=20261231-8';
-import {createEngine} from './engine.js?v=20261231-8';
+import {createLab,fmt} from '../No.0000_Home/studio/lab/lab.js?v=20261231-9';
+import {MODELS,LOOKS,VARS} from './models.js?v=20261231-9';
+import {createEngine} from './engine.js?v=20261231-9';
 const custom=s=>s.model==='custom',gs=s=>s.model==='gs',shaded=s=>['relief','metal','solid'].includes(s.style);
 export const lab=createLab({
  no:'T-0009',name:'Reaction Diffusion',file:'ReactionDiffusion',

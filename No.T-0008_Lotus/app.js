@@ -1,5 +1,5 @@
-import {createSuite,P,BACKGROUNDS,h} from '../No.0000_Home/studio/suite.js?v=20261231-8';
-import {createEngine,totalFrames,beats,keyColor,FPS,MAX} from './lotus.js?v=20261231-8';
+import {createSuite,P,BACKGROUNDS,h} from '../No.0000_Home/studio/suite.js?v=20261231-9';
+import {createEngine,totalFrames,beats,keyColor,FPS,MAX} from './lotus.js?v=20261231-9';
 import {DEFAULTS as BASE,LOOKS,THEMES,FORMS_LABEL,themeState} from './looks.js?v=20261228-2';
 
 const CHOICES={

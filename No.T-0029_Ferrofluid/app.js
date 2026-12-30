@@ -1,5 +1,5 @@
-import {createTool,fmt} from './kit.js?v=20261231-8';
-import {createEngine} from './engine.js?v=20261231-8';
+import {createTool,fmt} from './kit.js?v=20261231-9';
+import {createEngine} from './engine.js?v=20261231-9';
 const flat=s=>s.form!=='ball',c=[[960,540]];
 createTool({
  no:'T-0029',name:'Ferrofluid',file:'Ferrofluid',engine:createEngine,rates:{moveSpeed:'rate'},shape:true,stateful:true,building:true,camera:{min:1.2,max:8},lite:true,sec:12,pulse:'とげの伸びの反応',

@@ -1,5 +1,5 @@
-import {createWorkbench,range,choice,toggle,palette,note,fmt} from '../No.0000_Home/studio/workbench.js?v=20261231-8';
-import {createEngine} from './engine.js?v=20261231-8';
+import {createWorkbench,range,choice,toggle,palette,note,fmt} from '../No.0000_Home/studio/workbench.js?v=20261231-9';
+import {createEngine} from './engine.js?v=20261231-9';
 import {FINISHES} from '../No.0000_Home/studio/stage3d.js?v=20261229-3';
 const flat=s=>s.space==='flat',solid=s=>!flat(s)||['tube','layers'].includes(s.style),{0:a,1:b,2:c,3:d,4:e,5:f}=FINISHES;
 createWorkbench({

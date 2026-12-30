@@ -1,11 +1,11 @@
-import {createTool,download,h,f1,f2,pct,sec,or0} from './kit.js?v=20261231-8';
-import {sanitize} from '../No.0000_Home/studio/suite.js?v=20261231-8';
-import {ORDERS} from './building.js?v=20261231-8';
-import {createEngine} from './engine.js?v=20261231-8';
-import {analyzeAudio} from './audio.js?v=20261231-8';
-import {createSequence} from './timeline.js?v=20261231-8';
-import {CLIP,PATTERNS,TARGETS,FILLS,PARTS,RATES,REACTS,BLENDS,COLOR_BY,ROWS,duration} from './pattern.js?v=20261231-8';
-import {DEFAULTS,STYLES,THEMES,makeClip} from './looks.js?v=20261231-8';
+import {createTool,download,h,f1,f2,pct,sec,or0} from './kit.js?v=20261231-9';
+import {sanitize} from '../No.0000_Home/studio/suite.js?v=20261231-9';
+import {ORDERS} from './building.js?v=20261231-9';
+import {createEngine} from './engine.js?v=20261231-9';
+import {analyzeAudio} from './audio.js?v=20261231-9';
+import {createSequence} from './timeline.js?v=20261231-9';
+import {CLIP,PATTERNS,TARGETS,FILLS,PARTS,RATES,REACTS,BLENDS,COLOR_BY,ROWS,duration} from './pattern.js?v=20261231-9';
+import {DEFAULTS,STYLES,THEMES,makeClip} from './looks.js?v=20261231-9';
 
 // 右の設定欄とタイムラインは、選んでいるクリップのもの。値は設定（kf）側にあり、ほかのクリップの値とキーは
 // clips[i] の中（keys:{設定:[{frame,value,ease}]}）にしまっておく。選び直す時に、まとめて入れ替える
@@ -138,15 +138,16 @@ function idUI(root){
 const say=text=>{audioText=text;if(audioNote)audioNote.textContent=text};
 function audioUI(root,t){
  const f=h('input',{type:'file',accept:'audio/*',hidden:true,onchange(){const x=f.files[0];f.value='';if(x)void loadAudio(x)}});audioNote=help(audioText);
- const more=row(['長さを音声に合わせる',()=>{if(audio&&!tool.locked())tool.set({beats:Math.min(256,Math.max(4,Math.round((audio.track.duration-tool.state.audioStart)*tool.state.bpm/60/4)*4))})}],['音声を外す',()=>{if(tool.locked())return;audio?.el.pause();if(audio)URL.revokeObjectURL(audio.url);audio=null;engine.setTrack(null);say('音声を外しました。');tool.refresh()}]);
+ const more=row(['長さを音声に合わせる',()=>{if(audio&&!tool.locked())tool.set({beats:Math.min(256,Math.max(4,Math.round((audio.track.duration-tool.state.audioStart)*tool.state.bpm/60/4)*4))})}],['音声を外す',()=>{if(tool.locked())return;audio?.el.pause();if(audio)URL.revokeObjectURL(audio.url);audio=null;engine.setTrack(null);say('音声を外しました。');if(beatBefore){tool.set(beatBefore);beatBefore=null}tool.refresh()}]);
  root.append(h('button',{type:'button',text:'音声を読み込む（MP3・WAVなど）…',style:'width:100%',onclick:()=>f.click()}),f,audioNote,more);return {update(){more.hidden=!audio}};
 }
+let beatBefore=null; // 音声に合わせて変える前の、BPMと「音声の始まり」
 async function loadAudio(file){
  if(tool.locked())return;say('音声を解析しています…');
  try{
   const track=await analyzeAudio(file,p=>say(`音声を解析しています… ${Math.round(p*100)}%`));if(audio){audio.el.pause();URL.revokeObjectURL(audio.url)}
   const url=URL.createObjectURL(file);audio={track,url,el:new Audio(url),name:file.name};engine.setTrack(track);
-  say(`${file.name}（${sec(track.duration)}）`+(track.bpm?`：BPMはおよそ ${track.bpm} です。ずれるときは、BPMと「音声の始まり」を直してください。`:'：BPMは見積もれませんでした。'));if(track.bpm)tool.set({bpm:Math.min(200,Math.max(60,track.bpm)),audioStart:track.offset});tool.restart();
+  say(`${file.name}（${sec(track.duration)}）`+(track.bpm?`：BPMはおよそ ${track.bpm} です。ずれるときは、BPMと「音声の始まり」を直してください。`:'：BPMは見積もれませんでした。'));if(!beatBefore)beatBefore={bpm:tool.state.bpm,audioStart:tool.state.audioStart};if(track.bpm)tool.set({bpm:Math.min(200,Math.max(60,track.bpm)),audioStart:track.offset});tool.restart();
  }catch(e){console.error(e);say('この音声は読み込めませんでした。MP3かWAVをお試しください。')}
 }
 function followAudio(f,playing){

@@ -1,6 +1,6 @@
 // 煙・雲・炎・星雲。立体の濃さを視線に沿って足し合わせる（レイマーチング）
-import {lin,distanceField} from './gl.js?v=20261231-8';
-import {cloudNoise} from './noise.js?v=20261231-8';
+import {lin,distanceField} from './gl.js?v=20261231-9';
+import {cloudNoise} from './noise.js?v=20261231-9';
 const TAU=Math.PI*2;
 const FS=`in vec2 uv;out vec4 o;
 uniform highp sampler3D vol;uniform sampler2D shape,wall;uniform vec3 eye,fwd,right,up,light,lightCol,coreCol,flow,cols[6];uniform vec2 lens,view;

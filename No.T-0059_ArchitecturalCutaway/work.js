@@ -1,11 +1,11 @@
-import {runWork,R,C,K,f,THREE,TAU,EASE,clamp,lerp,smooth} from '../No.0000_Home/studio/architecture/kit.js?v=20261231-8';
-import {makeAir,solidMaterial,stencil,Solid} from './solid.js?v=20261231-8';
-import {ROOMS,THEMES} from './rooms.js?v=20261231-8';
-import {ORGANS} from './organs.js?v=20261231-8';
-import {crowd} from './people.js?v=20261231-8';
-import {ring,face,holedWall,merge,barsTexture,inset,shape} from './frames.js?v=20261231-8';
-import {clip,bbox,spans,levels,walls,area,band,CUT,patchCut,rubble,patchRubble,holeTexture} from './section.js?v=20261231-8';
-import {loadModel,isModel} from './models.js?v=20261231-8';
+import {runWork,R,C,K,f,THREE,TAU,EASE,clamp,lerp,smooth} from '../No.0000_Home/studio/architecture/kit.js?v=20261231-9';
+import {makeAir,solidMaterial,stencil,Solid} from './solid.js?v=20261231-9';
+import {ROOMS,THEMES} from './rooms.js?v=20261231-9';
+import {ORGANS} from './organs.js?v=20261231-9';
+import {crowd} from './people.js?v=20261231-9';
+import {ring,face,holedWall,merge,barsTexture,inset,shape} from './frames.js?v=20261231-9';
+import {clip,bbox,spans,levels,walls,area,band,CUT,patchCut,rubble,patchRubble,holeTexture} from './section.js?v=20261231-9';
+import {loadModel,isModel} from './models.js?v=20261231-9';
 import {clone} from '../No.0000_Home/studio/architecture/vendor/SkeletonUtils.js';
 const V3=THREE.Vector3,store={own:null},T=(name,note,look,thumb=.5)=>({name,note,look,thumb});let api=null;
 const types={
@@ -55,7 +55,8 @@ runWork({no:'T-0059',rates:{litN:'rate',mSpin:'rate'},slug:'ArchitecturalCutaway
  ],
  setup(a){
   api=a;const {$}=a,d=document.createElement('div');d.className='af-control';d.innerHTML='<div class="ff-grid" style="--cols:1;margin-top:0"><button type="button" id="model-pick">3Dモデルを読み込む（GLB・FBX・OBJ）</button></div><input id="model-file" type="file" accept=".glb,.gltf,.bin,.fbx,.obj,.png,.jpg,.jpeg" multiple hidden><p id="model-name" class="af-note">建物いっぱいに1つ、または部屋ごとに置けます。画面へのドロップでも読み込めます。外部には送信しません。</p>';a.panel('3Dモデル').append(d);
-  a.openModel=async files=>{if(a.locked())return;a.setBusy(true,'モデルを読み込んでいます…');try{store.own=await loadModel(files);$('model-name').textContent=`${store.own.name}（動き ${store.own.clips.length} 種類）`;a.rebuildScene();a.set(a.state.inner==='own'||a.state.theme==='own'?{}:{inner:'own'})}catch(e){a.toast(e.message||'このモデルは読み込めませんでした')}a.setBusy(false)};
+  const note=$('model-name').textContent,off=a.unloadButton($('model-name'),{keys:{inner:'rooms',theme:'house'},clear(){store.own=null;$('model-name').textContent=note}});
+  a.openModel=async files=>{if(a.locked())return;a.setBusy(true,'モデルを読み込んでいます…');try{store.own=await loadModel(files);$('model-name').textContent=`${store.own.name}（動き ${store.own.clips.length} 種類）`;off.remember();off.show();a.rebuildScene();a.set(a.state.inner==='own'||a.state.theme==='own'?{}:{inner:'own'})}catch(e){a.toast(e.message||'このモデルは読み込めませんでした')}a.setBusy(false)};
   $('model-pick').onclick=()=>$('model-file').click();$('model-file').onchange=e=>{const x=[...e.target.files];e.target.value='';if(x.length)void a.openModel(x)};
  },
  rebuild:['colors'],

@@ -1,7 +1,7 @@
 // Art Factory Studio V2：3Dモデル・人体の作品（No.T-0016・T-0025・T-0026・T-0031・T-0032・T-0035・T-0055）の画面。
 // 設定の一覧（spec）から、モデルの読み込み・カメラ・光・再生のしかた・書き出しまでをまとめて用意する。
 // 描画（stage.js）とモデルの読み込み（model.js）は各作品のものを受け取る。使い方は各作品の kit/ui.js と README.md を参照。
-import {createSuite,P,h,normalizeHex} from './suite.js?v=20261231-8';
+import {createSuite,P,h,normalizeHex} from './suite.js?v=20261231-9';
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e};
 const SIZES={hd:[1920,1080,'1920×1080'],wide:[3840,1080,'3840×1080'],tall:[1080,1920,'1080×1920'],square:[1920,1920,'1920×1920'],uhd:[3840,2160,'3840×2160']};
 const OUTPUTS={normal:'通常',matte:'白黒マット',depth:'奥行きマップ'};
@@ -88,6 +88,13 @@ export function createModelApp({THREE,createStage,COLOR_BY,CAMS,keyColor,loadFil
   suite.schedule();
  }
  const placed={clip:0,mRotX:0,mRotY:0,mRotZ:0,mX:0,mY:0,mScale:1,spin:0};
+ // 読み込んだモデルを外す。モデル・位置・カメラは、読み込む前に戻す
+ const BEFORE=['model','inPlace','shiftX','shiftY','camMode','autoCam','cam','target','outSize',...Object.keys(placed)];let before=null;
+ const remember=()=>{if(state.model!=='file')before=Object.fromEntries(BEFORE.filter(k=>k in state).map(k=>[k,structuredClone(state[k])]))};
+ function removeModel(){
+  if(!fileModel||suite.busy())return;const used=state.model==='file';fileModel=null;loading='';
+  if(used)suite.edit(before||{...placed,model:DEF.model,camMode:'free'});void useModel();toast('外しました');
+ }
  async function openFiles(files){files=[...files]; // 選び直しで一覧が空になる前に控える
   if(!files.length)return;if(suite.busy()){toast('書き出しが終わってから読み込んでください');return}
   if(spec.onFiles&&await spec.onFiles([...files],app))return;
@@ -100,11 +107,11 @@ export function createModelApp({THREE,createStage,COLOR_BY,CAMS,keyColor,loadFil
    const b=cache.get(keyOf({...state,...v})).b;
    if(b.camera){const a=b.camera.aspect,now=SIZES[state.outSize],best=Object.entries(SIZES).find(([,x])=>Math.abs(x[0]/x[1]-a)<.01);if(best&&Math.abs(now[0]/now[1]-a)>.01)v.outSize=best[0]}
    else{v.camMode='free';v.cam=[0,0,viewDist(b)];v.target=[0,0,0]}
-   suite.edit(v);void suite.seek(0);toast(b.camera?'モデルとカメラを読み込みました':'モデルを読み込みました');
+   remember();suite.edit(v);void suite.seek(0);toast(b.camera?'モデルとカメラを読み込みました':'モデルを読み込みました');
   }catch(e){console.error(e);loading='読み込めませんでした：'+(e.message||e);toast(e.message||String(e))}suite.schedule();
  }
  // 画像などから作品側で作った形を、モデルの代わりに使う
- async function useCustom(b,name){fileModel={custom:b,clips:[],name,uid:Math.random()};const v={...placed,model:'file',camMode:'free'};await ensure({...state,...v});suite.edit(v);if(!attach(state))await useModel();void suite.seek(0)}
+ async function useCustom(b,name){fileModel={custom:b,clips:[],name,uid:Math.random()};const v={...placed,model:'file',camMode:'free'};await ensure({...state,...v});remember();suite.edit(v);if(!attach(state))await useModel();void suite.seek(0)}
 
  // ---------- 設定の並び ----------
  const items=[],have=new Set,shows=[];
@@ -170,9 +177,9 @@ export function createModelApp({THREE,createStage,COLOR_BY,CAMS,keyColor,loadFil
  const params=Object.keys(DEF).filter(k=>!have.has(k)).map(k=>P.data(k,spec.clean?{check:v=>k==='look'?v:spec.clean(k,v)===undefined&&Array.isArray(DEF[k])?undefined:structuredClone(v)}:{}));
 
  // ---------- 素材（左のパネル） ----------
- let info=null;
+ let info=null,modelOff=null;
  const picker=(text,accept,multiple,run,id)=>{const f=h('input',{type:'file',accept,multiple,hidden:true,onchange(){run([...f.files]);f.value=''}});return h('div',{},h('button',{type:'button',text,...(id?{id}:{}),style:'width:100%',onclick(){if(!suite.busy())f.click()}}),f)};
- if(spec.models){info=h('p',{class:'v2-help',id:'model-info'});suite.block('project',spec.modelTitle||'3Dモデル',picker('モデルを読み込む（GLB / FBX / OBJ）…',ACCEPT,true,f=>void openFiles(f),'open-model'),info)}
+ if(spec.models){info=h('p',{class:'v2-help',id:'model-info'});modelOff=h('button',{type:'button',id:'model-off',hidden:true,text:'外す',style:'width:100%;margin-top:4px',onclick:removeModel});suite.block('project',spec.modelTitle||'3Dモデル',picker('モデルを読み込む（GLB / FBX / OBJ）…',ACCEPT,true,f=>void openFiles(f),'open-model'),modelOff,info)}
  for(const [title,build] of spec.panels||[]){const d=h('div');build(d,app);suite.block('project',title,d)}
  {const img=h('img',{alt:'',hidden:true,style:'position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:.5;pointer-events:none'});canvas.after(img);
   const r=h('input',{type:'range',min:0,max:1,step:.01,value:.5,'aria-label':'下絵の濃さ',style:'width:100%',oninput(){img.style.opacity=r.value}});
@@ -230,6 +237,7 @@ export function createModelApp({THREE,createStage,COLOR_BY,CAMS,keyColor,loadFil
   refresh(v){
    outNote.textContent=NOTES[v.output]||'';const c=camB()?.camera;camInfo.parentElement.hidden=!c;
    if(c){const [w,hh]=SIZES[v.outSize],same=Math.abs(c.aspect-w/hh)<.01,d=x=>(Math.atan(x)*360/Math.PI).toFixed(1);camInfo.textContent=`「${c.name}」：水平画角 ${d(c.tanX)}°、比率 ${c.aspect.toFixed(3)}${c.n>1?'、動きあり':''}${c.shift.some(Boolean)?`、シフト ${c.shift.map(x=>x.toFixed(3)).join(' / ')}`:''}。`+(same?'':'出力サイズの縦横比がファイルと違います。Blenderの解像度と同じ比率のサイズを選ぶと、同じ見え方になります。')}
+   if(modelOff)modelOff.hidden=!fileModel;
    if(info)info.textContent=loading||(baked?(v.model==='file'&&fileModel?`「${baked.name}」 `:'')+`${baked.tris.toLocaleString()}面${baked.clipNames.length?`・動き${baked.clipNames.length}種`:''}${baked.dur?`（${baked.dur.toFixed(2)}秒）`:''}`+(baked.missing.length?`。見つからない画像: ${baked.missing.join('、')}（モデルと一緒に選んでください）`:'')+(spec.models[v.model]?.credit?`　${spec.models[v.model].credit}`:''):'');
    suite.warn(keyColor(v.background)&&v.output==='normal'?'グリーン・ブルー背景では、光る粒や半透明の部分に背景色が混ざります。光る素材は黒背景か、透過PNG連番がおすすめです。':'');spec.refresh?.(v,app);
   }

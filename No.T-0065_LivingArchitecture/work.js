@@ -1,9 +1,9 @@
-import {runWork,R,C,K,f,THREE,TAU,EASE,clamp,lerp,smooth,DATA} from '../No.0000_Home/studio/architecture/kit.js?v=20261231-8';
-import {ring,area,face,holedWall,outlineWall,reveal,merge,barsTexture,patchPanel} from './frames.js?v=20261231-8';
-import {loadModel,loadUrl,isModel} from './models.js?v=20261231-8';
-import {puppet,neko,ghost,modelActor,inPlace,clipFor,windowClip,POSE_OF} from './actors.js?v=20261231-8';
-import {world,SCENES,Plan,sample,visits,rowsOf} from './plan.js?v=20261231-8';
-import {hand,handObject} from './hands.js?v=20261231-8';
+import {runWork,R,C,K,f,THREE,TAU,EASE,clamp,lerp,smooth,DATA} from '../No.0000_Home/studio/architecture/kit.js?v=20261231-9';
+import {ring,area,face,holedWall,outlineWall,reveal,merge,barsTexture,patchPanel} from './frames.js?v=20261231-9';
+import {loadModel,loadUrl,isModel} from './models.js?v=20261231-9';
+import {puppet,neko,ghost,modelActor,inPlace,clipFor,windowClip,POSE_OF} from './actors.js?v=20261231-9';
+import {world,SCENES,Plan,sample,visits,rowsOf} from './plan.js?v=20261231-9';
+import {hand,handObject} from './hands.js?v=20261231-9';
 const V3=THREE.Vector3,PI=Math.PI,store={own:null,robot:null,human:null,get picks(){return api?.state.picks||{}},set picks(v){api.state.picks=v},wait:{}},route={get list(){return api?.state.route||[]},set list(v){api.state.route=v},placing:false};let api=null,handGeo=null;
 const stored=(()=>{try{const v=JSON.parse(localStorage.getItem('living_route_v1'));if(Array.isArray(v))return v.filter(p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite)).slice(0,24)}catch{}return []})();
 const T=(name,note,look,thumb=.5)=>({name,note,look,thumb});
@@ -56,11 +56,12 @@ runWork({no:'T-0065',slug:'LivingArchitecture',title:'Living Architecture 建物
   a.drawPicks=()=>{const el=$('picks'),k=a.state.cast,src=['own','robot','human'].includes(k)?store[k]:null;el.replaceChildren();if(!src)return;const p=store.picks[k]||{},put=(q,v)=>{store.picks={...store.picks,[k]:{...store.picks[k],[q]:v}}};if(!src.clips.length){el.innerHTML='<p class="af-note">このモデルには動きが入っていないため、形のまま移動します。</p>';return}
    for(const [act,l] of Object.entries(PICK)){const r=document.createElement('label'),s=document.createElement('select');r.className='af-row';r.style.marginTop='6px';r.append(l+' ');const auto=clipFor(src.clips,act,0);s.append(new Option('自動（'+(auto?.name||'なし').slice(0,24)+'）','0'));src.clips.forEach((c,i)=>s.append(new Option(c.name.slice(0,40)||'動き'+(i+1),i+1)));s.value=String(p[act]||0);s.dataset.act=act;s.onchange=()=>{if(a.locked()){s.value=String(p[act]||0);return}put(act,+s.value)};r.append(s);el.append(r)}
    const r=document.createElement('label'),s=document.createElement('select');r.className='af-row';r.style.marginTop='6px';r.append('正面の向き ');for(const v of [0,90,180,270])s.append(new Option(v+'°',v));s.value=p.turn||0;s.onchange=()=>{if(a.locked()){s.value=p.turn||0;return}put('turn',+s.value)};r.append(s);el.append(r)};
+  const note=$('model-name').textContent,off=a.unloadButton($('model-name'),{keys:{cast:'mix'},clear(){store.own=null;$('model-name').textContent=note;setTimeout(a.drawPicks)}});
   a.openModel=async files=>{if(a.locked())return;a.setBusy(true,'モデルを読み込んでいます…');try{
     const main=files.filter(f=>/\.(fbx|glb|gltf)$/i.test(f.name)),name=f=>f.name.replace(/\.[^.]+$/,'');let o;
     if(main.length>1){const rest=files.filter(f=>!main.includes(f)),L=[];for(const f of main.sort((a,b)=>b.size-a.size)){try{L.push([f,await loadModel([f,...rest])])}catch(e){if(!L.length&&f===main.at(-1))throw e}}if(!L.length)throw Error('このモデルは読み込めませんでした');o=L[0][1];o.clips=L.flatMap(([f,m])=>m.clips.map((c,i)=>{const d=c.clone();d.name=/mixamo|^take|^armature|^animation|^layer/i.test(c.name)||!c.name?name(f)+(i?i+1:''):c.name;return d}));o.name=main.map(f=>f.name).join('、')}
     else{o=await loadModel(files);if(o.clips.length===1&&/mixamo|^take/i.test(o.clips[0].name))o.clips[0].name=name(main[0]||files[0])}
-    o.clips.forEach(c=>inPlace(c,o.root));store.own=o;store.picks={...store.picks,own:{}};$('model-name').textContent=`${o.name}（動き ${o.clips.length} 種類）`;a.rebuildScene();a.set({cast:'own'});a.drawPicks()}catch(e){a.toast(e.message||'このモデルは読み込めませんでした')}a.setBusy(false)};
+    o.clips.forEach(c=>inPlace(c,o.root));store.own=o;store.picks={...store.picks,own:{}};$('model-name').textContent=`${o.name}（動き ${o.clips.length} 種類）`;off.remember();off.show();a.rebuildScene();a.set({cast:'own'});a.drawPicks()}catch(e){a.toast(e.message||'このモデルは読み込めませんでした')}a.setBusy(false)};
   $('model-pick').onclick=()=>$('model-file').click();$('model-file').onchange=e=>{const x=[...e.target.files];e.target.value='';if(x.length)void a.openModel(x)};
   const d=document.createElement('div');d.className='af-control';d.innerHTML='<div class="ff-grid" style="--cols:3;margin-top:0"><button type="button" id="rt-add" aria-pressed="false">道を登録する</button><button type="button" id="rt-back">1つ戻す</button><button type="button" id="rt-clear">全部消す</button></div><p id="rt-note" class="af-note"></p>';a.panel('歩く道').append(d);
   const g=document.createElementNS('http://www.w3.org/2000/svg','g'),el=(n,o,t)=>{const e=document.createElementNS('http://www.w3.org/2000/svg',n);for(const k in o)e.setAttribute(k,o[k]);if(t)e.textContent=t;g.append(e)};

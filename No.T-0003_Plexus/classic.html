@@ -55,7 +55,7 @@ button[aria-pressed="true"]{border-color:var(--af-accent);background:#501b20;col
 </section>
 
 <section class="af-section"><h2 class="af-section-title">文字・ロゴ変形</h2>
-<div class="af-control"><div class="af-row">背景透過のPNG <output id="logo-name">未選択</output></div><div class="px-grid" style="--cols:1"><button id="logo-pick" type="button">PNGを選ぶ</button></div><input id="logo-file" type="file" accept="image/png" hidden>
+<div class="af-control"><div class="af-row">背景透過のPNG <output id="logo-name">未選択</output></div><div class="px-grid" style="--cols:1"><button id="logo-pick" type="button">PNGを選ぶ</button><button id="logo-off" type="button" hidden>外す</button></div><input id="logo-file" type="file" accept="image/png" hidden>
 <p class="af-note">不透明な部分に粒子が集まります。プレビューへのドラッグ＆ドロップでも読み込めます。画像は外部に送信されません。</p></div>
 <div id="logo-options" hidden>
 <div class="af-control"><div class="px-grid" style="--cols:1;margin-top:0"><button id="logo-color" type="button"></button><button id="logo-cycle" type="button"></button></div><p class="af-note">「散る⇄集まる」は、直前に選んだフォーメーションとロゴを1周ごとに行き来します。1周の長さは「ループ」の秒数です。</p></div>
@@ -70,7 +70,7 @@ button[aria-pressed="true"]{border-color:var(--af-accent);background:#501b20;col
 
 <section class="af-section"><h2 class="af-section-title">音楽連動</h2>
 <div class="af-control"><div class="px-grid" id="react" style="margin-top:0"></div>
-<div id="audio-box" hidden><div class="px-grid" style="--cols:2"><button id="audio-pick" type="button">曲を選ぶ</button><button id="audio-play" type="button">▶ 試聴</button></div><p class="af-note" id="audio-name"></p></div><input id="audio-file" type="file" accept="audio/*" hidden>
+<div id="audio-box" hidden><div class="px-grid" style="--cols:2"><button id="audio-pick" type="button">曲を選ぶ</button><button id="audio-play" type="button">▶ 試聴</button></div><div class="px-grid" style="--cols:1"><button id="audio-off" type="button" hidden>外す</button></div><p class="af-note" id="audio-name"></p></div><input id="audio-file" type="file" accept="audio/*" hidden>
 <p class="af-note">低音で全体と粒子が膨らみ、中音で線、高音で光の輪が強まります。録画は曲の「開始位置」から始まります。MP4に音は入らないため、編集ソフトで曲の同じ位置と先頭を合わせてください。</p></div>
 <div id="react-ranges"></div>
 </section>
@@ -234,7 +234,7 @@ function refresh(){
  toggle('matte','白黒マット表示',state.matte);toggle('fresh','録画を最初から始める',fresh);toggle('guide-toggle','セーフ枠',guide);
  toggle('logo-color','画像の色を使う',state.logoColor);toggle('logo-cycle','散る⇄集まるを繰り返す',state.logoCycle);
  toggle('loop','シームレスループ',state.loop);mark('react',state.react);
- $('logo-options').hidden=!logo;$('loop-export').disabled=!state.loop;
+ $('logo-off').hidden=!logo;$('audio-off').hidden=!track;$('logo-options').hidden=!logo;$('loop-export').disabled=!state.loop;
  $('audio-box').hidden=state.react!=='audio';$('audio-play').disabled=!track;$('audio-play').textContent=player.playing()?'■ 停止':'▶ 試聴';
  $('audio-name').textContent=track?`${track.name}（${Math.floor(track.duration/60)}分${String(Math.floor(track.duration%60)).padStart(2,'0')}秒）`:'曲が選ばれていません。';
  for(const [id,on] of [['bpm',state.react==='bpm'],['audioStart',state.react==='audio'],['reactAmount',state.react!=='off'],['loopSec',state.loop||(state.logoCycle&&!!logo)]])$(id).parentElement.hidden=!on;
@@ -320,6 +320,8 @@ function setLoop(v){
  if(v&&state.react==='audio'){player.stop();state.react='off';toast('ループ中は曲と連動できないため、音楽連動をOFFにしました（BPMは使えます）')}
  set({loop:v});
 }
+$('logo-off').onclick=()=>{if(!logo||studio.active())return;loadingLogo++;logo=null;engine.setLogo(null);$('logo-name').textContent='未選択';set(state.formation==='logo'?{formation:state.logoBase,logoCycle:false}:{logoCycle:false});engine.restart();toast('ロゴの画像を外しました')};
+$('audio-off').onclick=()=>{if(!track||studio.active())return;player.stop();track=null;setReact(state.react==='audio'?'off':state.react);toast('曲を外しました')};
 choices('react',Object.entries(REACT),setReact);
 for(const [name,load] of [['logo',loadLogo],['audio',loadTrack]]){
  $(name+'-pick').onclick=()=>$(name+'-file').click();

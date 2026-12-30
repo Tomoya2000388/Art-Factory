@@ -1,5 +1,5 @@
 // 部屋の中の物を組み立てる道具。色・発光・模様・つやを頂点に持たせ、1つの部屋を少ない描画回数で描く
-import {THREE,TAU,clamp} from '../No.0000_Home/studio/architecture/kit.js?v=20261231-8';
+import {THREE,TAU,clamp} from '../No.0000_Home/studio/architecture/kit.js?v=20261231-9';
 const V3=THREE.Vector3,M4=THREE.Matrix4,E=new THREE.Euler,Q=new THREE.Quaternion,col=new THREE.Color;
 export const PAT={none:0,wood:1,tile:2,brick:3,paper:4,rock:5,metal:6,grass:7,window:8,book:9};
 const cache=new Map,unit=(k,f)=>{if(!cache.has(k)){const g=f(),n=g.index?g.toNonIndexed():g;cache.set(k,{p:n.attributes.position.array,n:n.attributes.normal.array});g.dispose();if(n!==g)n.dispose()}return cache.get(k)};

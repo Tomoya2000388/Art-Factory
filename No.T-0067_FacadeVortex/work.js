@@ -1,7 +1,7 @@
-import {runWork,R,C,K,N,f,THREE,TAU,clamp,lerp,smooth} from '../No.0000_Home/studio/architecture/kit.js?v=20261231-8';
+import {runWork,R,C,K,N,f,THREE,TAU,clamp,lerp,smooth} from '../No.0000_Home/studio/architecture/kit.js?v=20261231-9';
 import {CUTS} from './fracture.js?v=5';
 import {FORMS,ENDS,ORDERS} from './motion.js?v=5';
-import {uniforms,createShards,createPoints,createCore,createStreaks,createLines,createBehind,linesOf} from './render.js?v=5';
+import {uniforms,createShards,createPoints,createCore,createStreaks,createLines,createBehind,linesOf} from './render.js?v=6';
 const T=(name,group,note,look,thumb=.55)=>({name,group,note,look,thumb}),A='渦の形で選ぶ',B='崩れ方で選ぶ',D='最後で選ぶ';
 const WHITE=['#FFFFFF','#CFE6F2','#6F93A8'];
 const types={

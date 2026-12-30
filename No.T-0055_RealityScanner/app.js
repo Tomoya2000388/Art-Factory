@@ -1,7 +1,7 @@
 // No.T-0055 Reality Scanner: 点群→線→面→素材→完成と、スキャンの面が通るたびに物体が組み上がる
-import {createApp,fmt} from './kit/ui.js?v=20261231-8';
-import {vatUniforms,setVat,vatGLSL,layerTexture,samplePoints} from './kit/model.js?v=20261231-8';
-import {pickSamples} from './kit/samples.js?v=20261231-8';
+import {createApp,fmt} from './kit/ui.js?v=20261231-9';
+import {vatUniforms,setVat,vatGLSL,layerTexture,samplePoints} from './kit/model.js?v=20261231-9';
+import {pickSamples} from './kit/samples.js?v=20261231-9';
 
 const themes=[['計測の青',['#1E6BFF','#4FD8FF','#D8F6FF'],'#7FF3FF',0],['緑の端末',['#0E7A4A','#3BFF9C','#E6FFD9'],'#B7FFCB'],['琥珀',['#B5651D','#FFB347','#FFF0C4'],'#FFD98A'],['赤いレーザー',['#8A1020','#FF3B4E','#FFC2C2'],'#FF5A5A'],['紫と水色',['#6A3DFF','#C04DFF','#6EF3FF'],'#F2A6FF'],['白',['#AEB7C6','#FFFFFF'],'#FFFFFF'],['虹',['#FF4D4D','#FFC24D','#5BE37A','#4DB8FF','#A24DFF'],'#FFFFFF']];
 const th=i=>({colors:themes[i][1],accent:themes[i][2]});

@@ -1,6 +1,6 @@
-import {createTool,fmt} from './kit.js?v=20261231-8';
-import {createEngine} from './engine.js?v=20261231-8';
-import {loadModel} from './models.js?v=20261231-8';
+import {createTool,fmt} from './kit.js?v=20261231-9';
+import {createEngine} from './engine.js?v=20261231-9';
+import {loadModel} from './models.js?v=20261231-9';
 const col=s=>s.scene==='collapse',pour=s=>s.scene==='pour'||s.scene==='facade',wall=s=>s.scene==='facade'||col(s)&&s.shape==='wall',sec=v=>v.toFixed(1)+' 秒';
 const SAND=['#8A5A2B','#D9A860','#F3D9A0'];
 const SHAPES={text:'文字・ロゴ',sphere:'球',cube:'立方体',torus:'輪',human:'人',castle:'砂の城',model:'3Dモデル',wall:'建物の壁'};

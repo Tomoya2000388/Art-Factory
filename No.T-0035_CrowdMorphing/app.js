@@ -1,8 +1,8 @@
 // No.T-0035 Crowd Morphing: たくさんの人や生き物が、群れになって動き、文字や形に集まる
-import {createApp,fmt} from './kit/ui.js?v=20261231-8';
-import {loadFiles,bake,makeVat,vatUniforms,setVat,vatGLSL,meshGeometry,layerTexture,samplePoints,pointAt} from './kit/model.js?v=20261231-8';
-import {SAMPLES} from './kit/samples.js?v=20261231-8';
-import {simulate,random,STEP,K} from './sim.js?v=20261231-8';
+import {createApp,fmt} from './kit/ui.js?v=20261231-9';
+import {loadFiles,bake,makeVat,vatUniforms,setVat,vatGLSL,meshGeometry,layerTexture,samplePoints,pointAt} from './kit/model.js?v=20261231-9';
+import {SAMPLES} from './kit/samples.js?v=20261231-9';
+import {simulate,random,STEP,K} from './sim.js?v=20261231-9';
 
 const themes=[['白い群衆',['#F4F1EA','#C9D2E0','#8FA3BF'],'#FF5A36',0],['夕焼け',['#FF6A3D','#FFB347','#FFE9B0'],'#FFD27A'],['海',['#0E5CBF','#29B6F6','#D9F8FF'],'#7FF3FF'],['花畑',['#FF5C93','#FFC2DA','#FFF1A8','#8EE3C8'],'#FFFFFF'],['金',['#8A5A14','#E0A93B','#FFF0B8'],'#FFE0A0'],['夜',['#3B2BFF','#A24DFF','#FF4FB0'],'#6EF3FF'],['虹',['#FF4D4D','#FFC24D','#5BE37A','#4DB8FF','#A24DFF'],'#FFFFFF'],['赤と黒',['#E0201B','#2A2E36','#F2F2F2'],'#FF4A2B']];
 const th=i=>({colors:themes[i][1],accent:themes[i][2]});
@@ -178,15 +178,17 @@ function shapeEditor(d,app){
   const mv=j=>{const a=[...state.shapes];[a[i],a[j]]=[a[j],a[i]];put(a)};r.append(sel,b('↑','上へ',()=>mv(i-1),i===0),b('↓','下へ',()=>mv(i+1),i===state.shapes.length-1),b('−','削除',()=>put(state.shapes.filter((_,j)=>j!==i)),state.shapes.length<=1));return r}))};
 }
 const textInput=(text,label)=>({text,label,max:40,show:s=>s.shapes.includes(text)});
-let wantSpecies=true,fileNo=0;
+let wantSpecies=true,fileNo=0,speciesOff=null,spBefore='human';
 function speciesFile(d,app){
  const {el}=app,b=el('button','v2-full','自分のモデルを群れにする（GLB / FBX / OBJ）'),f=el('input');b.type='button';b.id='species-open';f.type='file';f.multiple=true;f.hidden=true;f.accept='.glb,.gltf,.bin,.fbx,.obj,.mtl,.blend,image/*';b.onclick=()=>{if(!app.busy())f.click()};f.onchange=()=>{wantSpecies=true;void app.openFiles([...f.files]);f.value=''};
- const i=el('p','v2-help');i.id='cr-info';d.append(b,f,i,el('p','v2-help','モデルは前（画面の手前側）を向けて書き出してください。動きが2つ以上あれば、1番目を移動、2番目を止まっているときに使います。1体1,000〜3,000面くらいが目安です。'));
+ const i=el('p','v2-help');i.id='cr-info';speciesOff=el('button','v2-full','外す');speciesOff.type='button';speciesOff.id='species-off';speciesOff.hidden=true;speciesOff.style.marginTop='4px';
+ speciesOff.onclick=()=>{if(app.busy())return;files.delete('species');speciesOff.hidden=true;const s=app.state,c={};if(s.spA==='file')c.spA=spBefore;for(const k of ['spB','spC'])if(s[k]==='file')c[k]='none';if(Object.keys(c).length)app.set(c);else void app.crowd.rebuild();app.toast('外しました')};
+ d.append(b,f,speciesOff,i,el('p','v2-help','モデルは前（画面の手前側）を向けて書き出してください。動きが2つ以上あれば、1番目を移動、2番目を止まっているときに使います。1体1,000〜3,000面くらいが目安です。'));
 }
 async function onFiles(list,app){
  const model=list.some(f=>/\.(glb|gltf|fbx|obj|blend)$/i.test(f.name));
  try{
-  if(model&&wantSpecies){const m=await loadFiles(list);if(!m.root)throw Error('モデルを読み込めませんでした。');const n=m.clips.length;files.set('species',{no:++fileNo,model:m,move:0,dance:Math.min(1,Math.max(0,n-1)),name:m.name,fly:n<2,flat:true});app.toast('モデルを群れにしました');if(app.state.spA==='file')void app.crowd.rebuild();else app.set({spA:'file'})}
+  if(model&&wantSpecies){const m=await loadFiles(list);if(!m.root)throw Error('モデルを読み込めませんでした。');const n=m.clips.length;files.set('species',{no:++fileNo,model:m,move:0,dance:Math.min(1,Math.max(0,n-1)),name:m.name,fly:n<2,flat:true});if(app.state.spA!=='file')spBefore=app.state.spA;if(speciesOff)speciesOff.hidden=false;app.toast('モデルを群れにしました');if(app.state.spA==='file')void app.crowd.rebuild();else app.set({spA:'file'})}
   else{
    const add=[];if(model){const m=await loadFiles(list),b=bake(m,{frames:2});add.push([m.name,{baked:b,name:m.name}])}
    else for(const f of list){if(!/^image\//.test(f.type)&&!/\.svg$/i.test(f.name))continue;const img=new Image,url=URL.createObjectURL(f);img.src=url;await img.decode();const w=img.naturalWidth||1000,h=img.naturalHeight||1000,k=1000/Math.max(w,h),c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);

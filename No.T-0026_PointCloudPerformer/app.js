@@ -1,7 +1,7 @@
 // No.T-0026 Point Cloud Performer: 動く3Dモデルを点群にする。放出・残像・分解・スキャン
-import {createApp,fmt} from './kit/ui.js?v=20261231-8';
-import {samplePoints,vatUniforms,setVat,vatGLSL,meshGeometry} from './kit/model.js?v=20261231-8';
-import {pickSamples} from './kit/samples.js?v=20261231-8';
+import {createApp,fmt} from './kit/ui.js?v=20261231-9';
+import {samplePoints,vatUniforms,setVat,vatGLSL,meshGeometry} from './kit/model.js?v=20261231-9';
+import {pickSamples} from './kit/samples.js?v=20261231-9';
 
 const themes=[['シアンと白',['#1E6BFF','#38D9FF','#E8FBFF'],'#FFFFFF'],['紫と桃',['#5B3BFF','#C04DFF','#FF7AC8'],'#FFE3F6'],['炎',['#FF2E1F','#FF8A1F','#FFE08A'],'#FFF0C0'],['緑の端末',['#0A7A3C','#2BFF88','#D8FFE6'],'#E8FFF0'],['金',['#8A5A14','#E0A93B','#FFF0B8'],'#FFF6D8'],['桜',['#FF6FA8','#FFB7D2','#FFFFFF'],'#FFFFFF'],['夕焼け',['#3A2A8C','#E0457B','#FFB347'],'#FFE0B0'],['白',['#FFFFFF'],'#7FE9FF'],['虹',['#FF4D4D','#FFC24D','#5BE37A','#4DB8FF','#A24DFF'],'#FFFFFF']];
 const th=i=>({colors:themes[i][1],accent:themes[i][2]});

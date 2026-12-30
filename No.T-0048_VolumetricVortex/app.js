@@ -1,5 +1,5 @@
-import {createTool,fmt} from './kit.js?v=20261231-8';
-import {createEngine} from './engine.js?v=20261231-8';
+import {createTool,fmt} from './kit.js?v=20261231-9';
+import {createEngine} from './engine.js?v=20261231-9';
 const F=(...a)=>s=>a.includes(s.form),front={yaw:0,pitch:0,dist:3.0777,fov:36,panX:0,panY:0,autoCam:'none'};
 const KIND={
  smoke:{lit:1,emit:0,absorb:1,aniso:.4,amb:.35,soft:.55,dens:4,stretch:1,flicker:0,stars:0,core:0,colBy:0},

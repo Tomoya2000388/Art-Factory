@@ -1,6 +1,6 @@
-import {runWork,R,C,K,N,f,THREE,TAU,clamp,lerp,smooth} from './base/kit.js?v=20261231-8';
-import {buildingGeometry,elasticMaterial} from './elastic.js?v=20261231-8';
-import {analyzeSound} from './sound.js?v=20261231-8';
+import {runWork,R,C,K,N,f,THREE,TAU,clamp,lerp,smooth} from './base/kit.js?v=20261231-9';
+import {buildingGeometry,elasticMaterial} from './elastic.js?v=20261231-9';
+import {analyzeSound} from './sound.js?v=20261231-9';
 const T=(name,note,look,thumb=.5)=>({name,note,look,thumb}),SN=1024,EN=32;
 const types={
  jelly:T('ゼリーのビル','拍に合わせて、建物がぷるぷると左右に揺れます。',{sway:1,squash:.35,drive:'beat',bpm:100},.09),
@@ -54,7 +54,8 @@ runWork({no:'T-0046',slug:'ElasticArchitecture',title:'Elastic Architecture 弾�
  ],
  setup(a){
   const {$}=a,d=document.createElement('div');d.className='af-control';d.innerHTML='<div class="ff-grid" style="--cols:2;margin-top:0"><button type="button" id="snd-pick">音楽を読み込む</button><button type="button" id="snd-play">音を鳴らす</button></div><input id="snd-file" type="file" accept="audio/*,video/mp4" hidden><p id="snd-name" class="af-note">MP3・WAV・M4Aが使えます。書き出す動画に音は入りません。音楽ファイルは外部に送信しません。</p>';a.panel('音楽').append(d);
-  a.openSound=async x=>{if(a.locked())return;a.setBusy(true,'音楽を解析しています…');try{sound=await analyzeSound(x);if(player){player.pause();URL.revokeObjectURL(player.src)}player=new Audio(URL.createObjectURL(x));$('snd-name').textContent=`${sound.name}（${sound.duration.toFixed(1)}秒）`;a.sigKey='';a.set({drive:'audio',start:0,dur:clamp(Math.round(sound.duration*2)/2,2,Math.min(60,Math.max(a.state.dur,20)))})}catch{a.toast('この音楽は読み込めませんでした')}a.setBusy(false)};
+  const note=$('snd-name').textContent,off=a.unloadButton($('snd-name'),{keys:{drive:'beat'},value:'audio',also:['start','dur'],clear(){if(player){player.pause();URL.revokeObjectURL(player.src)}sound=player=null;sounding=false;a.sigKey='';$('snd-play').textContent='音を鳴らす';$('snd-play').setAttribute('aria-pressed','false');$('snd-name').textContent=note}});
+  a.openSound=async x=>{if(a.locked())return;a.setBusy(true,'音楽を解析しています…');try{sound=await analyzeSound(x);if(player){player.pause();URL.revokeObjectURL(player.src)}player=new Audio(URL.createObjectURL(x));$('snd-name').textContent=`${sound.name}（${sound.duration.toFixed(1)}秒）`;a.sigKey='';off.remember();off.show();a.set({drive:'audio',start:0,dur:clamp(Math.round(sound.duration*2)/2,2,Math.min(60,Math.max(a.state.dur,20)))})}catch{a.toast('この音楽は読み込めませんでした')}a.setBusy(false)};
   $('snd-pick').onclick=()=>$('snd-file').click();$('snd-file').onchange=e=>{const x=e.target.files[0];e.target.value='';if(x)void a.openSound(x)};$('snd-play').onclick=()=>{if(!player){a.toast('先に音楽を読み込んでください');return}sounding=!sounding;$('snd-play').textContent=sounding?'音を止める':'音を鳴らす';$('snd-play').setAttribute('aria-pressed',String(sounding));if(!sounding)player.pause()};
   setInterval(()=>{if(player&&!player.paused&&(performance.now()-lastDraw>400||a.studio.active()))player.pause()},200);
  },

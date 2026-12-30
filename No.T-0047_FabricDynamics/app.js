@@ -1,5 +1,5 @@
-import {createTool,fmt} from './kit.js?v=20261231-8';
-import {createEngine} from './engine.js?v=20261231-8';
+import {createTool,fmt} from './kit.js?v=20261231-9';
+import {createEngine} from './engine.js?v=20261231-9';
 const L=(...a)=>s=>a.includes(s.layout),E=(...a)=>s=>a.includes(s.event),front={yaw:0,pitch:0,dist:3.0777,fov:36,panX:0,panY:0,autoCam:'none'};
 const MAT={
  silk:{gloss:.66,aniso:.6,sheen:.12,trans:.25,weave:0,metal:.12,sheer:0,stiff:.05,wrinkle:0,rim:.1,air:1,elastic:0},

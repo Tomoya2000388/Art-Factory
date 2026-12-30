@@ -1,10 +1,10 @@
-import {runWork,R,C,K,N,f,THREE,TAU,EASE,clamp,lerp,smooth,TEXT} from './base/kit.js?v=20261231-8';
-import {Membrane,NOISE} from './membrane.js?v=20261231-8';
-import {hand,handObject,serpent,scales,beast,BEAST_IDS} from './shapes.js?v=20261231-8';
-import {loadHead,facet} from './heads.js?v=20261231-8';
-import {FINISH,GLOSSY,finishId,finish,CALL,MATL_U,matlUniforms,modelMaterial} from './materials.js?v=20261231-8';
-import {BREAK,PIECE_VS,pieces} from './pieces.js?v=20261231-8';
-import {loadModel,loadUrl,isModel} from './models.js?v=20261231-8';
+import {runWork,R,C,K,N,f,THREE,TAU,EASE,clamp,lerp,smooth,TEXT} from './base/kit.js?v=20261231-9';
+import {Membrane,NOISE} from './membrane.js?v=20261231-9';
+import {hand,handObject,serpent,scales,beast,BEAST_IDS} from './shapes.js?v=20261231-9';
+import {loadHead,facet} from './heads.js?v=20261231-9';
+import {FINISH,GLOSSY,finishId,finish,CALL,MATL_U,matlUniforms,modelMaterial} from './materials.js?v=20261231-9';
+import {BREAK,PIECE_VS,pieces} from './pieces.js?v=20261231-9';
+import {loadModel,loadUrl,isModel} from './models.js?v=20261231-9';
 import {clone} from './vendor/SkeletonUtils.js';
 const V3=THREE.Vector3,OBJ={face:'眠る顔',grin:'笑う顔',laugh:'大笑いの顔',angry:'怒る顔',scream:'叫ぶ顔',shock:'驚く顔',pout:'すねた顔',old:'老人の顔',faces:'いろいろな顔',wolf:'狼',bull:'牛',lion:'獅子',eagle:'鷲',skull:'どくろ',hand:'手',human:'人',robot:'ロボット',serpent:'大蛇',ball:'球',own:'自分のモデル',none:'なし'},
  FACE={face:'calm',grin:'grin',laugh:'laugh',angry:'angry',scream:'scream',shock:'shock',pout:'pout',old:'calm',faces:''},MIXED=['scream','grin','angry','calm','shock','laugh','pout'];
@@ -70,7 +70,8 @@ runWork({no:'T-0027',rates:{cycles:'rate',clipSpeed:'rate',swellTurn:'rate'},slu
  ],
  setup(a){
   api=a;void need('head');void need('human');void need('robot');const {$}=a,d=document.createElement('div');d.className='af-control';d.innerHTML='<div class="ff-grid" style="--cols:1;margin-top:0"><button type="button" id="model-pick">3Dモデルを読み込む（GLB・FBX・OBJ）</button></div><input id="model-file" type="file" accept=".glb,.gltf,.bin,.fbx,.obj,.png,.jpg,.jpeg" multiple hidden><p id="model-name" class="af-note">人体・顔・手・動物など、動きの付いたモデルも使えます。画面へのドロップでも読み込めます。ファイルは外部に送信しません。</p>';a.panel('3Dモデル').append(d);
-  a.openModel=async files=>{if(a.locked())return;a.setBusy(true,'モデルを読み込んでいます…');try{const m=await loadModel(files);store.own=m;$('model-name').textContent=`${m.name}（動き ${m.clips.length} 種類）`;a.rebuildScene();a.set({obj:'own',clip:1})}catch(e){a.toast(e.message||'このモデルは読み込めませんでした')}a.setBusy(false)};
+  const note=$('model-name').textContent,off=a.unloadButton($('model-name'),{keys:{obj:'human'},also:['clip'],clear(){store.own=null;$('model-name').textContent=note}});
+  a.openModel=async files=>{if(a.locked())return;a.setBusy(true,'モデルを読み込んでいます…');try{const m=await loadModel(files);store.own=m;$('model-name').textContent=`${m.name}（動き ${m.clips.length} 種類）`;off.remember();off.show();a.rebuildScene();a.set({obj:'own',clip:1})}catch(e){a.toast(e.message||'このモデルは読み込めませんでした')}a.setBusy(false)};
   $('model-pick').onclick=()=>$('model-file').click();$('model-file').onchange=e=>{const x=[...e.target.files];e.target.value='';if(x.length)void a.openModel(x)};
   const q=document.createElement('div');q.className='af-control';q.innerHTML='<div class="ff-grid" style="--cols:2"><button type="button" id="logo-pick">ロゴ画像を使う</button><button type="button" id="logo-clear">文字に戻す</button></div><input id="logo-file" type="file" accept="image/*,.svg" hidden><p class="af-note">ロゴは背景が透明のPNGか、白地に黒の画像が使えます。</p>';a.panel('ロゴ画像').append(q);
   $('logo-pick').onclick=()=>$('logo-file').click();$('logo-file').onchange=async e=>{const x=e.target.files[0];e.target.value='';if(!x||a.locked())return;try{const p=await a.readImage(x),d=p.getContext('2d').getImageData(0,0,p.width,p.height).data;let n=0;for(let i=3;i<d.length;i+=4)if(d[i]<40)n++;text.solid=n>d.length/4*.03;text.logo=p;a.rebuildScene();a.set({textH:a.state.textH||.7})}catch{a.toast('この画像は読み込めませんでした')}};$('logo-clear').onclick=()=>{if(!a.locked()){text.logo=null;a.rebuildScene()}};

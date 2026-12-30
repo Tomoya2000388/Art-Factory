@@ -1,8 +1,8 @@
-import {createTool,f1,f2,pct,sec,px,or0} from './kit.js?v=20261231-8';
-import {ORDERS,WALLS} from './building.js?v=20261231-8';
-import {MOTIONS} from './motion.js?v=20261231-8';
-import {createEngine} from './engine.js?v=20261231-8';
-import {DEFAULTS,STYLES,THEMES} from './looks.js?v=20261231-8';
+import {createTool,f1,f2,pct,sec,px,or0} from './kit.js?v=20261231-9';
+import {ORDERS,WALLS} from './building.js?v=20261231-9';
+import {MOTIONS} from './motion.js?v=20261231-9';
+import {createEngine} from './engine.js?v=20261231-9';
+import {DEFAULTS,STYLES,THEMES} from './looks.js?v=20261231-9';
 
 let tool;
 const duration=s=>s.timeBy==='bpm'?s.beats*60/s.bpm:s.cycle;

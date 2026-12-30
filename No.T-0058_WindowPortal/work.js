@@ -1,9 +1,9 @@
-import {runWork,R,C,K,N,f,THREE,TAU,EASE,clamp,lerp,smooth} from '../No.0000_Home/studio/architecture/kit.js?v=20261231-8';
-import {Solid,makeAir,solidMaterial,stencil} from './solid.js?v=20261231-8';
-import {WORLDS} from './worlds.js?v=20261231-8';
-import {POP,SUITS} from './poppers.js?v=20261231-8';
-import {ring,inset,face,holedWall,outlineWall,reveal,frame,merge,barsTexture,patchPanel,shape} from './frames.js?v=20261231-8';
-import {loadModel,isModel} from './models.js?v=20261231-8';
+import {runWork,R,C,K,N,f,THREE,TAU,EASE,clamp,lerp,smooth} from '../No.0000_Home/studio/architecture/kit.js?v=20261231-9';
+import {Solid,makeAir,solidMaterial,stencil} from './solid.js?v=20261231-9';
+import {WORLDS} from './worlds.js?v=20261231-9';
+import {POP,SUITS} from './poppers.js?v=20261231-9';
+import {ring,inset,face,holedWall,outlineWall,reveal,frame,merge,barsTexture,patchPanel,shape} from './frames.js?v=20261231-9';
+import {loadModel,isModel} from './models.js?v=20261231-9';
 import {clone} from '../No.0000_Home/studio/architecture/vendor/SkeletonUtils.js';
 const V3=THREE.Vector3,names=Object.keys(WORLDS),store={own:null};let api=null;
 const T=(name,note,look,thumb=.5)=>({name,note,look,thumb});
@@ -54,7 +54,8 @@ runWork({no:'T-0058',rates:{popC:'rate',mSpin:'rate'},slug:'WindowPortal',title:
  ],
  setup(a){
   api=a;const {$}=a,d=document.createElement('div');d.className='af-control';d.innerHTML='<div class="ff-grid" style="--cols:1;margin-top:0"><button type="button" id="model-pick">3Dモデルを読み込む（GLB・FBX・OBJ）</button></div><input id="model-file" type="file" accept=".glb,.gltf,.bin,.fbx,.obj,.png,.jpg,.jpeg" multiple hidden><p id="model-name" class="af-note">部屋の中や、飛び出す物に使えます。画面へのドロップでも読み込めます。外部には送信しません。</p>';a.panel('3Dモデル').append(d);
-  a.openModel=async files=>{if(a.locked())return;a.setBusy(true,'モデルを読み込んでいます…');try{store.own=await loadModel(files);$('model-name').textContent=`${store.own.name}（動き ${store.own.clips.length} 種類）`;a.rebuildScene();a.set(a.state.world==='own'||a.state.pop==='own'?{}:{pop:'own'})}catch(e){a.toast(e.message||'このモデルは読み込めませんでした')}a.setBusy(false)};
+  const note=$('model-name').textContent,off=a.unloadButton($('model-name'),{keys:{world:'mix',pop:'none'},clear(){store.own=null;$('model-name').textContent=note}});
+  a.openModel=async files=>{if(a.locked())return;a.setBusy(true,'モデルを読み込んでいます…');try{store.own=await loadModel(files);$('model-name').textContent=`${store.own.name}（動き ${store.own.clips.length} 種類）`;off.remember();off.show();a.rebuildScene();a.set(a.state.world==='own'||a.state.pop==='own'?{}:{pop:'own'})}catch(e){a.toast(e.message||'このモデルは読み込めませんでした')}a.setBusy(false)};
   $('model-pick').onclick=()=>$('model-file').click();$('model-file').onchange=e=>{const x=[...e.target.files];e.target.value='';if(x.length)void a.openModel(x)};
  },
  rebuild:['colors'],

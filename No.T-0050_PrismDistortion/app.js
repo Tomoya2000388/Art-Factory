@@ -1,5 +1,5 @@
-import {createTool,fmt} from './kit.js?v=20261231-8';
-import {createEngine} from './engine.js?v=20261231-8';
+import {createTool,fmt} from './kit.js?v=20261231-9';
+import {createEngine} from './engine.js?v=20261231-9';
 const F=(...a)=>s=>a.includes(s.form),X=(...a)=>s=>!a.includes(s.form),SH=F('shatter');
 const seek=(v,t)=>new Promise(r=>{if(Math.abs(v.currentTime-t)<.004&&v.readyState>=2)return r();const done=()=>{clearTimeout(k);v.removeEventListener('seeked',done);r()},k=setTimeout(done,4000);v.addEventListener('seeked',done);v.currentTime=t});
 createTool({
