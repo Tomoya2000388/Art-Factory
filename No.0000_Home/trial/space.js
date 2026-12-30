@@ -1,6 +1,6 @@
 // 作品選択（試作）。作品は枠を持たず、光の粒になって隣の作品へ流れ込む。人が触れた所だけ流れが変わり、近づいた作品は像を結ぶ。
 import {works} from '../catalog.js?v=3';
-import * as devices from '../devices.js?v=4';
+import * as devices from '../devices.js?v=8';
 import {context,program,texture,full} from '../gl.js';
 const $=id=>document.getElementById(id),q=new URLSearchParams(location.search),coarse=matchMedia('(pointer:coarse)').matches,still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const auto=!coarse?'desktop':Math.min(screen.width,screen.height)<600?'phone':'tablet',device=['phone','tablet','desktop'].includes(q.get('device'))?q.get('device'):auto,short=device==='phone'?'スマホ':'タブレット';
@@ -12,7 +12,7 @@ const LIVE=device==='desktop'?12:device==='tablet'?9:5,GRAINS=device==='desktop'
 const rnd=(i,k)=>{const x=Math.sin(i*127.1+k*311.7)*43758.5453;return x-Math.floor(x)};
 
 const items=works.map((w,i)=>{
- const b=h('button',{type:'button'},h('small',{},'No.'+w.no+(fit(w)==='no'?`　${short}版では動作しません`:'')),h('b',{},w.name));if(fit(w)==='no')b.className='no';
+ const b=h('button',{type:'button'},h('small',{},'No.'+w.no+({no:`　${short}版では動作しません`,warn:'　動作しない可能性があります'}[fit(w)]||'')),h('b',{},w.name));if(fit(w)==='no')b.className='no';
  const it={w,i,b,x:0,y:0,s:0,tx:0,ty:0,ts:0,a:0,ta:1,f:0,on:true,text:norm([w.no,'no.'+w.no,w.name,w.ja,w.category,w.text,w.meta,w.pm,w.search,...w.tags].join(' '))};
  b.onclick=()=>pick(it);b.onfocus=()=>{if(b.matches(':focus-visible'))goal=it.ty-innerHeight*.45};$('names').append(h('li',{},b));return it;
 });
@@ -50,9 +50,11 @@ $('search').value=state.q;$('search').oninput=e=>{state.q=e.target.value;show()}
 const root='../../';
 function pick(it){
  if(picked===it)return;picked=it;const w=it.w,k=fit(w),main=w.links.filter(l=>l.main),rest=w.links.filter(l=>!l.main);
- const link=(l,c)=>{const ui=k==='ok'&&device!=='desktop'?(l.href.includes('?')?'&':'?')+'ui='+device:'',a=h('a',{href:root+l.href+ui,className:c},l.label);if(l.download)a.download=l.download;return a};
+ const link=(l,c)=>{const ui=(k==='ok'||k==='warn')&&device!=='desktop'?(l.href.includes('?')?'&':'?')+'ui='+device:'',a=h('a',{href:root+l.href+ui,className:c},l.label);if(l.download)a.download=l.download;if(k==='warn'&&c)a.onclick=e=>{e.preventDefault();ask(a.href)};return a};
+ // 重くて動かないかもしれない作品は、開く前に一度たしかめる
+ const ask=url=>{const go=h('a',{href:url,className:'main'},'それでも開く');$('work').replaceChildren(h('small',{},'No.'+w.no+' '+w.name),h('h1',{id:'work-name',className:'ask'},'動作しない可能性があります'),h('p',{},`この作品は処理が重く、${short}では動きが止まったり、画面が閉じたりすることがあります。`),h('div',{className:'go'},go,h('button',{type:'button',onclick:leave},'やめる')));go.focus({preventScroll:true})};
  $('work').replaceChildren(...[h('small',{},'No.'+w.no),h('h1',{id:'work-name',tabIndex:-1},w.name,!!w.ja&&h('span',{},w.ja)),h('p',{},w.text),h('p',{className:'about'},[w.category,...w.tags].join('、')),
-  k!=='ok'&&h('p',{className:'about'},k==='no'?`${short}版では動作しません。`:`${short}用の操作画面は準備中です。今はPC用の画面で開きます。`),
+  k!=='ok'&&h('p',{className:'about'},k==='no'?`${short}版では動作しません。`:k==='warn'?`${short}では動作しない可能性があります。`:`${short}用の操作画面は準備中です。今はPC用の画面で開きます。`),
   h('div',{className:'go'},...(k==='no'?[]:[...main.map(l=>link(l,'main')),...rest.map(l=>link(l,''))]),h('button',{type:'button',onclick:leave},'戻る'))].filter(Boolean));
  $('work').hidden=false;document.body.classList.add('picked');$('work').offsetWidth;$('work').classList.add('on');$('work-name').focus({preventScroll:true});$('work-name').style.outline='none';vel=0;goal=null;wake();
 }
