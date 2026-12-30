@@ -3,7 +3,7 @@ import {works,clips} from './catalog.js';
 const $=id=>document.getElementById(id),touch=document.body.classList.contains('touch'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const h=(tag,props={},...kids)=>{const e=document.createElement(tag);for(const [k,v] of Object.entries(props))k in e&&k!=='list'?e[k]=v:e.setAttribute(k,v);e.append(...kids.filter(x=>x!=null&&x!==false));return e};
 const norm=s=>String(s||'').normalize('NFKC').toLowerCase();
-const q=new URLSearchParams(location.search),look=q.get('look')||'projection';document.body.dataset.look=look;
+const q=new URLSearchParams(location.search),look=q.get('look')||'blueprint';document.body.dataset.look=look;
 document.querySelectorAll('[data-keep]').forEach(a=>a.href+='?look='+look);
 const state={q:q.get('q')||'',cat:q.get('cat')||'',tag:q.get('tag')||'',pm:q.get('pm')==='1',sort:q.get('sort')||''};
 const order=['建築物特化系','建築錯視・空間変形系','数理・パーティクル系','幾何学・空間構造系','物理シミュレーション系','光学・マテリアル系','人体・生命・生物表現系','映像変換・トランジション系','特殊演出・インタラクティブ系','実験的表現・数理アート系'];

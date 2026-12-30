@@ -1,6 +1,6 @@
 // 入口。背景の案（looks/）を1つだけ動かし、離れる時に片付ける。
 const names=['projection','plaster','orbit','works','factory','room','matter','blueprint','beam'];
-const q=new URLSearchParams(location.search),look=names.includes(q.get('look'))?q.get('look'):'projection';
+const q=new URLSearchParams(location.search),look=names.includes(q.get('look'))?q.get('look'):'blueprint';
 document.body.dataset.look=look;
 if(['plaster','room','matter'].includes(look))document.body.classList.add('relief'); // 題字は背景の絵（静止画にも）に入っている
 document.querySelectorAll('.looks a').forEach(a=>{if(a.dataset.to===look)a.setAttribute('aria-current','page')});
@@ -41,7 +41,7 @@ addEventListener('pagehide',()=>{cancelAnimationFrame(raf);art?.destroy?.();art=
 addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 
 try{
- const mod=await import(`./looks/${look}.js?v=4`);
+ const mod=await import(`./looks/${look}.js?v=5`);
  await document.fonts.load('800 100px Archivo').catch(()=>{});
  art=await mod.start(canvas,{touch,say,still:still.matches});
  resize();draw(0);canvas.classList.add('on');run();

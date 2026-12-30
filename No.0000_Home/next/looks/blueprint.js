@@ -1,7 +1,9 @@
-// 案8 設計図：図面が線で描かれ、窓や柱が立体に起き上がり、最後に映像が灯る。
+// 案8 設計図：図面が線で描かれ、窓や柱が立体に起き上がり、映像が灯る。
+// その後は図面に戻らず、全作品を順不同で4秒ごとに投影し続ける。
 import {context,program,full,texture,release} from '../gl.js';
-const show=['0053','0041','0048','0051'];
-const FS=`uniform vec2 uR,uCam;uniform float uT,uTall,uDraw,uUp,uLit;uniform sampler2D uS,uA;out vec4 o;
+import {works} from '../catalog.js';
+const EACH=4,SWAP=1.2; // 1作品の秒数と、そのうち切り替わりにかける秒数
+const FS=`uniform vec2 uR,uCam;uniform float uT,uTall,uDraw,uUp,uLit,uX;uniform vec2 uO,uG;uniform vec3 uCA,uCB;uniform sampler2D uS,uA,uB;out vec4 o;
 const float BW=1.25,FH=1.5,NX=5.,NY=5.;
 float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float bx(vec2 p,vec2 b){vec2 d=abs(p)-b;return length(max(d,0.))+min(max(d.x,d.y),0.);}
@@ -34,8 +36,11 @@ void main(){vec2 uv=(gl_FragCoord.xy*2.-uR)/uR.y;float Y=NY*FH;
  float df=max(dot(n,L),0.)*mix(1.,sha,.7);
  vec3 c=blue*(.55+.75*df)*ao;c+=vec3(.75,.86,1.)*grid*(1.-uLit*.8)*(on?1.-e:1.);c+=vec3(.86,.93,1.)*ink*(on?mix(.9,.55*(1.-uLit),e):.8*(1.-.7*uLit));
  if(on&&uUp>0.){c+=vec3(.16,.24,.38)*df*ao*e*(1.-uLit)*.8;vec2 cc=cell(p.xy);float w=win(p.xy,cc);float edge=smoothstep(.02,.006,abs(w-.03))*step(.0,n.z-.7);c+=vec3(.85,.93,1.)*edge*e*mix(.5,.12,uLit);
-  float a=smoothstep(0.,.12,uLit*1.4-length((cc-vec2(-1.,2.))/vec2(10.,6.))-hash(cc)*.15);vec2 iu=vec2(p.x/(2.*X)+.5,p.y/Y);iu.y=(iu.y-.5)*.95*(Y/(2.*X))*1.7778+.5;vec3 im=pow(textureLod(uA,iu,0.).rgb,vec3(1.7))*2.1;
-  float gls=step(w,0.)*step(p.z,e*1.5-.3);a*=step(e*.12,p.z);c=mix(c,im*(max(n.z,0.)*.95+.05)*ao*(1.-.45*gls),a*e);}
+  float a=smoothstep(0.,.12,uLit*1.4-length((cc-vec2(-1.,2.))/vec2(10.,6.))-hash(cc)*.15);vec2 iu=vec2(p.x/(2.*X),(p.y/Y-.5)*(Y/(2.*X))*1.7778);
+  // 次の作品は、毎回違う窓から1マスずつ広がる
+  float b=smoothstep(0.,.12,uX*1.42-length((cc-uO)/vec2(10.,6.))-hash(cc+uO)*.15);vec3 im=mix(pow(textureLod(uA,iu*uCA.z+uCA.xy,0.).rgb,vec3(1.7))*uG.x,pow(textureLod(uB,iu*uCB.z+uCB.xy,0.).rgb,vec3(1.7))*uG.y,b)*2.1;
+  float glow=b*(1.-b)*4.*smoothstep(.03,.008,abs(w-.03))*step(.7,n.z);
+  float gls=step(w,0.)*step(p.z,e*1.5-.3);a*=step(e*.12,p.z);vec3 night=vec3(.045,.062,.10)*(.3+1.1*df)*ao*(1.-.5*gls)+vec3(.42,.56,.80)*smoothstep(.022,.006,abs(w-.03))*step(.7,n.z)*.3;c=mix(c,night+im*(max(n.z,0.)*.95+.05)*ao*(1.-.45*gls),a*e);c+=glow*a*e*1.2;}
  c+=grain*blue*3.;c=c/(1.+c*.3);c=pow(c,vec3(1./2.2));o=vec4(c,1.);}`;
 // 図面。赤=線の濃さ、緑=描く順番
 function sheet(){const W=2400,H=1350,b=document.createElement('canvas');b.width=W;b.height=H;const c=b.getContext('2d'),k=100,X=x=>(x+12)*k,Y=y=>H-(y+3.4)*k;c.fillStyle='#000';c.fillRect(0,0,W,H);
@@ -52,14 +57,30 @@ function sheet(){const W=2400,H=1350,b=document.createElement('canvas');b.width=
  pen(.94,2,230);c.textAlign='left';c.font='600 34px Archivo, sans-serif';c.fillText('FRONT ELEVATION',X(-R),Y(-2.55));c.font='400 24px Archivo, sans-serif';c.fillText('S = 1:100',X(-R+3.5),Y(-2.56));return b}
 export async function start(canvas,{touch,say,still}){
  const gl=context(canvas),{p,u}=program(gl,full,FS),vao=gl.createVertexArray(),draw=texture(gl,sheet(),{mip:true});const an=gl.getExtension('EXT_texture_filter_anisotropic');if(an)gl.texParameterf(gl.TEXTURE_2D,an.TEXTURE_MAX_ANISOTROPY_EXT,8);
- const pics=await Promise.all(show.map(no=>new Promise(done=>{const im=new Image;im.onload=()=>done(texture(gl,im));im.onerror=()=>done(texture(gl,null));im.src=`../thumbs/${no}.webp`})));
- let time=0,i=0,cam=[0,0],tall=0;const S=(a,b,x)=>{const k=Math.max(0,Math.min(1,(x-a)/(b-a)));return k*k*(3-2*k)};
- const stages=[[0,'図面を描く'],[5.2,'立体に起こす'],[9,'映像を灯す'],[15,'図面に戻る']];
+ // 黒い余白の多い作品は、絵のある所に寄せて明るさもそろえる
+ const mini=document.createElement('canvas');mini.width=64;mini.height=36;const mc=mini.getContext('2d',{willReadFrequently:true});
+ const frame=im=>{mc.drawImage(im,0,0,64,36);const d=mc.getImageData(0,0,64,36).data,X=new Float32Array(64),Y=new Float32Array(36);let n=0;for(let i=0;i<2304;i++){const v=Math.max(d[i*4],d[i*4+1],d[i*4+2]);if(v>38){n++;X[i%64]++;Y[i>>6]++}}
+  if(n<12)return {x:.5,y:.5,s:.95,g:1.6};const cut=(A)=>{let q=0,a=0,b=A.length;for(let i=0;i<A.length;i++){q+=A[i];if(q<=n*.02)a=i+1;if(q<n*.98)b=i+2}return [a/A.length,Math.min(1,b/A.length)]},[x0,x1]=cut(X),[y0,y1]=cut(Y);
+  // 絵が壁を埋めるように、短い方に合わせて切り出す
+  const s=Math.max(.42,Math.min(.95,Math.min(x1-x0,(y1-y0)/1.067)*1.04)),lim=(v,h)=>h>=.5?.5:Math.max(h,Math.min(1-h,v));
+  let sum=0,m=0;const cx=lim((x0+x1)/2,s*.5),cy=lim((y0+y1)/2,s*.534);for(let y=0;y<36;y++)for(let x=0;x<64;x++)if(Math.abs(x/64-cx)<s*.5&&Math.abs(y/36-cy)<s*.534){const i=(y*64+x)*4;sum+=Math.max(d[i],d[i+1],d[i+2])/255;m++}
+  return {x:cx,y:1-cy,s,g:Math.max(.85,Math.min(2.2,.42/(sum/Math.max(1,m)+.02)))}};
+ // 全作品を切り混ぜて順に出す。一巡するまで同じ作品は出ない
+ let deck=[],last=null;const pull=()=>{if(!deck.length){deck=[...works];for(let i=deck.length-1;i>0;i--){const k=Math.floor(Math.random()*(i+1));[deck[i],deck[k]]=[deck[k],deck[i]]}if(deck.at(-1)===last)deck.unshift(deck.pop())}return last=deck.pop()};
+ const load=async no=>{for(let n=0;n<8;n++){const w=no?works.find(w=>w.no===no):pull(),im=new Image;im.src=`../thumbs/${w.no}.webp`;try{await im.decode();return {w,im,tex:null,c:frame(im)}}catch{}}throw Error('作品の画像を読み込めません')};
+ const ready=s=>{s.tex||=texture(gl,s.im)};
+ let a=await load(),b=null,age=0,ageB=0,swap=-1,org=[0,2],time=0,cam=[0,0],tall=0,gone=false;ready(a);
+ const fetchNext=()=>load().then(s=>{if(!gone)b=s}).catch(()=>{});void fetchNext();
+ const S=(a,b,x)=>{const k=Math.max(0,Math.min(1,(x-a)/(b-a)));return k*k*(3-2*k)},LIT=9,DONE=11.6;
  return {pixels:touch?5e5:1.2e6,resize(w,h){gl.viewport(0,0,w,h);tall=Math.max(0,Math.min(1,(h/w-.7)/.8))},
-  frame(t,dt,ptr){time+=dt;if(still)time=12;if(ptr.tap){const n=stages.find(s=>s[0]>time+.3);time=n?n[0]:0;if(!n)i=(i+1)%show.length}if(time>18.4){time=0;i=(i+1)%show.length}
-   say(`${stages.filter(s=>s[0]<=time).at(-1)[1]}\n${touch?'タップ':'クリック'}すると次の段階へ進みます`);
-   const ink=Math.min(1,time/5)*(1-S(17.6,18.4,time)),up=S(5.2,9,time)*(1-S(15.4,17.8,time)),lit=S(9,11.6,time)*(1-S(14.6,15.8,time));
+  frame(t,dt,ptr){
+   time=still?DONE:Math.min(DONE,time+dt);if(time>=DONE)age+=dt;
+   if(time>=DONE&&!still){
+    if(swap<0&&age>=EACH&&b){swap=0;ageB=0;org=[Math.floor(Math.random()*10)-5,Math.floor(Math.random()*5)];ready(b)}
+    if(swap>=0){swap+=dt/SWAP;ageB+=dt;if(swap>=1){gl.deleteTexture(a.tex);a=b;b=null;age=ageB;swap=-1;void fetchNext()}}}
+   const on=swap>.4?b:a;say(time<5.2?'図面を描いています':time<LIT?'立体に起こしています':`投影中\nNo.${on.w.no} ${on.w.name}`);
+   const ink=Math.min(1,time/5),up=S(5.2,9,time),lit=S(LIT,DONE,time),view=(s,x)=>[s.c.x,s.c.y,s.c.s*(1-.06*Math.min(1,x/(EACH+SWAP)))],nx=b||a;
    const tx=ptr.seen?(ptr.x-.5)*2:Math.sin(t*.25)*.6,ty=ptr.seen?(.5-ptr.y)*2:0,k=1-Math.exp(-dt*2.5);cam[0]+=(tx-cam[0])*k;cam[1]+=(ty-cam[1])*k;
-   gl.useProgram(p);gl.bindVertexArray(vao);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,draw);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,pics[i]);gl.uniform1i(u.uS,0);gl.uniform1i(u.uA,1);gl.uniform2f(u.uR,canvas.width,canvas.height);gl.uniform2f(u.uCam,...cam);gl.uniform1f(u.uT,t%10);gl.uniform1f(u.uTall,tall);gl.uniform1f(u.uDraw,ink);gl.uniform1f(u.uUp,up);gl.uniform1f(u.uLit,lit);gl.drawArrays(gl.TRIANGLES,0,3)},
-  set(x){time=x;still=false},destroy(){release(gl)}};
+   gl.useProgram(p);gl.bindVertexArray(vao);[draw,a.tex,(b&&b.tex)||a.tex].forEach((x,i)=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,x)});gl.uniform1i(u.uS,0);gl.uniform1i(u.uA,1);gl.uniform1i(u.uB,2);gl.uniform2f(u.uR,canvas.width,canvas.height);gl.uniform2f(u.uCam,...cam);gl.uniform1f(u.uT,t%10);gl.uniform1f(u.uTall,tall);gl.uniform1f(u.uDraw,ink);gl.uniform1f(u.uUp,up);gl.uniform1f(u.uLit,lit);gl.uniform1f(u.uX,Math.max(0,swap));gl.uniform2f(u.uO,...org);gl.uniform3f(u.uCA,...view(a,age));gl.uniform3f(u.uCB,...view(nx,ageB));gl.uniform2f(u.uG,a.c.g,nx.c.g);gl.drawArrays(gl.TRIANGLES,0,3)},
+  set(x){time=x;still=false},async pick(no){a=await load(no);ready(a);age=1;swap=-1;time=DONE},state:()=>({time,swap,now:a.w.no,next:b?.w.no}),destroy(){gone=true;release(gl)}};
 }
