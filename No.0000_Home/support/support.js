@@ -1,9 +1,8 @@
 // 制作支援ツールの画面：大画面は選んだ1つだけ。残りは下に小さく並べ、選ぶと大画面が切り替わる。
-import {TOOLS,GROUPS} from './tools.js?v=1';
-const $=s=>document.querySelector(s),sky=$('#stage'),box=$('.shot'),tiles=$('#tiles'),tabs=$('#groups'),q=new URLSearchParams(location.search);
-// 見た目の確認用：?test=30 で仮のツールを足す
-const list=[...TOOLS];for(let i=list.length;i<Number(q.get('test')||0);i++)list.push({...TOOLS[0],id:'P-'+String(i+1).padStart(4,'0'),name:'Sample Tool '+(i+1),ja:'仮のツール'+(i+1),group:GROUPS[i%3],state:'',play:null,image:'P-0001',light:[['#1F6BFF','#17E5C4','#6A2CFF'],['#FF6FA8','#FFE6A3','#2FA66A'],null][i%3]});
-const no=t=>'No.'+t.id.slice(2),src=t=>`./images/${t.image||t.id}.webp`,make=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e};
+import {TOOLS,GROUPS} from './tools.js?v=2';
+const $=s=>document.querySelector(s),sky=$('#stage'),box=$('.shot'),tiles=$('#tiles'),tabs=$('#groups');
+const list=TOOLS;
+const no=t=>'No.'+t.id.slice(2),src=t=>`./images/${t.id}.webp`,make=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e};
 let now=null,stop=null,group='',turn=0;
 
 // 画像だけのツール：なぞった所だけが、プロジェクターで照らしたように明るくなる

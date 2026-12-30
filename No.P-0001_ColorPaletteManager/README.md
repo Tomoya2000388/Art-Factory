@@ -1,4 +1,4 @@
-# No.P-0001 Color Palette Manager カラーパレットマネージャー（試作版）
+# No.P-0001 Color Palette Manager カラーパレットマネージャー
 
 制作中の配色を作り、コードのコピー・PNG・JSONでほかのソフトへ渡す制作支援ツール。画面はこのツール独自で、Studioの共通UIは使わない。
 
