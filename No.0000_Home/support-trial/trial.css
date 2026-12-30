@@ -1,0 +1,19 @@
+/* 試作：最下段を「制作支援ツール」と「インタラクティブ作品」の2つに分ける。色・ボタン・罫線は entrance.css のまま */
+.more{display:grid;grid-template-columns:1fr 1fr;pointer-events:auto}
+.more .play{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:0 20px;min-width:0}
+.more .play+.play{border-left:1px solid var(--line)}
+.more b{grid-column:1;align-self:end}.more i{white-space:nowrap}
+.more .use{grid-column:1;align-self:start;font-size:14px}
+.more .en{font-size:14px;color:var(--soft);margin-left:.9em}
+.more em{grid-column:2;grid-row:1/3;font-style:normal;font-size:13px;color:#ffd27a;white-space:nowrap}
+.more .go{grid-column:3;grid-row:1/3;margin:0}
+@media(max-width:1100px){.more .play{padding-inline:clamp(16px,2.4vw,28px);gap:0 14px}.more .go{padding:0 16px}}
+@media(max-width:1000px){.more .use{display:none}.more b{grid-row:1/3;align-self:center;font-size:16px}.more i{display:block;margin:0;font-size:13px}.more .en{margin:0}}
+@media(max-width:760px){
+ .more{grid-template-columns:1fr}.more .play{padding:8px var(--pad)}.more .play+.play{border-left:0;padding-bottom:calc(8px + var(--foot))}
+ .more em{font-size:12px}
+}
+/* 横向きのスマホ */
+@media(max-height:520px){.more{grid-template-columns:1fr 1fr}.more .play,.more .play+.play{padding:4px 14px calc(4px + var(--foot))}.more .play+.play{border-left:1px solid var(--line)}.more b{font-size:15px;line-height:1.2}.more .go{min-height:40px;padding:0 12px}}
+@media(max-width:1300px){.more .use span{display:none}}
+@media(max-width:400px){.more b{font-size:15px;letter-spacing:-.03em}.more .play{gap:0 10px}.more .go{padding:0 12px}}
