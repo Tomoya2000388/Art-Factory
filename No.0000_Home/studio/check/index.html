@@ -14,7 +14,7 @@ textarea{width:100%;height:130px;background:#181818;color:#ddd;border:1px solid 
 <p class="note">1作品10秒前後です。画面が消えたり別のアプリに切り替えたりすると、そこで止まります。端末の自動ロックを「なし」にして、充電しながらがおすすめです。途中で止まっても、この画面から続きを測れます。</p>
 <div class="pick"><button data-ui="phone">スマホ版を測る</button><button data-ui="tablet">タブレット版を測る</button></div>
 <button class="main" id="start"></button><button id="again" hidden>最初から測り直す</button>
-<section id="result" hidden><h2 id="sum"></h2><button id="copy" class="main">結果をコピー</button><textarea id="text" readonly aria-label="結果の文字"></textarea><h2>80%を下回った作品・動かなかった作品</h2><ul id="bad"></ul><h2>そのほか</h2><ul id="good"></ul></section>
+<section id="result" hidden><h2 id="sum"></h2><button id="copy" class="main">結果をコピー</button><textarea id="text" readonly aria-label="結果の文字"></textarea><h2>90%を下回った作品・動かなかった作品</h2><ul id="bad"></ul><h2>そのほか</h2><ul id="good"></ul></section>
 </main><script type="module">
 import {works} from '../../catalog.js';
 const $=id=>document.getElementById(id),q=new URLSearchParams(location.search).get('ui'),SKIP=['0002'];// 0002は体験型で、タッチ版の画面がない
@@ -26,8 +26,8 @@ function show(){
  for(const b of document.querySelectorAll('[data-ui]'))b.setAttribute('aria-pressed',String(b.dataset.ui===ui));
  const s=read(),n=s?Object.keys(s.results).length:0,rest=s&&s.i<s.list.length;
  $('start').textContent=rest&&n?`続きから測る（あと${s.list.length-s.i}作品）`:s&&!rest?'もう一度測る':'測定を始める';$('again').hidden=!(rest&&n);$('result').hidden=!n;if(!n)return;
- const rows=s.list.filter(w=>s.results[w.no]).map(w=>({...w,r:s.results[w.no]})),bad=rows.filter(w=>w.r.fail||w.r.avg<80),good=rows.filter(w=>!bad.includes(w)),val=r=>r.fail||`${r.avg}%（最低${r.low}%）`;
- $('sum').textContent=`${n} / ${s.list.length}作品を測りました。80%を下回った・動かなかった作品：${bad.length}`;
+ const rows=s.list.filter(w=>s.results[w.no]).map(w=>({...w,r:s.results[w.no]})),bad=rows.filter(w=>w.r.fail||w.r.avg<90),good=rows.filter(w=>!bad.includes(w)),val=r=>r.fail||`${r.avg}%（最低${r.low}%）`;
+ $('sum').textContent=`${n} / ${s.list.length}作品を測りました。90%を下回った・動かなかった作品：${bad.length}`;
  const li=(w,c)=>{const e=document.createElement('li'),a=document.createElement('span'),b=document.createElement('b');e.className=c;a.textContent=`No.${w.no} ${w.name}`;b.textContent=val(w.r);e.append(a,b);return e};
  $('bad').replaceChildren(...bad.sort((a,b)=>(a.r.avg||0)-(b.r.avg||0)).map(w=>li(w,'bad')));$('good').replaceChildren(...good.map(w=>li(w,'good')));
  $('text').value=`${ui==='phone'?'スマホ版':'タブレット版'} ${n}/${s.list.length}\n`+rows.map(w=>w.no+':'+(w.r.fail||w.r.avg+'/'+w.r.low)).join(' ');

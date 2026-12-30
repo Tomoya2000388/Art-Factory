@@ -58,9 +58,10 @@ dialog::backdrop{background:rgba(0,0,0,.66)}
 .info{padding:16px max(20px,env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left))}
 .info h2{font-size:22px}.info .text{display:block;font-size:15px;color:var(--ink);margin-top:10px}
 .info .wait{margin:14px 0 0;font-size:14px;color:var(--soft)}
+.warn{margin:3px 0 0;font-size:14px;color:#f0b95a}.info .warn{margin-top:14px}.alert{padding-top:28px}.alert h2{margin:6px 0 12px;font-size:22px;line-height:1.35;color:#f0b95a}
 .big{display:grid;gap:8px;margin-top:12px}
 .big :is(a,button){min-height:52px;display:flex;align-items:center;justify-content:center;padding:0 16px;border:1px solid var(--line);background:none;text-decoration:none;font-size:16px;cursor:pointer}
-.big a.main{background:var(--on);border-color:var(--on);color:var(--on-ink);font-weight:700}
+.big .main{background:var(--on);border-color:var(--on);color:var(--on-ink);font-weight:700}
 @media(max-height:520px){dialog .shot{aspect-ratio:auto;height:52vh}}
 @media(max-width:900px){.desktop main{grid-template-columns:minmax(0,1fr)}.desktop .side{position:static;max-height:none}.desktop .cats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.desktop .picks{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:600px){.now{display:none}.switch{gap:16px}.find{display:block}.find h1{margin-bottom:16px}.touch .picks{grid-template-columns:repeat(2,minmax(0,1fr))}.desktop .cats{grid-template-columns:minmax(0,1fr)}}
