@@ -1,5 +1,5 @@
 // 作品選択。端末は各ページの body の data-device で決まる。カテゴリーごとに1画面へ収め、作品をはっきり並べる。スクロールの代わりに画面を切り替える。
-import {works as all} from './catalog.js?v=7';
+import {works as all} from './catalog.js?v=8';
 import * as devices from './devices.js?v=10';
 import {flow} from './flow.js?v=6';
 // body の data-kind="interactive" は、インタラクティブ作品（No.I-）だけの一覧。それ以外は制作ツール（No.T-）の一覧

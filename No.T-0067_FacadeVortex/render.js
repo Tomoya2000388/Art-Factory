@@ -1,13 +1,13 @@
 import {THREE,rng} from '../No.0000_Home/studio/architecture/kit.js?v=20261231-5';
-import {MOTION} from './motion.js?v=1';
-import {fracture,area,centroid} from './fracture.js?v=1';
+import {MOTION} from './motion.js?v=2';
+import {fracture,area,centroid} from './fracture.js?v=2';
 const V2=THREE.Vector2,V3=THREE.Vector3,V4=THREE.Vector4,ADD={transparent:true,depthWrite:false,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneFactor,blendSrcAlpha:THREE.OneFactor,blendDstAlpha:THREE.OneFactor};
-export const uniforms=()=>{const o={};for(const k of 'uT,uH,uFloor,uGrav,uPush,uBlast,uBnc,uPile,uFloat,uSpin,uSpread,uTurns,uAcc,uDiff,uRad,uWide,uSqz,uShake,uLead,uMelt,uSmall,uBack,uL,uForm,uEnd,uOrd,uCrack,uCore,uEdge,uVH,uPs,uPw,uTint,uTwk,uLag,uScat,uDust,uFade'.split(','))o[k]={value:0};
+export const uniforms=()=>{const o={};for(const k of 'uT,uH,uFloor,uGrav,uPush,uBlast,uBnc,uPile,uFloat,uSpin,uSpread,uTurns,uAcc,uDiff,uRad,uWide,uSqz,uShake,uLead,uMelt,uSmall,uBack,uL,uSlide,uOrd,uCrack,uCore,uEdge,uVH,uPs,uPw,uTint,uTwk,uLag,uScat,uDust,uFade'.split(','))o[k]={value:0};
  Object.assign(o,{uNc:{value:1},uP:{value:new V4},uBox:{value:new V4},uCs:{value:Array.from({length:5},()=>new V2)},uTilt:{value:new THREE.Matrix3},uIn:{value:new THREE.Color},uC0:{value:new THREE.Color},uC1:{value:new THREE.Color},uC2:{value:new THREE.Color},uMap:{value:null},uMx:{value:new THREE.Matrix3},uWall:{value:new THREE.Color}});return o};
 
 // ---------- かけら ----------
 export function createShards(c,s,U){
- const H=c.wall.h,R=rng(s.seed+11),cells=fracture({cut:s.cut,size:s.size*H,vary:s.vary,rnd:R,wall:c.wall,outline:c.outline,center:[c.wall.cx,c.wall.cy],max:c.thumb?700:2600});
+ const H=c.wall.h,R=rng(s.seed+11),cells=fracture({cut:s.cut,size:s.size*H,vary:s.vary,rnd:R,wall:c.wall,outline:c.outline,center:[c.wall.cx,c.wall.cy],max:c.thumb?700:2600,bays:c.bays,windows:c.windows});
  const A={position:[],normal:[],uv:[],aC:[],aR:[],aS:[],aK:[],aE:[]},list=[];
  const tri=(a,b,d,C,r,z,k,e,uv)=>{const ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],vx=d[0]-a[0],vy=d[1]-a[1],vz=d[2]-a[2];let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;const l=Math.hypot(nx,ny,nz)||1;nx/=l;ny/=l;nz/=l;[a,b,d].forEach((p,i)=>{A.position.push(p[0],p[1],p[2]);A.normal.push(nx,ny,nz);const q=uv||p;A.uv.push((C[0]+q[0])/c.w+.5,(C[1]+q[1])/10+.5);A.aC.push(C[0],C[1],C[2]);A.aR.push(...r);A.aS.push(z);A.aK.push(k);A.aE.push(e?e[i]:9)})};
  for(const {poly,convex} of cells){const m=centroid(poly),z=Math.sqrt(Math.abs(area(poly))),d=z*s.thick*(.55+.7*R()),C=[m[0],m[1],-d/2],r=[R(),R(),R(),R()],n=poly.length,top=poly.map(p=>[p[0]-m[0],p[1]-m[1],d/2]),low=top.map(p=>{const k=1-s.rough*(.08+.55*R());return [p[0]*k,p[1]*k,d/2-d*(1-s.rough*.55*R())]}),end=[0,0,-d/2*(1+.25*s.rough)];list.push({C,r,z,d,poly:top});
@@ -38,12 +38,12 @@ if(vK>.5&&vK<1.5)diffuseColor.rgb=uIn*(.45+.95*gN);else if(vK>1.5)diffuseColor.r
 {vec3 to=vO-vWp;float d=length(to)/uRad;vec3 nn=normalize(cross(dFdx(vWp),dFdy(vWp)));if(nn.z<0.)nn=-nn;float l=.25+.75*abs(dot(nn,normalize(to)));totalEmissiveRadiance+=diffuseColor.rgb*mix(uC0,uC1,clamp(d*.7,0.,1.))*uCore*l*vF.z*1.6/(.25+d*d);
 float pre=smoothstep(-uLead,-uLead*.25,vF.y);if(uCrack>0.&&vK<.5){float wd=uH*.0006+fwidth(vEd)*.6;float ln=(1.-smoothstep(wd,wd*2.2,vEd))+.12*(1.-smoothstep(0.,uH*.02,vEd));totalEmissiveRadiance+=uC0*ln*pre*uCrack*2.2*(1.-smoothstep(0.,.7,vF.y));}
 if(uCrack>0.&&vK>.5&&vK<1.5)totalEmissiveRadiance+=uC1*uCrack*.5*pre*(1.-smoothstep(0.,1.3,vF.y));
-totalEmissiveRadiance+=mix(uC1,uC0,gHot)*gHot*gHot*uEdge*2.1;}`)};m.customProgramCacheKey=()=>'vortex'+(shadow?1:0);return m};
+totalEmissiveRadiance+=mix(uC1,uC0,gHot)*gHot*gHot*uEdge*2.1;}`)};m.defines={...m.defines,FORM:0};m.customProgramCacheKey=()=>'vortex'+(shadow?1:0);return m};
  const mat=hook(c.wallMaterial(),false);if(s.skin==='glass'){mat.roughness=.08;mat.metalness=.55;mat.envMapIntensity=2}else if(s.skin==='metal'){mat.roughness=.28;mat.metalness=.95;mat.envMapIntensity=2}
  mat.side=THREE.DoubleSide;const mesh=new THREE.Mesh(g,mat);mesh.customDepthMaterial=hook(new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,side:THREE.DoubleSide}),true);mesh.frustumCulled=false;mesh.castShadow=mesh.receiveShadow=true;c.scene.add(mesh);
  // 割れ始める前は、つなぎ目のない1枚の壁を見せる
  const whole=new THREE.Mesh(c.uv(new THREE.ShapeGeometry(c.outline?.length?c.outline.map(p=>new THREE.Shape(p.map(v=>new V2(...v)))):[new THREE.Shape([[c.wall.x0,c.wall.y0],[c.wall.x1,c.wall.y0],[c.wall.x1,c.wall.y1],[c.wall.x0,c.wall.y1]].map(v=>new V2(...v)))])),c.wallMaterial());if(s.skin!=='wall'){whole.material.roughness=mat.roughness;whole.material.metalness=mat.metalness;whole.material.envMapIntensity=2}c.scene.add(whole);
- return {mesh,whole,mat,list,pick,on,R,dispose(){mesh.customDepthMaterial.dispose()}};
+ return {mesh,whole,mat,mats:[mat,mesh.customDepthMaterial],list,pick,on,R,dispose(){mesh.customDepthMaterial.dispose()}};
 }
 
 // ---------- 窓と外形の線（光の線と、粒の行き先） ----------
@@ -65,11 +65,11 @@ export function createPoints(c,s,U,sh,lines){
  for(let i=0;i<n;i++){const q=sh.pick(),o=sh.on(q);at.aC.set(q.C,i*3);at.aR.set(q.r,i*4);at.aS[i]=q.z;at.position.set([o[0],o[1],q.d*(.5-R()*.9)],i*3);at.aQ.set([R(),R(),R(),R()],i*4);
   if(ln.length){const v=R()*S;let a=0,b=ln.length-1;while(a<b){const m=a+b>>1;ln[m]<v?a=m+1:b=m}const [p,e]=lines[a],k=R(),j=()=>(R()+R()-1)*H*.006;at.aT.set([p[0]+(e[0]-p[0])*k+j(),p[1]+(e[1]-p[1])*k+j(),j()],i*3)}}
  const g=new THREE.BufferGeometry;for(const [k,a] of Object.entries(at))g.setAttribute(k,new THREE.BufferAttribute(a,a.length/Math.max(1,n)||3));
- const m=new THREE.ShaderMaterial({uniforms:U,...ADD,vertexShader:`attribute vec3 aC,aT;attribute vec4 aR,aQ;attribute float aS;varying vec4 vC;
+ const m=new THREE.ShaderMaterial({uniforms:U,defines:{FORM:0,END:0},...ADD,vertexShader:`attribute vec3 aC,aT;attribute vec4 aR,aQ;attribute float aS;varying vec4 vC;
 uniform float uVH,uPs,uPw,uTint,uTwk,uLag,uScat,uDust,uFade;uniform vec3 uC0,uC1,uC2,uWall;uniform sampler2D uMap;uniform mat3 uMx;uniform float uCw,uDen;
 `+MOTION+`
 void main(){
- float sz=.35+2.4*pow(aQ.x,5.),al=0.;vec3 p,col;vec2 uv=(uMx*vec3((aC.xy+position.xy)/vec2(uBox.z*0.+uCw,10.)+.5,1.)).xy;vec3 wc=texture2D(uMap,uv).rgb*uWall;
+ float sz=.35+2.4*pow(aQ.x,5.),al=0.,q0;vec3 p,col;vec2 uv=(uMx*vec3((aC.xy+position.xy)/vec2(uBox.z*0.+uCw,10.)+.5,1.)).xy;vec3 wc=texture2D(uMap,uv).rgb*uWall;
  if(aQ.w<.22){ // 割れた時の土ぼこり
   path(aC,aR,aS,uT);float a=uT-gTi-aQ.y*.5,life=.9+2.2*aQ.z;vec3 v=vec3(aQ.x-.5,aQ.y-.4,aQ.z*(.4+uPush))*uH*.5;float D=(1.-exp(-2.2*max(a,0.)))/2.2;
   p=aC+position+v*D;p.y-=uGrav*.12*max(a,0.)*max(a,0.);p+=wob(p*.9,uT)*uH*.03*D;p.y=max(p.y,uFloor+uH*.005*aQ.x);
@@ -80,20 +80,39 @@ void main(){
   float sa=1.-exp(-age*1.1),lag=uLag*sa*mix(aQ.x*aQ.x*.35,aQ.x*.22,early)*ds;p=path(aC,aR,aS,uT-lag);mat3 rm=turn(aR,uT);
   float open=1.+(aQ.z-.35)*uScat*.9*sa;vec3 o=p-gO;o*=mix(1.,open,gW);p=gO+o+rm*position*mix(1.,uSmall,gW)*(1.+sa*1.5*uScat);p+=wob(p*1.4+aQ.xyz*6.,uT*1.2)*uH*.045*uScat*sa;
   al=smoothstep(0.,.12,age);float x=clamp((uT-uP.w)/max(uL-uP.w,.05),0.,1.),e=qease(x*1.5),out1=1.-smoothstep(.35+.5*aQ.y,.5+.5*aQ.y,x);
-  if(uEnd==0){vec3 q=vec3(uBox.xy+(aQ.yz-.5)*uBox.zw,(aQ.x-.35)*uH*.35);q.xy+=vec2(sin(uT*.3+aQ.x*9.),cos(uT*.25+aQ.z*9.))*uH*.02;p=mix(p,q,1.-pow(1.-min(1.,x*1.7),3.));al*=mix(1.,.8,e)*(1.-smoothstep(.5+.3*aQ.w,.66+.3*aQ.w,x));}
-  else if(uEnd==1){p+=wob(p*.8+aQ.xyz*3.,uT*.7)*uH*.22*e;p.y-=uH*.12*x*x*(.4+aQ.x);al*=out1;}
-  else if(uEnd==2){float b=1.-exp(-5.*x);p=gO+(p-gO)*(1.+b*(1.2+6.*aQ.y*aQ.z)*uFade);p.y-=uGrav*.06*x*x;al*=1.-smoothstep(.2+.6*aQ.z,.4+.6*aQ.z,x);}
-  else if(uEnd==3){float b=qease(x*(1.15+.5*aQ.y));float an=b*5.;vec2 d=(p-gO).xy;p=gO+(p-gO)*(1.-b);p.xy+=vec2(-d.y,d.x)*b*(1.-b)*.9;al*=1.-smoothstep(.9,1.,b);}
-  else if(uEnd==4){p.y+=uH*(1.5*x*x+.25*x)*(.35+aQ.y);p.xz=gO.xz+(p.xz-gO.xz)*(1.+x*1.1);p+=wob(p*.9,uT)*uH*.06*x;al*=out1;}
-  else{float b=qease((x*1.9-aQ.y*.45));p=mix(p,aT+wob(aT+uT*.2,uT)*uH*.002,b);al*=mix(1.,.55,b)*(1.-smoothstep(.74+.2*aQ.z,.8+.2*aQ.z,x));sz=mix(sz,min(sz,.9),b);}
-  float mixv=clamp(length(p-gO)/(uRad*1.5)+(aQ.z-.5)*.5,0.,1.);col=mixv<.5?mix(uC0,uC1,mixv*2.):mix(uC1,uC2,mixv*2.-1.);col=mix(col,wc*1.5+.04,uTint);
+#if END==0
+  {vec3 q=vec3(uBox.xy+(aQ.yz-.5)*uBox.zw,(aQ.x-.35)*uH*.35);q.xy+=vec2(sin(uT*.3+aQ.x*9.),cos(uT*.25+aQ.z*9.))*uH*.02;p=mix(p,q,1.-pow(1.-min(1.,x*1.7),3.));al*=mix(1.,.8,e)*(1.-smoothstep(.5+.3*aQ.w,.66+.3*aQ.w,x));}
+#elif END==1
+  {p+=wob(p*.8+aQ.xyz*3.,uT*.7)*uH*.22*e;p.y-=uH*.12*x*x*(.4+aQ.x);al*=out1;}
+#elif END==2
+  {float b=1.-exp(-5.*x);p=gO+(p-gO)*(1.+b*(1.2+6.*aQ.y*aQ.z)*uFade);p.y-=uGrav*.06*x*x;al*=1.-smoothstep(.2+.6*aQ.z,.4+.6*aQ.z,x);}
+#elif END==3
+  {float b=qease(x*(1.15+.5*aQ.y));float an=b*5.;vec2 d=(p-gO).xy;p=gO+(p-gO)*(1.-b);p.xy+=vec2(-d.y,d.x)*b*(1.-b)*.9;al*=1.-smoothstep(.9,1.,b);}
+#elif END==4
+  {p.y+=uH*(1.5*x*x+.25*x)*(.35+aQ.y);p.xz=gO.xz+(p.xz-gO.xz)*(1.+x*1.1);p+=wob(p*.9,uT)*uH*.06*x;al*=out1;}
+#elif END==5
+  {float b=qease((x*1.9-aQ.y*.45));p=mix(p,aT+wob(aT+uT*.2,uT)*uH*.002,b);al*=mix(1.,.55,b)*(1.-smoothstep(.74+.2*aQ.z,.8+.2*aQ.z,x));sz=mix(sz,min(sz,.9),b);}
+#elif END==6
+  {float g=(p.x-uBox.x)/uBox.z+.5,b=max(0.,x*1.55-g*.4-aQ.y*.25);p.x-=uBox.z*b*b*(.5+1.1*aQ.x);p.y+=uH*.16*b*sin(b*7.+aQ.z*6.)*(.4+aQ.y);p+=wob(p*.7+aQ.xyz*2.,uT*1.4)*uH*.09*min(b*3.,1.);al*=1.-smoothstep(.55,1.,b);}
+#elif END==7
+  {float b=max(0.,x*1.5-aQ.y*.6),d=uH*3.4*b*b,y=p.y-d;float s0=max(0.,uFloor-y)/uH;p.x+=(p.x-gO.x)*b*.35+sin(aQ.z*60.)*uH*.1*b;p.x+=(aQ.z-.5)*s0*uH*1.3;p.z+=s0*uH*.35*aQ.x;p.y=max(y,uFloor+uH*.02+abs(sin(min(s0*2.6,3.14)))*uH*.1*aQ.x);al*=1.-smoothstep(.15,1.1,s0);al*=1.-smoothstep(.9,1.,x);}
+#elif END==8
+  {float k=floor(aQ.y*3.),b=clamp(x*1.3-k*.21,0.,1.),g=(aQ.z+aR.y)*6.28318+k;q0=uRad*.3+uBox.z*.62*(1.-exp(-1.25*b))*1.35;p=mix(p,gO+vec3(cos(g)*q0,sin(g)*q0,0.)+vec3(aQ.x-.5,fract(aQ.x*17.)-.5,fract(aQ.x*31.)-.5)*uH*(.03+.12*b),qease(b*5.));al*=(1.-smoothstep(.6,1.,b))*(1.-smoothstep(.9,1.,x));}
+#else
+  {float k=floor(aQ.y*8.),b=x*1.25-k*.07;vec3 cc=vec3(uBox.xy+vec2((mod(k*3.,8.)+.5)/8.-.5+(h1(k+3.)-.5)*.08,-.1+.3*h1(k+9.))*uBox.zw,(h1(k)-.3)*uH*.4);if(b>0.){float up=clamp(b/.22,0.,1.),e=max(0.,b-.22),y=fract(aQ.y*8.)*2.-1.,g=aQ.z*6.28318,k2=sqrt(max(0.,1.-y*y));p=mix(p,cc+vec3(sin(aQ.x*40.),sin(aQ.x*70.),0.)*uH*.01,1.-pow(1.-up,3.));p+=vec3(cos(g)*k2,y,sin(g)*k2)*uH*.36*(1.-exp(-6.*e))*(.75+.35*aQ.x)-vec3(0.,uH*.55*e*e,0.);al*=mix(.5,1.6,step(.001,e))*(1.-smoothstep(.22+.2*aQ.x,.4+.25*aQ.x,e));}al*=1.-smoothstep(.93,1.,x);}
+#endif
+  float mixv=clamp(length(p-gO)/(uRad*1.5)+(aQ.z-.5)*.5,0.,1.);
+#if END==9
+  mixv=mix(mixv,fract(floor(aQ.y*8.)*.382+.1),smoothstep(0.,.1,x));
+#endif
+  col=mixv<.5?mix(uC0,uC1,mixv*2.):mix(uC1,uC2,mixv*2.-1.);col=mix(col,wc*1.5+.04,uTint);
  }
  al*=uDen*(aQ.w<.22?1.:mix(aQ.w<.36?.6:.24,1.,qease((uT-uP.w)/max(uL-uP.w,.05)*1.8)));
  al*=mix(1.,.35+1.3*pow(.5+.5*sin(uT*(3.+7.*aQ.y)+aQ.z*50.),3.),uTwk);
  gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);float px=uH*.0042*uPs*sz*projectionMatrix[1][1]*.5*uVH/gl_Position.w,q=max(px,1.4);al*=min(1.,px*px/(q*q)*1.6);gl_PointSize=min(q*1.9,60.);
  if(al<.003||gl_Position.w<.5){gl_Position=vec4(2.,2.,2.,1.);gl_PointSize=1.;}vC=vec4(col*uPw,al);}`,
  fragmentShader:'varying vec4 vC;void main(){float d=length(gl_PointCoord-.5)*2.,a=exp(-d*d*4.5)*(1.-smoothstep(.8,1.,d))*vC.a;gl_FragColor=vec4(vC.rgb*a*2.4,min(1.,a));}'});
- m.uniforms={...U,uCw:{value:c.w},uDen:{value:Math.min(1.6,Math.sqrt(60000/Math.max(1,c.thumb?n*2:n)))}};const o=new THREE.Points(g,m);o.frustumCulled=false;o.renderOrder=4;c.scene.add(o);return {o,n};
+ m.uniforms={...U,uCw:{value:c.w},uDen:{value:Math.min(1.6,Math.sqrt(60000/Math.max(1,c.thumb?n*2:n)))}};const o=new THREE.Points(g,m);o.frustumCulled=false;o.renderOrder=4;c.scene.add(o);return {o,n,m};
 }
 
 // ---------- 中心の光・ブラックホール ----------
