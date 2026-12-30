@@ -2,8 +2,9 @@
 import {createGL,NOISE,PALETTE,paletteUniform} from '../No.0000_Home/studio/glkit.js?v=20261229-3';
 export const SHAPES={bulb:'マンデルバルブ',box:'マンデルボックス',julia:'ジュリア集合',menger:'メンガー（KIFS）',tetra:'シェルピンスキー（KIFS）',apollo:'アポロニウス'};
 const ids=Object.keys(SHAPES);
+// 形と見せ方は定数として埋めこみ、組み合わせごとに別のプログラムにする。1本にまとめると、Windows（Direct3D）では変換が100秒以上終わらない
 const FS=`in vec2 uv;out vec4 o;
-uniform vec3 eye,right,up,back;uniform vec2 lens;uniform int shapeA,shapeB,mode,steps,shadeMode,iters;uniform float morph,power,boxScale,kScale,fold,twist,cell,travel,zoom,hole,eps,fog,ao,glowAmt,colorShift,colorSpread,shadowAmt,shine,reveal,dolly,roll;uniform vec4 jc;uniform vec3 light;uniform mat3 kr;uniform int depthOut;
+uniform vec3 eye,right,up,back;uniform vec2 lens;const int shapeA=SHAPE_A,shapeB=SHAPE_B,mode=MODE;uniform int steps,shadeMode,iters;uniform float morph,power,boxScale,kScale,fold,twist,cell,travel,zoom,hole,eps,fog,ao,glowAmt,colorShift,colorSpread,shadowAmt,shine,reveal,dolly,roll;uniform vec4 jc;uniform vec3 light;uniform mat3 kr;uniform int depthOut;
 ${PALETTE}${NOISE}
 vec4 trap;
 float bulb(vec3 p){vec3 z=p;float dr=1.,r=0.;for(int i=0;i<iters;i++){r=length(z);if(r>2.)break;trap=min(trap,vec4(abs(z),r));float th=acos(clamp(z.z/r,-1.,1.))*power,ph=atan(z.y,z.x)*power;dr=pow(r,power-1.)*power*dr+1.;z=pow(r,power)*vec3(sin(th)*cos(ph),sin(ph)*sin(th),cos(th))+p;}return .5*log(max(r,1e-6))*r/dr;}
@@ -55,7 +56,7 @@ void main(){
  c+=gc*halo;float f=exp(-max(0.,t-(mode==0?length(eye)-1.:0.))*fog*(mode==0?1.2:.55));float a=mix(1.,f,1.);if(mode!=0)a*=smoothstep(mx,mx*.6,t);
  c=c*(1.+c*.1)/(1.+c*.35);c=sqrt(clamp(c,0.,1.));o=vec4(c*a,a);}`;
 export function createEngine(){
- const kit=createGL(),prog=kit.program(FS);let W=1920,H=1080,scale=.6,slow=0,last=0;
+ const kit=createGL(),progs={},prog=(a,b,m)=>progs[[a,b,m]]??=kit.program(FS.replace("SHAPE_A",a).replace("SHAPE_B",b).replace("MODE",m));let W=1920,H=1080,scale=.6,slow=0,last=0;
  const rot=(x,y)=>{const a=Math.cos(x),b=Math.sin(x),c=Math.cos(y),d=Math.sin(y);return new Float32Array([c,b*d,-a*d,0,a,b,d,-b*c,a*c])};
  return {canvas:kit.canvas,get scale(){return scale},set scale(v){scale=v},resize(w,h){W=w;H=h},
   render(s,m){
@@ -69,7 +70,7 @@ export function createEngine(){
    const travel=m.phase('fly',s.speed*Math.PI*2/period)*period/(Math.PI*2),z=m.phase('zoom',s.speed*Math.PI*.6)/(Math.PI*2);
    const grow=(1-Math.pow(1-m.enter,3))*(1-m.exit*m.exit),ly=s.lightYaw*Math.PI/180,lp=s.lightPitch*Math.PI/180;
    const eye=s.mode==='zoom'?[0,0,1]:v.eye;
-   kit.pass(prog,{eye,right:v.right,up:v.up,back:v.back,lens:[v.tan*v.aspect*s.wide,v.tan*s.wide],shapeA:ids.indexOf(s.shape),shapeB:ids.indexOf(s.shape2),mode:{object:0,flight:1,zoom:2}[s.mode],steps:s.steps,iters:s.iters,shadeMode:Number(s.finish),
+   kit.pass(prog(ids.indexOf(s.shape),ids.indexOf(s.shape2),{object:0,flight:1,zoom:2}[s.mode]),{eye,right:v.right,up:v.up,back:v.back,lens:[v.tan*v.aspect*s.wide,v.tan*s.wide],steps:s.steps,iters:s.iters,shadeMode:Number(s.finish),
     morph:mv,power:s.power+Math.sin(a)*b*2,boxScale:s.boxScale+Math.sin(a)*b*.25,kScale:s.kScale,fold:s.fold+Math.sin(a)*b*.06,twist:s.twist,cell,travel,zoom:z,hole:s.hole,
     eps:s.detail/1000/Math.max(.5,H/1080),fog:s.fog,ao:s.ao,glowAmt:s.halo,colorShift:s.colorShift+m.phase('hue',s.hueSpeed*Math.PI*.2)/(Math.PI*2),colorSpread:s.colorSpread,shadowAmt:s.shadow,shine:s.shine,reveal:grow,roll:m.phase('roll',s.roll*.5),
     jc:[s.jx+Math.cos(a)*b*.12,s.jy+Math.sin(a)*b*.12,s.jz+Math.sin(a+1)*b*.1,s.jw],light:[Math.sin(ly)*Math.cos(lp),Math.sin(lp),Math.cos(ly)*Math.cos(lp)],kr:rot((s.rx+Math.sin(a)*b*14)*Math.PI/180,(s.ry+Math.cos(a)*b*14)*Math.PI/180),depthOut:m.output==='depth'?1:0,...paletteUniform(s.colors)});
