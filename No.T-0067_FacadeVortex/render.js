@@ -1,6 +1,6 @@
 import {THREE,rng} from '../No.0000_Home/studio/architecture/kit.js?v=20261231-5';
-import {MOTION} from './motion.js?v=2';
-import {fracture,area,centroid} from './fracture.js?v=2';
+import {MOTION} from './motion.js?v=3';
+import {fracture,area,centroid} from './fracture.js?v=3';
 const V2=THREE.Vector2,V3=THREE.Vector3,V4=THREE.Vector4,ADD={transparent:true,depthWrite:false,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneFactor,blendSrcAlpha:THREE.OneFactor,blendDstAlpha:THREE.OneFactor};
 export const uniforms=()=>{const o={};for(const k of 'uT,uH,uFloor,uGrav,uPush,uBlast,uBnc,uPile,uFloat,uSpin,uSpread,uTurns,uAcc,uDiff,uRad,uWide,uSqz,uShake,uLead,uMelt,uSmall,uBack,uL,uSlide,uOrd,uCrack,uCore,uEdge,uVH,uPs,uPw,uTint,uTwk,uLag,uScat,uDust,uFade'.split(','))o[k]={value:0};
  Object.assign(o,{uNc:{value:1},uP:{value:new V4},uBox:{value:new V4},uCs:{value:Array.from({length:5},()=>new V2)},uTilt:{value:new THREE.Matrix3},uIn:{value:new THREE.Color},uC0:{value:new THREE.Color},uC1:{value:new THREE.Color},uC2:{value:new THREE.Color},uMap:{value:null},uMx:{value:new THREE.Matrix3},uWall:{value:new THREE.Color}});return o};

@@ -1,7 +1,7 @@
 import {runWork,R,C,K,N,f,THREE,TAU,clamp,lerp,smooth} from '../No.0000_Home/studio/architecture/kit.js?v=20261231-5';
-import {CUTS} from './fracture.js?v=2';
-import {FORMS,ENDS,ORDERS} from './motion.js?v=2';
-import {uniforms,createShards,createPoints,createCore,createStreaks,createLines,createBehind,linesOf} from './render.js?v=2';
+import {CUTS} from './fracture.js?v=3';
+import {FORMS,ENDS,ORDERS} from './motion.js?v=3';
+import {uniforms,createShards,createPoints,createCore,createStreaks,createLines,createBehind,linesOf} from './render.js?v=3';
 const T=(name,group,note,look,thumb=.55)=>({name,group,note,look,thumb}),A='渦の形で選ぶ',B='崩れ方で選ぶ',D='最後で選ぶ';
 const WHITE=['#FFFFFF','#CFE6F2','#6F93A8'];
 const types={
@@ -46,6 +46,13 @@ const types={
  falls:T('光の滝',D,'砂時計の形で回った後、粒が滝のように流れ落ちて、床に広がります。',{form:'hourglass',tilt:8,lean:0,radius:.48,wide:1.6,turns:2.2,small:.62,end:'fall',tEnd:3.8,count:110000,colors:['#FFFFFF','#8FE4FF','#2A74E8'],core:.5,vline:.3},.82),
  shock:T('光の輪が広がる',D,'縮んだ渦から、3本の光の輪が建物の端まで広がります。',{end:'ring',squeeze:.3,turns:3.4,acc:1,core:1.6,tEnd:3.2,count:100000,melt:.6,colors:['#FFFFFF','#7FF3FF','#2F6BFF']},.8)
 };
+// 一覧の見本は、撮っておいた画像を使う（40種類を描くと、開いた直後に重くなるため）。並びは types の順、横8×縦5
+const atlas=new THREE.TextureLoader().load(new URL('./looks.webp?v=1',import.meta.url).href,()=>api?.queueThumbs());atlas.colorSpace=THREE.SRGBColorSpace;atlas.keep=true;atlas.generateMipmaps=false;atlas.minFilter=THREE.LinearFilter;let api=null;
+function still(c,s){
+ const i=Math.max(0,Object.keys(types).indexOf(s.id)),{wall}=c,k=Math.min(1,wall.w/wall.h/(480/144)),g=new THREE.PlaneGeometry(wall.w,wall.h).translate(wall.cx,wall.cy,0),u=g.attributes.uv;
+ for(let n=0;n<u.count;n++)u.setXY(n,(i%8+.5+(u.getX(n)-.5)*k*.99)/8,1-(Math.floor(i/8)+.5+(.5-u.getY(n))*.99)/5);
+ const o=new THREE.Mesh(g,new THREE.MeshBasicMaterial({map:atlas}));o.visible=!!atlas.image;c.scene.add(o);return {};
+}
 const each=v=>v===0?'なし':v.toFixed(1),L={live:true};
 
 runWork({no:'T-0067',slug:'FacadeVortex',title:'Facade Vortex 建物の崩壊と渦',types,typeTitle:'演出',colors:WHITE,colorLabel:'粒と光の色',media:{A:'壁に貼る映像',B:'後ろに見せる映像'},
@@ -74,7 +81,9 @@ runWork({no:'T-0067',slug:'FacadeVortex',title:'Facade Vortex 建物の崩壊と
    C('coreKind','渦の中心',{glow:'光',hole:'黒い穴',none:'なし'},'glow',{cols:3,...L}),R('core','中心の光の強さ',0,4,.05,.8,f.off(f.pct),L),R('after','窓と輪郭の光',0,3,.05,0,f.off(f.pct),{note:'建物が崩れた後に、窓の形が光の線で残ります。',...L}),R('vline','縦に走る光',0,2,.05,0,f.off(f.pct),L),R('hline','横に走る光',0,2,.05,0,f.off(f.pct),L),
    C('behind','壁の後ろ',{black:'黒',media:'映像B'},'black',{cols:2,note:'「映像B」にすると、崩れた所から次の映像が見えます。',...L})]}
  ],
+ setup(a){api=a;if(atlas.image)a.queueThumbs()},
  build(c,s){
+  if(c.thumb)return still(c,s);
   const U=uniforms(),{wall,scene}=c,H=wall.h,sh=createShards(c,s,U),lines=linesOf(c),pt=createPoints(c,s,U,sh,lines),core=createCore(c,U),st=createStreaks(c,U),ln=createLines(c,U,lines),be=createBehind(c),E=new THREE.Euler,M4=new THREE.Matrix4,keys=o=>Object.keys(o);
   U.uH.value=H;U.uFloor.value=wall.y0;U.uBox.value.set(wall.cx,wall.cy,wall.w,wall.h);st.u.sd.value=s.seed%97;
   return {
