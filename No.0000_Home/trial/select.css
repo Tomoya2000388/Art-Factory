@@ -46,20 +46,35 @@ main{scrollbar-gutter:stable}main.fly{overflow:hidden}
 .label i{font-style:normal;font-weight:400;font-size:13px;color:var(--soft);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .label i.alert{color:#ffd27a}
 .off .shot img{filter:grayscale(1) brightness(.5)}
+/* カテゴリーの画面：大きな映像と説明を端から端まで、その下に作品のタイル */
+main.zone{padding-top:0}
+#stage{position:relative;display:flex;flex:none;margin:0 calc(var(--pad)*-1) 16px;background:#0d0f10;overflow:hidden}
+#stage.flip{flex-direction:row-reverse}
+#stage .light{position:absolute;inset:-12%;width:124%;height:124%;opacity:.38;filter:blur(30px)}
+#screen{position:relative;flex:none;width:var(--screen,60%);height:100%}
+#screen .shot{width:100%;height:100%;aspect-ratio:auto;outline:0}
+#panel{position:relative;flex:1;min-width:0;display:flex;flex-direction:column;padding:clamp(12px,2.4vh,28px) var(--pad) clamp(14px,2.6vh,30px) clamp(20px,3vw,60px);background:rgba(8,10,11,.5)}
+#panel .title{margin:0;flex-wrap:wrap;gap:4px 14px}#panel h1{font-size:clamp(23px,2.2vw,46px)}
+#panel .info{margin-top:auto;min-height:0;overflow:auto;scrollbar-width:thin;padding:4px 4px 4px 0}
+.info small{font-size:14px;color:#d0d1cf}.info h2{margin:0;font-size:clamp(20px,1.75vw,32px);line-height:1.2;font-weight:700;letter-spacing:-.02em;overflow-wrap:anywhere}.info h2 span{font-size:.62em;font-weight:400;letter-spacing:0;margin-left:.6em}
+.info p{margin:10px 0 0;max-width:38em}#info .about{display:none}.info .alert{color:#ffd27a;font-size:14px}
+#panel .go{margin-top:16px}#panel .go a{min-height:46px}
+.zone #grid .label{height:var(--label,46px)}.zone #grid .label b{font-size:14px}.zone #grid .label i{font-size:12px}
+#grid button[aria-current=true] .shot{outline:3px solid var(--ink);outline-offset:-3px}
 #none{margin:12vh auto}
 
 dialog{width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:max(24px,env(safe-area-inset-top)) var(--pad) max(24px,env(safe-area-inset-bottom));border:0;background:#050608;color:var(--ink);overflow:auto}
 dialog[open]{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(280px,1fr);align-content:center;align-items:center;gap:clamp(24px,3.4vw,60px)}
 dialog::backdrop{background:none}
 /* 作品の光で空間全体を染める。32×18の小さな絵を引きのばすだけなので軽い */
-.light{position:fixed;inset:-6%;width:112%;height:112%;opacity:.42;filter:blur(28px);pointer-events:none}
+dialog .light{position:fixed;inset:-6%;width:112%;height:112%;opacity:.42;filter:blur(28px);pointer-events:none}
 dialog>:not(.light){position:relative}
 ::view-transition-group(work){animation-duration:.5s;animation-timing-function:cubic-bezier(.2,.7,.2,1)}
-dialog small{color:#d0d1cf;font-size:15px}
-dialog h2{margin:2px 0 0;font-size:clamp(28px,3vw,48px);line-height:1.1;font-weight:700;letter-spacing:-.025em;overflow-wrap:anywhere}
-dialog h2 span{display:block;font-size:.46em;line-height:1.5;font-weight:400;letter-spacing:0}
-dialog h2.ask{font-size:clamp(22px,2.2vw,32px);line-height:1.35;letter-spacing:0;margin-top:8px}
-dialog p{margin:16px 0 0;max-width:38em}dialog .about{font-size:14px;color:#d0d1cf;margin-top:10px}
+dialog .info small{color:#d0d1cf;font-size:15px}
+dialog .info h2{margin:2px 0 0;font-size:clamp(28px,3vw,48px);line-height:1.1;font-weight:700;letter-spacing:-.025em;overflow-wrap:anywhere}
+dialog .info h2 span{margin:0;display:block;font-size:.46em;line-height:1.5;font-weight:400;letter-spacing:0}
+dialog .info h2.ask{font-size:clamp(22px,2.2vw,32px);line-height:1.35;letter-spacing:0;margin-top:8px}
+dialog .info p{margin:16px 0 0;max-width:38em}dialog .about{font-size:14px;color:#d0d1cf;margin-top:10px}
 .go{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
 .go :is(a,button){min-height:50px;display:flex;align-items:center;padding:0 20px;border:1px solid var(--line);background:var(--bg);text-decoration:none}
 .go :is(a,button):hover{border-color:var(--ink)}
@@ -69,6 +84,7 @@ dialog p{margin:16px 0 0;max-width:38em}dialog .about{font-size:14px;color:#d0d1
 @media(max-width:760px){
  header{gap:10px;flex-wrap:nowrap}.mark{font-size:18px}#pm{margin-left:auto;padding:0 10px;font-size:13px}#search{flex:1;width:auto;min-width:0;font-size:16px;padding:0 10px}
  #areas{gap:20px}#areas button{min-height:48px;font-size:15px}
+ #stage,#stage.flip{display:block;margin-bottom:18px}#screen{width:100%;height:auto;aspect-ratio:16/9}#panel{padding:14px var(--pad) 18px}#panel h1{font-size:24px}#panel .info{margin-top:12px}#info .text{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
  .title{gap:10px}h1{font-size:21px}.turn{display:none}
  .label b{font-size:14px}
  dialog{padding-left:0;padding-right:0;padding-top:env(safe-area-inset-top)}dialog .info{padding:0 var(--pad)}.go :is(a,button){flex:1 1 auto;justify-content:center}

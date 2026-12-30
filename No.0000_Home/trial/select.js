@@ -14,19 +14,28 @@ const LIFT={'0001':2.4}; // 線が細く暗い作品だけ、見本を明るく�
 const root='../../',MAX=device==='desktop'?12:device==='tablet'?11:8;
 
 // ───── 見本の動画：見えているものだけ動かす
-const boxes=new Set;let back=null,busy=0;
+const boxes=new Set,faces=new Set;let back=null,busy=0;
 const seen=new IntersectionObserver(es=>{for(const e of es){e.target.vis=e.isIntersecting?e.intersectionRatio:0}later()},{root:$('main'),threshold:[0,.5,1]});
 function play(box){if(still||box.v||box.bad)return;const v=h('video',{muted:true,loop:true,playsInline:true,preload:'auto',src:`../clips/${box.no}.mp4?v=2`});v.setAttribute('playsinline','');v.setAttribute('muted','');if(LIFT[box.no])v.style.filter=`brightness(${LIFT[box.no]})`;v.onloadedmetadata=()=>{v.currentTime=v.duration*.4};v.onplaying=()=>v.classList.add('on');v.onerror=()=>{if(box.v===v){box.bad=true;halt(box)}};box.v=v;box.append(v);v.play().catch(()=>{})}
 function halt(box){const v=box.v;if(!v)return;box.v=null;v.onerror=null;v.pause();v.removeAttribute('src');v.load();v.remove()}
-function tend(){if(busy)return;const on=document.hidden||$('work').open?[]:[...boxes].filter(b=>b.vis>.3).slice(0,MAX);for(const b of boxes)if(!on.includes(b)&&!b.hot)halt(b);on.forEach(play)}
+function tend(){if(busy)return;const on=document.hidden||$('work').open?[]:[...faces,...boxes].filter(b=>b.vis>.3).slice(0,MAX);for(const b of [...faces,...boxes])if(!on.includes(b)&&!b.hot)halt(b);on.forEach(play)}
 // スクロール中は動画の付け外しも背景の計算もせず、止まってからまとめて行う
 let wait=0;const later=(ms=60)=>{clearTimeout(wait);wait=setTimeout(tend,ms)};$('main').addEventListener('scroll',()=>{back?.rest();later(140)},{passive:true});
 const shot=w=>{const b=h('span',{className:'shot'},h('img',{src:`../thumbs/${w.no}.webp`,alt:'',decoding:'async',width:640,height:360}));b.no=w.no;return b};
 document.addEventListener('visibilitychange',tend);
 
 // ───── 並べる：1画面に収まる中で、いちばん大きくなる列の数を選ぶ
-let list=[];
+let list=[];const zoned=()=>$('main').classList.contains('zone')&&list.length>0;
+// カテゴリーの画面：下のタイルが読める大きさで並ぶ行数を決め、残りの高さを大きな映像に使う
+function sizeZone(){
+ const g=$('grid'),W=g.clientWidth,A=$('main').clientHeight,n=list.length,gap=14,row=8,label=W<900?26:44,tall=innerHeight>innerWidth,least=tall?215:W<900?130:138,floor=tall?430:270;let r=1,w=0;
+ for(let k=1;k<=5;k++){const c=Math.ceil(n/k),x=Math.min((W-gap*(c-1))/c,A*.24*16/9,((A-floor-34-(k-1)*row)/k-label)*16/9);if(x>w){w=x;r=k}if(w>=least)break}
+ w=Math.max(w,96);const c=Math.ceil(n/r),deck=r*(w*9/16+label)+(r-1)*row+34;let H=A-deck;const lim=innerWidth*.62*9/16;H=Math.max(floor,Math.min(H,tall?floor:lim+60));
+ $('stage').style.height=Math.floor(H)+'px';$('stage').style.setProperty('--screen',Math.floor(Math.min(H*16/9,innerWidth*.62))+'px');
+ g.style.setProperty('--cols',c);g.style.setProperty('--w',Math.floor(w)+'px');g.style.setProperty('--row',row+'px');g.style.setProperty('--label',label+'px');g.style.justifyContent=(W-w*c)/Math.max(1,c-1)>40?'start':'space-between';g.style.columnGap=(W-w*c)/Math.max(1,c-1)>40?'20px':'';
+}
 function size(){
+ $('stage').style.height='';$('grid').style.removeProperty('--label');if(zoned()&&innerWidth>=620){sizeZone();return}
  const g=$('grid'),W=g.clientWidth,H=$('main').clientHeight-$('grid').offsetTop+$('main').offsetTop-20,n=list.length,phone=W<620,row=phone?10:16,gap=phone?12:20,label=46;if(!n)return;
  let cols=phone?2:3,w=0;const least=phone?150:n>12?230:200;
  if(phone||n>12||W>H*5){cols=phone?(n===1?1:2):Math.max(3,Math.floor((W+gap)/(270+gap)));w=(W-gap*(cols-1))/cols}
@@ -57,12 +66,12 @@ function show(first){
  $('name').textContent=find?'検索結果':state.area===ALL?'すべての作品':state.area;$('count').textContent=list.length+'作品';$('none').hidden=list.length>0;
  $('prev').parentNode.hidden=find;
  $('grid').replaceChildren(...list.map(w=>{const box=shot(w),k=fit(w);boxes.add(box);seen.observe(box);
-  const b=h('button',{type:'button',onclick:()=>enter(w,box),disabled:k==='no'},box,h('span',{className:'label'},h('b',{},w.name),k==='no'||k==='warn'?h('i',{className:'alert'},k==='no'?`${short}版では動作しません`:'動作しない可能性があります'):h('i',{},'No.'+w.no+(w.ja?'　'+w.ja:''))));
-  b.onpointerenter=e=>{if(e.pointerType==='mouse'){box.hot=true;play(box);tint(w,260)}};b.onpointerleave=()=>{box.hot=false;tint(null,500);if(!(box.vis>.3))halt(box)};return h('li',{className:k==='no'?'off':''},b)}));
- $('main').scrollTop=0;size();gather(old);
+  const b=h('button',{type:'button',onclick:()=>zoned()?swap(w,box):enter(w,box),disabled:k==='no'},box,h('span',{className:'label'},h('b',{},w.name),k==='no'||k==='warn'?h('i',{className:'alert'},k==='no'?`${short}版では動作しません`:'動作しない可能性があります'):h('i',{},'No.'+w.no+(w.ja?'　'+w.ja:''))));
+  b.onpointerenter=e=>{if(e.pointerType==='mouse'){box.hot=true;play(box);tint(w,260)}};b.onpointerleave=()=>{box.hot=false;tint(zoned()&&face?works.find(x=>x.no===face.no):null,500);if(!(box.vis>.3))halt(box)};return h('li',{className:k==='no'?'off':''},b)}));
+ $('main').scrollTop=0;zone(!find&&state.area!==ALL,first);size();gather(old);
  for(const b of $('areas').children){const on=!find&&b.dataset.area===state.area;b.setAttribute('aria-pressed',String(on));if(on)$('areas').scrollTo({left:b.offsetLeft-($('areas').clientWidth-b.offsetWidth)/2,behavior:first||still?'auto':'smooth'})}
  $('pm').setAttribute('aria-pressed',String(state.pm));if($('search').value!==state.q)$('search').value=state.q;
- tint(null);if(!first)surge();
+ if(!zoned())tint(null);if(!first)surge();
  if(!first){const u=new URLSearchParams;for(const k of ['device','test'])if(q.has(k))u.set(k,q.get(k));if(state.area!==HOME)u.set('area',state.area);if(state.q)u.set('q',state.q);if(state.pm)u.set('pm','1');history.replaceState(null,'',u.size?'?'+u:location.pathname)}
 }
 // 部屋の色：並んでいる作品の色で満たし、触れている作品があればその色に染まる
@@ -82,23 +91,46 @@ addEventListener('keydown',e=>{if($('work').open||e.target===$('search')||e.meta
 // ───── 選んだ作品：小さな絵がそのまま広がり、まわりの空間がその作品の光に染まる
 const morph=(from,to,f)=>{if(still||!document.startViewTransition){f();return}if(from)from.style.viewTransitionName='work';const t=document.startViewTransition(()=>{if(from)from.style.viewTransitionName='';f();const e=to();if(e)e.style.viewTransitionName='work'});t.ready.catch(()=>{});t.finished.finally(()=>{const e=to();if(e)e.style.viewTransitionName=''})};
 let came=null;const enter=(w,box)=>{came=box;tint(w);morph(box,()=>$('work').box,()=>open(w))},leave=()=>{const b=$('work').box;morph(b,()=>came?.isConnected?came:null,()=>$('work').close())};
-const light=h('canvas',{className:'light',width:32,height:18}),lc=light.getContext('2d');light.setAttribute('aria-hidden','true');let lit=0;
-function glow(){clearInterval(lit);const b=$('work').box,im=b.querySelector('img');lc.globalAlpha=1;if(im.complete&&im.naturalWidth)lc.drawImage(im,0,0,32,18);lit=setInterval(()=>{if(!$('work').open){clearInterval(lit);return}const v=b.v;if(v&&v.readyState>1){lc.globalAlpha=.25;lc.drawImage(v,0,0,32,18)}},90)}
-function open(w){
- const k=fit(w),box=shot(w),main=w.links.filter(l=>l.main),other=w.links.filter(l=>!l.main),info=h('div',{className:'info'}),close=leave;
- const ask=url=>{const a=h('a',{href:url,className:'main'},'それでも開く');info.replaceChildren(h('small',{},`No.${w.no} ${w.name}`),h('h2',{id:'work-name',className:'ask'},'動作しない可能性があります'),h('p',{},`この作品は処理が重く、${short}では動きが止まったり、画面が閉じたりすることがあります。`),h('div',{className:'go'},a,h('button',{type:'button',onclick:close},'やめる')));a.focus()};
+// 作品の光：映像を32×18の小さな絵に写し、引きのばして部屋の色にする
+function lamp(){const el=h('canvas',{className:'light',width:32,height:18}),c=el.getContext('2d');el.setAttribute('aria-hidden','true');let t=0;const off=()=>clearInterval(t);
+ return {el,off,on(box){off();const im=box.querySelector('img'),put=()=>{c.globalAlpha=1;c.drawImage(im,0,0,32,18)};if(im.complete&&im.naturalWidth)put();else im.decode().then(put).catch(()=>{});t=setInterval(()=>{const v=box.v;if(v&&v.readyState>1){c.globalAlpha=.25;c.drawImage(v,0,0,32,18)}},100)}}}
+const light=lamp();
+// 作品の説明と開くボタン。大きな映像の横と、選んだ作品の画面で同じものを使う
+function about(w,info,back){
+ const k=fit(w),main=w.links.filter(l=>l.main),other=w.links.filter(l=>!l.main);
+ const ask=url=>{const a=h('a',{href:url,className:'main'},'それでも開く');info.replaceChildren(h('small',{},`No.${w.no} ${w.name}`),h('h2',{className:'ask'},'動作しない可能性があります'),h('p',{},`この作品は処理が重く、${short}では動きが止まったり、画面が閉じたりすることがあります。`),h('div',{className:'go'},a,h('button',{type:'button',onclick:back||(()=>about(w,info))},'やめる')));a.focus()};
  const link=(l,c)=>{const ui=(k==='ok'||k==='warn')&&device!=='desktop'?(l.href.includes('?')?'&':'?')+'ui='+device:'',a=h('a',{href:root+l.href+(c?ui:''),className:c},l.label);if(l.download)a.download=l.download;if(k==='warn'&&c)a.onclick=e=>{e.preventDefault();ask(a.href)};return a};
- info.append(...[h('small',{},'No.'+w.no),h('h2',{id:'work-name'},w.name,!!w.ja&&h('span',{},w.ja)),h('p',{},w.text),h('p',{className:'about'},[w.category,...w.tags].join('、')),k==='warn'&&h('p',{className:'about'},`${short}では動作しない可能性があります。`),k==='wait'&&h('p',{className:'about'},`${short}用の操作画面はありません。PC用の画面で開きます。`),
-  h('div',{className:'go'},...main.map(l=>link(l,'main')),...other.map(l=>link(l,'')),h('button',{type:'button',onclick:close},'戻る'))].filter(Boolean));
- $('work').replaceChildren(light,box,info);$('work').box=box;$('work').showModal();$('work').scrollTop=0;tend();play(box);glow();
+ info.replaceChildren(...[h('small',{},'No.'+w.no),h('h2',back?{id:'work-name'}:{},w.name,!!w.ja&&h('span',{},w.ja)),h('p',{className:'text'},w.text),h('p',{className:'about'},[w.category,...w.tags].join('、')),k==='warn'&&h('p',{className:'alert'},`${short}では動作しない可能性があります。`),k==='no'&&h('p',{className:'alert'},`${short}版では動作しません。`),k==='wait'&&h('p',{className:'alert'},`${short}用の操作画面はありません。PC用の画面で開きます。`),
+  h('div',{className:'go'},...(k==='no'?[]:[...main.map(l=>link(l,'main')),...other.map(l=>link(l,''))]),!!back&&h('button',{type:'button',onclick:back},'戻る'))].filter(Boolean));
 }
-$('work').addEventListener('close',()=>{if($('work').box)halt($('work').box);clearInterval(lit);tint(null);tend()});
+function open(w){
+ const box=shot(w),info=h('div',{className:'info'});about(w,info,leave);
+ $('work').replaceChildren(light.el,box,info);$('work').box=box;$('work').showModal();$('work').scrollTop=0;tend();play(box);light.on(box);
+}
+
+// ───── カテゴリーの顔：1作品を大きく見せ、下のタイルを選ぶと入れ替わる
+const FACE={'建築物特化系':'0060','建築錯視・空間変形系':'0059','数理・パーティクル系':'0002','幾何学・空間構造系':'0008','物理シミュレーション系':'0025','光学・マテリアル系':'0053','人体・生命・生物表現系':'0009','映像変換・トランジション系':'0055','特殊演出・インタラクティブ系':'0005','実験的表現・数理アート系':'0035'};
+let face=null;const wall=lamp();
+function feature(w){
+ if(face){halt(face);seen.unobserve(face);faces.delete(face)}
+ face=shot(w);faces.add(face);seen.observe(face);$('screen').replaceChildren(face);about(w,$('info'));$('info').scrollTop=0;wall.on(face);
+ for(const b of boxes)b.closest('button').setAttribute('aria-current',String(b.no===w.no));tint(w);
+}
+const swap=(w,box)=>{if(innerWidth<620){enter(w,box);return}if(face?.no===w.no)return;morph(box,()=>face,()=>{feature(w);play(face)})};
+function zone(on,first){
+ const m=$('main');m.classList.toggle('zone',on);$('stage').hidden=!on;(on?$('panel'):m).prepend(document.querySelector('.title'));
+ if(!on){wall.off();if(face){halt(face);seen.unobserve(face);faces.delete(face);face=null}return}
+ $('stage').classList.toggle('flip',areas.indexOf(state.area)%2===0);if(!list.length){$('stage').hidden=true;m.prepend(document.querySelector('.title'));return}
+ feature(list.find(w=>w.no===FACE[state.area])||list[0]);
+ if(!still&&!first)$('stage').animate([{opacity:0},{opacity:1}],{duration:700,easing:'ease-out'});
+}
+$('work').addEventListener('close',()=>{if($('work').box)halt($('work').box);light.off();tint(zoned()&&face?works.find(x=>x.no===face.no):null);tend()});
 $('work').addEventListener('cancel',e=>{e.preventDefault();leave()});
 $('work').addEventListener('click',e=>{if(e.target===$('work'))leave()});
 addEventListener('resize',()=>{size();back?.resize()});
-addEventListener('pagehide',()=>{for(const b of boxes)halt(b);if($('work').box)halt($('work').box)});
-addEventListener('pageshow',e=>{if(e.persisted){tend();if($('work').open){play($('work').box);glow()}}});
+addEventListener('pagehide',()=>{for(const b of [...boxes,...faces])halt(b);if($('work').box)halt($('work').box)});
+addEventListener('pageshow',e=>{if(e.persisted){tend();if($('work').open){play($('work').box);light.on($('work').box)}}});
 
 try{back=flow($('flow'),{still,phone:device==='phone'})}catch(e){console.warn(e);$('flow').remove()}
-show(true);
+$('stage').prepend(wall.el);show(true);
 if(q.has('test'))window.__sel={state,areas,go,turn,open:no=>open(works.find(w=>w.no===no)),back,boxes};
