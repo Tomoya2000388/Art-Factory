@@ -1,5 +1,5 @@
 // 差分成長：曲線の点が、離れすぎず近づきすぎずを保ちながら増えていく計算（描画とは分離）
-import {random} from '../No.0000_Home/studio/workbench.js?v=20261231-5';
+import {random} from '../No.0000_Home/studio/workbench.js?v=20261231-6';
 const TAU=Math.PI*2;
 // 建物画像の黒い部分を障害物にする。距離の地図と、輪郭の線を作る
 export function readMask(canvas,width,height){

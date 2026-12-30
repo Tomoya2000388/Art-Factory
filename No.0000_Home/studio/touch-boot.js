@@ -1,7 +1,7 @@
 // タッチ版の起動。?ui=tablet / ?ui=phone の時だけ touch.js・touch.css を読む。付いていなければPC版のまま。
 // touch.js か touch.css を直したら、下の V だけを上げる（作品側の index.html は触らなくてよい）。
 (()=>{
- const V='20261230-t6',d=document,q=new URLSearchParams(location.search),ui=q.get('ui'),base=d.currentScript.src;
+ const V='20261230-t7',d=document,q=new URLSearchParams(location.search),ui=q.get('ui'),base=d.currentScript.src;
  // 配色の読み込み（saved-palettes.js）はPC版とタブレット版だけ。直したら P を上げる
  const P='3',palettes=()=>import(new URL('saved-palettes.js?v='+P,base).href).then(m=>m.ready).catch(()=>{});
  if(ui!=='tablet'&&ui!=='phone'){addEventListener('DOMContentLoaded',palettes);return}

@@ -1,5 +1,5 @@
 // 前の映像の最後の1コマ（PNGなど）を読み込み、その絵のまま崩し始められるようにする
-import {current} from '../No.0000_Home/studio/architecture/store.js?v=20261231-5';
+import {current} from '../No.0000_Home/studio/architecture/store.js?v=20261231-6';
 const BUILDING=/black|line|nothing|compare/i;
 const onSample=()=>{const q=new URLSearchParams(location.search).get('building'),c=current();return !!q||!c||c.startsWith('sample:')};
 // 透明な所がある絵なら、透明な所を建物の外とみなした Nothing を作る（なければ null）
@@ -23,7 +23,9 @@ export function setupFrame(a){
   else a.toast('この絵のまま始まり、崩れていきます');
  }
  const h=a.h,pick=h('input',{type:'file',accept:'image/*,video/*',hidden:true,onchange(e){const x=e.target.files[0];e.target.value='';void load(x)}});
- const el=a.panel('前の映像の最後の1コマから崩す',h('button',{type:'button',id:'frame-open',style:'width:100%',text:'PNGを読み込む…',onclick:()=>{if(!a.locked())pick.click()}}),pick,
+ const off=h('button',{type:'button',id:'frame-off',hidden:true,style:'width:100%;margin-top:4px',text:'この絵を外す',onclick:()=>a.removeClip('A')});
+ a.refreshFrame=()=>{const c=a.ctx?.clips.A;if(c)off.hidden=!(c.image||c.video)};
+ const el=a.panel('前の映像の最後の1コマから崩す',h('button',{type:'button',id:'frame-open',style:'width:100%',text:'PNGを読み込む…',onclick:()=>{if(!a.locked())pick.click()}}),off,pick,
   h('p',{class:'v2-help',text:'前の映像の最後の1コマを、その色のまま表示して、そこから崩します。同じ建物のNothingで書き出した絵を使ってください。ここへドラッグ＆ドロップしても読み込めます。素材は外部に送信されません。'}));
  const first=[...el.parentNode.children].find(e=>e.querySelector('h3')?.textContent==='建物');if(first&&first!==el)first.before(el);
  // Black・Line・Nothingという名前のない絵を1枚だけ落としたら、前の映像の1コマとして読む

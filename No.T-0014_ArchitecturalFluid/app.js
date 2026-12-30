@@ -1,7 +1,7 @@
-import {createTool,f1,f2,pct,sec,or0} from './kit.js?v=20261231-5';
-import {ORDERS} from './building.js?v=20261231-5';
-import {createEngine} from './engine.js?v=20261231-5';
-import {DEFAULTS,STYLES,THEMES} from './looks.js?v=20261231-5';
+import {createTool,f1,f2,pct,sec,or0} from './kit.js?v=20261231-6';
+import {ORDERS} from './building.js?v=20261231-6';
+import {createEngine} from './engine.js?v=20261231-6';
+import {DEFAULTS,STYLES,THEMES} from './looks.js?v=20261231-6';
 
 const MAX=8,liquid=s=>s.solver==='liquid',gas=s=>!liquid(s),strip=s=>['top','bottom','left','right'].includes(s.inlet),flows=s=>s.inlet!=='none'||s.points.length>0,num=(v,a,z)=>Number.isFinite(v)?Math.min(z,Math.max(a,v)):null;
 const LIQUIDS={water:'水',paint:'絵の具・光る液',lava:'溶岩'},GASES={smoke:'煙・インク',fire:'炎',glow:'光'};

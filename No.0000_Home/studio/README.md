@@ -100,7 +100,7 @@ V2を使わない時だけの手順。
 - 新作では `</head>` の直前に次の2行を入れる。`content` は、スマホで最初に見せる主な設定のIDを6個ほど。残りは「くわしく」に入る。
   ```html
   <meta name="af-touch" content="size,power,life">
-  <script src="../No.0000_Home/studio/touch-boot.js?v=3"></script>
+  <script src="../No.0000_Home/studio/touch-boot.js?v=4"></script>
   ```
 - 一覧から入れるようにするには `No.0000_Home/devices.js` に `ok` と書く。実機の測定で平均が90%を下回った作品は `warn`（「動作しない可能性があります」と出し、警告画面をはさんで開く）。`no`（動作しません・開けない）は、まったく開けない作品だけに使う。
 - `check/`：全作品を順に開いて、再生の速さを実機で測るページ。`check/?ui=phone`・`check/?ui=tablet`。途中で落ちた作品は記録して先へ進む。

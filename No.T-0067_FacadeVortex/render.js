@@ -1,20 +1,27 @@
-import {THREE,rng} from '../No.0000_Home/studio/architecture/kit.js?v=20261231-5';
-import {MOTION} from './motion.js?v=4';
-import {fracture,area,centroid} from './fracture.js?v=4';
+import {THREE,rng} from '../No.0000_Home/studio/architecture/kit.js?v=20261231-6';
+import {MOTION} from './motion.js?v=5';
+import {fracture,area,centroid} from './fracture.js?v=5';
 const V2=THREE.Vector2,V3=THREE.Vector3,V4=THREE.Vector4,ADD={transparent:true,depthWrite:false,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneFactor,blendSrcAlpha:THREE.OneFactor,blendDstAlpha:THREE.OneFactor};
-export const uniforms=()=>{const o={};for(const k of 'uT,uH,uFloor,uGrav,uPush,uBlast,uBnc,uPile,uFloat,uSpin,uSpread,uTurns,uAcc,uDiff,uRad,uWide,uSqz,uShake,uLead,uMelt,uSmall,uBack,uL,uSlide,uOrd,uCrack,uCore,uEdge,uVH,uPs,uPw,uTint,uTwk,uLag,uScat,uDust,uFade,uFlat,uKeep,uInv'.split(','))o[k]={value:0};
+export const uniforms=()=>{const o={};for(const k of 'uT,uH,uFloor,uGrav,uPush,uBlast,uBnc,uPile,uFloat,uSpin,uSpread,uTurns,uAcc,uDiff,uRad,uWide,uSqz,uShake,uLead,uMelt,uSmall,uBack,uL,uSlide,uOrd,uCrack,uCore,uEdge,uVH,uPs,uPw,uTint,uTwk,uLag,uScat,uDust,uFade,uFlat,uKeep,uInv,uVoid'.split(','))o[k]={value:0};
  Object.assign(o,{uNc:{value:1},uP:{value:new V4},uBox:{value:new V4},uCs:{value:Array.from({length:5},()=>new V2)},uTilt:{value:new THREE.Matrix3},uIn:{value:new THREE.Color},uC0:{value:new THREE.Color},uC1:{value:new THREE.Color},uC2:{value:new THREE.Color},uMap:{value:null},uMx:{value:new THREE.Matrix3},uWall:{value:new THREE.Color}});return o};
 
 // 読み込んだ絵を、光を当てずに元の色で見せる。uInv は、仕上げで明るい色が抑えられる分を先に打ち消す量（1で元の画像と同じ色になる）
 const FLAT=`uniform float uFlat,uKeep,uInv;vec3 gFlat;
 vec3 flatOut(vec3 c){float p=max(c.r,max(c.g,c.b));if(p<=.75)return c;float q=min(1.6,.75-.25*log(max(1e-4,1.-(p-.75)/.25)));return c*mix(1.,q/p,uInv);}
 `;
+// 読み込んだ絵で、ほとんど真っ黒なかけら（何も映っていない所）を見分ける
+function voidTest(c,s){
+ const im=s.wall==='media'&&s.dark==='skip'&&c.clips.A?.image,t=im&&c.clipTexture('A');if(!t)return null;c.fitClip(t,'A');t.updateMatrix();
+ const W=640,h=Math.max(1,Math.round(W*im.height/im.width)),k=document.createElement('canvas');k.width=W;k.height=h;const g=k.getContext('2d',{willReadFrequently:true});g.fillStyle='#000';g.fillRect(0,0,W,h);g.imageSmoothingQuality='high';g.drawImage(im,0,0,W,h);const d=g.getImageData(0,0,W,h).data,p=new V2;
+ const lit=(x,y)=>{p.set(x/c.w+.5,y/10+.5).applyMatrix3(t.matrix);const X=Math.floor(p.x*W),Y=Math.floor((1-p.y)*h);if(X<0||Y<0||X>=W||Y>=h)return false;const i=(Y*W+X)*4;return Math.max(d[i],d[i+1],d[i+2])>9};
+ return (poly,m)=>{if(lit(...m))return false;for(let i=0;i<poly.length;i++){const a=poly[i],b=poly[(i+1)%poly.length],n=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/(c.wall.h*.03)));for(let j=0;j<n;j++)for(const q of [.3,.6,.9])if(lit(m[0]+(a[0]+(b[0]-a[0])*j/n-m[0])*q,m[1]+(a[1]+(b[1]-a[1])*j/n-m[1])*q))return false}return true};
+}
 // ---------- かけら ----------
 export function createShards(c,s,U){
- const H=c.wall.h,R=rng(s.seed+11),cells=fracture({cut:s.cut,size:s.size*H,vary:s.vary,rnd:R,wall:c.wall,outline:c.outline,center:[c.wall.cx,c.wall.cy],max:c.thumb?700:2600,bays:c.bays,windows:c.windows});
+ const H=c.wall.h,R=rng(s.seed+11),cells=fracture({cut:s.cut,size:s.size*H,vary:s.vary,rnd:R,wall:c.wall,outline:c.outline,center:[c.wall.cx,c.wall.cy],max:c.thumb?700:2600,bays:c.bays,windows:c.windows}),empty=voidTest(c,s);
  const A={position:[],normal:[],uv:[],aC:[],aR:[],aS:[],aK:[],aE:[]},list=[];
  const tri=(a,b,d,C,r,z,k,e,uv)=>{const ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],vx=d[0]-a[0],vy=d[1]-a[1],vz=d[2]-a[2];let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;const l=Math.hypot(nx,ny,nz)||1;nx/=l;ny/=l;nz/=l;[a,b,d].forEach((p,i)=>{A.position.push(p[0],p[1],p[2]);A.normal.push(nx,ny,nz);const q=uv||p;A.uv.push((C[0]+q[0])/c.w+.5,(C[1]+q[1])/10+.5);A.aC.push(C[0],C[1],C[2]);A.aR.push(...r);A.aS.push(z);A.aK.push(k);A.aE.push(e?e[i]:9)})};
- for(const {poly,convex} of cells){const m=centroid(poly),z=Math.sqrt(Math.abs(area(poly))),d=z*s.thick*(.55+.7*R()),C=[m[0],m[1],-d/2],r=[R(),R(),R(),R()],n=poly.length,top=poly.map(p=>[p[0]-m[0],p[1]-m[1],d/2]),low=top.map(p=>{const k=1-s.rough*(.08+.55*R());return [p[0]*k,p[1]*k,d/2-d*(1-s.rough*.55*R())]}),end=[0,0,-d/2*(1+.25*s.rough)];list.push({C,r,z,d,poly:top});
+ for(const {poly,convex} of cells){const m=centroid(poly);if(empty?.(poly,m))continue;const z=Math.sqrt(Math.abs(area(poly))),d=z*s.thick*(.55+.7*R()),C=[m[0],m[1],-d/2],r=[R(),R(),R(),R()],n=poly.length,top=poly.map(p=>[p[0]-m[0],p[1]-m[1],d/2]),low=top.map(p=>{const k=1-s.rough*(.08+.55*R());return [p[0]*k,p[1]*k,d/2-d*(1-s.rough*.55*R())]}),end=[0,0,-d/2*(1+.25*s.rough)];list.push({C,r,z,d,poly:top});
   if(convex)for(let i=0;i<n;i++){const a=top[i],b=top[(i+1)%n],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,h=Math.abs(a[0]*b[1]-a[1]*b[0])/l;tri(a,b,[0,0,d/2],C,r,z,0,[0,0,h])}
   else for(const t of THREE.ShapeUtils.triangulateShape(top.map(p=>new V2(p[0],p[1])),[])){let [a,b,e]=t.map(i=>top[i]);if((b[0]-a[0])*(e[1]-a[1])-(b[1]-a[1])*(e[0]-a[0])<0)[b,e]=[e,b];tri(a,b,e,C,r,z,0)}
   for(let i=0;i<n;i++){const j=(i+1)%n;tri(top[i],low[i],low[j],C,r,z,1);tri(top[i],low[j],top[j],C,r,z,1);if(convex||n<7)tri(low[j],low[i],end,C,r,z,1)}
@@ -30,11 +37,11 @@ export function createShards(c,s,U){
  const hook=(m,shadow)=>{m.onBeforeCompile=o=>{Object.assign(o.uniforms,U);o.vertexShader=glsl+o.vertexShader.replace('#include <begin_vertex>',`${shadow?calc:''}vec3 transformed=ctr+rm*(position*scl);vL=position+aR.xyz*7.;vWp=transformed;vO=gO;vK=aK;vEd=aE;vF=vec4(gE,uT-gTi,gW,aR.x);`);
    if(shadow)return;o.vertexShader=o.vertexShader.replace('#include <beginnormal_vertex>',calc+'vec3 objectNormal=rm*normal;');
    o.fragmentShader=o.fragmentShader.replace('#include <common>','#include <common>\n'+FLAT+`
-uniform float uH,uCrack,uLead,uCore,uRad,uEdge,uPw;uniform vec3 uIn,uC0,uC1,uC2;varying vec3 vL,vWp,vO;varying vec4 vF;varying float vK,vEd;
+uniform float uVoid,uH,uCrack,uLead,uCore,uRad,uEdge,uPw;uniform vec3 uIn,uC0,uC1,uC2;varying vec3 vL,vWp,vO;varying vec4 vF;varying float vK,vEd;
 float h3(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yzx+33.33);return fract((p.x+p.y)*p.z);}
 float n3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
 float gN,gHot;vec3 gAdd;`).replace('#include <map_fragment>',`#include <map_fragment>
-gFlat=diffuseColor.rgb;
+gFlat=diffuseColor.rgb;if(uVoid>.5&&max(gFlat.r,max(gFlat.g,gFlat.b))<.0014)discard;
 {vec3 q=vL/uH;gN=n3(q*26.)*.55+n3(q*60.)*.3+n3(q*130.)*.15;gHot=0.;if(vF.x>0.){float e=vF.x*1.15-.05;float k=gN*1.25-.12-e;if(k<0.)discard;gHot=(1.-smoothstep(0.,.13,k))*smoothstep(0.,.08,vF.x);}
 if(vK>.5&&vK<1.5)diffuseColor.rgb=uIn*(.45+.95*gN);else if(vK>1.5)diffuseColor.rgb=mix(diffuseColor.rgb,uIn,.5)*(.6+.7*vF.w);}`)
     .replace('#include <emissivemap_fragment>',`if(vK<.5){

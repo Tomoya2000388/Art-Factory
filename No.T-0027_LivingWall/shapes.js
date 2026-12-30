@@ -1,5 +1,5 @@
 // 手・動物・どくろ・蛇を、計算（距離の関数）から作る。素材ファイルは使わない
-import {THREE,TAU,clamp,lerp,smooth} from './base/kit.js?v=20261231-5';
+import {THREE,TAU,clamp,lerp,smooth} from './base/kit.js?v=20261231-6';
 const V3=THREE.Vector3,len=Math.hypot,smin=(a,b,k)=>{const h=clamp(.5+.5*(b-a)/k);return b+(a-b)*h-k*h*(1-h)},smax=(a,b,k)=>-smin(-a,-b,k);
 const ball=(p,x,y,z,r)=>len(p[0]-x,p[1]-y,p[2]-z)-r,egg=(p,x,y,z,a,b,c)=>{const X=(p[0]-x),Y=(p[1]-y),Z=(p[2]-z),k=len(X/a,Y/b,Z/c),q=len(X/a/a,Y/b/b,Z/c/c);return q<1e-6?-Math.min(a,b,c):k*(k-1)/q};
 const cone=(p,a,b,r1,r2)=>{const d=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],q=[p[0]-a[0],p[1]-a[1],p[2]-a[2]],h=clamp((q[0]*d[0]+q[1]*d[1]+q[2]*d[2])/(d[0]**2+d[1]**2+d[2]**2));return len(q[0]-d[0]*h,q[1]-d[1]*h,q[2]-d[2]*h)-(r1+(r2-r1)*h)};

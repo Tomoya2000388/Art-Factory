@@ -1,6 +1,6 @@
 // ガラスとプリズムの屈折。色ごとに曲がり方を変えて元の映像を何度も読み、重ねて虹のにじみを作る
-import {lin,camera,distanceField} from './gl.js?v=20261231-5';
-import {shards,STRIDE} from './shards.js?v=20261231-5';
+import {lin,camera,distanceField} from './gl.js?v=20261231-6';
+import {shards,STRIDE} from './shards.js?v=20261231-6';
 const TAU=Math.PI*2,CAM={yaw:0,pitch:0,dist:3.0777,fov:36};
 const SRC=`in vec2 uv;out vec4 o;uniform sampler2D img,shape;uniform vec2 view,fit,mv;uniform float phase,dens,zoom,spd;uniform int kind,nc;uniform vec3 cols[6];const float TAU=6.2831853;
 vec3 ramp(float t){t=fract(t)*float(nc);int i=int(t);return nc==1?cols[0]:mix(cols[i%nc],cols[(i+1)%nc],smoothstep(0.,1.,fract(t)));}

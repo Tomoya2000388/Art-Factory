@@ -1,7 +1,7 @@
 // No.T-0031 Voxel Transformation: 3Dモデルや画像をボクセルにして、分離・落下・浮遊・再集合させる
-import {createApp,fmt} from './kit/ui.js?v=20261231-5';
-import {samplePoints,pointAt,vatUniforms,setVat,vatGLSL,rng} from './kit/model.js?v=20261231-5';
-import {pickSamples} from './kit/samples.js?v=20261231-5';
+import {createApp,fmt} from './kit/ui.js?v=20261231-6';
+import {samplePoints,pointAt,vatUniforms,setVat,vatGLSL,rng} from './kit/model.js?v=20261231-6';
+import {pickSamples} from './kit/samples.js?v=20261231-6';
 
 const themes=[['元の色',['#4FD8FF','#7A5CFF','#FF4FB0'],'#9FF3FF',0],['青いガラス',['#0B3A8C','#2F8CFF','#BFF0FF'],'#8FE9FF'],['金',['#8A5A14','#E0A93B','#FFF0B8'],'#FFD98A'],['炎',['#7A1010','#FF4A1F','#FFC24D'],'#FF9A3D'],['桜',['#FF6FA8','#FFB7D2','#FFFFFF'],'#FF9CC6'],['苔と石',['#3E4A42','#7C8C6A','#D9D4BF'],'#B7FF7A'],['夜の街',['#141A3A','#3A2A8C','#E0457B','#FFB347'],'#FFD27A'],['白',['#FFFFFF','#D7DCE6'],'#7FE9FF'],['虹',['#FF4D4D','#FFC24D','#5BE37A','#4DB8FF','#A24DFF'],'#FFFFFF']];
 const th=i=>({colors:themes[i][1],accent:themes[i][2]});

@@ -1,5 +1,5 @@
 // 葉と花の形。どれも計算で作る
-import {THREE,TAU,clamp,lerp} from './base/kit.js?v=20261231-5';
+import {THREE,TAU,clamp,lerp} from './base/kit.js?v=20261231-6';
 const G=(P,I,A)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(P),3));g.setIndex(I);for(const [k,[a,n]] of Object.entries(A||{}))g.setAttribute(k,new THREE.BufferAttribute(new Float32Array(a),n));g.computeVertexNormals();return g};
 export const LEAVES={ivy:'蔦',oval:'丸い葉',maple:'もみじ',monstera:'モンステラ',long:'細長い葉',heart:'ハート形'};
 // 葉は原点から+yへ伸び、長さはおよそ1。輪郭を中心線と結んで面にする

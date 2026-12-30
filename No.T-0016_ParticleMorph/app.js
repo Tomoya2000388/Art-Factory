@@ -1,7 +1,7 @@
 // No.T-0016 Particle Morphing: 3Dモデル・画像・SVG・文字の間を、粒子が連続して変形する
-import {createApp,fmt} from './kit/ui.js?v=20261231-5';
-import {samplePoints,pointAt,makeVat,vatUniforms,setVat,vatGLSL,bake,loadFiles,octPack,rng} from './kit/model.js?v=20261231-5';
-import {pickSamples} from './kit/samples.js?v=20261231-5';
+import {createApp,fmt} from './kit/ui.js?v=20261231-6';
+import {samplePoints,pointAt,makeVat,vatUniforms,setVat,vatGLSL,bake,loadFiles,octPack,rng} from './kit/model.js?v=20261231-6';
+import {pickSamples} from './kit/samples.js?v=20261231-6';
 
 const MODELS=pickSamples('human','fox','robot','building','heart','sphere','knot','diamond','bird','butterfly');
 const CLIP_OF={human:[['human','人：ダンス',0],['human:1','人：ターン',1],['human:2','人：歩く',2],['human:3','人：走る',3]]};

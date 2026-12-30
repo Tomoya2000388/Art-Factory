@@ -1,8 +1,8 @@
-import {runWork,R,C,K,N,f,THREE,TAU,clamp,lerp,smooth} from '../No.0000_Home/studio/architecture/kit.js?v=20261231-5';
-import {CUTS} from './fracture.js?v=4';
-import {FORMS,ENDS,ORDERS} from './motion.js?v=4';
-import {setupFrame} from './frame.js?v=4';
-import {uniforms,createShards,createPoints,createCore,createStreaks,createLines,createBehind,linesOf} from './render.js?v=4';
+import {runWork,R,C,K,N,f,THREE,TAU,clamp,lerp,smooth} from '../No.0000_Home/studio/architecture/kit.js?v=20261231-6';
+import {CUTS} from './fracture.js?v=5';
+import {FORMS,ENDS,ORDERS} from './motion.js?v=5';
+import {setupFrame} from './frame.js?v=5';
+import {uniforms,createShards,createPoints,createCore,createStreaks,createLines,createBehind,linesOf} from './render.js?v=5';
 const T=(name,group,note,look,thumb=.55)=>({name,group,note,look,thumb}),A='渦の形で選ぶ',B='崩れ方で選ぶ',D='最後で選ぶ';
 const WHITE=['#FFFFFF','#CFE6F2','#6F93A8'];
 const types={
@@ -68,6 +68,7 @@ runWork({no:'T-0067',slug:'FacadeVortex',title:'Facade Vortex 建物の崩壊と
   {title:'読み込んだ1コマ',when:s=>s.wall==='media',items:[
    C('still','始まりの見え方',{flat:'元の絵のまま',lit:'光を当てる'},'flat',{cols:2,note:'「元の絵のまま」では、崩れ始めるまで読み込んだ絵と同じ色で出るので、前の映像からつながります。',...L}),
    R('keep','崩れた後も絵の色を保つ',0,1,.02,.45,f.off(f.pct,'光と影だけ'),{when:s=>s.still==='flat',...L}),
+   C('dark','絵の真っ黒な所',{skip:'崩さない',keep:'壁として崩す'},'skip',{cols:2,note:'「崩さない」では、何も映っていない黒い所からは、かけらも粒も出しません。'}),
    R('dye','粒にも絵の色を使う',0,1,.02,.6,f.off(f.pct),L)]},
   {title:'流れと時間',items:[
    C('flow','流れ',{fwd:'崩れて消える',rev:'生まれて建つ',both:'消えて戻る'},'fwd',{cols:3,...L}),
@@ -93,6 +94,7 @@ runWork({no:'T-0067',slug:'FacadeVortex',title:'Facade Vortex 建物の崩壊と
    C('behind','壁の後ろ',{black:'黒',media:'映像B'},'black',{cols:2,note:'「映像B」にすると、崩れた所から次の映像が見えます。',...L})]}
  ],
  setup(a){api=a;setupFrame(a);if(atlas.image)a.queueThumbs()},
+ refresh:a=>a.refreshFrame?.(),
  drop:(files,a)=>a.dropFrame?.(files),
  build(c,s){
   hookGrade(c.renderer);
@@ -107,7 +109,7 @@ runWork({no:'T-0067',slug:'FacadeVortex',title:'Facade Vortex 建物の崩壊と
     const n=clamp(Math.round(s.centers),1,5);U.uNc.value=n;if(s.fit==='on'){const half=({disc:1.4,infinity:1.95,dragon:1.95,ripple:1.4,whirl:1.4,saturn:1.6,torus:1.35,helix:1.55,flower:1.25,star:1.2,heart:1.15,mobius:1.65})[s.form]||1.05,k=wall.w/2/n/(U.uRad.value*half*s.wide);if(k<1){const w=Math.max(Math.min(1,s.wide),s.wide*k);U.uWide.value=w;U.uRad.value*=s.wide*k/w}}for(let i=0;i<5;i++)U.uCs.value[i].set(wall.cx+(n>1?((i+.5)/n-.5)*wall.w:0)+s.cx*wall.w/2/n,wall.cy+s.cy*H/2);
     const g=Math.PI/180,q=s.prec*.35;E.set(s.tilt*g+Math.sin(now*.7)*q,0,s.lean*g+Math.cos(now*.55)*q,'ZXY');U.uTilt.value.setFromMatrix4(M4.makeRotationFromEuler(E));
     U.uIn.value.set(s.inColor);U.uC0.value.copy(c.ramp(0));U.uC1.value.copy(c.ramp(.5));U.uC2.value.copy(c.ramp(1));const map=sh.mat.map;if(map){map.updateMatrix();U.uMap.value=map;U.uMx.value.copy(map.matrix)}U.uWall.value.copy(sh.mat.color);
-    const flat=s.wall==='media'&&s.still!=='lit'&&!!c.wallTex?.media,start=P[0]-U.uLead.value,early=now<start||flat&&now<.02;U.uFlat.value=flat?1:0;U.uKeep.value=s.keep;U.uInv.value=grade.e=flat?1-smooth(Math.max(.02,start),P[0]+(P[1]-P[0])*.35+.05,now):0;sh.whole.visible=early&&!flat;sh.full.visible=early&&flat;sh.mesh.visible=!early&&now<P[3]+(P[3]-P[2])*.4+.1;pt.o.visible=!early;
+    const flat=s.wall==='media'&&s.still!=='lit'&&!!c.wallTex?.media,start=P[0]-U.uLead.value,early=now<start||flat&&now<.02;U.uFlat.value=flat?1:0;U.uKeep.value=s.keep;U.uVoid.value=flat&&s.dark==='skip'?1:0;U.uInv.value=grade.e=flat?1-smooth(Math.max(.02,start),P[0]+(P[1]-P[0])*.35+.05,now):0;sh.whole.visible=early&&!flat;sh.full.visible=early&&flat;sh.mesh.visible=!early&&now<P[3]+(P[3]-P[2])*.4+.1;pt.o.visible=!early;
     // 中心の光：集まるほど強く、消える瞬間にいちばん光る
     const end=clamp((now-P[3])/(len-P[3])),rise=smooth(P[1],P[2],now),flash={burst:3.2,implode:1.6,ring:2.6}[s.end]||.6,env=rise*(.35+.65*smooth(P[2],P[3],now))*(1-smooth(.0,s.end==='implode'?1:.55,end))+flash*Math.exp(-(((now-P[3]-(s.end==='implode'?(len-P[3])*.62:.06))/.22)**2)),kc=s.coreKind==='none'?0:s.core*env;U.uCore.value=kc;
     core.forEach((o,i)=>{o.o.visible=i<n&&kc>.002;if(!o.o.visible)return;const p=U.uCs.value[i],hole=s.coreKind==='hole'?smooth(P[1],P[2],now)*(1-smooth(.75,1,end)):0,z=U.uRad.value*(hole?1.5:1.9)*(1+.6*Math.min(1.5,Math.max(0,kc-1)));o.o.position.set(p.x,p.y,0);o.o.scale.set(z,z,1);o.u.k.value=kc;o.u.hole.value=hole>0?1:0;o.o.renderOrder=hole>0?5:3;o.u.r.value=.17*hole+.0001});

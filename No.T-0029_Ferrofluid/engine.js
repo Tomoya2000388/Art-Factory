@@ -1,5 +1,5 @@
 // 磁性流体。とげの並びは、実際の磁性流体の「ローゼンツワイク不安定性」と同じ対称性をもつSwift–Hohenberg方程式で自然に作る
-import {rng,distanceField,lin} from './gl.js?v=20261231-5';
+import {rng,distanceField,lin} from './gl.js?v=20261231-6';
 const TAU=Math.PI*2,MAXP=8;
 const FIELD=`uniform vec4 poles[${MAXP}];uniform int np;uniform float reach,strength;
 float field(vec2 p){float s=0.;for(int i=0;i<np;i++){vec2 d=p-poles[i].xy;s+=poles[i].w*pow(1.+dot(d,d)/(reach*reach),-1.5);}return s*strength;}`;

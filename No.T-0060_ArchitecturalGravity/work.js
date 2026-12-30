@@ -1,6 +1,6 @@
-import {runWork,R,C,N,f,THREE,TAU,EASE,clamp,lerp,smooth,DATA} from '../No.0000_Home/studio/architecture/kit.js?v=20261231-5';
-import {Sim} from './sim.js?v=20261231-5';
-import {loadModel,isModel} from './models.js?v=20261231-5';
+import {runWork,R,C,N,f,THREE,TAU,EASE,clamp,lerp,smooth,DATA} from '../No.0000_Home/studio/architecture/kit.js?v=20261231-6';
+import {Sim} from './sim.js?v=20261231-6';
+import {loadModel,isModel} from './models.js?v=20261231-6';
 const V3=THREE.Vector3,FPS=30,store={own:null},points={get list(){return api?.state.points||[]},set list(v){api.state.points=v},placing:false};let api=null;
 const stored=(()=>{try{const v=JSON.parse(localStorage.getItem('gravity_points_v1'));if(Array.isArray(v))return v.filter(p=>Array.isArray(p)&&p.every(Number.isFinite)).slice(0,20)}catch{}return []})();
 const T=(name,note,look,thumb=.5)=>({name,note,look,thumb});

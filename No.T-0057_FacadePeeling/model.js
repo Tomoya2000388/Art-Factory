@@ -1,5 +1,5 @@
 // 皮の奥に置く3Dモデル（GLB・FBX・OBJ）。ファイルは外部へ送信しない
-import {THREE} from '../No.0000_Home/studio/architecture/kit.js?v=20261231-5';
+import {THREE} from '../No.0000_Home/studio/architecture/kit.js?v=20261231-6';
 const V='../No.0000_Home/studio/architecture/vendor/';
 export const isModel=f=>/\.(glb|gltf|fbx|obj)$/i.test(f.name);
 export async function loadModel(file){

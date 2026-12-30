@@ -2,7 +2,7 @@
 // 建物の読み込み、映像、視点と光、描画、設定のUIをまとめ、作品側は「設定の一覧」と「3Dの作り方」だけを書く。使い方は architecture/README.md。
 // Three.js・描画・建物の読み取りは、呼ぶ側（architecture/kit.js か 各作品の base/kit.js）のものを受け取る。
 // 座標: 画面の高さを10とする。x右・y上・z手前、壁は z=0。視点を動かしても z=0 の面は必ず元の画素の位置に写る
-import {createSuite,P,h,ask,normalizeHex,download} from './suite.js?v=20261231-5';
+import {createSuite,P,h,ask,normalizeHex,download} from './suite.js?v=20261231-6';
 const FPS=30,$=id=>document.getElementById(id);
 // 設定の部品。R=スライダー、C=選択ボタン、K=単色、N=説明文
 export const R=(id,label,min,max,step,def,fmt=v=>String(v),opt={})=>({t:'range',id,label,min,max,step,def,fmt,...opt});
@@ -24,7 +24,7 @@ export const EASE={linear:t=>t,soft:t=>t*t*(3-2*t),inout:t=>t<.5?4*t**3:1-(2-2*t
 // THREE・描画・壁の絵柄と、建物の用意のしかた（core＝領域を編集できる共通の建物、base＝画像3枚から読むだけの建物）を渡して runWork を作る
 export function createRunWork({THREE,createPipeline,makeEnvironment,WALLS,paintWall,traceShapes,core,base}){
 return function runWork(spec){
- if(!document.querySelector('link[href*="architecture/style.css"]'))document.head.append(h('link',{rel:'stylesheet',href:new URL('./architecture/style.css?v=20261231-5',import.meta.url).href}));
+ if(!document.querySelector('link[href*="architecture/style.css"]'))document.head.append(h('link',{rel:'stylesheet',href:new URL('./architecture/style.css?v=20261231-6',import.meta.url).href}));
  const wallOn=spec.wall!==false,common={
   time:[...(core?[C('timeBy','長さの決め方',{sec:'秒',bpm:'BPMと拍数'},'sec',{cols:2}),R('dur','1本の長さ',2,60,.5,10,f.sec,{when:s=>s.timeBy!=='bpm'}),R('tbpm','BPM',60,200,1,120,String,{when:s=>s.timeBy==='bpm'}),R('tbeats','1本の拍数',4,64,4,16,v=>v+' 拍',{when:s=>s.timeBy==='bpm'})]:[R('dur','1本の長さ',2,60,.5,10,f.sec)])],
   wall:wallOn?[C('wall','壁の絵柄',WALLS,'stone',{cols:3}),K('wallColor','壁の色','#D9CDBB'),R('winGlow','窓明かり',0,3,.05,.8,f.off(f.pct)),K('winColor','窓明かりの色','#FFC878')]:[],
@@ -66,7 +66,9 @@ return function runWork(spec){
   else{const v=document.createElement('video'),url=URL.createObjectURL(file);v.muted=v.loop=v.playsInline=true;v.preload='auto';v.src=url;const ok=await new Promise(r=>{v.onloadeddata=()=>r(v.videoWidth>0);v.onerror=()=>r(false);setTimeout(()=>r(false),15000);v.load()});if(!ok){URL.revokeObjectURL(url);toast('この動画は再生できない形式です。H.264のMP4に変換してください');return}dropClip(id);Object.assign(clips[id],{video:v,url,name:file.name})}
   if(id==='A'&&wallOn&&state.wall!=='media')suite.edit({wall:'media'});key='';clearWalls();clipThumb(id);queueThumbs();reload();
  }
- function clipThumb(id){const c=clips[id],p=c.video||c.image,g=c.canvas?.getContext('2d');if(!g)return;c.canvas.width=240;c.canvas.height=80;if(p){const w=p.videoWidth||p.width,q=p.videoHeight||p.height;c.canvas.height=Math.max(30,Math.round(240*q/w));try{g.drawImage(p,0,0,240,c.canvas.height)}catch{}}c.label.textContent=c.name||'未読み込み'}
+ // 読み込んだ映像・画像を外して、読み込む前の状態に戻す
+ function removeClip(id){const c=clips[id];if(!c||!(c.video||c.image)||locked())return;dropClip(id);if(id==='A'&&wallOn&&state.wall==='media'){const w=types[state.id].look?.wall||DEF.wall;suite.edit({wall:w==='media'?'stone':w})}key='';clipThumb(id);queueThumbs();reload();toast(`「${media[id]}」を外しました`)}
+ function clipThumb(id){const c=clips[id],p=c.video||c.image,g=c.canvas?.getContext('2d');if(!g)return;if(c.off)c.off.hidden=!p;c.canvas.width=240;c.canvas.height=80;if(p){const w=p.videoWidth||p.width,q=p.videoHeight||p.height;c.canvas.height=Math.max(30,Math.round(240*q/w));try{g.drawImage(p,0,0,240,c.canvas.height)}catch{}}c.label.textContent=c.name||'未読み込み'}
  const seek=(v,t)=>new Promise((res,rej)=>{t=(v.duration?t%v.duration:0)+.002;if(!v.seeking&&Math.abs(v.currentTime-t)<.001&&v.readyState>=2){res();return}let over=false,wait=0;const done=e=>{if(over)return;over=true;clearTimeout(timer);clearTimeout(wait);v.onseeked=v.onerror=null;e?rej(e):res()},timer=setTimeout(()=>done(Error('動画の読み込みが止まりました。')),10000);
   v.onseeked=()=>{if(v.requestVideoFrameCallback){v.requestVideoFrameCallback(()=>done());wait=setTimeout(()=>done(),80)}else done()};v.onerror=()=>done(Error('動画を読み込めませんでした。'));v.currentTime=t});
  const videos=()=>Object.values(clips).filter(c=>c.video);
@@ -234,9 +236,9 @@ return function runWork(spec){
   }
  }
  if(Object.keys(clips).length){
-  const inp=picker('video/*,image/*',x=>void loadClip(clipPick,x[0])),box=h('div',{class:'ff-clips'});
-  for(const id of Object.keys(clips)){const c=h('canvas'),l=h('small'),e=h('button',{type:'button',onclick(){if(!locked()){clipPick=id;inp.click()}}},c,media[id],l);e.addEventListener('drop',ev=>{ev.preventDefault();ev.stopPropagation();void loadClip(id,ev.dataTransfer?.files[0])});box.append(e);Object.assign(clips[id],{canvas:c,label:l});clipThumb(id)}
-  suite.block('project',wallOn?'壁に貼る映像・写真':'映像・写真',box,inp,note('H.264のMP4か、PNG・JPEGが使えます。'));
+  const inp=picker('video/*,image/*',x=>void loadClip(clipPick,x[0])),box=h('div',{class:'ff-clips'}),offs=h('div',{class:'v2-stack',style:'margin-top:4px'});
+  for(const id of Object.keys(clips)){const c=h('canvas'),l=h('small'),e=h('button',{type:'button',onclick(){if(!locked()){clipPick=id;inp.click()}}},c,media[id],l);e.addEventListener('drop',ev=>{ev.preventDefault();ev.stopPropagation();void loadClip(id,ev.dataTransfer?.files[0])});box.append(e);const off=h('button',{type:'button',hidden:true,text:`「${media[id]}」を外す`,onclick:()=>removeClip(id)});offs.append(off);Object.assign(clips[id],{canvas:c,label:l,off});clipThumb(id)}
+  suite.block('project',wallOn?'壁に貼る映像・写真':'映像・写真',box,offs,inp,note('H.264のMP4か、PNG・JPEGが使えます。'));
  }
  addEventListener('dragover',e=>e.preventDefault());
  addEventListener('drop',e=>{e.preventDefault();const x=[...(e.dataTransfer?.files||[])];if(spec.drop?.(x,api))return;const j=core&&x.find(q=>/\.json$/i.test(q.name));if(j){void openFile(j);return}const v=x.filter(q=>q.type.startsWith('video/')),p=x.filter(q=>q.type.startsWith('image/'));if(p.length)void loadPictures(p,'');if(v[0]&&clips.A)void loadClip('A',v[0])});
@@ -276,7 +278,7 @@ return function runWork(spec){
   {id:'out',label:'出力',items:[P.choice('output','出力する素材',outputs),{el:h('div',{class:'v2-extra'},outNote),show:()=>true,update(v){outNote.textContent=outputText(v)}}]}];
 
  // ---------- 作品側に渡す操作 ----------
- const api={state,toast,locked,choose:id=>suite.edit(choose(id)),$,suite,h,P,readImage,openFile,setBusy,queueThumbs,saveFile,guide,camera,loadClip,loadPictures,openSample,
+ const api={state,toast,locked,choose:id=>suite.edit(choose(id)),$,suite,h,P,readImage,openFile,setBusy,queueThumbs,saveFile,guide,camera,loadClip,removeClip,loadPictures,openSample,
   set:c=>{Object.assign(state,structuredClone(c))},get apply(){return api.set},
   // 今のフレームを描き直す
   refresh(){if(ready){suite.redraw();suite.schedule()}},restart:()=>suite.restart(),rebuildScene(){extra++;api.refresh()},

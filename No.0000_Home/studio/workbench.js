@@ -2,9 +2,9 @@
 // 設定の一覧（spec）を渡すと、Studio V2（suite.js）の画面に、見本・配色・建物画像・カメラ・仕上げなどをまとめて用意する。
 // 作品固有の計算と描画は、各作品の engine に書く。同じフレームは、いつ・どの順に描いても同じ絵にすること。
 import {hexToRgb} from './studio.js?v=20261228-3';
-import {mansionBlack} from './mansion.js?v=20261231-5';
-import {createSuite,P,BACKGROUNDS} from './suite.js?v=20261231-5';
-import {formerNo} from './keyframes.js?v=20261231-5';
+import {mansionBlack} from './mansion.js?v=20261231-6';
+import {createSuite,P,BACKGROUNDS} from './suite.js?v=20261231-6';
+import {formerNo} from './keyframes.js?v=20261231-6';
 export {hexToRgb};
 export const FPS=30;
 const TAU=Math.PI*2,$=id=>document.getElementById(id);

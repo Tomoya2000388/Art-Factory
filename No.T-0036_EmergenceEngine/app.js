@@ -1,5 +1,5 @@
-import {createLab,fmt,el,rng} from '../No.0000_Home/studio/lab/lab.js?v=20261231-5';
-import {createEngine} from './engine.js?v=20261231-5';
+import {createLab,fmt,el,rng} from '../No.0000_Home/studio/lab/lab.js?v=20261231-6';
+import {createEngine} from './engine.js?v=20261231-6';
 const M=(...r)=>r.flatMap(x=>[...x,...Array(5-x.length).fill(0)]).concat(Array(25)).slice(0,25).map(v=>v??0);
 export function makeMatrix(kind,seed,n=5){const r=rng(seed+31),m=Array(25).fill(0);for(let i=0;i<5;i++)for(let j=0;j<5;j++){let v=r()*2-1;if(kind==='cycle')v=i===j?.6:j===(i+1)%n?.75:j===(i+n-1)%n?-.55:0;if(kind==='sort')v=i===j?.9:-.25;if(kind==='layer')v=i===j?.7:.7-Math.abs(i-j)*.45;if(kind==='mutual'&&i>j)v=m[j*5+i];m[i*5+j]=+v.toFixed(2)}return m}
 // 使わない規則を0にしておく土台。見本はここに必要な規則だけを足す
