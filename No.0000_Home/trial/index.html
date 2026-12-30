@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>作品選択（試作）｜Art Factory</title>
+<link rel="preload" href="../fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="./space.css?v=1">
+</head>
+<body>
+<canvas id="stage" aria-hidden="true"></canvas>
+<ul id="names" aria-label="作品"></ul>
+<header>
+  <a class="mark" href="../">Art Factory</a>
+  <input id="search" type="search" placeholder="作品名・番号・キーワード" aria-label="作品名・番号・キーワードで検索" enterkeyhint="search">
+  <a class="plain" id="plain" href="../desktop/">一覧で見る</a>
+</header>
+<nav id="flows" aria-label="カテゴリー"></nav>
+<p id="none" hidden>条件に合う作品がありません。</p>
+<section id="work" aria-labelledby="work-name" hidden></section>
+<script type="module" src="./space.js?v=1"></script>
+</body>
+</html>
