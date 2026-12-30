@@ -27,7 +27,7 @@ h1{margin:0;font-weight:700;font-size:clamp(44px,min(6.4vw,12vh),120px);line-hei
 .play b{font-weight:700;font-size:clamp(17px,1.25vw,22px);line-height:1.35}.play i{font-style:normal;font-weight:400;font-size:.8em;color:#ffd27a}
 .play .use{font-size:15px}.play .go{margin:0 0 0 auto;min-height:44px}
 /* カーソルを合わせると白くなる（触る画面では押している間） */
-@media(hover:hover){:is(.doors a,.play):hover{background:rgba(245,244,240,.07)}:is(.doors a,.play):hover .go{background:#fff;border-color:#fff;color:#111}}
+@media(hover:hover){.doors a:hover{background:rgba(245,244,240,.07)}/* 下にパネルがないので、パネルに重ねた後の同じ色を直接書く */.play:hover{background:rgba(27,29,30,.85)}:is(.doors a,.play):hover .go{background:#fff;border-color:#fff;color:#111}}
 :is(.doors a,.play):is(:active,:focus-visible) .go{background:#fff;border-color:#fff;color:#111}
 a:focus-visible{outline:2px solid var(--ink);outline-offset:-3px}
 
