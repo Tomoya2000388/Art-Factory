@@ -39,7 +39,7 @@ addEventListener('pagehide',()=>{cancelAnimationFrame(raf);art?.destroy?.();art=
 addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 
 try{
- const mod=await import(`./looks/${look}.js?v=1`);
+ const mod=await import(`./looks/${look}.js?v=2`);
  await document.fonts.load('800 100px Archivo').catch(()=>{});
  art=await mod.start(canvas,{touch,say,still:still.matches});
  resize();draw(0);canvas.classList.add('on');run();

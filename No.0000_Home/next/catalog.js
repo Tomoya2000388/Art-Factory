@@ -70,4 +70,4 @@ export const works = [
 {"no": "0067", "name": "Facade Masonry", "ja": "石積みの建物", "category": "建築物特化系", "tags": ["PM特化", "画像入力", "動画入力", "SVG入力", "BPM同期", "3D表現", "ループ出力", "透過PNG連番", "白黒マット"], "pm": "Black・Line・Nothing", "meta": "制作ツール型・Web（3D）", "text": "窓・柱・アーチの形に合わせて壁を石で組み直します。積み上がる、押し出す、波打つ、裏返るなど17種類、積み方10種類、素材11種類。アーチの上は扇形の石になります。", "search": "0067 FacadeMasonry 石積み 石 れんが レンガ タイル 目地 アーチ 迫石 要石 六角 ヘリンボーン 鱗 曼荼羅 溶岩 金 積み上げ 崩れる 押し出し 建物 プロジェクションマッピング Black Line Nothing マット 透過 連番 映像 録画", "touch": "wait", "links": [{"main": true, "href": "No.0067_FacadeMasonry/", "label": "作品を開く"}]}
 ];
 // 短い動画（thumbs/番号.mp4）がある作品
-export const clips = new Set([]);
+export const clips = new Set(["0041", "0048", "0053"]);

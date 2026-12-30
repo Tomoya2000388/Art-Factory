@@ -2,7 +2,7 @@
 // 窓の輪郭に線が走ってから、壁が次の作品に切り替わる。押した窓から切り替わりが広がる。
 import {context,program,full,texture,release} from '../gl.js';
 import {works,clips} from '../catalog.js';
-const show=['0053','0048','0052','0041','0051','0039','0022','0010'];
+const show=['0053','0048','0041','0051','0039','0022','0052','0010'];
 const FS=`uniform vec2 uR,uCam,uOrg;uniform float uT,uP,uTall;uniform sampler2D uA,uB;out vec4 o;
 const float BW=1.25,FH=1.5;const float NX=6.,NY=7.;
 float bx(vec2 p,vec2 b){vec2 d=abs(p)-b;return length(max(d,0.))+min(max(d.x,d.y),0.);}
