@@ -6,21 +6,23 @@
 <meta name="description" content="ジェネラティブアート・映像制作ツール">
 <title>Art Factory</title>
 <link rel="preload" href="./fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="./entrance.css?v=8">
+<link rel="stylesheet" href="./entrance.css?v=9">
 </head>
-<body data-look="blueprint">
+<body data-look="blueprint" data-tone="black">
 <canvas id="stage" aria-hidden="true"></canvas>
 <main>
+  <div class="top">
   <div class="title">
     <h1><span>Art</span> <span>Factory</span></h1>
     <p class="tag">Art × Mathematics × Technology</p>
   </div>
-  <nav class="doors" aria-label="使う端末を選ぶ">
-    <a id="door-phone" href="./phone/"><b>スマートフォン</b><i>Phone</i><em hidden>この端末におすすめ</em></a>
-    <a id="door-tablet" href="./tablet/"><b>タブレット</b><i>Tablet</i><em hidden>この端末におすすめ</em></a>
-    <a id="door-desktop" href="./desktop/"><b>PC</b><i>Desktop</i><em hidden>この端末におすすめ</em></a>
-  </nav>
   <p class="note" id="note" aria-live="polite"></p>
+  </div>
+  <nav class="doors" aria-label="使う端末を選ぶ">
+    <a id="door-phone" href="./phone/"><b>スマートフォン<i>Phone</i></b><span class="use">縦に持って、かんたんに操作</span><em hidden>この端末におすすめ</em><span class="go">作品をみる</span></a>
+    <a id="door-tablet" href="./tablet/"><b>タブレット<i>Tablet</i></b><span class="use">横に持って、少し細かく調整</span><em hidden>この端末におすすめ</em><span class="go">作品をみる</span></a>
+    <a id="door-desktop" href="./desktop/"><b>PC<i>Desktop</i></b><span class="use">すべての設定を細かく操作</span><em hidden>この端末におすすめ</em><span class="go">作品をみる</span></a>
+  </nav>
 </main>
 <script type="module" src="./entrance.js?v=11"></script>
 </body>
