@@ -61,8 +61,8 @@ h1 span{display:inline-block;margin-left:.7em;font-size:.36em;font-weight:400;le
 video.corner{position:fixed;top:72px;right:var(--pad);width:200px;transform:scaleX(-1);outline:1px solid var(--line)}
 
 /* カーソルを合わせると白くなる（触る画面では押している間） */
-@media(hover:hover){.doors button:enabled:hover{background:rgba(245,244,240,.07)}.doors button:enabled:hover .line,a.line:hover,.keys button:hover{background:#fff;border-color:#fff;color:#111}.keys button:hover kbd{color:#444}}
-.doors button:enabled:is(:active,:focus-visible) .line,a.line:is(:active,:focus-visible),.keys button:active{background:#fff;border-color:#fff;color:#111}
+@media(hover:hover){.doors button:enabled:hover{background:rgba(245,244,240,.07)}.doors button:enabled:hover .line,.keys button:hover{background:#fff;border-color:#fff;color:#111}.keys button:hover kbd{color:#444}}
+.doors button:enabled:is(:active,:focus-visible) .line,.keys button:active{background:#fff;border-color:#fff;color:#111}
 
 /* 全画面では作品だけを見せる（ロゴも操作の帯も出さない）。
    カメラの準備と位置合わせの案内（#panel）だけは、出さないと進めないので残す */
@@ -84,8 +84,7 @@ video.corner{position:fixed;top:72px;right:var(--pad);width:200px;transform:scal
 <video id="video" muted playsinline hidden></video>
 <div id="ui">
   <header id="head">
-    <a class="mark" href="../No.0000_Home/"><img src="../No.0000_Home/logo/horizontal.svg" width="965" height="164" alt="Art Factory"></a>
-    <a class="line" href="../No.0000_Home/interactive/">作品一覧へ</a>
+    <a class="mark" href="../No.0000_Home/interactive/" title="作品一覧へ"><img src="../No.0000_Home/logo/horizontal.svg" width="965" height="164" alt="Art Factory"></a>
   </header>
   <main id="panel">
     <div class="lead">
