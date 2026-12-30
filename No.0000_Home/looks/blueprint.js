@@ -14,7 +14,7 @@ const VS=COMMON+`layout(location=0) in vec3 a;layout(location=1) in vec3 n;layou
 void main(){vec3 p=a;if(k.x>.5)p.z*=rise(clamp(a.x,-X,X),uUp);P=p;N=n;K=k.x;D=k.y;C=k.zw;Q=uLP*vec4(p+n*.035,1.);gl_Position=uVP*vec4(p,1.);}`;
 const DEPTH=COMMON+`layout(location=0) in vec3 a;layout(location=2) in vec4 k;uniform mat4 uLP;uniform float uUp;void main(){vec3 p=a;p.z*=rise(clamp(a.x,-X,X),uUp);gl_Position=uLP*vec4(p,1.);}`;
 // 面の種類 K：0紙 1壁 2ガラス 3柱・帯 4窓の内側の側面 5窓を囲む枠。D：窓の縁からの距離。C：その面が属する窓の位置（切り替わりの順番に使う）
-const FS=COMMON+`in vec3 P,N;in vec4 Q;in float D;flat in float K;flat in vec2 C;uniform float uUp,uLit,uDraw,uX,uTall;uniform vec2 uO,uG,uPx;uniform vec3 uEye,uMA,uMB;uniform sampler2D uS,uA,uB;uniform highp sampler2DShadow uD;out vec4 o;
+const FS=COMMON+`in vec3 P,N;in vec4 Q;in float D;flat in float K;flat in vec2 C;uniform float uUp,uLit,uDraw,uX,uTall,uDark;uniform vec2 uO,uG,uPx;uniform vec3 uEye,uMA,uMB;uniform sampler2D uS,uA,uB;uniform highp sampler2DShadow uD;out vec4 o;
 float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float bx(vec2 p,vec2 b){vec2 d=abs(p)-b;return length(max(d,0.))+min(max(d.x,d.y),0.);}
 float lineAt(float d,float px){float w=fwidth(d)+1e-5;return smoothstep(px+.7,px-.7,abs(d)/w)*min(1.,.02/w);}
@@ -25,6 +25,8 @@ void main(){vec3 n=normalize(N),l=vec3(${L.map(v=>v.toFixed(5)).join(',')});floa
  if(wall){if(K<1.5)ao=.78+.22*smoothstep(.10,.24,D);else if(K<2.5)ao=mix(.42,1.,smoothstep(0.,.3,-D));else if(K>3.5&&K<4.5)ao=mix(1.,.45,smoothstep(0.,1.,D));ao=mix(1.,ao,e);}
  else{float d=bx(P.xy-vec2(0.,Y*.5),vec2(X,Y*.5));ao=1.-.55*exp(-max(d,0.)*2.2)*rise(clamp(P.x,-X,X),uUp);}
  vec3 blue=mix(vec3(.018,.062,.165),vec3(.0035,.0075,.018),uLit*.95);
+ // uDark＝1：黒い図面。紙も線も模型も、青みのない色にする
+ blue=mix(blue,mix(vec3(.0040,.0044,.0048),vec3(.0022,.0025,.0028),uLit),uDark);vec3 pen=mix(vec3(.86,.93,1.),vec3(.96,.955,.94),uDark);
  vec2 su=vec2((P.x+16.)/32.,(P.y+3.6)/12.);vec4 s4=texture(uS,su);if(su.x<0.||su.x>1.||su.y<0.||su.y>1.)s4=vec4(0.);
  float ink=s4.r*smoothstep(0.,.03,uDraw*1.05-s4.g);
  // 題字と入口に重なる所の線は薄くする
@@ -32,14 +34,14 @@ void main(){vec3 n=normalize(N),l=vec3(${L.map(v=>v.toFixed(5)).join(',')});floa
  vec2 g=abs(fract(P.xy/1.25+.5)-.5)*1.25,gs=abs(fract(P.xy/.25+.5)-.5)*.25,fw=fwidth(P.xy)+1e-5;
  float grid=max(smoothstep(1.4,.3,g.x/fw.x)*min(1.,.03/fw.x),smoothstep(1.4,.3,g.y/fw.y)*min(1.,.03/fw.y))*.07+max(smoothstep(1.3,.2,gs.x/fw.x)*min(1.,.022/fw.x),smoothstep(1.3,.2,gs.y/fw.y)*min(1.,.022/fw.y))*.028;
  float light=df*mix(1.,sh,.85);
- vec3 c=blue*(.62+.72*light)*ao;c+=vec3(.75,.86,1.)*grid*(1.-uLit*.75)*(wall?1.-e:1.);
- c+=vec3(.86,.93,1.)*ink*(wall?.9*(1.-e):.8*(1.-.7*uLit));
+ vec3 c=blue*(.62+.72*light)*ao;c+=mix(vec3(.75,.86,1.),vec3(.44,.44,.43),uDark)*grid*(1.-uLit*mix(.75,.55,uDark))*(wall?1.-e:1.);
+ c+=pen*ink*(wall?.9*(1.-e):.8*(1.-.7*uLit));
  if(wall&&uUp>0.){
   float gls=step(1.5,K)*step(K,2.5),ring=step(4.5,K)*step(.7,n.z),ed=ring*max(lineAt(D-.045,1.),lineAt(D-.105,1.));
   // 起き上がったばかりの白い模型
-  vec3 model=mix(vec3(.10,.20,.40),vec3(.40,.56,.82),light)*ao*(.75+.25*max(n.z,0.))*(1.-.35*gls);
+  vec3 model=mix(mix(vec3(.10,.20,.40),vec3(.40,.56,.82),light),mix(vec3(.050,.052,.055),vec3(.42,.42,.41),light),uDark)*ao*(.75+.25*max(n.z,0.))*(1.-.35*gls);
   float stone=.95+.05*hash(floor(vec2(P.x*1.6+floor(P.y*4.)*.5,P.y*4.)));
-  c+=model*e*(1.-uLit)*.85+vec3(.85,.93,1.)*ed*e*(1.-uLit)*.55;
+  c+=model*e*(1.-uLit)*.85+pen*ed*e*(1.-uLit)*.55;
   float a=smoothstep(0.,.12,uLit*1.4-length((C-vec2(0.,2.5))/vec2(16.,9.))-hash(C)*.15);
   // 絵は洋館と同じ寸法なので、ずらさず、拡大もせずに重ねる
   vec2 iu=vec2(.5+P.x*${(U/3840).toFixed(7)},(P.y*${U}.+${1080-GL}.)/1080.);
@@ -47,7 +49,7 @@ void main(){vec3 n=normalize(N),l=vec3(${L.map(v=>v.toFixed(5)).join(',')});floa
   vec3 im=mix(pow(texture(uA,iu).rgb,vec3(1.7))*uG.x,pow(texture(uB,iu).rgb,vec3(1.7))*uG.y,b)*1.55,tone=mix(uMA,uMB,b);
   vec3 v=normalize(uEye-P);float spec=pow(max(dot(reflect(-l,n),v),0.),40.)*gls*.25;
   // 光の当たらない壁も、夜の石の色で建物に見えるようにする。窓の枠は、作品の色で縁取る
-  vec3 night=vec3(.045,.062,.10)*(.32+1.15*light)*ao*stone*(1.-.45*gls)+tone*(ed*.55+ring*.05)+spec*vec3(.5,.6,.8);
+  vec3 night=mix(vec3(.045,.062,.10),vec3(.056,.057,.059),uDark)*(.32+1.15*light)*ao*stone*(1.-.45*gls)+tone*(ed*.55+ring*.05)+spec*vec3(.5,.6,.8);
   float face=max(n.z,0.);vec3 lit=night+im*(face*(.78+.36*light)+(1.-face)*(.07+.12*light))*ao*stone;
   c=mix(c,lit,a*e);c+=(b*(1.-b)*4.)*ring*a*e*(tone*.7+.35);}
  c=mix(c,.55+.45*(1.-exp(-(c-.55)/.45)),step(.55,c));c=pow(max(c,0.),vec3(1./2.2));c+=(hash(gl_FragCoord.xy*.013)-.5)/200.;o=vec4(c,1.);}`;
@@ -120,7 +122,7 @@ function sheet(big){const W=4800,H=1800,Q=(big?6144:4096)/W,b=document.createEle
  pen(.88,3,220);const tick=(x,y)=>line(x-11,y+11,x+11,y-11),dy=GL+130;line(axes[0],dy,axes.at(-1),dy);axes.forEach(x=>tick(x,dy));for(let i=1;i<axes.length;i++)text(mm(axes[i]-axes[i-1]),(axes[i]+axes[i-1])/2,dy-24,'400 27px');
  line(0,GL,0,170);fl.forEach(f=>tick(0,f[0]));for(let i=1;i<fl.length;i++){c.save();c.translate(-26,(fl[i][0]+fl[i-1][0])/2);c.rotate(-Math.PI/2);text(mm(fl[i-1][0]-fl[i][0]),0,0,'400 27px');c.restore()}
  pen(.94,3,230);text('FRONT ELEVATION',2600,GL+330,'600 46px','left');text('S = 1:100',3080,GL+331,'400 32px','left');return b}
-export async function start(canvas,{touch,say,still}){
+export async function start(canvas,{touch,say,still,dark}){
  const gl=context(canvas,{antialias:true}),main=program(gl,VS,FS),dep=program(gl,DEPTH,'void main(){}'),geo=mesh(),vao=gl.createVertexArray(),buf=gl.createBuffer();
  gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,geo.data,gl.STATIC_DRAW);[[3,0],[3,12],[4,24]].forEach(([n,o],i)=>{gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,gl.FLOAT,false,40,o)});
  const an=gl.getExtension('EXT_texture_filter_anisotropic'),sharp=t=>{if(an)gl.texParameterf(gl.TEXTURE_2D,an.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(16,gl.getParameter(an.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));return t};
@@ -162,7 +164,7 @@ export async function start(canvas,{touch,say,still}){
    if(up>0&&up!==shadowAt){shadowAt=up;gl.bindFramebuffer(gl.FRAMEBUFFER,fbo);gl.viewport(0,0,SZ,SZ);gl.clear(gl.DEPTH_BUFFER_BIT);gl.useProgram(dep.p);gl.uniformMatrix4fv(dep.u.uLP,false,LP);gl.uniform1f(dep.u.uUp,up);gl.drawArrays(gl.TRIANGLES,0,geo.n);gl.bindFramebuffer(gl.FRAMEBUFFER,null)}
    const u=main.u;gl.viewport(0,0,canvas.width,canvas.height);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.useProgram(main.p);
    [draw,a.tex,nx.tex,smap].forEach((x,i)=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,x)});gl.activeTexture(gl.TEXTURE0);gl.uniform1i(u.uS,0);gl.uniform1i(u.uA,1);gl.uniform1i(u.uB,2);gl.uniform1i(u.uD,3);
-   gl.uniformMatrix4fv(u.uVP,false,VP);gl.uniformMatrix4fv(u.uLP,false,LP);gl.uniform3f(u.uEye,...eye);gl.uniform1f(u.uDraw,ink);gl.uniform1f(u.uTall,tall);gl.uniform1f(u.uUp,up);gl.uniform1f(u.uLit,lit);gl.uniform1f(u.uX,Math.max(0,swap));gl.uniform2f(u.uO,...org);gl.uniform3f(u.uMA,...a.c.t);gl.uniform3f(u.uMB,...nx.c.t);gl.uniform2f(u.uPx,canvas.width,canvas.height);gl.uniform2f(u.uG,a.c.g,nx.c.g);
+   gl.uniformMatrix4fv(u.uVP,false,VP);gl.uniformMatrix4fv(u.uLP,false,LP);gl.uniform3f(u.uEye,...eye);gl.uniform1f(u.uDraw,ink);gl.uniform1f(u.uTall,tall);gl.uniform1f(u.uDark,dark?1:0);gl.uniform1f(u.uUp,up);gl.uniform1f(u.uLit,lit);gl.uniform1f(u.uX,Math.max(0,swap));gl.uniform2f(u.uO,...org);gl.uniform3f(u.uMA,...a.c.t);gl.uniform3f(u.uMB,...nx.c.t);gl.uniform2f(u.uPx,canvas.width,canvas.height);gl.uniform2f(u.uG,a.c.g,nx.c.g);
    if(up>0)gl.drawArrays(gl.TRIANGLES,0,geo.n);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1,2);gl.drawArrays(gl.TRIANGLES,geo.n,6);gl.disable(gl.POLYGON_OFFSET_FILL)},
   set(x,y){time=x;still=false;if(y!=null)turn=y},async pick(no){a=await load(no);age=1;swap=-1;time=DONE},state:()=>({time,swap,now:a.w.no,next:b?.w.no,queue:queue.length}),tris:geo.n/3,destroy(){gone=true;release(gl)}};
 }

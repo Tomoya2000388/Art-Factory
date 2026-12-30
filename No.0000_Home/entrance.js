@@ -1,5 +1,5 @@
 // 入口。背景（looks/）を動かし、離れる時に片付ける。
-const q=new URLSearchParams(location.search),look='blueprint';
+const q=new URLSearchParams(location.search),look='blueprint',dark=document.body.dataset.tone==='black'; // 図面の色：青か黒
 document.body.dataset.look=look;
 const touch=matchMedia('(pointer:coarse)').matches,still=matchMedia('(prefers-reduced-motion:reduce)');
 // おすすめを示すだけで、どの入口も選べる。指で使う端末は、短い辺が600px未満ならスマホ
@@ -7,7 +7,7 @@ const device=!touch?'desktop':Math.min(screen.width,screen.height)<600?'phone':'
 document.querySelector(`#door-${device} em`).hidden=false;document.getElementById('door-'+device).classList.add('mine');
 
 const canvas=document.getElementById('stage'),note=document.getElementById('note');
-const poster=`url(./posters/${look}${innerHeight>innerWidth?'-tall':''}.webp)`;document.body.style.backgroundImage=poster;
+const poster=`url(./posters/${look}${dark?'-black':''}${innerHeight>innerWidth?'-tall':''}.webp)`;document.body.style.backgroundImage=poster;
 const pointer={x:.5,y:.5,down:false,seen:false,tap:null,dx:0,dy:0};
 let art=null,sized=null,raf=0,last=0,clock=0,scale=1,slow=0,count=0;
 const say=t=>{if(note.textContent!==t)note.textContent=t};
@@ -38,9 +38,9 @@ addEventListener('pagehide',()=>{cancelAnimationFrame(raf);art?.destroy?.();art=
 addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 
 try{
- const mod=await import(`./looks/${look}.js?v=10`);
+ const mod=await import(`./looks/${look}.js?v=11`);
  await document.fonts.load('800 100px Archivo').catch(()=>{});
- art=await mod.start(canvas,{touch,say,still:still.matches});
+ art=await mod.start(canvas,{touch,say,still:still.matches,dark});
  resize();draw(0);canvas.classList.add('on');run();
  // 描き始めたら、下に敷いた静止画は外す（透けて見えるとちらつくため）
  canvas.addEventListener('transitionend',()=>{document.body.style.backgroundImage='none'},{once:true});
