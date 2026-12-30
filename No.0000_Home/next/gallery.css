@@ -11,7 +11,7 @@ button,select,input{font:inherit;color:inherit}
 .bar a{min-height:44px;display:flex;align-items:center;text-decoration:none}
 .mark{font-weight:800;font-size:20px;letter-spacing:-.03em}
 .now{color:var(--soft);font-size:14px}
-.switch{margin-left:auto;font-size:14px;color:var(--soft)}.switch:hover{color:var(--ink)}
+.switch{margin-left:auto;display:flex;gap:20px;font-size:14px;color:var(--soft)}.switch a:hover{color:var(--ink)}
 main{padding:clamp(24px,4vh,48px) var(--pad) 80px;display:grid;grid-template-columns:232px minmax(0,1fr);gap:28px clamp(24px,3vw,48px)}
 .find{grid-column:1/-1;display:flex;align-items:end;justify-content:space-between;gap:24px}
 h1{margin:0;font-weight:700;font-size:clamp(34px,4vw,60px);line-height:1;letter-spacing:-.02em}
@@ -44,7 +44,7 @@ h2 span{font-weight:400;font-size:14px;margin-left:.5em}
 .go a.main{font-weight:700}.go a:not(.main){color:var(--soft)}.go a:hover{text-decoration-thickness:2px;color:var(--ink)}
 #none button{border:0;background:none;text-decoration:underline;text-underline-offset:4px;cursor:pointer;min-height:44px}
 
-/* タブレット・スマートフォン用：指で押す大きさを先に決める */
+/* タブレット用・スマートフォン用：指で押す大きさを先に決める */
 .touch main{display:block}
 .touch .find{display:block}.touch .find h1{margin-bottom:16px}
 .touch input[type=search]{width:100%;font-size:16px}
@@ -52,6 +52,7 @@ h2 span{font-weight:400;font-size:14px;margin-left:.5em}
 .touch .picks{grid-template-columns:repeat(4,minmax(0,1fr));margin:8px 0 24px}
 .touch .picks :is(button,select){height:48px;font-size:16px}.touch .picks button{text-align:center}
 .touch #grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:28px 16px}
+.off .shot img{filter:grayscale(1);opacity:.35}.touch .off .card{cursor:default}.off h2{color:var(--soft)}.stop{margin:3px 0 0;font-size:14px;color:var(--ink)}
 .touch .card{display:block;width:100%;padding:0;border:0;background:none;text-align:left;cursor:pointer}
 dialog{width:min(100%,680px);max-width:none;max-height:92dvh;margin:auto auto 0;padding:0;border:0;background:var(--raise);color:var(--ink);overflow:auto}
 dialog::backdrop{background:rgba(0,0,0,.66)}
@@ -63,5 +64,5 @@ dialog::backdrop{background:rgba(0,0,0,.66)}
 .big a.main{background:var(--on);border-color:var(--on);color:var(--on-ink);font-weight:700}
 @media(max-height:520px){dialog .shot{aspect-ratio:auto;height:52vh}}
 @media(max-width:900px){.desktop main{grid-template-columns:minmax(0,1fr)}.desktop .side{position:static;max-height:none}.desktop .cats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.desktop .picks{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:600px){.now{display:none}.find{display:block}.find h1{margin-bottom:16px}.touch .picks{grid-template-columns:repeat(2,minmax(0,1fr))}.desktop .cats{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.now{display:none}.switch{gap:16px}.find{display:block}.find h1{margin-bottom:16px}.touch .picks{grid-template-columns:repeat(2,minmax(0,1fr))}.desktop .cats{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}@view-transition{navigation:none}}

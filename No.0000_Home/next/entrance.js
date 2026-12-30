@@ -5,8 +5,10 @@ document.body.dataset.look=look;
 if(['plaster','room','matter'].includes(look))document.body.classList.add('relief'); // 題字は背景の絵（静止画にも）に入っている
 document.querySelectorAll('.looks a').forEach(a=>{if(a.dataset.to===look)a.setAttribute('aria-current','page')});
 const touch=matchMedia('(pointer:coarse)').matches,still=matchMedia('(prefers-reduced-motion:reduce)');
-document.querySelector(touch?'#door-touch em':'#door-desktop em').hidden=false;
-for(const id of ['desktop','touch'])document.getElementById('door-'+id).href=`./${id}/?look=${look}`;
+// おすすめを示すだけで、どの入口も選べる。指で使う端末は、短い辺が600px未満ならスマホ
+const device=!touch?'desktop':Math.min(screen.width,screen.height)<600?'phone':'tablet';
+document.querySelector(`#door-${device} em`).hidden=false;document.getElementById('door-'+device).classList.add('mine');
+for(const id of ['phone','tablet','desktop'])document.getElementById('door-'+id).href=`./${id}/?look=${look}`;
 
 const canvas=document.getElementById('stage'),note=document.getElementById('note');
 document.body.style.backgroundImage=`url(./posters/${look}${innerHeight>innerWidth?'-tall':''}.webp)`;

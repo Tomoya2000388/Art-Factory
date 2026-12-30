@@ -1,6 +1,7 @@
-// PC用・タッチ用の作品一覧。データは catalog.js だけを読む。
-import {works,clips} from './catalog.js';
-const $=id=>document.getElementById(id),touch=document.body.classList.contains('touch'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+// 端末ごとの作品一覧。作品は catalog.js、端末への対応は devices.js を読む。
+import {works,clips} from './catalog.js?v=3';
+import * as devices from './devices.js?v=3';
+const $=id=>document.getElementById(id),touch=document.body.classList.contains('touch'),device=['phone','tablet'].find(d=>document.body.classList.contains(d)),short=device==='phone'?'スマホ':'タブレット',still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const h=(tag,props={},...kids)=>{const e=document.createElement(tag);for(const [k,v] of Object.entries(props))k in e&&k!=='list'?e[k]=v:e.setAttribute(k,v);e.append(...kids.filter(x=>x!=null&&x!==false));return e};
 const norm=s=>String(s||'').normalize('NFKC').toLowerCase();
 const q=new URLSearchParams(location.search),look=q.get('look')||'blueprint';document.body.dataset.look=look;
@@ -10,6 +11,7 @@ const order=['建築物特化系','建築錯視・空間変形系','数理・パ
 const tally=f=>{const m=new Map();works.forEach(w=>f(w).forEach(x=>m.set(x,(m.get(x)||0)+1)));return m};
 const cats=tally(w=>[w.category]),tags=tally(w=>w.tags),catList=[...order.filter(c=>cats.has(c)),...[...cats.keys()].filter(c=>!order.includes(c))];
 
+const fit=w=>device?devices[device][w.no]||'wait':'ok'; // ok / wait / no
 const root='../../../',thumb=no=>`../../thumbs/${no}`;
 function shot(w){
  const im=h('img',{src:thumb(w.no)+'.webp',alt:'',loading:'lazy',decoding:'async',width:640,height:360});
@@ -24,15 +26,15 @@ const link=(l,cls,text)=>{const a=h('a',{href:root+l.href,className:cls},text||l
 const head=(w,id)=>h('div',{className:'head'},h('small',{},'No.'+w.no),h('h2',id?{id}:{},w.name,!!w.ja&&h('span',{},w.ja)));
 
 function open(w){
- const box=h('div',{className:'shot'},shot(w)),main=w.links.filter(l=>l.main),rest=w.links.filter(l=>!l.main),wait=w.touch!=='ok';
+ const box=h('div',{className:'shot'},shot(w)),main=w.links.filter(l=>l.main),rest=w.links.filter(l=>!l.main),wait=fit(w)==='wait';
  $('sheet').replaceChildren(box,h('div',{className:'info'},head(w,'sheet-name'),h('p',{className:'kind'},w.category),h('p',{className:'text'},w.text),!!w.tags.length&&h('p',{className:'tags'},w.tags.join('、')),
-  wait&&h('p',{className:'wait'},'タッチ用の操作画面は準備中です。今はPC用の画面で開きます。'),
+  wait&&h('p',{className:'wait'},`${short}用の操作画面は準備中です。今はPC用の画面で開きます。`),
   h('div',{className:'big'},...main.map(l=>link(l,'main',wait&&main.length===1?'PC用の画面で開く':l.label)),...rest.map(l=>link(l,'')),h('button',{type:'button',onclick:()=>$('sheet').close()},'閉じる'))));
  $('sheet').showModal();$('sheet').scrollTop=0;play(box,w.no);
 }
 const cards=works.map(w=>{
  const kind=h('p',{className:'kind'},w.category);let li,box;
- if(touch){box=h('span',{className:'shot'},shot(w));li=h('li',{},h('button',{className:'card',type:'button',onclick:()=>open(w)},box,head(w)),kind)}
+ if(touch){box=h('span',{className:'shot'},shot(w));const no=fit(w)==='no';li=h('li',{className:no?'off':''},h('button',{className:'card',type:'button',disabled:no,onclick:()=>open(w)},box,head(w)),no?h('p',{className:'stop'},`${short}版では動作しません`):kind)}
  else{box=h('a',{className:'shot',href:root+w.links.find(l=>l.main).href,tabIndex:-1},shot(w));box.setAttribute('aria-hidden','true');
   li=h('li',{},box,head(w),kind,h('p',{className:'text',title:w.text},w.text),!!w.tags.length&&h('p',{className:'tags'},w.tags.join('、')),h('div',{className:'go'},...w.links.map(l=>link(l,l.main?'main':''))));
   let wait;const on=()=>{clearTimeout(wait);wait=setTimeout(()=>play(box,w.no),120)},off=()=>{clearTimeout(wait);halt(box)};li.addEventListener('pointerenter',on);li.addEventListener('pointerleave',off);li.addEventListener('focusin',on);li.addEventListener('focusout',off)}

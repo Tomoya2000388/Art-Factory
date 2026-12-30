@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>Art Factory（試作）</title>
 <link rel="preload" href="./fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="./entrance.css?v=4">
+<link rel="stylesheet" href="./entrance.css?v=6">
 </head>
 <body data-look="blueprint">
 <canvas id="stage" aria-hidden="true"></canvas>
@@ -16,8 +16,9 @@
     <p class="tag">Art × Mathematics × Technology</p>
   </div>
   <nav class="doors" aria-label="使う端末を選ぶ">
+    <a id="door-phone" href="./phone/"><b>スマートフォン</b><i>Phone</i><em hidden>この端末におすすめ</em></a>
+    <a id="door-tablet" href="./tablet/"><b>タブレット</b><i>Tablet</i><em hidden>この端末におすすめ</em></a>
     <a id="door-desktop" href="./desktop/"><b>PC</b><i>Desktop</i><em hidden>この端末におすすめ</em></a>
-    <a id="door-touch" href="./touch/"><b>タブレット・スマートフォン</b><i>Touch</i><em hidden>この端末におすすめ</em></a>
   </nav>
   <p class="note" id="note" aria-live="polite"></p>
 </main>
@@ -33,6 +34,6 @@
   <a href="?look=blueprint" data-to="blueprint" aria-label="8 設計図">8<b> 設計図</b></a>
   <a href="?look=beam" data-to="beam" aria-label="9 光だけ">9<b> 光だけ</b></a>
 </nav>
-<script type="module" src="./entrance.js?v=6"></script>
+<script type="module" src="./entrance.js?v=7"></script>
 </body>
 </html>
