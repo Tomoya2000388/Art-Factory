@@ -3,7 +3,7 @@
 (()=>{
  const V='20261230-t6',d=document,q=new URLSearchParams(location.search),ui=q.get('ui'),base=d.currentScript.src;
  // 配色の読み込み（saved-palettes.js）はPC版とタブレット版だけ。直したら P を上げる
- const P='2',palettes=()=>import(new URL('saved-palettes.js?v='+P,base).href).then(m=>m.ready).catch(()=>{});
+ const P='3',palettes=()=>import(new URL('saved-palettes.js?v='+P,base).href).then(m=>m.ready).catch(()=>{});
  if(ui!=='tablet'&&ui!=='phone'){addEventListener('DOMContentLoaded',palettes);return}
  const link=d.createElement('link');link.rel='stylesheet';link.href=new URL('touch.css?v='+V,base).href;d.head.append(link);
  d.documentElement.classList.add('tc-wait');d.querySelector('meta[name=viewport]').content='width=device-width,initial-scale=1,viewport-fit=cover';

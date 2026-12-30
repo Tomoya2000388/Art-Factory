@@ -39,14 +39,15 @@ export function changeFor(params,{items},no='',now=()=>null){
 // ---------- 画面 ----------
 const wait=()=>new Promise((ok,no)=>{const t0=Date.now(),t=setInterval(()=>{if(window.__studio?.kf&&window.__studio.edit){clearInterval(t);ok(window.__studio)}else if(Date.now()-t0>60000){clearInterval(t);no(Error('timeout'))}},50)});
 function bind(S){
- const pane=document.querySelector('[data-pane="presets"]');if(!pane)return;
+ // PC版は「素材・プロジェクト」の一番上。タブレット版は「色」に入れるため、touch.js が拾うプリセット側に置く
+ const tablet=new URLSearchParams(location.search).get('ui')==='tablet',pane=document.querySelector(`[data-pane="${tablet?'presets':'project'}"]`);if(!pane)return;
  const no=/No\.(T-\d{4})_/.exec(decodeURIComponent(location.pathname))?.[1],toast=t=>{if(S.toast)return S.toast(t);const e=document.getElementById('toast');if(e){e.textContent=t;e.style.opacity=1;clearTimeout(toast.t);toast.t=setTimeout(()=>{e.style.opacity=0},3500)}};
  const file=h('input',{type:'file',accept:'image/png,image/jpeg,image/webp',hidden:'',onchange:()=>{const f=file.files[0];file.value='';if(f)void load(f)}});
  const list=h('div',{class:'v2-stack',style:'max-height:118px;overflow:auto;margin-top:4px'});
  const block=h('div',{class:'v2-block'},h('h3',{text:'配色：パレット'}),h('button',{type:'button',text:'パレットのPNGを読み込む…',style:'width:100%',onclick:()=>file.click()}),file,list,
   h('a',{class:'af-link',href:new URL('../../No.P-0001_ColorPaletteManager/',import.meta.url).href,target:'_blank',rel:'noopener',text:'パレットを作る（Color Palette Manager）'}));
  const blocks=[...pane.children],themes=blocks.find(b=>b.querySelector('.v2-themes,#themes')),make=blocks.find(b=>b.querySelector('h3')?.textContent.startsWith('生成'));
- themes?themes.after(block):make?make.before(block):pane.append(block);
+ if(!tablet)pane.prepend(block);else themes?themes.after(block):make?make.before(block):pane.append(block);
  const apply=p=>{if(S.edit(changeFor(S.params||S.kf.params,p,no,id=>S.kf.value(id,S.transport.frame)))!==false)toast(`「${p.name}」の配色にしました`)};
  async function load(f){
   const r=await readPaletteImage(f);let p=null;
