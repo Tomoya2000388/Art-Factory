@@ -1,5 +1,5 @@
 // ブラウザ内への保存。localStorageに触るのはこのファイルだけ。
-import {wrap,parse} from './model.js?v=2';
+import {wrap,parse} from './model.js?v=3';
 const KEY='artfactory:p0001:state:v1';
 let known=null; // このタブが最後に読み書きした中身。違っていたら別のタブが書いている
 // 戻り値：{palettes} / {broken:元の文字列} / {unavailable:true}

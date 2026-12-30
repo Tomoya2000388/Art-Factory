@@ -1,6 +1,6 @@
 // 実行：node --test No.P-0001_ColorPaletteManager/tests/model.test.mjs
 import test from 'node:test';import assert from 'node:assert/strict';
-import * as C from '../colors.js?v=2';import * as M from '../model.js?v=2';import {medianCut} from '../extract.js?v=2';
+import * as C from '../colors.js?v=3';import * as M from '../model.js?v=3';import {medianCut} from '../extract.js?v=3';
 const make=(...h)=>{const p=M.newPalette('t');h.forEach(x=>M.addColor(p,x));return p};
 const grad=(p,...i)=>p.gradients.push({id:M.uid(),name:'g',type:'linear',angle:90,stops:i.map((n,k)=>({colorId:p.colors[n].id,position:k/(i.length-1)}))});
 test('色の変換',()=>{

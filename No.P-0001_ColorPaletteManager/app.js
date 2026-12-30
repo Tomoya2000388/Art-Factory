@@ -1,10 +1,10 @@
 // 画面と操作。データの計算は model.js、保存は storage.js、書き出しは exports.js。
-import * as C from './colors.js?v=2';
-import * as M from './model.js?v=2';
-import * as S from './storage.js?v=2';
-import * as X from './extract.js?v=2';
-import * as E from './exports.js?v=2';
-import {drawBuilding,drawMarks} from './preview.js?v=2';
+import * as C from './colors.js?v=3';
+import * as M from './model.js?v=3';
+import * as S from './storage.js?v=3';
+import * as X from './extract.js?v=3';
+import * as E from './exports.js?v=3';
+import {drawBuilding,drawMarks} from './preview.js?v=3';
 const $=id=>document.getElementById(id);
 // 文字は必ずテキストとして入れる（HTMLとしては扱わない）
 function h(tag,props={},...kids){
@@ -99,6 +99,7 @@ function list(){
    h('button',{type:'button',className:'open',onclick:()=>open(q.id),'aria-current':q.id===cur?'true':null},h('div',{className:'mini'},M.used(q).map(s=>h('i',{style:{background:s.color.hex}}))),h('span',{},q.name||'名前なし')),
    h('button',{type:'button',className:'more','aria-label':`${q.name}の操作`,'aria-expanded':String(menu===q.id),onclick:()=>{menu=menu===q.id?null:q.id;list()}},'…'),
    menu===q.id&&h('div',{className:'menu'},
+    h('button',{type:'button',onclick:()=>{if(q.id!==cur)open(q.id);menu=null;closeList();meta()}},'名前'),
     h('button',{type:'button',onclick:()=>{const c=M.clone(q,q.name+' のコピー');palettes.unshift(c);cur=c.id;sel=null;menu=null;commit();toast('複製しました')}},'複製'),
     h('button',{type:'button',onclick:()=>{palettes=palettes.filter(c=>c!==q);if(!palettes.length)palettes=[M.newPalette(autoName())];if(q.id===cur){cur=palettes[0].id;sel=null}menu=null;undo.push(last);redo=[];last=snap();queue();render();toast(`「${q.name}」を削除しました（元に戻すで戻せます）`)}},'削除')))),
   h('div',{className:'foot'},h('button',{type:'button',className:'text',onclick:backup},'全部をファイルに保存'),h('button',{type:'button',className:'text',onclick:importFile},'ファイルから読み込む')));
@@ -129,9 +130,10 @@ function info(){
  const q=p(),c=M.check(q),spare=M.reserve(q),w=M.warnings(q);
  fill($('info'),
   h('span',{className:w.length?'warn':''},`${w.length?'⚠ ':''}${c.count}色${c.max?` / 上限${c.max}色`:''}${w.length?'　'+w.join('、'):''}`),
-  btn('色数のルール',rules),
+  btn('色数のルール',rules),btn('名前とメモ',meta),
   spare.length>0&&h('div',{className:'spare'},h('span',{className:'soft'},'控え'),spare.map(s=>h('button',{type:'button',className:'chip'+(s.id===sel?' on':''),style:{background:s.hex},title:s.name||s.hex,'aria-label':`控えの色 ${s.name||s.hex}`,onclick:()=>select(s.id===sel?null:s.id)}))),
-  h('div',{className:'row right'},btn('まとめて追加',addMany),q.defaultSet.length>0&&btn('HEXを全部コピー',()=>copy(M.used(q).map(s=>s.color.hex).join(', '),'全部のHEX'))));
+  h('div',{className:'row right'},btn('まとめて追加',addMany),q.defaultSet.length>0&&btn('HEXを全部コピー',()=>copy(M.used(q).map(s=>s.color.hex).join(', '),'全部のHEX'))),
+  q.note.trim()&&h('p',{className:'note'},q.note.trim()));
 }
 const TABS={building:'建物で見る',marks:'面・線・点で見る',image:'画像から取り出す',gradient:'グラデーション'};
 function tabs(){$('tabs').replaceChildren(...Object.entries(TABS).map(([k,t])=>h('button',{type:'button',role:'tab','aria-selected':String(tab===k),onclick:()=>{tab=k;render()}},t)))}
@@ -202,11 +204,20 @@ function gradientCard(q,g,ids){
   h('div',{className:'angle'},'角度',slide,num));
 }
 
+/* 名前とメモ：PCでは色を選んでいない時の右側、それ以外では小窓に出す */
+function metaFields(q){
+ const name=h('input',{id:'m-name',value:q.name,maxLength:100,autocomplete:'off',onchange:()=>{const v=name.value.trim();if(!v){name.value=q.name;toast('名前を入れてください');return}if(v!==q.name){q.name=v;commit()}}});
+ const before=q.note,note=h('textarea',{id:'m-note',value:q.note,maxLength:5000,rows:6,placeholder:'作品の雰囲気、使う場所、決めた理由など',oninput:()=>{q.note=note.value},onchange:()=>{if(q.note!==before)commit()}});
+ return [h('label',{className:'stack'},'パレットの名前',name),h('label',{className:'stack'},'メモ',note)];
+}
+function meta(){
+ const q=p(),f=metaFields(q),d=dialog('名前とメモ',...f,btn('OK',()=>d.close(),{className:'btn solid'}));f[0].querySelector('input').select();
+}
 /* 色の編集 */
 let hsv=[0,0,0],shown=null;
 function edit(){
  const q=p(),c=M.colorOf(q,sel),box=$('edit');
- if(!c){shown=null;fill(box,h('p',{className:'soft'},'色を選ぶと、ここで編集できます。'),h('p',{className:'soft'},'コードを押すとコピー、色をドラッグすると並べ替えです。'));return}
+ if(!c){const keep=document.activeElement?.closest?.('#edit')&&document.activeElement.id;shown=null;fill(box,h('h2',{},'名前とメモ'),metaFields(q),h('p',{className:'soft'},'色を選ぶと、ここで編集できます。'),h('p',{className:'soft'},'コードを押すとコピー、色をドラッグすると並べ替えです。'));if(keep&&$(keep))$(keep).focus();return}
  // 同じ見た目の色なら、つまみの色相を保つ（黒やグレーでも色相が0に戻らない）
  if(shown!==c.id||C.hsvToHex(hsv)!==c.hex)hsv=C.hexToHsv(c.hex);shown=c.id;
  const at=q.defaultSet.findIndex(s=>s.colorId===c.id),slot=q.defaultSet[at],keep=document.activeElement?.closest?.('#edit')&&document.activeElement.id;
@@ -238,6 +249,7 @@ function edit(){
   ban&&h('p',{className:'warn'},`⚠ 禁止色です${ban.reason?`（${ban.reason}）`:''}`),twin&&h('p',{className:'soft'},'同じ色がこのパレットにもう1つあります。色数は1色として数えます。'),
   h('div',{className:'g2'},h('label',{},'色の名前',h('input',{id:'f-name',value:c.name,maxLength:100,placeholder:'なくてもOK',onchange:e=>{c.name=e.target.value.trim();commit()}})),
    slot&&h('label',{},'用途',h('select',{id:'f-role',onchange:e=>{slot.role=e.target.value;commit()}},Object.entries(M.ROLES).map(([k,t])=>h('option',{value:k,selected:k===slot.role},t))))),
+  h('label',{className:'stack'},'この色のメモ',h('input',{id:'f-note',value:c.note,maxLength:500,placeholder:'なくてもOK',onchange:e=>{c.note=e.target.value.trim();commit()}})),
   h('div',{className:'row'},eyeBtn('画面から拾う',setHex),
    btn('複製',()=>{const n=M.addColor(q,c.hex,{name:c.name,adopt:false});if(slot)q.defaultSet.splice(at+1,0,{colorId:n.id,role:slot.role});sel=n.id;commit()}),
    slot?btn('控えにする',()=>{M.release(q,c.id);commit();toast('控えにしました。色数には数えません')}):btn('配色に入れる',()=>{M.adopt(q,c.id);commit()}),
@@ -249,6 +261,7 @@ function edit(){
 function dialog(title,...body){
  const d=$('dlg');fill(d,h('div',{className:'head'},h('h2',{},title),icon(X_MARK,'閉じる',()=>d.close())),...body);if(!d.open)d.showModal();return d;
 }
+$('dlg').addEventListener('close',()=>{if(snap()!==last)commit()});
 $('dlg').addEventListener('click',e=>{if(e.target===$('dlg')){const r=$('dlg').getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)$('dlg').close()}});
 function rules(){
  const q=p(),k=q.constraints,again=()=>{commit();rules()};
@@ -297,7 +310,7 @@ function importFile(){
 /* ---------- 画面全体の操作 ---------- */
 $('b-list').onclick=()=>{$('list').classList.add('open');render()};$('shade').onclick=closeList;$('b-undo').onclick=doUndo;$('b-redo').onclick=doRedo;$('b-export').onclick=exporter;
 $('name').onchange=()=>{const v=$('name').value.trim();if(v)p().name=v;$('name').value=p().name;commit()};$('name').onkeydown=e=>{if(e.key==='Enter')$('name').blur()};
-const typing=()=>document.activeElement?.matches('input:not([type=range],[type=checkbox]),select');
+const typing=()=>document.activeElement?.matches('input:not([type=range],[type=checkbox]),select,textarea');
 addEventListener('keydown',e=>{
  if($('dlg').open)return;
  if((e.ctrlKey||e.metaKey)&&!typing()){const k=e.key.toLowerCase();if(k==='z'){e.preventDefault();e.shiftKey?doRedo():doUndo()}else if(k==='y'){e.preventDefault();doRedo()}}
