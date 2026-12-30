@@ -26,7 +26,7 @@ export const DEFAULTS={
  stem:0,leaves:26,ripples:8,reflect:true,
  play:'endless',loopSec:12,inSec:2.5,holdSec:4,outSec:2.5,inType:'bloom',outType:'scatter',
  ...themeState(THEMES[0]),leafC:'#17607A',hueVar:0,hueSpeed:0,
- background:'#00FF00',guard:true,guardPower:1,remap:'gold',
+ background:'#000000',guard:true,guardPower:1,remap:'gold',
  bloomGlow:0,glowSize:1,kaleido:0,mirror:false,
  autoCam:'off',camPeriod:12,camSway:25,camPush:.4,cam:[0,0,26.5],target:[0,0,0],
  size:'hd'

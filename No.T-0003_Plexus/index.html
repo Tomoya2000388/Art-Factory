@@ -93,7 +93,7 @@ let GROUPS=[
   num('speed','動きの速さ',1,0,3,.05,{unit:'x',scrub:.01}),bool('pulseEnabled','データパルス',true),num('pulseIntensity','パルスの数・速さ',1,.2,2.5,.1,{scrub:.01,digits:2})]},
  {id:'color',label:'配色・背景',params:[
   {id:'nodeColors',label:'粒子の配色',type:'colors',value:THEMES[0].nodes,max:6,extra:nodeBox},{id:'line',label:'線の色',type:'color',value:THEMES[0].line},{id:'pulse',label:'パルスの色',type:'color',value:THEMES[0].pulse},
-  bool('lineGradient','線の色の付け方',false,{labels:['単色','粒子の色をつなぐ']}),{id:'background',label:'背景色',type:'color',value:'#00FF00',extra:bgBox},
+  bool('lineGradient','線の色の付け方',false,{labels:['単色','粒子の色をつなぐ']}),{id:'background',label:'背景色',type:'color',value:'#000000',extra:bgBox},
   bool('exactColor','発色',false,{labels:['濃いめ','HEXどおり'],hint:'「濃いめ」は元の版と同じ深い色、「HEXどおり」は指定したカラーコードそのままの色です'})]},
  {id:'camera',label:'カメラ',params:[
   {id:'camPos',label:'位置',type:'vec',labels:['X','Y','Z'],value:VIEWS.front.slice(),min:-60,max:60,step:.01,digits:2,scrub:.02,hint:'プレビューのドラッグ（回転）・ホイール（拡大縮小）でも変わります。自動回転を除いた位置です'},

@@ -19,7 +19,7 @@ export const DEFAULTS={
  colors:['#FF007F','#00D4FF'],colorBy:'radius',arms:21,
  play:'endless',loopSec:10,inSec:2,holdSec:3,outSec:1.5,inType:'center',outType:'outer',
  autoCam:'off',camPeriod:12,camSway:25,cam:[0,-14,24],target:[0,0,0],
- background:'#00FF00',guard:true
+ background:'#000000',guard:true
 };
 export const LOOKS={
  original:['元のツール',{}],
