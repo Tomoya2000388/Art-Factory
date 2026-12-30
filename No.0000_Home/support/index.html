@@ -10,26 +10,54 @@
 <link rel="preload" href="../fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../entrance.css?v=13">
 <style>
-/* 制作支援ツールの入口の先。ツールができたら一覧に置き換える */
-body{overflow:auto;min-height:100dvh;height:auto;display:flex;flex-direction:column}
-header{display:flex;padding:max(12px,env(safe-area-inset-top)) var(--pad) 0}
-header a{min-height:44px;display:flex;align-items:center}header img{display:block;height:28px;width:auto}
-main{position:static;flex:1;justify-content:center;align-items:flex-start;padding:32px var(--pad) max(48px,env(safe-area-inset-bottom));pointer-events:auto}
-h1{font-size:clamp(30px,4.4vw,72px);line-height:1.2;letter-spacing:-.02em}
-.sub{margin:4px 0 0;color:var(--soft)}
-.state{margin:clamp(24px,5vh,48px) 0 0;color:#ffd27a;font-weight:700;font-size:20px}
-.lead{margin:6px 0 clamp(24px,5vh,44px);max-width:44em}
-.go{margin:0;color:inherit;text-decoration:none}.go:hover,.go:focus-visible{background:#fff;border-color:#fff;color:#111}
+/* 制作支援ツールの一覧。1つのツールを、左に大きな画像・右に説明の横長の1枚で見せる */
+body{min-height:100dvh;height:auto;overflow:auto;background-attachment:fixed}
+#stage{touch-action:pan-y pinch-zoom}#stage.on{opacity:.75}
+/* 文字のない所は背景（光）に触れられるようにする */
+header,main{position:relative;pointer-events:none}header a,.tool{pointer-events:auto}
+header{padding:max(12px,env(safe-area-inset-top)) var(--pad) 0}
+header a{width:max-content;min-height:44px;display:flex;align-items:center}header img{display:block;height:28px;width:auto}
+main{inset:auto;display:block;width:min(100%,1560px);margin:0 auto;padding:clamp(28px,6vh,72px) var(--pad) max(72px,env(safe-area-inset-bottom))}
+h1{font-size:clamp(24px,1.9vw,34px);line-height:1.4;font-weight:700;text-align:center;letter-spacing:.02em}
+.sub{margin:0 0 clamp(24px,5vh,56px);text-align:center;font-size:15px}
+.tool{display:grid;grid-template-columns:minmax(0,2.6fr) minmax(320px,1fr);background:#181b19;color:inherit;text-decoration:none}
+.tool+.tool{margin-top:clamp(24px,4vh,48px)}
+.shot{position:relative;aspect-ratio:1600/678;min-height:100%;width:100%;overflow:hidden;background:#000}
+.shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 100%}
+/* 同じ建物の配色だけが、ゆっくり入れ替わる */
+.shot img+img{opacity:0;animation:turn 18s infinite}.shot img:nth-child(3){animation-name:turn2}
+@keyframes turn{0%,28%{opacity:0}33%,94%{opacity:1}100%{opacity:0}}
+@keyframes turn2{0%,61%{opacity:0}66%,94%{opacity:1}100%{opacity:0}}
+.text{padding:clamp(24px,3vw,56px) clamp(20px,2.8vw,56px)}
+.text small{font-size:14px;color:var(--soft)}.text small i{font-style:normal;color:#ffd27a;margin-left:1em}
+h2{margin:2px 0 0;font-size:clamp(20px,1.35vw,25px);line-height:1.4;font-weight:700}
+h2 span{display:block;font-size:14px;font-weight:400;color:var(--soft)}
+.text p{margin:14px 0 0;font-size:15px;line-height:1.85}
+.text .go{width:min(100%,220px);justify-content:center;margin-top:clamp(20px,3.4vh,34px)}
+@media(hover:hover){.tool:hover .go{background:#fff;border-color:#fff;color:#111}}
+.tool:is(:active,:focus-visible) .go{background:#fff;border-color:#fff;color:#111}
+@media(max-width:1000px){.tool{grid-template-columns:1fr}.shot{min-height:0}.text .go{width:100%;max-width:320px}}
+@media(prefers-reduced-motion:reduce){.shot img+img{animation:none}}
 </style>
 </head>
-<body>
+<body data-look="beam">
+<canvas id="stage" aria-hidden="true"></canvas>
 <header><a href="../"><img src="../logo/horizontal.svg" width="965" height="164" alt="Art Factory"></a></header>
 <main>
   <h1>制作支援ツール</h1>
   <p class="sub">Production Tools</p>
-  <p class="state">準備中</p>
-  <p class="lead">プロジェクションマッピングの制作・現地調査・品質管理に使うツールを、ここに並べる予定です。</p>
-  <a class="go" href="../">Homeへ戻る</a>
+  <!-- ツールを足す時は、この <a class="tool"> を1つ複製する。画像は images/ に1600×678で置く -->
+  <a class="tool" href="../../No.P-0001_ColorPaletteManager/">
+    <div class="shot"><img src="./images/P-0001-1.webp" alt="配色どおりに光る洋館"><img src="./images/P-0001-2.webp" alt=""><img src="./images/P-0001-3.webp" alt=""></div>
+    <div class="text">
+      <small>No.0001<i>試作版</i></small>
+      <h2>Color Palette Manager<span>カラーパレットマネージャー</span></h2>
+      <p>作品全体で使う色を決めて、チームでそろえるためのツール。建物に当てた時の見え方を確かめ、配色をPNGで保存して共有する。そのPNGは、PC版とタブレット版の全作品で読み込める。</p>
+      <span class="go">ツールを使う</span>
+    </div>
+  </a>
 </main>
+<p id="note" hidden></p>
+<script type="module" src="../entrance.js?v=16"></script>
 </body>
 </html>

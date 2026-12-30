@@ -14,7 +14,7 @@
 
 ## まだないもの（仕様書 V1 との差）
 - プロジェクト化、章・シーン、章ごとの比較
-- PDF（印刷）、検索とタグ、Homeの「制作支援ツール」への登録
+- PDF（印刷）、検索とタグ
 
 ## ファイル
 `colors.js` 色の変換 ／ `model.js` データと計算・検証 ／ `storage.js` 保存 ／ `extract.js` 画像 ／ `preview.js` 見え方 ／ `exports.js` PNGとファイル ／ `app.js` 画面
