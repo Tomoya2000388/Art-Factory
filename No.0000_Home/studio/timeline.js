@@ -1,6 +1,6 @@
 // Art Factory Studio V2：After Effectsに近い操作の編集画面。
 // メニュー・ダイアログ・値の入力・エフェクトコントロール・タイムラインを提供する。データはkeyframes.js、再生はtransport.jsが持つ。
-import {EASES,isHold,parseTime,timecode} from './keyframes.js?v=20261231-9';
+import {EASES,isHold,parseTime,timecode} from './keyframes.js?v=20261231-10';
 import {normalizeHex} from './palette.js?v=20261228-3';
 
 export function h(tag,props={},...children){
@@ -172,8 +172,27 @@ export function valueField(p,{get,edit}){
  return {el:box,update(){for(const f of fields)f.update()}};
 }
 
+// ---------- 1回の操作のまとまり ----------
+// 押してから離すまでと、続けて回したホイールを、After Effectsと同じく「元に戻す」1回分にする。
+// スライダー・数値・プレビュー上のドラッグなど、どの作品の操作にも効く
+function trackGestures(kf){
+ const held=new Set;let timer=0,wheel=0,turned=0;
+ const start=()=>{clearTimeout(timer);wheel=0;kf.gesture=++gestures},end=()=>{clearTimeout(timer);wheel=0;held.clear();kf.gesture=0};
+ const on=(type,f)=>addEventListener(type,f,{capture:true,passive:true});
+ on('pointerdown',e=>{if(e.isPrimary)held.clear();if(!held.size)start();held.add(e.pointerId)});
+ // 離した時の処理で値を決める作品もあるので、それが済んでから区切る
+ const up=e=>{if(held.delete(e.pointerId)&&!held.size){clearTimeout(timer);timer=setTimeout(end)}};
+ on('pointerup',up);on('pointercancel',up);
+ on('pointermove',e=>{if(e.pointerType==='mouse'&&!e.buttons&&held.size)end()}); // 離した合図が届かなかった時
+ // 描画が重くて処理が遅れても区切れないよう、実際に回した時刻の間隔で見る
+ on('wheel',e=>{if(held.size)return;clearTimeout(timer);if(!wheel||e.timeStamp-turned>600){start();wheel=kf.gesture}kf.gesture=wheel;turned=e.timeStamp;timer=setTimeout(()=>{kf.gesture=0},600)});
+ on('keydown',e=>{if(!['Shift','Control','Alt','Meta'].includes(e.key))end()});
+ addEventListener('blur',end);
+}
+
 // ---------- 編集の共通処理（タイムラインとエフェクトコントロールの両方が使う） ----------
 export function createEditing({kf,transport,toast=()=>{},guard=()=>true,companion=()=>({}),length=()=>0,remap=()=>null}){
+ trackGestures(kf);
  const api={
   kf,transport,toast,
   // 値の変更。guardがfalseを返した変更は受け付けない。companionは同時に変えるべき設定を足す

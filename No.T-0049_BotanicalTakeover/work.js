@@ -1,7 +1,7 @@
-import {runWork,R,C,K,N,f,THREE,TAU,EASE,clamp,lerp,smooth} from './base/kit.js?v=20261231-9';
-import {growVines} from './grow.js?v=20261231-9';
-import {LEAVES,FLOWERS,leaf,flower,vineGeometry,assetGeometry} from './plants.js?v=20261231-9';
-import {loadModel,isModel} from './models.js?v=20261231-9';
+import {runWork,R,C,K,N,f,THREE,TAU,EASE,clamp,lerp,smooth} from './base/kit.js?v=20261231-10';
+import {growVines} from './grow.js?v=20261231-10';
+import {LEAVES,FLOWERS,leaf,flower,vineGeometry,assetGeometry} from './plants.js?v=20261231-10';
+import {loadModel,isModel} from './models.js?v=20261231-10';
 const T=(name,note,look,thumb=.55)=>({name,note,look,thumb}),V3=THREE.Vector3;
 const types={
  ivy:T('蔦が覆う','下から蔦が這い上がり、建物を緑で覆います。',{from:'up',starts:20,leaf:'ivy',leaves:1.25,density:1.7,follow:.05,cover:.9,moss:.7,flowers:0}),

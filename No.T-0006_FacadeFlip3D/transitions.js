@@ -2,7 +2,7 @@
 // 同じ定義から、画面の描画とAfter Effects用スクリプトの両方を作る。
 //   始まり（u=0）で映像Aの面が、終わり（u=1）で映像Bの面が、必ず壁の元の位置にぴったり戻る
 import {ID,mul,apply,inv,move,chain,spin,about,basis} from './rigid.js?v=20261228-5';
-import {demolish} from './demolish.js?v=20261231-9';
+import {demolish} from './demolish.js?v=20261231-10';
 
 const PI=Math.PI,TAU=PI*2,clamp=v=>Math.min(1,Math.max(0,v)),seg=(u,a,b)=>clamp((u-a)/(b-a)),smooth=v=>v*v*(3-2*v);
 const bounce=x=>{const n=7.5625,d=2.75;return x<1/d?n*x*x:x<2/d?n*(x-=1.5/d)*x+.75:x<2.5/d?n*(x-=2.25/d)*x+.9375:n*(x-=2.625/d)*x+.984375};

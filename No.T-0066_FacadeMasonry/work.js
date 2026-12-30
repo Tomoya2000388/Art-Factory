@@ -1,6 +1,6 @@
-import {runWork,R,C,K,N,f,THREE,TAU,EASE,clamp,lerp,smooth} from '../No.0000_Home/studio/architecture/kit.js?v=20261231-9';
-import {createStones,MATS} from './stones.js?v=20261231-9';
-import {createBack,maskTexture} from './back.js?v=20261231-9';
+import {runWork,R,C,K,N,f,THREE,TAU,EASE,clamp,lerp,smooth} from '../No.0000_Home/studio/architecture/kit.js?v=20261231-10';
+import {createStones,MATS} from './stones.js?v=20261231-10';
+import {createBack,maskTexture} from './back.js?v=20261231-10';
 const T=(name,group,note,look,thumb=.5)=>({name,group,note,look,thumb}),A='積まれる・育つ',B='波が伝わる',D='材質が変わる',G='幾何学模様';
 const types={
  build:T('積み上がる石',A,'下の段から順に石が降りてきて、窓を避けながら壁になります。',{rule:'ashlar',enter:'drop',flow:'from',order:'bottom',stagger:3},.55),

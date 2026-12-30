@@ -1,5 +1,5 @@
 // 母点（セルの中心）の並びと動き。長さの単位は、画面の高さ＝4。すべて位相だけで決まるので、ループにできる
-import {random} from '../No.0000_Home/studio/workbench.js?v=20261231-9';
+import {random} from '../No.0000_Home/studio/workbench.js?v=20261231-10';
 const TAU=Math.PI*2;
 export function layout(s,hw,mask){
  const r=random(s.seed),n=s.count,p=[],area=hw*4.4*2;

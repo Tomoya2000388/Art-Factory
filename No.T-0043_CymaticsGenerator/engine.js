@@ -1,7 +1,7 @@
 // 振動の場をテクスチャに作り、砂の粒・節線・水面・立体の面として描く。
-import {HEAD,LIB} from '../No.0000_Home/studio/lab/lab.js?v=20261231-9';
+import {HEAD,LIB} from '../No.0000_Home/studio/lab/lab.js?v=20261231-10';
 import {bandOf,BANDS} from '../No.0000_Home/studio/lab/audio.js?v=20261229-6';
-import {SLOTS,SETS,PW,RN,RM,profiles,excite,resonance,modesOf} from './modes.js?v=20261231-9';
+import {SLOTS,SETS,PW,RN,RM,profiles,excite,resonance,modesOf} from './modes.js?v=20261231-10';
 // 場所ごとの (区画の中の位置 -1〜1, 区画の半分の大きさ)。大きさ0は板の外
 const LOCAL=`uniform int area,tiles,hasWin;uniform float ratio,margin;uniform sampler2D win;
 vec4 place(vec2 q,out float id){vec2 p=vec2((q.x*2.-1.)*ratio,q.y*2.-1.);id=0.;float s=1.-margin;

@@ -1,5 +1,5 @@
-import {runWork,R,C,f,THREE,TAU,EASE,clamp,lerp} from './base/kit.js?v=20261231-9';
-import {SPOKES,merge,cyl,box,gearGeometry,meshed,scratches,plate,pipe,belt,dial} from './parts.js?v=20261231-9';
+import {runWork,R,C,f,THREE,TAU,EASE,clamp,lerp} from './base/kit.js?v=20261231-10';
+import {SPOKES,merge,cyl,box,gearGeometry,meshed,scratches,plate,pipe,belt,dial} from './parts.js?v=20261231-10';
 const V3=THREE.Vector3,M4=THREE.Matrix4,Q4=THREE.Quaternion,Z=new V3(0,0,1);
 // 金属の組み合わせ［主な歯車、差し色、軸や枠、背面の鉄板、粗さ］
 const METALS={brass:['真鍮と銅',['#E0AC48','#C06A35','#8C6A3A','#D9C08A'],'#4A4038','#2B2420',.32],iron:['黒鉄',['#7C828C','#5C6068','#A8763E','#8F959E'],'#33363C','#1C1E22',.42],gold:['金と銀',['#FFC85A','#E9EDF2','#F0B040','#C9D0DA'],'#7A6A4A','#241E14',.2],copper:['銅と緑青',['#D07A48','#5FA08C','#B8653A','#7FB8A4'],'#4A3A30','#1E2422',.45],white:['白いSF',['#EEF2F6','#C6D0DC','#FFFFFF','#8FA0B4'],'#2A3442','#141A24',.28],black:['黒い機械',['#24262C','#3A3E46','#1A1C20','#50555E'],'#6A6F78','#0A0B0D',.22]};

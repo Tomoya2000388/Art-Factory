@@ -1,7 +1,7 @@
 // 窓から飛び出す物。正面（進む向き）は +z、大きさはおよそ1
-import {THREE,TAU} from '../No.0000_Home/studio/architecture/kit.js?v=20261231-9';
-import {Solid} from './solid.js?v=20261231-9';
-import {gearSolid,fishGeo} from './worlds.js?v=20261231-9';
+import {THREE,TAU} from '../No.0000_Home/studio/architecture/kit.js?v=20261231-10';
+import {Solid} from './solid.js?v=20261231-10';
+import {gearSolid,fishGeo} from './worlds.js?v=20261231-10';
 const solid=f=>()=>{const o=new Solid;f(o);return o.build()};
 const lathe=(o,pts,c,k={})=>{const g=new THREE.LatheGeometry(pts.map(p=>new THREE.Vector2(...p)),40).toNonIndexed();o.raw({p:g.attributes.position.array,n:g.attributes.normal.array},new THREE.Matrix4,c,k);g.dispose();return o};
 export const POP={

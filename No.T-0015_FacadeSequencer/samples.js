@@ -1,5 +1,5 @@
 // 見本の建物。洋館は全作品共通（No.0000_Home/studio/mansion.js）。ビルは、ここで Black・Line・Nothing と壁に貼る絵を描く
-import {mansion,pictures} from '../No.0000_Home/studio/mansion.js?v=20261231-9';
+import {mansion,pictures} from '../No.0000_Home/studio/mansion.js?v=20261231-10';
 // ビル：1920×1080。同じ大きさの窓が並ぶ
 function tower(){
  const W=1920,H=1080,windows=[];for(let r=0;r<6;r++)for(let c=0;c<10;c++)windows.push({x:282+c*138,y:118+r*136,w:104,h:88,n:2});

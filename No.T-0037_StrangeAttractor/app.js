@@ -1,6 +1,6 @@
-import {createLab,fmt} from '../No.0000_Home/studio/lab/lab.js?v=20261231-9';
-import {SYSTEMS,VARS} from './systems.js?v=20261231-9';
-import {createEngine} from './engine.js?v=20261231-9';
+import {createLab,fmt} from '../No.0000_Home/studio/lab/lab.js?v=20261231-10';
+import {SYSTEMS,VARS} from './systems.js?v=20261231-10';
+import {createEngine} from './engine.js?v=20261231-10';
 const sys=(k,o)=>({system:k,...Object.fromEntries('abcdef'.split('').map((n,i)=>[n,SYSTEMS[k].p[i]])),...o}),custom=s=>s.system==='custom';
 const LOOKS={
  butterfly:['蝶の羽（Lorenz）',sys('lorenz',{count:700,length:220,colors:['#17408B','#6CF6FF','#FFF4F6','#FF7A6B']})],

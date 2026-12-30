@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="icon" href="../No.0000_Home/logo/favicon.svg" type="image/svg+xml"><link rel="icon" href="../No.0000_Home/logo/favicon-48.png" sizes="48x48" type="image/png"><link rel="apple-touch-icon" href="../No.0000_Home/logo/touch-icon.png"><title>Plexus | Art Factory</title><link rel="stylesheet" href="../No.0000_Home/studio/studio.css"><link rel="stylesheet" href="../No.0000_Home/studio/timeline.css?v=20261231-9">
+<link rel="icon" href="../No.0000_Home/logo/favicon.svg" type="image/svg+xml"><link rel="icon" href="../No.0000_Home/logo/favicon-48.png" sizes="48x48" type="image/png"><link rel="apple-touch-icon" href="../No.0000_Home/logo/touch-icon.png"><title>Plexus | Art Factory</title><link rel="stylesheet" href="../No.0000_Home/studio/studio.css"><link rel="stylesheet" href="../No.0000_Home/studio/timeline.css?v=20261231-10">
 <style>
 /* 作品固有の部品だけを定義 */
 .af-v2 .px-theme{display:flex;align-items:center;gap:8px;padding:4px 8px;text-align:left;font-size:11px}
@@ -57,9 +57,9 @@
 
 <script type="module">
 import {createStudio,bindPalette,isShortcut,normalizeHex,hexToRgb} from '../No.0000_Home/studio/studio.js?v=20261228-3';
-import {createKeyframes,parseTime,timecode,MAX_FRAMES} from '../No.0000_Home/studio/keyframes.js?v=20261231-9';
-import {createTransport} from '../No.0000_Home/studio/transport.js?v=20261231-9';
-import {h,ask,dialog,hotNumber,createMenuBar,openMenu,createEditing,createControls,createTimeline,createSplitters,createTabs} from '../No.0000_Home/studio/timeline.js?v=20261231-9';
+import {createKeyframes,parseTime,timecode,MAX_FRAMES} from '../No.0000_Home/studio/keyframes.js?v=20261231-10';
+import {createTransport} from '../No.0000_Home/studio/transport.js?v=20261231-10';
+import {h,ask,dialog,hotNumber,createMenuBar,openMenu,createEditing,createControls,createTimeline,createSplitters,createTabs} from '../No.0000_Home/studio/timeline.js?v=20261231-10';
 import {createPlexusEngine,FIXED_DT,MAX_PARTICLES,VIEWS} from './plexus-timeline.js?v=20261230-1';
 import {readLogo} from './logo.js?v=20261228-2';
 import {analyze,createPlayer} from './audio.js?v=20261228-2';
@@ -196,7 +196,7 @@ const inactive=(id,v)=>{
 const loopNote=h('p',{class:'v2-help'});
 GROUPS.find(g=>g.id==='loop').extra=h('div',{class:'v2-extra'},loopNote);
 GROUPS.find(g=>g.id==='logo').extra=h('div',{class:'v2-extra'},h('p',{class:'v2-help',text:'「プロジェクト」でPNGを選ぶと使えます。フォーメーションを「ロゴ」にすると粒子が集まります。'}));
-const nodePalette=(()=>{let quiet=true;const b=bindPalette(nodeBox,{colors:DEFAULTS.nodeColors,label:'色の追加・並べ替え',onChange:v=>{if(!quiet)edit({nodeColors:v},'palette')}});quiet=false;return {set(v){if(b.get().join()===v.join()||nodeBox.contains(document.activeElement)&&document.activeElement.matches('input'))return;quiet=true;b.set(v);quiet=false}}})();
+const nodePalette=(()=>{let quiet=true,turn=0;nodeBox.addEventListener('pointerdown',()=>{turn++},true);const b=bindPalette(nodeBox,{colors:DEFAULTS.nodeColors,label:'色の追加・並べ替え',onChange:v=>{if(!quiet)edit({nodeColors:v},'palette#'+turn)}});quiet=false;return {set(v){if(b.get().join()===v.join()||nodeBox.contains(document.activeElement)&&document.activeElement.matches('input'))return;quiet=true;b.set(v);quiet=false}}})();
 bgBox.append(h('div',{class:'v2-stack two'},...[['標準グリーン','#00FF00'],['放送グリーン','#00B140'],['明るいグリーン','#00D100'],['ブルー','#0000FF'],['黒','#000000']].map(([t,c])=>h('button',{text:t,onclick:()=>edit({background:c})}))));
 
 const controls=createControls({root:$('controls'),editing,groups:GROUPS,title:'Plexus',inactive,buttons:[h('button',{text:'リセット',title:'すべての設定を初期値に戻す',onclick:()=>void reset()})]});

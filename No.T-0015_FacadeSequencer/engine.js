@@ -1,7 +1,7 @@
 // 点灯シーケンサーの描画（WebGL2）。クリップごとに、領域の番号の絵と領域ごとの値を組み合わせて光を重ねる
-import {edgeDistance} from './building.js?v=20261231-9';
-import {evaluate,keysOf,FILLS,TARGETS} from './pattern.js?v=20261231-9';
-import {soundOf} from './audio.js?v=20261231-9';
+import {edgeDistance} from './building.js?v=20261231-10';
+import {evaluate,keysOf,FILLS,TARGETS} from './pattern.js?v=20261231-10';
+import {soundOf} from './audio.js?v=20261231-10';
 const hex=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)/255),fills=Object.keys(FILLS),HEAD=`#version 300 es
 precision highp float;precision highp int;precision highp sampler2D;
 `;

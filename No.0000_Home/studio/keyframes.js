@@ -78,10 +78,20 @@ export function createKeyframes({work,params,fps=30,durationFrames=300}){
  const defaults=()=>Object.fromEntries(params.map(p=>[p.id,structuredClone(p.value)]));
  // docは書き換えず、変更のたびに作り直す。元に戻す処理と差分の判定が軽くなる
  let doc={version:2,work,fps,durationFrames,range:[0,durationFrames],base:defaults(),tracks:{}};
- let past=[],future=[],tag=null,locked=false;
+ let past=[],future=[],tag=null,locked=false,gesture=0,last={t:null,frame:0,time:0};
  const listeners=new Set();
- function commit(next,t=null){
+ // 続けて届く変更を、元に戻す時の「1回の操作」にまとめる印。同じ印が続く間は1回と数える。
+ // 押してから離すまで（gesture）は、印が無くても、再生で時刻が進んでいても、1回にまとめる
+ function mark(t,frame){
+  if(t&&/#[\d.]+$/.test(t))return t; // 操作ごとに番号の付いた印は、それだけで1回分
+  if(gesture)return `${t||'drag'}~${gesture}`;
+  if(!t||frame===undefined)return t;
+  const time=performance.now();if(t!==last.t||time-last.time>600)last={t,frame};last.time=time; // 再生中のキー入力も、続いていれば1回
+  return `${t}@${last.frame}`;
+ }
+ function commit(next,t=null,frame){
   if(locked||next===doc)return false;
+  t=mark(t,frame);
   const before=doc;
   if(!(t&&t===tag)){past.push(doc);if(past.length>200)past.shift()}
   tag=t;future=[];doc=next;
@@ -127,6 +137,8 @@ export function createKeyframes({work,params,fps=30,durationFrames=300}){
  const api={
   params,map,fps,
   get doc(){return doc},get locked(){return locked},set locked(v){locked=v},
+  // マウスや指で押している間は0以外の番号（timeline.js の trackGestures が入れる）
+  get gesture(){return gesture},set gesture(v){gesture=v},
   get duration(){return doc.durationFrames},get range(){return doc.range},
   value,values,valueOf,
   // 複数のデータをまとめて組み替える（クリップの選び直しなど）。change(doc)→{base,tracks}。lengthは変更後の尺
@@ -151,7 +163,7 @@ export function createKeyframes({work,params,fps=30,durationFrames=300}){
    }
    let next={...doc,base,tracks};
    if(length&&length!==doc.durationFrames){changed=true;next=resized(next,length)}
-   return changed&&commit(next,t&&`${t}@${frame}`);
+   return changed&&commit(next,t,frame);
   },
   enable(ids,frame){
    const add={};for(const id of [ids].flat())if(map.has(id)&&!fixed(id)&&!doc.tracks[id])add[id]=[makeKey(id,frame,doc.base[id])];

@@ -1,9 +1,9 @@
 // Art Factory Studio V2：After Effectsに近い制作画面を丸ごと用意する。作品（または作品群の部品）側は、
 // 「設定の一覧」と「1フレームの計算・描画」だけを渡す。使い方は README.md の「Studio V2」を参照。
 import {createStudio,bindPalette,isShortcut,normalizeHex} from './studio.js?v=20261228-3';
-import {createKeyframes,shownNo,formerNo,parseTime,timecode,same,sanitize,MAX_FRAMES} from './keyframes.js?v=20261231-9';
-import {createTransport} from './transport.js?v=20261231-9';
-import {h,ask,dialog,hotNumber,createMenuBar,openMenu,createEditing,createControls,createTimeline,createSplitters,createTabs} from './timeline.js?v=20261231-9';
+import {createKeyframes,shownNo,formerNo,parseTime,timecode,same,sanitize,MAX_FRAMES} from './keyframes.js?v=20261231-10';
+import {createTransport} from './transport.js?v=20261231-10';
+import {h,ask,dialog,hotNumber,createMenuBar,openMenu,createEditing,createControls,createTimeline,createSplitters,createTabs} from './timeline.js?v=20261231-10';
 import {makeZip} from './zip.js?v=20261229-3';
 // 作品一覧。指で使う端末からは、その端末用の一覧へ戻す（分け方は入口の entrance.js と同じ）
 const HOME=new URL(`../${!matchMedia('(pointer:coarse)').matches?'desktop':Math.min(screen.width,screen.height)<600?'phone':'tablet'}/`,import.meta.url).href;
@@ -45,7 +45,7 @@ export const P={
 // canvasは suite.canvas。作品の画像・見本などの操作は suite.block() で左のパネルに置く
 export function createSuite({no,title,links=[],canvasId='canvas'}){
  const css=(name,version)=>{if(!document.querySelector(`link[href*="studio/${name}"]`))document.head.append(h('link',{rel:'stylesheet',href:new URL(`./${name}?v=${version}`,import.meta.url).href}))};
- css('studio.css','20261228-3');css('timeline.css','20261231-9');
+ css('studio.css','20261228-3');css('timeline.css','20261231-10');
  if(!document.querySelector('link[rel=icon]'))document.head.append(h('link',{rel:'icon',type:'image/svg+xml',href:new URL('../logo/favicon.svg',import.meta.url).href}));
  document.title=`${title} | Art Factory`;document.body.className='af-studio af-v2';document.body.dataset.mobile='time';
  document.body.innerHTML=`<header class="v2-bar"><a class="v2-brand" href="${HOME}" title="作品一覧へ戻る"><span></span> <small>No.${shownNo(no)}</small></a><nav id="menubar" class="v2-menubar" aria-label="メニュー"></nav>
@@ -129,8 +129,8 @@ function startSuite(suite,o,setFail){
   if(p.type==='enum')p.options=p.options.map(([v,l])=>[typeof p.value==='number'&&v!==''&&Number.isFinite(+v)?+v:v,l]);
   if(p.type==='colors'&&!p.extra){
    // 色の追加・並べ替え・HEX入力（共通のパレット部品）
-   const box=h('div',{class:'v2-extra'});let quiet=true;p.extra=box;
-   queueMicrotask(()=>{const b=bindPalette(box,{colors:kf.value(p.id,0),max:p.max,label:'色の追加・並べ替え',onChange:v=>{if(!quiet)edit({[p.id]:v},'palette-'+p.id)}});quiet=false;
+   const box=h('div',{class:'v2-extra'});let quiet=true,turn=0;p.extra=box;box.addEventListener('pointerdown',()=>{turn++},true);
+   queueMicrotask(()=>{const b=bindPalette(box,{colors:kf.value(p.id,0),max:p.max,label:'色の追加・並べ替え',onChange:v=>{if(!quiet)edit({[p.id]:v},`palette-${p.id}#${turn}`)}});quiet=false;
     palettes.push(values=>{const v=values[p.id];if(b.get().join()===v.join()||box.contains(document.activeElement)&&document.activeElement.matches('input'))return;quiet=true;b.set(v);quiet=false})});
   }
   if(p.presets&&p.type==='color'&&!p.extra)p.extra=h('div',{class:'v2-extra'},h('div',{class:'v2-stack three'},...p.presets.map(([t,c])=>h('button',{text:t,onclick:()=>edit({[p.id]:c})}))));
@@ -147,7 +147,7 @@ function startSuite(suite,o,setFail){
   set(v){raw[p.id]=v;if(assigning||tracking)return;if(!pending){pending={};queueMicrotask(flush)}pending[p.id]=v}});
  // 作品側の書き込み（プレビューのドラッグなど）をまとめて1回の編集にする
  let writeTag='',writeTime=0;
- function flush(){const c=pending;pending=null;if(!c)return;const now=performance.now();if(now-writeTime>500)writeTag='write#'+now;writeTime=now;if(edit(structuredClone(c),writeTag)===false)transport.redraw()}
+ function flush(){const c=pending;pending=null;if(!c)return;const now=performance.now();if(now-writeTime>500)writeTag='write#'+now;writeTime=now;if(edit(structuredClone(c),kf.gesture?null:writeTag)===false)transport.redraw()}
  // 速さ（rate）・周期（period）にキーがある時、0フレーム目からの積み重ね
  const sums=new Map;
  function sum(id,f){

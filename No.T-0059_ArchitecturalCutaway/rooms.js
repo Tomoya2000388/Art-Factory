@@ -1,7 +1,7 @@
 // 断面で見える部屋。家具はすべて部屋の高さ q に合わせて作り、人が立つ場所を r.spots に入れる
-import {THREE,TAU,lerp} from '../No.0000_Home/studio/architecture/kit.js?v=20261231-9';
-import {Solid} from './solid.js?v=20261231-9';
-import {WORLDS,sprites,backdrop,air,inst,at,motes,GLOW} from './worlds.js?v=20261231-9';
+import {THREE,TAU,lerp} from '../No.0000_Home/studio/architecture/kit.js?v=20261231-10';
+import {Solid} from './solid.js?v=20261231-10';
+import {WORLDS,sprites,backdrop,air,inst,at,motes,GLOW} from './worlds.js?v=20261231-10';
 const pick=(r,a)=>a[Math.floor(r.rand()*a.length)%a.length],C=(h,k=1)=>new THREE.Color(h).multiplyScalar(k);
 const bays=(r,k)=>{const n=Math.max(1,Math.round(r.w/(r.q*k))),w=r.w/n;return Array.from({length:n},(_,i)=>({x:r.x0+w*(i+.5),w,i,n}))};
 const spot=(r,x,z,pose,yaw=0,o={})=>r.spots.push({x,y:r.y0,z,pose,yaw,...o});
