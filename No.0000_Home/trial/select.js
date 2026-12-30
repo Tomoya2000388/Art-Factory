@@ -7,7 +7,7 @@ const auto=!coarse?'desktop':Math.min(screen.width,screen.height)<600?'phone':'t
 const h=(tag,props={},...kids)=>{const e=document.createElement(tag);for(const [k,v] of Object.entries(props))k in e?e[k]=v:e.setAttribute(k,v);e.append(...kids.filter(x=>x!=null&&x!==false));return e};
 const norm=s=>String(s||'').normalize('NFKC').toLowerCase(),fit=w=>device==='desktop'?'ok':devices[device][w.no]||'wait'; // ok / warn / wait / no
 const ALL='all',order=['建築物特化系','建築錯視・空間変形系','数理・パーティクル系','幾何学・空間構造系','物理シミュレーション系','光学・マテリアル系','人体・生命・生物表現系','映像変換・トランジション系','特殊演出・インタラクティブ系','実験的表現・数理アート系'];
-const areas=[ALL,...order.filter(c=>works.some(w=>w.category===c)),...new Set(works.map(w=>w.category).filter(c=>!order.includes(c)))],HOME=areas[1];
+const areas=[ALL,...order.filter(c=>works.some(w=>w.category===c)),...new Set(works.map(w=>w.category).filter(c=>!order.includes(c)))],HOME=ALL;
 const state={area:areas.includes(q.get('area'))?q.get('area'):HOME,q:q.get('q')||'',pm:q.get('pm')==='1'};
 const text=new Map(works.map(w=>[w,norm([w.no,'no.'+w.no,w.name,w.ja,w.category,w.text,w.meta,w.pm,w.search,...w.tags].join(' '))]));
 const LIFT={'0001':2.4}; // 線が細く暗い作品だけ、見本を明るくする
