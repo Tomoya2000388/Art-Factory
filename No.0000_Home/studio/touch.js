@@ -3,7 +3,7 @@
 // PC版の画面を裏で動かしたまま、映像・見本・素材の部品をこちらの画面へ移し、設定の行は指用に組み直す。
 import {EASES,isHold,h,ask,openMenu,timecode} from './timeline-touch-deps.js?v=20261231-4';
 const ui=new URLSearchParams(location.search).get('ui')==='phone'?'phone':'tablet',phone=ui==='phone',FPS=30;
-const $=id=>document.getElementById(id),clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),sec=f=>(f/FPS).toFixed(1);
+const alias={},$=id=>document.getElementById(alias[id]||id),clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),sec=f=>(f/FPS).toFixed(1);
 const icon=(d,label)=>{const b=h('span',{class:'tc-icon'});b.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;return label?h('span',{class:'tc-iconed'},b,h('small',{text:label})):b};
 const I={back:'M15 4 7 12l8 8',undo:'M9 5 4 10l5 5M4 10h10a6 6 0 0 1 0 12h-3',redo:'m15 5 5 5-5 5M20 10H10a6 6 0 0 0 0 12h3',more:'M5 12h.01M12 12h.01M19 12h.01',play:'M7 4v16l13-8z',stop:'M6 5h4v14H6zM14 5h4v14h-4z',full:'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5',zoom:'M10.5 4a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13M15.5 15.5 21 21M10.5 7.5v6M7.5 10.5h6',close:'M5 5l14 14M19 5 5 19',turn:'M4 12a8 8 0 1 1 3 6.2M4 20v-4h4'};
 
@@ -15,7 +15,18 @@ let onSaved=null;
 addEventListener('click',e=>{const a=e.target.closest?.('a[download]');if(!a||a.dataset.direct||!onSaved)return;const b=blobs.get(a.href);if(!b)return;e.preventDefault();blobs.delete(a.href);onSaved(b,a.download)},true);
 
 const wait=()=>new Promise((ok,no)=>{const t0=Date.now(),t=setInterval(()=>{if(window.__studio?.kf&&window.__studio.edit){clearInterval(t);ok(window.__studio)}else if(Date.now()-t0>60000){clearInterval(t);no(Error('作品を読み込めませんでした。'))}},50)});
-wait().then(build).catch(e=>{document.documentElement.classList.remove('tc-wait');console.error(e);const m=$('v2-error-text');if(m)m.textContent=e.message});
+wait().then(S=>build(adapt(S))).catch(e=>{document.documentElement.classList.remove('tc-wait');console.error(e);const m=$('v2-error-text');if(m)m.textContent=e.message});
+
+// No.0004は画面を自前で組んでいるため、ほかの作品と同じ形にそろえる
+function adapt(S){
+ if(S.stage)return S;
+ for(const [a,b] of [['v2-loop','loop-export'],['v2-png','png'],['v2-alpha','alpha-png'],['v2-toast','toast'],['v2-warning','warning'],['v2-error-text','error-text']])alias[a]=b;
+ const {kf,transport,studio}=S;
+ return Object.assign(S,{title:$('controls').querySelector('.v2-twirl span')?.textContent||'',stage:$('af-stage'),preview:$('af-preview'),canvas:$('canvas'),params:kf.params,width:1920,height:1080,
+  pane:id=>document.querySelector(`[data-pane="${id}"]`),busy:()=>studio.active(),seek:f=>{transport.stop();return transport.seek(f)},
+  restart(){transport.stop();void transport.seek(kf.range[0]).then(ok=>{if(ok)void transport.play()})},toast(t){const e=$('v2-toast');e.textContent=t;e.style.opacity=1;setTimeout(()=>{e.style.opacity=0},3500)}});
+}
+const soft=p=>p.soft||[p.min,p.max];
 
 function build(S){
  const {kf,transport}=S,edit=(c,t)=>S.edit(c,t),busy=()=>S.busy();
@@ -37,7 +48,10 @@ function build(S){
  const bar=h('div',{class:'tc-bar'},playBtn,scrub,clock,moveBtn,zoomBtn,fullBtn),strip=h('section',{class:'tc-strip',hidden:true,'aria-label':'キーフレーム'});
  const tabs=h('nav',{class:'tc-tabs',role:'tablist'}),panes=h('div',{class:'tc-panes'}),panel=h('aside',{class:'tc-panel'});
  panel.append(...(phone?[panes,tabs]:[tabs,panes]));
- const root=h('div',{id:'tc'},header,h('div',{class:'tc-left'},view,bar,strip),panel);document.body.append(root);
+ // 作品が下のパネルに足した独自の欄（No.0016のクリップの並びなど）は、映像の下に置く
+ const own=phone?null:document.querySelector('#time>[data-pane]:not([data-pane=timeline]):not([data-pane=render])'),ownTab=own&&document.querySelector(`#time [data-tab="${own.dataset.pane}"]`);
+ if(own){own.classList.add('tc-own');own.hidden=false;const b=btn(ownTab.textContent.split('：').pop(),()=>{own.hidden=!own.hidden;b.setAttribute('aria-pressed',String(!own.hidden));layout()},'tc-move');b.setAttribute('aria-pressed','true');moveBtn.before(b)}
+ const root=h('div',{id:'tc'},header,h('div',{class:'tc-left'},view,bar,own,strip),panel);document.body.append(root);
  const pane={};
  const addTab=(id,label,...nodes)=>{pane[id]=h('div',{class:'tc-pane',hidden:true},...nodes);panes.append(pane[id]);tabs.append(h('button',{role:'tab',text:label,'data-tab':id,onclick:()=>go(id)}))};
  const go=id=>{for(const b of tabs.children)b.setAttribute('aria-selected',String(b.dataset.tab===id));for(const k in pane)pane[k].hidden=k!==id;refresh()};
@@ -56,7 +70,7 @@ function build(S){
  const rows=[],folds=[];let gesture=0;
  const whole=new Set;// キーのある項目で「全体」を選んでいるもの
  function commit(p,v,tag){
-  v=clamp(+(p.soft[0]+Math.round((v-p.soft[0])/p.step)*p.step).toFixed(6),...p.soft);
+  v=clamp(+(soft(p)[0]+Math.round((v-soft(p)[0])/p.step)*p.step).toFixed(6),...soft(p));
   if(kf.isAnimated(p.id)&&whole.has(p.id)){
    const d=v-kf.value(p.id,transport.frame);if(!d||busy())return;
    if(transport.playing)transport.stop();
@@ -65,12 +79,12 @@ function build(S){
  }
  // つまみに触れた所からの移動量で変える。タップだけでは変わらず、縦に動かすとスクロールになる
  function slider(p){
-  const f=h('i'),k=h('b'),el=h('div',{class:'tc-slider',role:'slider',tabIndex:0,'aria-label':p.label,'aria-valuemin':p.soft[0],'aria-valuemax':p.soft[1]},h('div',{},f,k));let d=null;
+  const f=h('i'),k=h('b'),el=h('div',{class:'tc-slider',role:'slider',tabIndex:0,'aria-label':p.label,'aria-valuemin':soft(p)[0],'aria-valuemax':soft(p)[1]},h('div',{},f,k));let d=null;
   el.addEventListener('pointerdown',e=>{if(e.button||locked(p.id))return;d={x:e.clientX,v:kf.value(p.id,transport.frame),w:el.firstChild.clientWidth,on:false,tag:`tc-${p.id}#${++gesture}`}});
-  el.addEventListener('pointermove',e=>{if(!d)return;const dx=e.clientX-d.x;if(!d.on){if(Math.abs(dx)<6)return;d.on=true;d.x=e.clientX;el.setPointerCapture(e.pointerId);panel.classList.add('tc-drag');el.closest('.tc-row').classList.add('now');return}commit(p,d.v+dx/d.w*(p.soft[1]-p.soft[0]),d.tag)});
+  el.addEventListener('pointermove',e=>{if(!d)return;const dx=e.clientX-d.x;if(!d.on){if(Math.abs(dx)<6)return;d.on=true;d.x=e.clientX;el.setPointerCapture(e.pointerId);panel.classList.add('tc-drag');el.closest('.tc-row').classList.add('now');return}commit(p,d.v+dx/d.w*(soft(p)[1]-soft(p)[0]),d.tag)});
   const up=()=>{d=null;panel.classList.remove('tc-drag');el.closest('.tc-row')?.classList.remove('now')};el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
   el.addEventListener('keydown',e=>{const s={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1}[e.key];if(s&&!locked(p.id)){e.preventDefault();commit(p,kf.value(p.id,transport.frame)+s*p.step,`tc-${p.id}#key`)}});
-  return {el,update(v){const x=clamp((v-p.soft[0])/(p.soft[1]-p.soft[0]),0,1)*100;f.style.width=k.style.left=x+'%';el.setAttribute('aria-valuenow',v)}};
+  return {el,update(v){const x=clamp((v-soft(p)[0])/(soft(p)[1]-soft(p)[0]),0,1)*100;f.style.width=k.style.left=x+'%';el.setAttribute('aria-valuenow',v)}};
  }
  const locked=id=>phone&&kf.isAnimated(id);
  function makeRow(src){
@@ -233,6 +247,29 @@ function build(S){
  setInterval(measure,250);
  function report(){openSheet('この端末での動き',h('div',{class:'tc-save'},h('p',{text:speed===null?'再生の速さ：まだ測っていません。3秒ほど再生してから開いてください。':`再生の速さ：本来の${Math.min(100,Math.round(speed*100))}%（100%なら、なめらかに再生できています）`}),h('p',{text:`MP4の書き出し：${$('af-codec').textContent}`}),h('p',{text:lastJob||'書き出しの時間：まだ書き出していません'}),h('p',{text:`映像の大きさ：${S.width}×${S.height}　画面：${innerWidth}×${innerHeight}`})))}
 
+ // ---------- 全作品の速さの自動測定（studio/check/ から開かれた時だけ） ----------
+ async function bench(B){
+  const sleep=ms=>new Promise(r=>setTimeout(r,ms)),text=h('span');root.append(h('div',{class:'tc-resume'},text,btn('中断',()=>B.quit(),'tc-main')));
+  const say=t=>{text.textContent=`${B.index+1} / ${B.total}　${t}`};say('準備中…');
+  try{wake=await navigator.wakeLock?.request('screen')}catch{}
+  await sleep(1500);
+  for(let again=0;;again++){
+   while(document.hidden)await sleep(300);
+   if(S.failed)return B.finish({fail:'描画エラー'});
+   say('測定中…');S.restart();
+   for(let i=0;i<100&&!(transport.playing&&!transport.busy&&transport.frame>1);i++)await sleep(100);
+   await sleep(800);
+   // 先頭へ戻る時の計算し直しは数えず、進んだコマ数だけを実時間と比べる
+   let f=transport.frame,t=performance.now(),frames=0,ms=0,hid=false;const parts=[];
+   for(let i=0;i<50;i++){await sleep(100);const g=transport.frame,n=performance.now();if(document.hidden)hid=true;if(g>=f){frames+=g-f;ms+=n-t;if(ms-(parts.at(-1)?.ms||0)>1000)parts.push({ms,frames})}f=g;t=n}
+   if(hid&&again<5)continue;
+   if(S.failed)return B.finish({fail:'描画エラー'});
+   if(!ms||!frames)return B.finish({fail:'再生が進まない'});
+   const pct=x=>Math.min(100,Math.round(x*100)),avg=pct(frames/(ms/1000*FPS)),low=pct(Math.min(...parts.map((p,i)=>(p.frames-(parts[i-1]?.frames||0))/((p.ms-(parts[i-1]?.ms||0))/1000*FPS)),avg/100));
+   return B.finish({avg,low});
+  }
+ }
+
  // ---------- 表示の更新 ----------
  let queued=false;const refresh=()=>{if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;draw()})};
  let lastFrame=-1,lastPlay=null;
@@ -264,7 +301,8 @@ function build(S){
  new MutationObserver(refresh).observe($('controls'),{subtree:true,attributes:true,attributeFilter:['hidden','class']});
 
  // ---------- 開いた時 ----------
- const recover=[...S.pane('project').querySelectorAll('button')].find(b=>b.textContent==='前回の作業を復元');
+ const recover=!window.__bench&&[...S.pane('project').querySelectorAll('button')].find(b=>b.textContent==='前回の作業を復元');
  if(recover&&!recover.hidden){const n=h('div',{class:'tc-resume'},h('span',{text:'前回の続きがあります'}),btn('続きから',()=>{recover.click();n.remove()},'tc-main'),btn('閉じる',()=>n.remove(),'tc-tool',icon(I.close)));root.append(n);setTimeout(()=>n.remove(),12000)}
+ if(window.__bench)void bench(window.__bench);
  go(phone?'looks':'set');layout();document.documentElement.classList.remove('tc-wait');
 }

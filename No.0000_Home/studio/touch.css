@@ -59,3 +59,5 @@ body.tc .v2-menu{min-width:240px;max-height:90dvh;overflow-y:auto;border-radius:
 @media(max-width:480px){#tc .tc-clock{font-size:12px;padding:0 6px}.tc-bar{gap:2px;padding:0 6px}.tc-scrub{padding:0 12px}}
 .tc-phone #tc .v2-stack:has(>.v2-look){display:grid;grid-template-columns:1fr 1fr}.tc-phone #tc .v2-stack:has(>.v2-look)>.v2-sub{grid-column:1/-1}
 .tc-full .af-preview>:not(canvas):not(.af-overlay){visibility:hidden}
+#tc .tc-own{flex:none!important;height:min(32dvh,230px);min-height:0;overflow:auto;border:0;border-top:1px solid var(--line)}
+#tc .tc-own .v2-help{display:none}#tc .tc-own .sq-clip i{width:20px}#tc .tc-own .sq-rows{min-height:130px}

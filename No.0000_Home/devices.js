@@ -2,5 +2,7 @@
 //   ok … その端末用の操作画面がある（作品のURLに ?ui=tablet / ?ui=phone を付けて開く）
 //   no … 一覧に「動作しません」と出し、開けないようにする
 // 例： export const phone={'0001':'ok','0061':'no'};
-export const tablet={'0005':'ok','0024':'ok','0058':'ok'};
-export const phone={'0005':'ok','0024':'ok','0058':'ok'};
+// No.0002は体験型で、タッチ版の画面がない。
+const ok=Object.fromEntries(Array.from({length:67},(_,i)=>String(i+1).padStart(4,'0')).filter(no=>no!=='0002').map(no=>[no,'ok']));
+export const tablet={...ok};
+export const phone={...ok};

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex">
+<title>全作品の速さを測る | Art Factory</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#111;color:#ececec;font:16px/1.7 system-ui,-apple-system,"Hiragino Sans",sans-serif;padding:max(20px,env(safe-area-inset-top)) 18px calc(40px + env(safe-area-inset-bottom))}
+main,#result{display:grid;gap:14px}main{max-width:640px;margin:auto}#result[hidden]{display:none}h1{font-size:20px;margin:0}h2{font-size:16px;margin:14px 0 0}p{margin:0}.note{color:#aaa;font-size:14px}
+button{font:inherit;min-height:52px;width:100%;border-radius:10px;border:1px solid #444;background:#292929;color:#fff}button.main{background:#2f73bd;border:0;font-weight:600}button:disabled{opacity:.4}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pick button[aria-pressed=true]{background:#24486c;border-color:#4f96dd}
+ul{list-style:none;margin:0;padding:0}li{display:flex;justify-content:space-between;gap:12px;padding:8px 2px;border-bottom:1px solid #2b2b2b}li b{font-weight:600;white-space:nowrap}li.bad b{color:#ff8d7a}li.good b{color:#7fd0a5}
+textarea{width:100%;height:130px;background:#181818;color:#ddd;border:1px solid #444;border-radius:8px;padding:10px;font:14px/1.5 ui-monospace,monospace}
+</style></head><body><main>
+<h1>全作品の速さを測る</h1>
+<p>作品を1つずつ自動で開いて、なめらかに再生できるかを測ります。触らずに置いておいてください。終わると、この画面に結果が出ます。</p>
+<p class="note">1作品10秒前後です。画面が消えたり別のアプリに切り替えたりすると、そこで止まります。端末の自動ロックを「なし」にして、充電しながらがおすすめです。途中で止まっても、この画面から続きを測れます。</p>
+<div class="pick"><button data-ui="phone">スマホ版を測る</button><button data-ui="tablet">タブレット版を測る</button></div>
+<button class="main" id="start"></button><button id="again" hidden>最初から測り直す</button>
+<section id="result" hidden><h2 id="sum"></h2><button id="copy" class="main">結果をコピー</button><textarea id="text" readonly aria-label="結果の文字"></textarea><h2>80%を下回った作品・動かなかった作品</h2><ul id="bad"></ul><h2>そのほか</h2><ul id="good"></ul></section>
+</main><script type="module">
+import {works} from '../../catalog.js';
+const $=id=>document.getElementById(id),q=new URLSearchParams(location.search).get('ui'),SKIP=['0002'];// 0002は体験型で、タッチ版の画面がない
+let ui=q==='phone'||q==='tablet'?q:/iPhone|Android.*Mobile/.test(navigator.userAgent)?'phone':'tablet';
+const list=works.filter(w=>!SKIP.includes(w.no)).map(w=>({no:w.no,name:w.name,href:w.links[0].href}));
+const key=()=>'artfactory_speedcheck_'+ui,read=()=>{try{return JSON.parse(localStorage.getItem(key()))}catch{return null}};
+const go=s=>{localStorage.setItem(key(),JSON.stringify(s));location.href='../../../'+s.list[s.i].href+'?ui='+ui+'&bench=1'};
+function show(){
+ for(const b of document.querySelectorAll('[data-ui]'))b.setAttribute('aria-pressed',String(b.dataset.ui===ui));
+ const s=read(),n=s?Object.keys(s.results).length:0,rest=s&&s.i<s.list.length;
+ $('start').textContent=rest&&n?`続きから測る（あと${s.list.length-s.i}作品）`:s&&!rest?'もう一度測る':'測定を始める';$('again').hidden=!(rest&&n);$('result').hidden=!n;if(!n)return;
+ const rows=s.list.filter(w=>s.results[w.no]).map(w=>({...w,r:s.results[w.no]})),bad=rows.filter(w=>w.r.fail||w.r.avg<80),good=rows.filter(w=>!bad.includes(w)),val=r=>r.fail||`${r.avg}%（最低${r.low}%）`;
+ $('sum').textContent=`${n} / ${s.list.length}作品を測りました。80%を下回った・動かなかった作品：${bad.length}`;
+ const li=(w,c)=>{const e=document.createElement('li'),a=document.createElement('span'),b=document.createElement('b');e.className=c;a.textContent=`No.${w.no} ${w.name}`;b.textContent=val(w.r);e.append(a,b);return e};
+ $('bad').replaceChildren(...bad.sort((a,b)=>(a.r.avg||0)-(b.r.avg||0)).map(w=>li(w,'bad')));$('good').replaceChildren(...good.map(w=>li(w,'good')));
+ $('text').value=`${ui==='phone'?'スマホ版':'タブレット版'} ${n}/${s.list.length}\n`+rows.map(w=>w.no+':'+(w.r.fail||w.r.avg+'/'+w.r.low)).join(' ');
+}
+for(const b of document.querySelectorAll('[data-ui]'))b.onclick=()=>{ui=b.dataset.ui;show()};
+const fresh=()=>go({i:0,tries:0,list,results:{}});
+$('start').onclick=()=>{const s=read();s&&s.i<s.list.length&&Object.keys(s.results).length?go({...s,tries:0}):fresh()};$('again').onclick=fresh;
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('text').value)}catch{$('text').select();document.execCommand('copy')}$('copy').textContent='コピーしました';setTimeout(()=>{$('copy').textContent='結果をコピー'},2000)};
+show();
+</script></body></html>

@@ -1,6 +1,6 @@
 // 端末ごとの作品一覧。作品は catalog.js、端末への対応は devices.js を読む。
 import {works,clips} from './catalog.js?v=3';
-import * as devices from './devices.js?v=4';
+import * as devices from './devices.js?v=5';
 const $=id=>document.getElementById(id),touch=document.body.classList.contains('touch'),device=['phone','tablet'].find(d=>document.body.classList.contains(d)),short=device==='phone'?'スマホ':'タブレット',still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const h=(tag,props={},...kids)=>{const e=document.createElement(tag);for(const [k,v] of Object.entries(props))k in e&&k!=='list'?e[k]=v:e.setAttribute(k,v);e.append(...kids.filter(x=>x!=null&&x!==false));return e};
 const norm=s=>String(s||'').normalize('NFKC').toLowerCase();
