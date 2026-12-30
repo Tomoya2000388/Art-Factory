@@ -25,7 +25,7 @@ const GX=128,GY=44,X0=-8,X1=8,Y0=-.2,Y1=5.3;
 
 let house;
 // 部品ごとに分かれた洋館を、壁・飾り・窓の3つにまとめる（描く回数を減らすため）
-function parts(){
+export function parts(){
  if(house)return house;
  const g=mansionModel(THREE,{wall:'#010000',trim:'#020000',glass:'#030000',roof:'#040000'}),kind={'010000':0,'020000':1,'030000':2,'040000':1},bag=[[],[],[]];
  g.traverse(o=>{if(!o.isMesh)return;o.updateMatrix();const q=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();q.computeBoundingBox();const c=q.boundingBox.getCenter(new THREE.Vector3);q.applyMatrix4(o.matrix);bag[kind[o.material.color.getHexString()]??0].push([q,c]);o.geometry.dispose()});
