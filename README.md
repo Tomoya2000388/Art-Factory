@@ -84,7 +84,7 @@ ChatGPT・Claude・Geminiで制作するジェネラティブアート、映像�
 |---|---|---|---|
 | I-0001 | [GazeSwirl 視線の渦](No.I-0001_GazeSwirl/) | 視線・マウスで粒子の渦を作り、まばたきで衝撃波を出す | Google Chrome推奨（全画面） |
 | P-0001 | [Color Palette Manager カラーパレットマネージャー](No.P-0001_ColorPaletteManager/) | 作品全体で使う配色を決め、PNGで保存・共有して各作品へ読み込む | Web（制作支援ツール） |
-| P-0002 | [Beat Analyzer ビートアナライザー](No.P-0002_BeatAnalyzer/) | 曲の拍・小節・音が鳴った瞬間の時刻を探し、After Effectsのマーカーや表で書き出す | Web（制作支援ツール・試作版） |
+| P-0002 | [Beat Analyzer ビートアナライザー](No.P-0002_BeatAnalyzer/) | 曲の拍・小節・音が鳴った瞬間の時刻を探し、After Effectsのマーカーや表で書き出す | Web（制作支援ツール） |
 
 
 ## 作品のカテゴリーとタグ
