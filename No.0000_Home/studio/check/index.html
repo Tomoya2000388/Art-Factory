@@ -16,7 +16,7 @@ textarea{width:100%;height:130px;background:#181818;color:#ddd;border:1px solid 
 <button class="main" id="start"></button><button id="again" hidden>最初から測り直す</button>
 <section id="result" hidden><h2 id="sum"></h2><button id="copy" class="main">結果をコピー</button><textarea id="text" readonly aria-label="結果の文字"></textarea><h2>90%を下回った作品・動かなかった作品</h2><ul id="bad"></ul><h2>そのほか</h2><ul id="good"></ul></section>
 </main><script type="module">
-import {works} from '../../catalog.js?v=6';
+import {works} from '../../catalog.js?v=7';
 const $=id=>document.getElementById(id),q=new URLSearchParams(location.search).get('ui');
 let ui=q==='phone'||q==='tablet'?q:/iPhone|Android.*Mobile/.test(navigator.userAgent)?'phone':'tablet';
 const list=works.filter(w=>w.id.startsWith('T-')).map(w=>({no:w.no,name:w.name,href:w.links[0].href}));

@@ -78,7 +78,7 @@ V2を使わない時だけの手順。
 | `workbench.js`・`glkit.js`・`stage3d.js` | 図形・空間の作品のまとめ部品 | No.T-0011など |
 | `tool.js` | 素材・物理の作品のまとめ部品 | No.T-0022など |
 | `scene.js` | 建物に3Dを重ねる作品のまとめ部品 | No.T-0018など |
-| `architecture/` | 建物エンジンの共通の芯 | No.T-0057〜T-0066 |
+| `architecture/` | 建物エンジンの共通の芯 | No.T-0057〜T-0067 |
 | `mansion.js`・`mansion-model.js` | 見本の「洋館」。寸法・Black／Line／Nothing／建物の絵・3Dモデルの唯一の出どころ。作品ごとに別の洋館を描かず、必ずここから読み込む。形を変えるのもここだけ | 建物の見本がある全作品とHome |
 | `facade.js`・`facade.css` | 建物の光・流体の作品のまとめ部品 | No.T-0013〜T-0015（CSSの部品はNo.T-0006も） |
 | `modelkit.js` | 3Dモデルを読み込む作品のまとめ部品 | No.T-0016など |

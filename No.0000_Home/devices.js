@@ -5,7 +5,7 @@
 // 例： export const phone={'T-0001':'ok','T-0060':'warn'};
 // warn の目安：実機の測定（studio/check/）で平均が90%を下回った作品。
 // インタラクティブ作品（No.I-）は別の一覧に並び、タッチ版の画面はない。
-const ok=Object.fromEntries(Array.from({length:66},(_,i)=>['T-'+String(i+1).padStart(4,'0'),'ok']));
+const ok=Object.fromEntries(Array.from({length:67},(_,i)=>['T-'+String(i+1).padStart(4,'0'),'ok']));
 // 実測（2026-12-30、振り直した後の番号）：No.T-0047はiPad Airで38%・iPhone 14 Proで37%、No.T-0022はiPhone 14 Proで85%。ほかは95%以上。
 export const tablet={...ok,'T-0047':'warn'};
 export const phone={...ok,'T-0022':'warn','T-0047':'warn'};
