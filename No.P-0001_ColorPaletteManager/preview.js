@@ -1,6 +1,6 @@
 // 配色の見え方。建物は全作品共通の見本「洋館」を使う（形はここでは描かない）。
 import {MANSION,mansion,path} from '../No.0000_Home/studio/mansion.js';
-import {used} from './model.js?v=5';
+import {used} from './model.js?v=6';
 let line;
 const win=(g,{x,y,w,h,arch})=>{g.beginPath();if(arch){g.moveTo(x,y+h);g.lineTo(x,y+w/2);g.arc(x+w/2,y+w/2,w/2,Math.PI,0);g.lineTo(x+w,y+h);g.closePath()}else g.rect(x,y,w,h)};
 export function drawBuilding(canvas,p,bg){

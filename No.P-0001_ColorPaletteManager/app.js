@@ -1,11 +1,11 @@
 // 画面と操作。データの計算は model.js、保存は storage.js、書き出しは exports.js。
-import * as C from './colors.js?v=5';
-import * as M from './model.js?v=5';
-import * as S from './storage.js?v=5';
-import * as X from './extract.js?v=5';
-import * as E from './exports.js?v=5';
+import * as C from './colors.js?v=6';
+import * as M from './model.js?v=6';
+import * as S from './storage.js?v=6';
+import * as X from './extract.js?v=6';
+import * as E from './exports.js?v=6';
 import {readPaletteImage} from '../No.0000_Home/studio/palette-image.js?v=1';
-import {drawBuilding,drawMarks} from './preview.js?v=5';
+import {drawBuilding,drawMarks} from './preview.js?v=6';
 const $=id=>document.getElementById(id);
 // 文字は必ずテキストとして入れる（HTMLとしては扱わない）
 function h(tag,props={},...kids){
@@ -23,15 +23,19 @@ const X_MARK='M6 6l12 12M18 6 6 18',LEFT='m14 6-6 6 6 6',RIGHT='m10 6 6 6-6 6';
 // 小窓が開いている時は小窓の中に出す（外だと後ろに隠れる）
 const tip=$('toast'),toast=t=>{const at=$('dlg').open?$('dlg'):document.body;if(tip.parentNode!==at)at.append(tip);tip.textContent=t;tip.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>tip.classList.remove('on'),2400)};
 
+// スマホ用の新しい画面（試作中）。?ui=next を付けて、幅の狭い画面で開いた時だけ使う
+const phone=new URLSearchParams(location.search).get('ui')==='next'&&matchMedia('(max-width:600px)').matches;
+document.body.classList.toggle('phone',phone);
+
 /* ---------- 状態 ---------- */
-let palettes=[],cur,sel=null,tab='building',bg='#000000',size=8,ref=null,menu=null,blocked=false;
+let palettes=[],cur,sel=null,tab=phone?'color':'building',bg='#000000',size=8,ref=null,menu=null,blocked=false;
 const p=()=>palettes.find(q=>q.id===cur);
 const autoName=()=>{let n=1;while(palettes.some(q=>q.name===`パレット ${n}`))n++;return `パレット ${n}`};
 let undo=[],redo=[],last='';
 const snap=()=>JSON.stringify({palettes,cur});
 function restore(text){
  const was=cur,had=new Set(p().colors.map(c=>c.id));({palettes,cur}=JSON.parse(text));last=text;if(!M.colorOf(p(),sel))sel=null;
- const back=was===cur?p().colors.filter(c=>!had.has(c.id)):[];if(back.length===1&&!phoneSheet())sel=back[0].id; // 消した色が戻ったら、選んだ状態にする
+ const back=was===cur?p().colors.filter(c=>!had.has(c.id)):[];if(back.length===1&&(phone||!phoneSheet()))sel=back[0].id; // 消した色が戻ったら、選んだ状態にする
  queue();render();
 }
 function commit(){ // 変更を1回分として確定する
@@ -62,7 +66,7 @@ async function copy(text,label=text){
  catch{dialog('コピーできませんでした',h('p',{},'下の文字を選んでコピーしてください。'),h('input',{value:text,readOnly:true,onfocus:e=>e.target.select()}))}
 }
 const phoneSheet=()=>matchMedia('(max-width:900px)').matches;
-function select(id){sel=id;render();if(id&&phoneSheet())document.querySelector('.strip.on')?.scrollIntoView({block:'nearest'})}
+function select(id){sel=id;if(phone)tab='color';render();if(id&&!phone&&phoneSheet())document.querySelector('.strip.on')?.scrollIntoView({block:'nearest'})}
 // 複数の色を入れる。すでにある色は増やさない
 function addColors(list,adopt=true){
  let added=0,dup=0,first=null;
@@ -78,12 +82,12 @@ function addColors(list,adopt=true){
 function newColor(){ // まず置いて、すぐ右側で直す。そのままコードを打ち始めればHEX欄に入り、Deleteなら消える
  const have=new Set(p().colors.map(c=>c.hex)),base=C.hexToHsv(M.used(p()).at(-1)?.color.hex||'#FF3B30');let hex,i=0;
  do hex=C.hsvToHex([(base[0]+47*++i)%360,Math.max(70,base[1]),Math.max(85,base[2])]);while(have.has(hex)&&i<300);
- sel=M.addColor(p(),hex).id;commit();
+ sel=M.addColor(p(),hex).id;if(phone)tab='color';commit();
 }
 const eye=async f=>{try{f((await new EyeDropper().open()).sRGBHex)}catch{}};
 const eyeBtn=(text,f)=>'EyeDropper' in window&&btn(text,()=>eye(v=>f(C.normalizeHex(v)||C.rgbToHex(v.match(/\d+/g).slice(0,3).map(Number)))));
 function open(id){cur=id;sel=null;menu=null;ref=null;last=snap();$('list').classList.remove('open');render()}
-function create(){const q=M.newPalette(autoName());palettes.unshift(q);cur=q.id;sel=null;menu=null;tab=tab==='image'?tab:'building';commit();closeList()}
+function create(){const q=M.newPalette(autoName());palettes.unshift(q);cur=q.id;sel=null;menu=null;tab=tab==='image'?tab:phone?'color':'building';commit();closeList()}
 const closeList=()=>{$('list').classList.remove('open');render()};
 
 /* ---------- 描画 ---------- */
@@ -94,6 +98,7 @@ for(const t of ['pointerup','pointercancel','mouseup'])addEventListener(t,()=>{d
 function render(){
  if(down){late=true;return}late=false;
  const q=p();if(document.activeElement!==$('name'))$('name').value=q.name;
+ if(phone){document.body.dataset.tab=tab;$('b-pal').firstChild.textContent=q.name;if(tab==='color'&&!M.colorOf(q,sel))sel=M.used(q)[0]?.color.id??M.reserve(q)[0]?.id??null;$('peek').hidden=tab!=='color'||!q.defaultSet.length}
  $('b-undo').disabled=!undo.length;$('b-redo').disabled=!redo.length;$('b-export').disabled=!q.colors.length;
  document.body.classList.toggle('editing',!!sel);$('edit').classList.toggle('open',!!sel);$('shade').hidden=!$('list').classList.contains('open');
  list();strips();info();tabs();view();edit();
@@ -120,11 +125,13 @@ function strips(){
  }
  fill(box,...all.map(({color:c,role},i)=>{
   const s=h('div',{className:'strip'+(c.id===sel?' on':''),style:{background:c.hex,color:C.ink(c.hex)}},
-   h('button',{type:'button',className:'hit','aria-label':`${c.name||c.hex}（${M.ROLES[role]}）を編集`,'aria-pressed':String(c.id===sel),onclick:()=>{if(!s.moved)select(c.id===sel?null:c.id)},onpointerdown:e=>dragStrip(e,s,i)}),
+   h('button',{type:'button',className:'hit','aria-label':`${c.name||c.hex}（${M.ROLES[role]}）を編集`,'aria-pressed':String(c.id===sel),onclick:()=>{if(!s.moved)select(c.id===sel&&!phone?null:c.id)},onpointerdown:e=>dragStrip(e,s,i)}),
    h('small',{},c.name||M.ROLES[role]),
    h('button',{type:'button',className:'code',title:'クリックでコピー','aria-label':c.hex+' をコピー',onclick:()=>copy(c.hex)},h('span',{},c.hex)));return s;
  }),h('button',{type:'button',className:'add',onclick:newColor},h('b',{},'+'),'追加'));
+ if(phone){const on=box.querySelector('.strip.on');if(on){const a=on.offsetLeft-box.offsetLeft;if(a<strips.x||a+on.offsetWidth>strips.x+box.clientWidth-60)strips.x=Math.max(0,a-box.clientWidth/2+on.offsetWidth/2)}box.scrollLeft=strips.x;box.onscroll=()=>{strips.x=box.scrollLeft}}
 }
+strips.x=0;
 function dragStrip(e,s,from){ // マウスで左右に並べ替え（触る端末は編集欄の矢印）
  if(e.pointerType!=='mouse'||e.button)return;const x0=e.clientX,all=[...$('strips').querySelectorAll('.strip')];let to=from;s.moved=false;
  const mv=v=>{if(!s.moved&&Math.abs(v.clientX-x0)<8)return;s.moved=true;s.classList.add('drag');to=all.findIndex(n=>v.clientX<n.getBoundingClientRect().right);if(to<0)to=all.length-1;all.forEach((n,i)=>n.classList.toggle('drop',i===to&&i!==from))};
@@ -140,19 +147,34 @@ function info(){
   h('div',{className:'row right'},btn('まとめて追加',addMany),q.defaultSet.length>0&&btn('HEXを全部コピー',()=>copy(M.used(q).map(s=>s.color.hex).join(', '),'全部のHEX'))),
   q.note.trim()&&h('p',{className:'note'},q.note.trim()));
 }
-const TABS={building:'建物で見る',marks:'面・線・点で見る',image:'画像から取り出す',gradient:'グラデーション'};
+const TABS=phone?{color:'色',look:'見え方',image:'画像から',gradient:'グラデ',menu:'メニュー'}:{building:'建物で見る',marks:'面・線・点で見る',image:'画像から取り出す',gradient:'グラデーション'};
 function tabs(){$('tabs').replaceChildren(...Object.entries(TABS).map(([k,t])=>h('button',{type:'button',role:'tab','aria-selected':String(tab===k),onclick:()=>{tab=k;render()}},t)))}
 function view(){
  if(tab==='image')return imageView();if(tab==='gradient')return gradientView();
+ if(tab==='color'){fill($('view'));paint();return}if(tab==='menu')return menuView();
  const canvas=h('canvas',{width:1920,height:10}),bgs={'#000000':'黒','#808080':'グレー','#FFFFFF':'白'};canvas.setAttribute('role','img');canvas.setAttribute('aria-label','配色のプレビュー');
  const range=h('input',{type:'range',min:2,max:30,value:size,oninput:e=>{size=+e.target.value;paint()}});
  fill($('view'),h('div',{className:'bar'},
    h('div',{className:'row'},'まわりの色',h('div',{className:'seg'},Object.entries(bgs).map(([v,t])=>btn(t,()=>{bg=v;view()},{'aria-pressed':String(bg===v)})))),
-   tab==='marks'&&h('label',{},'線と点の太さ',range)),canvas,
-  h('p',{className:'soft'},!p().defaultSet.length?'色を入れると、ここに表示されます。':tab==='building'?'用途で塗り分けています。メイン＝窓、アクセント＝中央の窓、ライン＝建物の線、背景＝壁、その他＝柱。':'画面での目安です。投影すると、明るさや壁の色で見え方が変わります。'));
+   (tab==='marks'||tab==='look')&&h('label',{},'線と点の太さ',range)),canvas,tab==='look'&&h('canvas',{width:1200,height:10,className:'marks'}),
+  h('p',{className:'soft'},!p().defaultSet.length?'色を入れると、ここに表示されます。':tab!=='marks'?'用途で塗り分けています。メイン＝窓、アクセント＝中央の窓、ライン＝建物の線、背景＝壁、その他＝柱。':'画面での目安です。投影すると、明るさや壁の色で見え方が変わります。'));
  paint();
 }
-function paint(){const c=$('view').querySelector('canvas');if(!c)return;if(tab==='building')drawBuilding(c,p(),bg);else if(tab==='marks')drawMarks(c,p(),bg,size)}
+function menuView(){
+ const q=p(),c=M.check(q),item=(t,sub,f,off=false)=>h('button',{type:'button',className:'item',onclick:f,disabled:off},h('b',{},t),h('span',{},sub));
+ fill($('view'),h('div',{className:'items'},
+  item('まとめて追加','カラーコードの貼り付け、ほかのパレットから',addMany),
+  item('HEXを全部コピー',`${q.defaultSet.length}色`,()=>copy(M.used(q).map(s=>s.color.hex).join(', '),'全部のHEX'),!q.defaultSet.length),
+  item('名前とメモ',q.note.trim().split('\n')[0]||'パレットの名前、雰囲気や決めた理由',meta),
+  item('色数のルール',c.max?`${c.count}色 / 上限${c.max}色`:`${c.count}色（上限なし）`,rules),
+  item('パレット一覧',`${palettes.length}個`,()=>$('b-list').click()),
+  item('ファイルから読み込む','このツールで書き出したPNGなど',importFile),
+  item('全部をファイルに保存','すべてのパレットの控え',backup)));
+}
+function paint(){
+ if(phone&&tab==='color'){if(!$('peek').hidden)drawBuilding($('peek').firstChild,p(),'#000000');return}
+ if(tab==='look'){const [a,b]=$('view').querySelectorAll('canvas');drawBuilding(a,p(),bg);drawMarks(b,p(),bg,size);return}
+ const c=$('view').querySelector('canvas');if(!c)return;if(tab==='building')drawBuilding(c,p(),bg);else if(tab==='marks')drawMarks(c,p(),bg,size)}
 
 /* 画像から取り出す */
 async function useImage(file){
@@ -163,7 +185,7 @@ async function useImage(file){
 const chooseImage=()=>{const i=h('input',{type:'file',accept:'image/png,image/jpeg,image/webp',onchange:()=>useImage(i.files[0])});i.click()};
 function imageView(){
  if(!ref){
-  fill($('view'),h('div',{className:'dropzone'},h('h2',{},'参考画像から色を取り出す'),h('p',{className:'soft'},'ここに画像をドロップするか、選んでください。貼り付け（Ctrl+V）もできます。画像は外部に送られず、保存もされません。'),btn('画像を選ぶ',chooseImage,{className:'btn solid'})));return;
+  fill($('view'),h('div',{className:'dropzone'},h('h2',{},'参考画像から色を取り出す'),h('p',{className:'soft'},(phone?'写真やスクリーンショットを選んでください。':'ここに画像をドロップするか、選んでください。貼り付け（Ctrl+V）もできます。')+'画像は外部に送られず、保存もされません。'),btn('画像を選ぶ',chooseImage,{className:'btn solid'})));return;
  }
  const {canvas}=ref,all=[...ref.extra.map(hex=>({hex})),...ref.found.filter(f=>!ref.extra.includes(f.hex))],on=all.filter(f=>!ref.off.has(f.hex));
  canvas.onclick=e=>{const r=canvas.getBoundingClientRect(),hex=X.pick(canvas,Math.min(canvas.width-1,Math.floor((e.clientX-r.left)/r.width*canvas.width)),Math.min(canvas.height-1,Math.floor((e.clientY-r.top)/r.height*canvas.height)));if(!hex){toast('そこは透明です');return}ref.off.delete(hex);if(!ref.extra.includes(hex))ref.extra.push(hex);imageView()};
@@ -223,6 +245,7 @@ function meta(){
 let hsv=[0,0,0],shown=null;
 function edit(){
  const q=p(),c=M.colorOf(q,sel),box=$('edit');
+ if(!c&&phone){shown=null;fill(box);return}
  if(!c){const keep=document.activeElement?.closest?.('#edit')&&document.activeElement.id;shown=null;fill(box,h('h2',{},'名前とメモ'),metaFields(q),h('p',{className:'soft'},'色を選ぶと、ここで編集できます。'),h('p',{className:'soft'},'コードを押すとコピー、色をドラッグすると並べ替えです。'));if(keep&&$(keep))$(keep).focus();return}
  // 同じ見た目の色なら、つまみの色相を保つ（黒やグレーでも色相が0に戻らない）
  if(shown!==c.id||C.hsvToHex(hsv)!==c.hex)hsv=C.hexToHsv(c.hex);shown=c.id;
@@ -246,6 +269,22 @@ function edit(){
  const numbers=(list,max,f,name)=>list.forEach(n=>n.onchange=()=>{const v=list.map(x=>x.value===''?NaN:+x.value);if(v.every((x,i)=>Number.isInteger(x)&&x>=0&&x<=max[i]))f(v);else{toast(`${name}は ${max.map(m=>'0〜'+m).join('、')} の整数で入れてください`);sync()}});
  numbers(rgb,[255,255,255],v=>setHex(C.rgbToHex(v)),'RGB');numbers(hs,[359,100,100],v=>{hsv=v;c.hex=C.hsvToHex(v);if(c.hex!==before)commit();else sync()},'HSV');
  const twin=q.colors.find(o=>o!==c&&o.hex===c.hex),ban=q.constraints.bannedColors.find(b=>b.hex===c.hex);
+ if(phone){
+  const act=(t,f,off)=>btn(t,f,{disabled:!!off}),more=h('details',{open:edit.more,ontoggle:()=>{edit.more=more.open}},h('summary',{},'数値・名前・メモ'),
+   h('div',{className:'f'},'RGB',h('div',{className:'three'},rgb),btn('コピー',()=>copy(C.rgbText(c.hex)))),
+   h('div',{className:'f'},'HSV',h('div',{className:'three'},hs),btn('コピー',()=>copy(C.hsvText(c.hex)))),
+   h('label',{className:'stack'},'色の名前',h('input',{id:'f-name',value:c.name,maxLength:100,placeholder:'なくてもOK',onchange:e=>{c.name=e.target.value.trim();commit()}})),
+   h('label',{className:'stack'},'この色のメモ',h('input',{id:'f-note',value:c.note,maxLength:500,placeholder:'なくてもOK',onchange:e=>{c.note=e.target.value.trim();commit()}})));
+  const spare=M.reserve(q),y=box.scrollTop;
+  fill(box,h('div',{className:'hexrow'},hex,btn('コピー',()=>copy(c.hex))),
+   (ban||twin)&&h('p',{className:ban?'warn':'soft'},ban?`⚠ 禁止色です${ban.reason?`（${ban.reason}）`:''}`:'同じ色がもう1つあります'),sv,hue,
+   slot?h('div',{className:'roles',role:'group','aria-label':'用途'},Object.entries(M.ROLES).map(([k,t])=>btn(t,()=>{slot.role=k;commit()},{'aria-pressed':String(k===slot.role)}))):h('p',{className:'soft'},'控えの色です。色数には数えません。'),
+   h('div',{className:'acts'},slot&&icon(LEFT,'前へ',()=>{M.move(q.defaultSet,at,at-1);commit()},{disabled:at===0}),slot&&icon(RIGHT,'後ろへ',()=>{M.move(q.defaultSet,at,at+1);commit()},{disabled:at===q.defaultSet.length-1}),
+    act('複製',()=>{const n=M.addColor(q,c.hex,{name:c.name,adopt:false});if(slot)q.defaultSet.splice(at+1,0,{colorId:n.id,role:slot.role});sel=n.id;commit()}),
+    slot?act('控えへ',()=>{M.release(q,c.id);sel=M.used(q)[Math.min(at,q.defaultSet.length-1)]?.color.id??c.id;commit();toast('控えにしました。色数には数えません')}):act('配色に入れる',()=>{M.adopt(q,c.id);commit()}),act('削除',removeSelected)),
+   spare.length>0&&h('div',{className:'spare'},h('span',{className:'soft'},'控え'),spare.map(s=>h('button',{type:'button',className:'chip'+(s.id===sel?' on':''),style:{background:s.hex},'aria-label':`控えの色 ${s.name||s.hex}`,onclick:()=>select(s.id)}))),more);
+  sync();box.scrollTop=y;if(keep&&$(keep))$(keep).focus({preventScroll:true});return;
+ }
  fill(box,
   h('div',{className:'head'},h('h2',{},slot?`${at+1}番目の色`:'控えの色'),h('div',{className:'row'},slot&&icon(LEFT,'前へ',()=>{M.move(q.defaultSet,at,at-1);commit()},{disabled:at===0}),slot&&icon(RIGHT,'後ろへ',()=>{M.move(q.defaultSet,at,at+1);commit()},{disabled:at===q.defaultSet.length-1}),icon(X_MARK,'閉じる',()=>select(null)))),
   sv,hue,
@@ -281,9 +320,9 @@ function rules(){
   h('p',{className:'soft'},'数えるのは、配色とグラデーションに指定した色です。控えの色は数えません。完成した映像の中の色数を調べるものではないので、大会の規定は別に確認してください。'));
 }
 function removeSelected(){
- const c=M.colorOf(p(),sel);if(!c)return;const g=M.gradientsWith(p(),c.id);
+ const c=M.colorOf(p(),sel);if(!c)return;const at=p().defaultSet.findIndex(s=>s.colorId===c.id);const g=M.gradientsWith(p(),c.id);
  if(!M.removeColor(p(),c.id)){toast(`「${g[0].name}」で使っているので削除できません`);return}
- sel=null;commit();toast(`${c.name||c.hex} を削除しました（${matchMedia('(pointer:coarse)').matches?'元に戻すボタン':/Mac/.test(navigator.platform)?'⌘+Z':'Ctrl+Z'}で戻せます）`);
+ sel=phone&&at>=0?p().defaultSet[Math.min(at,p().defaultSet.length-1)]?.colorId??null:null;commit();toast(`${c.name||c.hex} を削除しました（${matchMedia('(pointer:coarse)').matches?'元に戻すボタン':/Mac/.test(navigator.platform)?'⌘+Z':'Ctrl+Z'}で戻せます）`);
 }
 function addMany(){
  const area=h('input',{placeholder:'#FF0000, #00E5FF, FFD27A …',maxLength:5000,'aria-label':'カラーコード',autocomplete:'off'}),others=palettes.filter(q=>q.id!==cur&&q.colors.length),picked=new Map(),go=btn('選んだ色を追加',()=>{$('dlg').close();addColors([...picked.values()])},{className:'btn solid',disabled:true});
@@ -337,7 +376,7 @@ function confirmImport(got){
 }
 
 /* ---------- 画面全体の操作 ---------- */
-$('b-list').onclick=()=>{$('list').classList.add('open');render()};$('shade').onclick=closeList;$('b-undo').onclick=doUndo;$('b-redo').onclick=doRedo;$('b-export').onclick=exporter;
+$('b-pal').onclick=()=>$('b-list').click();$('b-list').onclick=()=>{$('list').classList.add('open');render()};$('shade').onclick=closeList;$('b-undo').onclick=doUndo;$('b-redo').onclick=doRedo;$('b-export').onclick=exporter;
 $('name').onchange=()=>{const v=$('name').value.trim();if(v)p().name=v;$('name').value=p().name;commit()};$('name').onkeydown=e=>{if(e.key==='Enter')$('name').blur()};
 const typing=()=>document.activeElement?.matches('input:not([type=range],[type=checkbox]),textarea');
 // 書きかけの文字がある入力欄では、Ctrl+Zは文字の取り消しに使う。書きかけがなければ、配色の操作を元に戻す
