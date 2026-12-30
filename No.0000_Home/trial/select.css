@@ -31,8 +31,10 @@ h1{margin:0;font-size:clamp(24px,2.5vw,42px);line-height:1.2;font-weight:700;let
 .turn{margin-left:auto;display:flex;gap:8px}
 .turn button{white-space:nowrap;min-height:44px;padding:0 18px;border:1px solid var(--line);background:var(--bg);font-size:14px}.turn button:hover{border-color:var(--ink)}
 #grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(var(--cols,4),var(--w,1fr));justify-content:space-between;align-content:start;row-gap:var(--row,18px)}
-#grid button{display:block;width:100%;padding:0;border:0;background:none;text-align:left;animation:in .5s both cubic-bezier(.2,.7,.2,1);animation-delay:calc(var(--i)*24ms)}
-@keyframes in{from{opacity:0;transform:translateY(14px)}}
+#grid button{display:block;width:100%;padding:0;border:0;background:none;text-align:left}
+.gone{position:fixed;z-index:1;pointer-events:none;overflow:hidden}.gone img{width:100%;height:100%;object-fit:cover}
+/* 飛んでくる間、はみ出した分のスクロールバーを出さない */
+main{scrollbar-gutter:stable}main.fly{overflow:hidden}
 #grid li{contain:layout paint style}
 .shot{position:relative;display:block;aspect-ratio:16/9;background:#000;overflow:hidden;outline:1px solid rgba(245,244,240,.13);outline-offset:-1px}
 .shot :is(img,video){position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
