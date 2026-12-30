@@ -1,7 +1,7 @@
 // 制作支援ツールの一覧。tools.js を読み、1つのツールを1段にして、映像と説明を左右交互に並べる。
 //   media/id.webp（1600×678）と media/id.mp4（同じ構図の、つなぎ目のない短い映像）を使う。映像は画面に見えている間だけ動く
 //   まん中の丸いボタン：play のあるツールは触れる仕掛けに切り替わり、sound:true のツールは映像の音が出る
-import {TOOLS,GROUPS} from './tools.js?v=5';
+import {TOOLS,GROUPS} from './tools.js?v=6';
 const $=s=>document.querySelector(s),sky=$('#stage'),rows=$('#rows'),tabs=$('#groups'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const make=(tag,props={},...kids)=>{const e=Object.assign(document.createElement(tag),props);e.append(...kids);return e};
 const icon=d=>{const s=document.createElementNS('http://www.w3.org/2000/svg','svg'),p=document.createElementNS(s.namespaceURI,'path');s.setAttribute('viewBox','0 0 20 20');s.setAttribute('aria-hidden','true');p.setAttribute('d',d);s.append(p);return s},PLAY='M4 1.5 18 10 4 18.5z',PAUSE='M4 2h4v16H4zM12 2h4v16h-4z';
