@@ -1,5 +1,5 @@
 // Beat Analyzer（No.P-0002）で調べた曲のタイミングに、作品の設定のキーフレームを打つ部品。
-// touch-boot.js が、PC版とタブレット版の全作品で読み込む（スマホ版では読み込まない）。作品側に書くことは何もない。
+// touch-boot.js が、PC版とタブレット版で読み込む（スマホ版では読み込まない）。欄を出すのは、音やテンポに連動できる作品だけ（beat-works.js）。作品側に書くことは何もない。
 //   ・同じブラウザのBeat Analyzerに保存されている曲を読むだけ（曲の音そのものは使わない）
 //   ・URLに ?beats=ID があれば、その曲を選んで欄を開いておく
 // 1回が1つの編集になり、元に戻すで戻せる。打った後は、ふつうのキーとしてタイムラインで直せる。
@@ -79,4 +79,5 @@ function bind(S){
   if(new URLSearchParams(location.search).get('ui')==='tablet'){let n=0;const t=setInterval(()=>{const b=document.querySelector('#tc .tc-tabs [aria-selected="true"]')&&document.querySelector('#tc .tc-tabs [data-tab="files"]');if(b||++n>200){clearInterval(t);if(b){b.click();block.scrollIntoView({block:'start'})}}},100)}
  }
 }
-export const ready=wait().then(bind).catch(e=>console.warn('「拍でキーフレーム」の欄を出せませんでした',e));
+const no=/No\.(T-\d{4})_/.exec(decodeURIComponent(location.pathname))?.[1];
+export const ready=import('./beat-works.js?v=1').then(({beatWorks})=>beatWorks.some(w=>w.id===no)&&wait().then(bind)).catch(e=>console.warn('「拍でキーフレーム」の欄を出せませんでした',e));

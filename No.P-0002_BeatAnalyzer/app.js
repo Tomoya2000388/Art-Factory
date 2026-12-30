@@ -240,11 +240,11 @@ function exporter(){
 }
 
 // 制作ツールを開くと、「拍でキーフレーム」にこの曲が選ばれている（studio/saved-beats.js）
-let work='No.T-0004_Shockwave/';
+let work='No.T-0003_Plexus/';
 function workPicker(q){
- const box=h('div',{className:'file'},h('b',{},'制作ツールで使う'),btn('開く',()=>{if(timer)flush();window.open(`../${work}?beats=${encodeURIComponent(q.id)}${matchMedia('(pointer:coarse)').matches?'&ui=tablet':''}`,'_blank','noopener')},{disabled:!q.edit.bpm&&!q.analysis.onsets.length}),h('p',{className:'soft',style:{gridColumn:'1/-1'}},'選んだ作品の「拍でキーフレーム」で、設定を曲に合わせて動かせます。'));
- import('../No.0000_Home/catalog.js').then(({works})=>{
-  const groups=new Map;for(const w of works)if(w.id.startsWith('T-')){const to=w.links.find(l=>l.main).href;if(!groups.has(w.category))groups.set(w.category,[]);groups.get(w.category).push([to,`${w.no} ${w.name} ${w.ja}`])}
+ const box=h('div',{className:'file'},h('b',{},'制作ツールで使う'),btn('開く',()=>{if(timer)flush();window.open(`../${work}?beats=${encodeURIComponent(q.id)}${matchMedia('(pointer:coarse)').matches?'&ui=tablet':''}`,'_blank','noopener')},{disabled:!q.edit.bpm&&!q.analysis.onsets.length}),h('p',{className:'soft',style:{gridColumn:'1/-1'}},'音やテンポに連動できる作品だけが並びます。選んだ作品の「拍でキーフレーム」で、設定を曲に合わせて動かせます。'));
+ import('../No.0000_Home/studio/beat-works.js?v=1').then(({beatWorks})=>{
+  const groups=new Map;for(const w of beatWorks){const to=w.links.find(l=>l.main).href;if(!groups.has(w.category))groups.set(w.category,[]);groups.get(w.category).push([to,`${w.no} ${w.name} ${w.ja}`])}
   box.append(h('select',{'aria-label':'作品',style:{gridColumn:'1/-1'},onchange:e=>{work=e.target.value}},[...groups].map(([label,l])=>h('optgroup',{label},l.map(([to,t])=>h('option',{value:to,selected:to===work},t))))));
  }).catch(()=>{});
  return matchMedia('(pointer:coarse) and (max-width:600px)').matches?[]:[box,h('hr')];

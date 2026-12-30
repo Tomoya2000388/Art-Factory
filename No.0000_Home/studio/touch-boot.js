@@ -3,7 +3,7 @@
 (()=>{
  const V='20261230-t9',d=document,q=new URLSearchParams(location.search),ui=q.get('ui'),base=d.currentScript.src;
  // 配色の読み込み（saved-palettes.js）と拍でキーフレーム（saved-beats.js）はPC版とタブレット版だけ。直したら P・Q を上げる
- const P='4',Q='1',part=n=>import(new URL(n,base).href).then(m=>m.ready).catch(()=>{}),palettes=async()=>{await part('saved-palettes.js?v='+P);await part('saved-beats.js?v='+Q)};
+ const P='4',Q='2',part=n=>import(new URL(n,base).href).then(m=>m.ready).catch(()=>{}),palettes=async()=>{await part('saved-palettes.js?v='+P);await part('saved-beats.js?v='+Q)};
  if(ui!=='tablet'&&ui!=='phone'){addEventListener('DOMContentLoaded',palettes);return}
  const link=d.createElement('link');link.rel='stylesheet';link.href=new URL('touch.css?v='+V,base).href;d.head.append(link);
  d.documentElement.classList.add('tc-wait');d.querySelector('meta[name=viewport]').content='width=device-width,initial-scale=1,viewport-fit=cover';
