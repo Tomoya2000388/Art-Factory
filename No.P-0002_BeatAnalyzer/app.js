@@ -1,17 +1,19 @@
 // 画面と操作。解析は dsp.js（別の場所で計算）、拍の計算は model.js、音は audio.js、波形は wave.js。
-import {h,fill,btn,icon,svg,X_MARK,toast,banner,dialog,whenReleased,typing,shortcuts,storage,fileName,deliver} from '../No.0000_Home/support/kit/ui.js?v=1';
+import {h,fill,btn,icon,svg,X_MARK,toast,banner,dialog,whenReleased,typing,shortcuts,narrow,storage,fileName,deliver} from '../No.0000_Home/support/kit/ui.js?v=2';
 import * as M from './model.js?v=2';
 import * as X from './exports.js?v=2';
 import {decode,toMono,context,Player} from './audio.js?v=2';
 import {refine} from './dsp.js?v=2';
 import {demoSong,DEMO} from './demo.js?v=2';
-import {makeWave} from './wave.js?v=2';
+import {makeWave} from './wave.js?v=3';
 import * as L from './library.js?v=2';
-import {drawHouse} from './house.js?v=4';
+import {drawStage} from './house.js?v=5';
 const $=id=>document.getElementById(id),player=new Player;
+// スマホなどの縦の画面では、右側の「速さ・位置・使う拍」も下の切り替えに入る
+const phone=narrow(on=>{if(!on&&!['house','table'].includes(tab))tab='house';$('list').classList.remove('open');render()});
 
 /* ---------- 状態 ---------- */
-let songs=[],cur=null,sel=null,tab='house',sheet=false,blocked=false,audios=new Map,loop=null,job=null,taps=[],ev=[],ons=[];
+let songs=[],cur=null,sel=null,tab='house',blocked=false,audios=new Map,loop=null,job=null,taps=[],ev=[],ons=[];
 const p=()=>songs.find(s=>s.id===cur)||null,live=()=>audios.get(cur)||null,dur=()=>p()?.source.duration||0;
 const pool=new Map;let undo=[],redo=[],last=''; // 履歴には編集した値だけを入れる。解析結果は pool に置いたまま
 const snap=()=>JSON.stringify({cur,list:songs.map(s=>[s.id,s.updatedAt,s.edit])});
@@ -85,10 +87,9 @@ const head=()=>p()?Math.min(dur(),player.time):0;
 function toggle(){if(!p())return;if(!live()){reload();return}player.playing?player.pause():player.play();setTimeout(playing)}
 player.onend=()=>render();player.clicks=(a,b)=>ev.filter(e=>e.t>=a&&e.t<b);
 function jump(dir){const t=head(),e=dir>0?ev.find(e=>e.t>t+.02):ev.findLast(e=>e.t<t-(player.playing?.35:.02));seek(e?e.t:dir>0?dur():0)}
-const phone=()=>matchMedia('(max-width:900px)').matches;
-function pick(id,go=true){sel=id;const m=p().edit.marks.find(m=>m.id===id);if(m&&go)seek(m.t);sheet=!!m||sheet;render();if(m&&!phone())$('m-label')?.focus()}
+function pick(id,go=true){sel=id;const m=p().edit.marks.find(m=>m.id===id);if(m&&go)seek(m.t);render();if(m&&!phone())$('m-label')?.focus()}
 function mark(){if(!p())return;if(p().edit.marks.length>=M.MAX_MARKS){toast('印が多すぎます');return}const on=player.playing,m=M.addMark(p(),head());p().edit.show.manual=true;if(!on)sel=m.id;commit();if(on)toast(`印を打ちました（${M.clock(m.t,2)}）`);else if(!phone())$('m-label')?.focus()}
-function removeMark(){const e=p()?.edit;if(!e?.marks.some(m=>m.id===sel))return false;e.marks=e.marks.filter(m=>m.id!==sel);sel=null;if(phone())sheet=false;commit();toast('印を消しました（元に戻すで戻せます）');return true}
+function removeMark(){const e=p()?.edit;if(!e?.marks.some(m=>m.id===sel))return false;e.marks=e.marks.filter(m=>m.id!==sel);sel=null;commit();toast('印を消しました（元に戻すで戻せます）');return true}
 function tap(){
  if(!p())return;const now=player.playing?player.time:performance.now()/1000,on=player.playing;if(taps.length&&(now-taps.at(-1)>2||now<=taps.at(-1)||taps.on!==on))taps=[];taps.on=on;taps.push(now);if(taps.length>32)taps.shift();tapText();
 }
@@ -114,8 +115,8 @@ const wave=makeWave($('wave'),$('over'),()=>({p:p(),wave:live()?.wave,dur:dur(),
 const render=whenReleased(()=>{
  const q=p();ev=q?M.events(q):[];ons=q?M.onsets(q):[];
  document.body.classList.toggle('none',!q&&!job);$('empty').hidden=!!q||!!job;if(document.activeElement!==$('name'))$('name').value=q?.edit.name||'';$('name').disabled=!q;
- $('b-undo').disabled=!undo.length;$('b-redo').disabled=!redo.length;$('b-export').disabled=$('b-edit').disabled=!q;
- const s=sheet&&!!q;document.body.classList.toggle('editing',s);$('edit').classList.toggle('open',s);$('b-edit').setAttribute('aria-pressed',s);$('shade').hidden=!$('list').classList.contains('open');
+ $('b-undo').disabled=!undo.length;$('b-redo').disabled=!redo.length;$('b-export').disabled=!q;$('b-title').firstChild.textContent=q?.edit.name||'曲を選ぶ';
+ document.body.dataset.tab=tab;document.body.classList.toggle('marking',!!q&&!!sel);$('shade').hidden=!$('list').classList.contains('open');
  list();empty();cover();info();tabs();view();edit();wave.redraw();
 });
 function empty(){if($('empty').hidden)return;fill($('empty'),h('h2',{},'曲を入れると、拍の時刻が分かります'),h('p',{className:'soft'},'MP3かWAVを、ここにドロップするか選んでください。曲の速さと拍を自動で探して、映像を切り替えるタイミングの一覧を作ります。'),h('div',{className:'row'},btn('曲を選ぶ',chooseSong,{className:'btn solid'}),btn('見本の曲で試す',()=>open(null))),h('p',{className:'soft'},'曲はこの端末のブラウザの中だけに置き、外部には送りません。'))}
@@ -137,28 +138,32 @@ let clockAt=null,countAt=null,playBtn=null;
 function info(){
  const q=p();if(!q){fill($('info'));return}
  clockAt=h('span',{className:'now'});countAt=h('span',{className:'count'});playBtn=icon(PLAY,'再生（Space）',toggle,{className:'btn icon solid',disabled:!!job},true);
- fill($('info'),h('div',{className:'row'},icon(PREV,'前のタイミングへ',()=>jump(-1)),playBtn,icon(NEXT,'次のタイミングへ',()=>jump(1))),
-  h('div',{},clockAt,h('span',{className:'soft'},'/ '+M.clock(dur(),0))),countAt,
-  btn('確認音',()=>{player.click=!player.click;info()},{'aria-pressed':String(player.click),title:'使うタイミングで「ピッ」と鳴らして、耳で確かめます'}),
-  btn('くり返し',toggleLoop,{'aria-pressed':String(!!loop),title:'波形の上の水色の帯を、くり返し再生します。帯の端やまん中をドラッグすると範囲が変わります'}),
-  btn('印を打つ',mark,{title:'今の位置に、自分の印を付けます（M）'}),
+ const play=h('div',{className:'row play'},icon(PREV,'前のタイミングへ',()=>jump(-1)),playBtn,icon(NEXT,'次のタイミングへ',()=>jump(1))),
+  time=h('div',{className:'when'},clockAt,h('span',{className:'soft'},'/ '+M.clock(dur(),0))),
+  acts=[btn('確認音',()=>{player.click=!player.click;info()},{'aria-pressed':String(player.click),title:'使うタイミングで「ピッ」と鳴らして、耳で確かめます'}),
+   btn('くり返し',toggleLoop,{'aria-pressed':String(!!loop),title:'波形の上の水色の帯を、くり返し再生します。帯の端やまん中をドラッグすると範囲が変わります'}),
+   btn('印を打つ',mark,{title:'今の位置に、自分の印を付けます（M）'})],
+  zoom=[icon('M5 12h14','縮小',()=>wave.zoom(1.6)),icon('M5 12h14M12 5v14','拡大',()=>wave.zoom(1/1.6)),btn('全体',()=>wave.all())];
+ if(phone())fill($('info'),play,time,countAt,h('div',{className:'join'},acts,zoom));
+ else fill($('info'),play,time,countAt,h('div',{className:'join'},acts),
   h('label',{className:'vol'},h('span',{},'音量'),h('input',{type:'range','aria-label':'音量',min:0,max:1,step:.01,value:player.volume,oninput:e=>player.setVolume(+e.target.value)})),
-  h('div',{className:'row right'},icon('M5 12h14','縮小',()=>wave.zoom(1.6)),icon('M5 12h14M12 5v14','拡大',()=>wave.zoom(1/1.6)),btn('全体',()=>wave.all())));playing();
+  h('div',{className:'join right'},zoom));
+ playing();
 }
 let shown=null;
 function playing(){if(!playBtn)return;if(shown!==playBtn||playBtn.on!==player.playing){shown=playBtn;playBtn.on=player.playing;fill(playBtn,svg(player.playing?PAUSE:PLAY,true));const t=player.playing?'止める（Space）':'再生（Space）';playBtn.title=t;playBtn.setAttribute('aria-label',t)}tick()}
 function tick(){ // 再生位置で変わる所だけを描く
  const q=p();if(!q||!clockAt)return;const t=head(),c=M.at(q,t);clockAt.textContent=M.clock(t,2);fill(countAt,h('b',{},c?c.bar:'–'),h('span',{className:'soft'},'小節'),h('b',{},c?c.beat:'–'),h('span',{className:'soft'},'拍目'));
- if(player.playing)wave.follow();wave.draw();if(tab==='house'){const c=$('house');if(c)drawHouse(c,ev,t)}else rowNow(t);
+ if(player.playing)wave.follow();wave.draw();if(tab==='house'){const c=$('house');if(c)drawStage(c,ev,t)}else rowNow(t);
 }
 function frame(){requestAnimationFrame(frame);if(playBtn&&playBtn.on!==player.playing)playing();else if(player.playing)tick()}
-const TABS={house:'建物で見る',table:'時刻の一覧'};
-function tabs(){$('tabs').replaceChildren(...(p()?Object.entries(TABS):[]).map(([k,t])=>h('button',{type:'button',role:'tab','aria-selected':String(tab===k),onclick:()=>{tab=k;render()}},t)))}
+const names=()=>phone()?{house:'見る',speed:'速さ',place:'位置',use:'使う拍',table:'一覧'}:{house:'建物で見る',table:'時刻の一覧'};
+function tabs(){$('tabs').replaceChildren(...(p()?Object.entries(names()):[]).map(([k,t])=>h('button',{type:'button',role:'tab','aria-selected':String(tab===k),onclick:()=>{tab=k;if(phone())sel=null;render()}},t)))}
 function view(){
- const q=p(),box=$('view');if(!q){fill(box);return}if(tab==='table')return table();
+ const q=p(),box=$('view');if(!q){fill(box);return}if(tab==='table')return table();if(tab!=='house'){fill(box);return}
  fill(box,h('div',{className:'legend'},h('span',{},h('i',{className:'bar'}),'小節の頭'),h('span',{},h('i'),'拍'),h('span',{},h('i',{className:'dot'}),'ドン'),h('span',{},h('i',{className:'box'}),'パン'),h('span',{},h('i',{className:'tick'}),'チッ'),h('span',{},h('i',{className:'tri'}),'自分の印'),h('span',{},h('i',{className:'low'}),'低い音の大きさ')),
-  h('canvas',{id:'house',width:1920,height:545,role:'img','aria-label':'タイミングに合わせて光る見本の建物'}),
-  h('p',{className:'soft'},'再生すると、選んだタイミングで建物が光ります。小節の頭＝全部の窓、拍＝窓が外から内へ、ドン＝屋根、パン＝柱、チッ＝壁の帯、自分の印＝建物全体。ドン・パン・チッは「音が鳴った瞬間」に印を入れると光ります。'));drawHouse($('house'),ev,head());
+  h('canvas',{id:'house',role:'img','aria-label':'タイミングに合わせて光る見本の建物'}),
+  h('p',{className:'soft'},'再生すると、選んだタイミングで建物が光ります。小節の頭＝全部の窓、拍＝窓が外から内へ、ドン＝屋根、パン＝柱、チッ＝壁の帯、自分の印＝建物全体。ドン・パン・チッは「音が鳴った瞬間」に印を入れると光ります。'));drawStage($('house'),ev,head());
 }
 /* 一覧：見えている行だけを作る */
 const ROW=matchMedia('(pointer:coarse)').matches?44:36;let rows=[],scroller=null,nowRow=-1,keep=0;
@@ -183,7 +188,7 @@ function timeField(id,label,value,set,extra){const i=h('input',{id,value:M.clock
 function edit(){
  const q=p(),box=$('edit'),keepId=document.activeElement?.closest?.('#edit')&&document.activeElement.id;
  if(!q){fill(box,h('h2',{},'拍の調整'),h('p',{className:'soft'},'曲を入れると、ここで速さや拍の位置を直せます。'));return}
- const e=q.edit,m=e.marks.find(m=>m.id===sel),close=icon(X_MARK,'閉じる',()=>{if(sel&&!phone())sel=null;else{sel=null;sheet=false}render()});
+ const e=q.edit,m=e.marks.find(m=>m.id===sel),close=icon(X_MARK,'閉じる',()=>{sel=null;render()});
  if(m)fill(box,h('div',{className:'head'},h('h2',{},'自分の印'),close),
   h('label',{className:'stack'},'名前',h('input',{id:'m-label',value:m.label,maxLength:200,placeholder:'例：ここで崩れる',autocomplete:'off',onkeydown:e=>{if(e.key==='Enter')e.target.blur()},onchange:x=>{m.label=x.target.value.trim();commit()}})),
   timeField('m-time','時刻',m.t,v=>{m.t=+v.toFixed(6);e.marks.sort((a,b)=>a.t-b.t);commit()}),
@@ -197,27 +202,28 @@ function edit(){
   const opts=(o,v,set,label,off)=>h('select',{'aria-label':label,disabled:off,onchange:x=>{set(x.target.value);commit()}},Object.entries(o).map(([k,t])=>h('option',{value:k,selected:k===v},t))),on=(k,t)=>h('label',{className:'check'},h('input',{id:'s-'+k,type:'checkbox',checked:e.show[k],onchange:x=>{e.show[k]=x.target.checked;commit()}}),t);
   const others=q.analysis.candidates.filter(c=>!e.bpm||Math.abs(c.bpm/e.bpm-1)>.005);
   const now=f=>btn('今の位置',f);
-  fill(box,h('div',{className:'head'},h('h2',{},'速さ（BPM）'),phone()&&close),
+  const small=phone(),speed=[h('h2',{},'速さ（BPM）'),
    h('div',{className:'bpm'},bpm,by(.5),by(2)),
    h('p',{className:q.analysis.confidence==='high'||q.analysis.confidence==='medium'?'soft':'warn',style:{fontSize:'13px'}},h('b',{},sure),h('br'),h('span',{style:{fontWeight:400}},why)),
    others.length>0&&h('div',{className:'row'},h('span',{className:'soft'},'ほかの候補'),others.map(c=>btn(String(+c.bpm.toFixed(2)),()=>{const r=e.bpm?c.bpm/e.bpm:0;M.setBpm(q,c.bpm);if(Math.abs(r-2)>.03&&Math.abs(r-.5)>.01)M.moveAnchor(q,c.anchor);commit()}))),
-   btn('曲に合わせてタップ',()=>{},{className:'btn tap wide',onpointerdown:x=>{if(!x.button)tap()},onkeydown:x=>{if(x.key==='Enter'&&!x.repeat){x.preventDefault();tap()}}}),h('div',{id:'tapped'}),
-   h('hr'),h('h2',{},'拍の位置'),
+   btn('曲に合わせてタップ',()=>{},{className:'btn tap wide',onpointerdown:x=>{if(!x.button)tap()},onkeydown:x=>{if(x.key==='Enter'&&!x.repeat){x.preventDefault();tap()}}}),h('div',{id:'tapped'})],
+  place=[h('h2',{},'拍の位置'),
    h('div',{className:'two'},btn('◀ 少し早く',()=>{M.moveAnchor(q,e.anchor-.01<0?e.anchor-.01+60/e.bpm*e.beats:e.anchor-.01);commit()},{disabled:!e.bpm,title:'0.01秒ずつ'}),btn('少し遅く ▶',()=>{M.moveAnchor(q,e.anchor+.01);commit()},{disabled:!e.bpm,title:'0.01秒ずつ'}),
     btn('今の位置を拍に',()=>{M.moveAnchor(q,head());commit();toast('ここを1拍目にして、拍を並べ直しました')},{disabled:!e.bpm,title:'再生位置ちょうどを1拍目にします'}),btn('音に合わせ直す',()=>{if(align(e.bpm)){commit();toast(`${+e.bpm.toFixed(3)} BPM に合わせました`)}else toast(live()?'近い速さの拍が見つかりませんでした':'先に曲を選んでください')},{disabled:!e.bpm,title:'今のBPMの近くで、曲に一番合う速さと位置を探します'})),
    h('div',{className:'opt'},h('span',{},'1小節の拍数'),h('select',{'aria-label':'1小節の拍数',onchange:x=>{e.beats=+x.target.value;commit()}},Array.from({length:11},(_,i)=>h('option',{value:i+2,selected:i+2===e.beats},`${i+2}拍`)))),
    h('span',{},'小節の頭（1拍目）'),h('div',{className:'two'},btn('◀ 1拍前へ',()=>{M.shiftBar(q,-1);commit()},{disabled:!e.bpm}),btn('1拍後ろへ ▶',()=>{M.shiftBar(q,1);commit()},{disabled:!e.bpm})),
-   btn('今の拍を1拍目にする',()=>{M.moveAnchor(q,M.nearestBeat(q,head()));commit()},{disabled:!e.bpm}),h('p',{className:'soft',style:{fontSize:'13px'}},'1拍目は自動では聞き分けられないので、仮の位置です。'),
-   h('hr'),h('h2',{},'使うタイミング'),
+   btn('今の拍を1拍目にする',()=>{M.moveAnchor(q,M.nearestBeat(q,head()));commit()},{disabled:!e.bpm}),h('p',{className:'soft',style:{fontSize:'13px'}},'1拍目は自動では聞き分けられないので、仮の位置です。')],
+  use=[h('h2',{},'使うタイミング'),
    h('div',{className:'opt'},on('beat','拍'),opts(M.EVERY,e.every,v=>{e.every=v},'拍の選び方',!e.show.beat)),
    h('div',{className:'opt'},on('onset','音が鳴った瞬間'),opts(M.SENSES,e.sense,v=>{e.sense=v},'音を拾う量')),
    h('div',{className:'opt kind'},h('span',{className:'soft'},'音の種類'),opts(M.KINDS,e.kind,v=>{e.kind=v},'音の種類',!e.show.onset)),
    on('manual',`自分の印（${e.marks.length}個）`),
    h('hr'),h('h2',{},'使う範囲'),
    timeField('r-in','始まり',e.in,v=>range(v,null),now(()=>range(head(),null))),timeField('r-out','終わり',M.outOf(q),v=>range(null,v),now(()=>range(null,head()))),
-   (e.in>0||e.out!=null)&&btn('曲の全体に戻す',()=>{e.in=0;e.out=null;commit()}));tapText();
+   (e.in>0||e.out!=null)&&btn('曲の全体に戻す',()=>{e.in=0;e.out=null;commit()})];
+  fill(box,small?{speed,place,use}[tab]||[]:[...speed,h('hr'),...place,h('hr'),...use]);tapText();
  }
- if(keepId&&$(keepId))$(keepId).focus();
+ if(edit.at!==tab+sel){edit.at=tab+sel;box.scrollTop=0}if(keepId&&$(keepId))$(keepId).focus({preventScroll:true});
 }
 function range(a,b){const e=p().edit,i=a??e.in,o=b??M.outOf(p());if(i>=o-.001){toast('始まりは、終わりより前にしてください');render();return}e.in=+i.toFixed(6);e.out=o>=dur()-.001?null:+o.toFixed(6);commit()}
 
@@ -251,22 +257,24 @@ function workPicker(q){
 }
 
 /* ---------- 画面全体の操作 ---------- */
-$('b-list').onclick=()=>{$('list').classList.add('open');render()};$('shade').onclick=()=>closeList();$('b-undo').onclick=doUndo;$('b-redo').onclick=doRedo;$('b-export').onclick=exporter;$('b-edit').onclick=()=>{sheet=!sheet;if(!sheet)sel=null;render()};
+$('b-title').onclick=$('b-list').onclick=()=>{$('list').classList.add('open');render()};new ResizeObserver(()=>{const c=$('house');if(c)drawStage(c,ev,head())}).observe($('view'));$('shade').onclick=()=>closeList();$('b-undo').onclick=doUndo;$('b-redo').onclick=doRedo;$('b-export').onclick=exporter;
 $('name').onchange=()=>{const v=$('name').value.trim();if(v&&v!==p().edit.name){p().edit.name=v;commit()}$('name').value=p().edit.name};$('name').onkeydown=e=>{if(e.key==='Enter')$('name').blur()};
 shortcuts({undo:()=>{doUndo();if(document.activeElement===$('name'))$('name').value=p()?.edit.name||''},redo:()=>{doRedo();if(document.activeElement===$('name'))$('name').value=p()?.edit.name||''},busy:()=>render.isDown(),remove:e=>{if(!sel||render.isDown())return false;if(!e.repeat)removeMark();return true},
  other(e){
-  if(e.key==='Escape'){if($('list').classList.contains('open'))closeList();else if(!typing()&&(sel||sheet)){sel=null;sheet=false;render()}return}
+  if(e.key==='Escape'){if($('list').classList.contains('open'))closeList();else if(!typing()&&sel){sel=null;render()}return}
   if(typing()||e.altKey||!p()||document.activeElement?.matches('select'))return;const k=e.key.toLowerCase();
   if(e.key===' '){e.preventDefault();if(!e.repeat)toggle()}else if((e.key==='ArrowLeft'||e.key==='ArrowRight')&&!document.activeElement?.matches('input')){e.preventDefault();seek(head()+(e.key==='ArrowLeft'?-1:1)*(e.shiftKey?1:.1));player.scrub(head())}
   else if(e.repeat)return;else if(k==='m'){e.preventDefault();mark()}else if(k==='t'){e.preventDefault();tap()}
  }});
+// 印を打った直後は名前の欄に入っている。まだ何も書いていなければ、Delete・BackSpace で印を消す
+$('edit').addEventListener('input',e=>{if(e.target.id==='m-label')e.target.dataset.typed=1});
+$('edit').addEventListener('keydown',e=>{const f=e.target;if(f.id==='m-label'&&!f.value&&!f.dataset.typed&&!e.repeat&&!e.isComposing&&(e.key==='Delete'||e.key==='Backspace')){e.preventDefault();e.stopPropagation();f.blur();removeMark()}});
 addEventListener('keyup',e=>{if(e.key===' '&&!typing()&&!$('dlg').open&&p())e.preventDefault()});
 addEventListener('dragover',e=>{if([...e.dataTransfer.types].includes('Files')){e.preventDefault();document.body.classList.add('over')}});
 addEventListener('dragleave',e=>{if(!e.relatedTarget)document.body.classList.remove('over')});
 addEventListener('drop',e=>{document.body.classList.remove('over');if(e.dataTransfer.files.length){e.preventDefault();if($('dlg').open)$('dlg').close();take(e.dataTransfer.files[0]);if(e.dataTransfer.files.length>1)toast('1曲ずつ読み込みます。最初の1つを開きました')}});
 addEventListener('pagehide',()=>{if(timer)flush()});
 store.onOtherTab(()=>{if(timer||undo.length)conflict();else location.reload()});
-matchMedia('(max-width:900px)').addEventListener('change',render);
 
 const got=store.load();let broken=null;
 if(got.text)try{songs=M.unpack(got.text)}catch{broken=got.text}

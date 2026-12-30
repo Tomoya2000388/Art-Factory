@@ -30,6 +30,8 @@ export function whenReleased(render){
  for(const t of ['pointerup','pointercancel','mouseup'])addEventListener(t,()=>{down=false;if(late)setTimeout(()=>{if(late&&!down){late=false;render()}})},true);
  const run=()=>{if(down){late=true;return}late=false;render()};run.isDown=()=>down;return run;
 }
+// 幅900px以下（スマホ、縦に持ったタブレット）は縦1列の画面にする。body に phone を付け、変わった時に f を呼ぶ
+export function narrow(f){const m=matchMedia('(max-width:900px)'),set=()=>document.body.classList.toggle('phone',m.matches);set();m.addEventListener('change',()=>{set();f(m.matches)});return ()=>m.matches}
 export const typing=()=>!!document.activeElement?.matches('input:not([type=range],[type=checkbox]),textarea');
 // Ctrl+Z・Ctrl+Shift+Z・Ctrl+Y と Delete・BackSpace は全ツール必須。書きかけの文字がある入力欄では、Ctrl+Zは文字の取り消しに使う
 export function shortcuts({undo,redo,remove,other,busy=()=>false}){

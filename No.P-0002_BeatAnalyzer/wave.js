@@ -42,12 +42,12 @@ export function makeWave(canvas,over,get,on){
  // 盛り上がり：高いほど、背が高く明るい
  function rise(L){
   const {wave}=get(),v=wave?.lift;if(!v)return;const n=v.length,at=x=>{const f=Math.max(0,Math.min(n-1,x/ow*L*LIFT-.5)),i=Math.floor(f);return v[i]+((v[i+1]??v[i])-v[i])*(f-i)},H=oh-6;
-  for(let x=0;x<ow;x+=1/d){const q=at(x),y=Math.max(1,q*H),c=[38,60,72].map((a,i)=>Math.round(a+([255,214,130][i]-a)*q**1.4));ob.fillStyle=`rgb(${c})`;ob.fillRect(x,oh-y,1/d+.3,y)}
+  for(let x=0;x<ow;x+=1/d){const q=at(x),y=Math.max(1,q*H),c=[34,36,37].map((a,i)=>Math.round(a+([245,244,240][i]-a)*q**1.4));ob.fillStyle=`rgb(${c})`;ob.fillRect(x,oh-y,1/d+.3,y)}
   ob.strokeStyle=INK;ob.lineWidth=1.5;ob.beginPath();for(let x=0;x<=ow;x+=2)ob.lineTo(x,oh-Math.max(1,at(x)*H));ob.stroke();
   ob.font='12px Archivo,"Hiragino Sans","Yu Gothic UI","Noto Sans JP",sans-serif';ob.textBaseline='top';const t='盛り上がり',W=ob.measureText(t).width;ob.fillStyle='rgba(0,0,0,.72)';ob.fillRect(4,3,W+12,19);ob.fillStyle=INK;ob.fillText(t,10,6);
  }
  function paintOver(){
-  const {p}=get();ob.setTransform(d,0,0,d,0,0);ob.fillStyle='#0d0f11';ob.fillRect(0,0,ow,oh);if(!p)return;const L=len(),f=t=>t/L*ow;rise(L);
+  const {p}=get();ob.setTransform(d,0,0,d,0,0);ob.fillStyle='#000';ob.fillRect(0,0,ow,oh);if(!p)return;const L=len(),f=t=>t/L*ow;rise(L);
   if(p.edit.show.manual){ob.fillStyle='#ffd27a';for(const m of p.edit.marks)ob.fillRect(f(m.t)-1,0,2,oh)}shade(ob,f,ow,oh);
   if(z-a<L-.01){ob.fillStyle='rgba(245,244,240,.16)';ob.fillRect(f(a),0,Math.max(3,f(z)-f(a)),oh);ob.strokeStyle=INK;ob.lineWidth=1.5;ob.strokeRect(f(a)+.75,.75,Math.max(3,f(z)-f(a))-1.5,oh-1.5)}
  }

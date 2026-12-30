@@ -29,3 +29,16 @@ export function drawHouse(canvas,ev,t,small=canvas._small??=document.createEleme
  g.globalAlpha=.45+.55*Math.max(centre,all);g.drawImage(line,0,0,M.W,M.H);g.globalAlpha=1;
  if(label){g.font='700 84px Archivo,"Hiragino Sans","Yu Gothic UI","Noto Sans JP",sans-serif';g.textAlign='left';g.textBaseline='top';g.fillStyle='#ffd27a';g.fillText(label,40,20,1250)}
 }
+// 大きな見本：置き場所いっぱいに、光のにじみと床への映り込みを足して見せる
+const flat=document.createElement('canvas'),soft=document.createElement('canvas'),haze=document.createElement('canvas');
+export function drawStage(canvas,ev,t){
+ const b=canvas.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2),W=Math.round(b.width*d),H=Math.round(b.height*d);if(W<2||H<2)return;
+ const g=canvas.getContext('2d');if(canvas.width!==W||canvas.height!==H){canvas.width=W;canvas.height=H}
+ const w=Math.round(Math.min(W*.98,H*.84*M.W/(M.H+10)));if(flat.width!==w)flat.width=w;drawHouse(flat,ev,t);
+ const h=flat.height,x=Math.round((W-w)/2),y=Math.round((H-h)*.4),base=y+h*1032/(M.H+10),shrink=(c,k)=>{c.width=Math.ceil(W/k);c.height=Math.ceil(H/k);const q=c.getContext('2d');q.imageSmoothingQuality='high';return q};
+ shrink(soft,8).drawImage(flat,x/8,y/8,w/8,h/8);shrink(haze,48).drawImage(soft,0,0,W/48,H/48);
+ g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.globalAlpha=1;g.fillStyle='#000';g.fillRect(0,0,W,H);g.imageSmoothingQuality='high';g.drawImage(flat,x,y);
+ g.save();g.beginPath();g.rect(0,base,W,H-base);g.clip();g.fillRect(0,base,W,H-base);g.translate(0,base*2);g.scale(1,-1);g.globalAlpha=.42;g.drawImage(soft,0,0,W,H);g.restore();
+ const f=g.createLinearGradient(0,base,0,Math.min(H,base+h*.45));f.addColorStop(0,'rgba(0,0,0,0)');f.addColorStop(1,'#000');g.fillStyle=f;g.fillRect(0,base,W,H-base);
+ g.globalCompositeOperation='lighter';g.globalAlpha=.35;g.drawImage(haze,0,0,W,H);g.globalAlpha=1;g.globalCompositeOperation='source-over';
+}

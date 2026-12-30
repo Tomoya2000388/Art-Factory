@@ -1,9 +1,11 @@
 /* No.P-0002 だけの見た目。共通の形は ../No.0000_Home/support/kit/ui.css */
-.song{position:relative;border:1px solid var(--line)}.song.on{border-color:var(--ink)}
+.song{position:relative;border:1px solid transparent}.song.on{border-color:var(--ink)}
 .song .open{display:block;width:100%;background:none;border:0;padding:10px 44px 10px 12px;text-align:left;min-height:62px}
 .song b,.song small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.song small{color:var(--soft);font-size:13px}
 .song .del{position:absolute;right:2px;top:10px;border:0}
-#stage{position:relative;flex:none;height:clamp(242px,39vh,412px);display:flex;flex-direction:column;background:#000}
+/* 中央：上で見え方を選び、洋館を大きく見せ、足もとに波形を端から端まで並べる */
+#tabs{order:0}#view{order:1}#info{order:2}#stage{order:3}
+#stage{position:relative;flex:none;height:clamp(200px,34vh,360px);border-top:1px solid var(--line);display:flex;flex-direction:column;background:#000}
 #wave{flex:1;min-height:0;width:100%;display:block;touch-action:pan-y;cursor:pointer}
 #over{flex:none;width:100%;height:52px;display:block;touch-action:pan-y;border-top:1px solid var(--line);cursor:pointer}
 #cover{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;text-align:center;background:rgba(0,0,0,.82)}
@@ -17,7 +19,8 @@ body.none :is(#stage,#info,#tabs,#view){display:none}
 #info{column-gap:8px}#info .btn:not(.icon){padding:0 10px}@media (max-width:1600px){.vol span{display:none}}.vol{display:flex;align-items:center;gap:8px}.vol input{width:56px}
 .legend{display:flex;flex-wrap:wrap;gap:4px 18px;color:var(--soft);font-size:13px}.legend span{display:inline-flex;align-items:center;gap:7px}
 .legend i{display:inline-block;width:2px;height:15px;background:rgba(245,244,240,.5)}.legend .bar{width:3px;background:var(--ink)}.legend .dot{width:7px;height:7px;border-radius:50%;background:var(--ink)}.legend .box{width:8px;height:8px;background:var(--ink)}.legend .tick{height:11px;background:var(--ink)}.legend .tri{width:0;height:0;background:none;border:6px solid transparent;border-top:9px solid var(--warn);border-bottom:0}.legend .low{width:14px;height:12px;background:#d9d8d3}
-#house{display:block;width:100%}
+#house{display:block;width:100%;flex:1 1 0;min-height:120px}#view:has(#house){overflow:hidden}#view:has(#house)>*{flex-shrink:0}#view:has(#house) #house{flex-shrink:1}#view>.soft{font-size:13px}
+.join{display:flex}.join .btn+.btn{border-left:0}.when{white-space:nowrap}
 #edit{gap:10px}#edit h2{margin-top:2px}#edit hr{margin:6px 0}
 .bpm{display:grid;grid-template-columns:1fr 52px 52px;gap:8px}.bpm input#f-bpm{height:52px;font-size:26px;font-weight:700}.bpm .btn{padding:0;height:52px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.two .btn,.wide{padding:0 6px;width:100%}
@@ -25,7 +28,7 @@ body.none :is(#stage,#info,#tabs,#view){display:none}
 .time{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:8px;align-items:center}
 .tap{min-height:52px;touch-action:manipulation}
 /* 一覧 */
-.table{border:1px solid var(--line);flex:none;height:clamp(300px,52dvh,640px);display:flex;flex-direction:column}
+.table{border:1px solid var(--line);flex:1;min-height:180px;display:flex;flex-direction:column}
 .tr{display:grid;grid-template-columns:96px 72px 104px 80px 104px minmax(0,1fr);gap:8px;align-items:center;height:var(--row,36px);padding:0 12px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);white-space:nowrap}
 .tr span{overflow:hidden;text-overflow:ellipsis}.th{color:var(--soft);font-size:13px;flex:none}.scroll{overflow:auto;flex:1;min-height:0;position:relative}.scroll .tr{position:absolute;left:0}
 .tr.down{font-weight:700}.tr.now-row{background:rgba(245,244,240,.16)}.tr[aria-current=true]{box-shadow:inset 3px 0 var(--warn)}.scroll .tr:focus-visible{outline-offset:-2px}
@@ -33,7 +36,23 @@ body.none :is(#stage,#info,#tabs,#view){display:none}
 .kinds{display:grid;gap:4px}.file{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center}.file p{font-size:13px}
 .steps{margin:0;padding-left:1.4em;color:var(--soft);font-size:13px}
 @media(pointer:coarse){.table{--row:44px}}
-@media(max-width:600px){
- .tr{grid-template-columns:78px 52px 58px 78px minmax(0,1fr);gap:6px;padding:0 8px}.tr .tc{display:none}
- #info{gap:6px 12px}.now{font-size:19px;min-width:98px}.count{min-width:96px}.vol{display:none}#b-edit{order:3}#name{flex-basis:40%}#empty h2{font-size:20px}
+@media(max-width:1180px) and (pointer:coarse){.vol{display:none}} /* タブレットは本体のボタンで変える */
+/* スマホと、縦に持ったタブレット：上から 洋館（見る の時）・波形・再生・選んだ設定、一番下に切り替え */
+.phone{
+ & :is(#view,#stage,#info,#edit){order:1}
+ & #stage{height:164px}& #over{height:36px}
+ & #info{gap:0;padding:0;display:grid;grid-template-columns:auto 1fr auto;align-items:center;border-bottom:1px solid var(--line)}
+ & .play{gap:0;flex-wrap:nowrap}& .play .btn{width:48px;height:52px;border-width:0}& .when{padding-left:12px}& .now{font-size:20px;min-width:0;margin-right:4px}& .count{min-width:0;padding-right:12px;gap:3px}& .count b{font-size:20px;min-width:1.2em;text-align:right}
+ & .join{grid-column:1/-1;border-top:1px solid var(--line)}& .join .btn{flex:1 1 auto;width:auto;border-width:0 0 0 1px;border-color:var(--line);padding:0 4px!important;font-size:13px}& .join .btn:first-child{border-left:0}& .join .icon{min-width:0}
+ & #edit{display:none}&:is([data-tab=speed],[data-tab=place],[data-tab=use],.marking) #edit{display:flex;flex:1;min-height:0}
+ &:not([data-tab=house],[data-tab=table]) #view,&.marking #view{display:none}
+ &[data-tab=house] #view{flex:none;order:0;padding:0;gap:0}&[data-tab=house] #house{flex:none;width:100%;height:36vw;min-height:0}&[data-tab=house] #view>.soft{display:none}
+ &[data-tab=house]:not(.marking) #stage{flex:1;min-height:132px;height:auto}&[data-tab=house] .legend{order:-1;padding:6px 12px;gap:2px 14px;font-size:12px}
+ &.none #edit{display:none!important}&.none #tabs{display:none}
+ & .tr{grid-template-columns:78px 52px 58px 78px minmax(0,1fr);gap:6px;padding:0 8px}& .tr .tc{display:none}& .table{border-width:1px 0 0;margin:0 -12px -12px}
+ & #empty h2{font-size:20px}
 }
+@media(min-width:601px){.phone{& #stage{height:220px}& #over{height:52px}& .play .btn{width:64px}& .table{margin:0 -20px -12px}}}
+@media(max-width:380px){.phone{& .play .btn{width:42px}& .when{padding-left:8px}& .now,& .count b{font-size:17px}& .count{padding-right:8px}& .join .btn{font-size:12px;padding:0 2px!important}}}
+/* 横に倒したスマホ：高さが足りないので、見る＝波形だけ、設定＝設定だけにする */
+@media(max-height:500px){.phone{&[data-tab=house] #view{display:none}&:not([data-tab=house]) #stage,&.marking #stage{display:none}}}

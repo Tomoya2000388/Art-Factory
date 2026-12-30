@@ -9,18 +9,18 @@
 <link rel="icon" href="../No.0000_Home/logo/favicon-48.png" sizes="48x48" type="image/png">
 <link rel="apple-touch-icon" href="../No.0000_Home/logo/touch-icon.png">
 <link rel="preload" href="../No.0000_Home/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../No.0000_Home/support/kit/ui.css?v=1">
-<link rel="stylesheet" href="styles.css?v=2">
+<link rel="stylesheet" href="../No.0000_Home/support/kit/ui.css?v=2">
+<link rel="stylesheet" href="styles.css?v=3">
 </head>
 <body>
 <header id="bar">
- <a class="home" href="../No.0000_Home/support/#P-0002"><img src="../No.0000_Home/logo/horizontal.svg" alt="Art Factory" width="153" height="26"></a>
+ <a class="home" href="../No.0000_Home/support/#P-0002"><img src="../No.0000_Home/logo/horizontal.svg" alt="Art Factory" width="153" height="26"><img class="mark" src="../No.0000_Home/logo/mark.svg" alt="Art Factory"></a>
  <button id="b-list" class="btn">一覧</button>
  <input id="name" aria-label="曲の名前" maxlength="100" autocomplete="off" spellcheck="false">
+ <button id="b-title" class="btn" aria-label="曲を選ぶ"><span></span><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
  <span id="state" role="status"></span>
  <button id="b-undo" class="btn icon" aria-label="元に戻す" title="元に戻す（Ctrl+Z）"><svg viewBox="0 0 24 24"><path d="M8 5 4 9l4 4M4 9h10a5 5 0 0 1 0 10H8"/></svg></button>
  <button id="b-redo" class="btn icon" aria-label="やり直す" title="やり直す（Ctrl+Shift+Z）"><svg viewBox="0 0 24 24"><path d="m16 5 4 4-4 4M20 9H10a5 5 0 0 0 0 10h6"/></svg></button>
- <button id="b-edit" class="btn">編集</button>
  <button id="b-export" class="btn solid">書き出し</button>
 </header>
 <div id="banner" role="alert" hidden></div>
@@ -43,6 +43,6 @@
 <dialog id="dlg"></dialog>
 <div id="toast" role="status"></div>
 <noscript>このツールにはJavaScriptが必要です。</noscript>
-<script type="module" src="app.js?v=5"></script>
+<script type="module" src="app.js?v=6"></script>
 </body>
 </html>
