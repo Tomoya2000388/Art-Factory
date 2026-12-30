@@ -1,5 +1,5 @@
 // No.P-0002 の「触ってみる」。3Dの洋館と、曲の音を並べた波の景色。音は出さない
-//   始めると、紹介映像で流れている音の波は沈み、押した時の波だけになる（2026-12-31の要望）
+//   始めると、紹介映像で流れている音の波は沈み、押した時の波だけになる。建物も、波が届いた時だけ光る（2026-12-31の要望）
 //   押す＝押した所から、音の形をした波が広がり、建物に届くと窓が光る。start(置き場所, 背景のcanvas, 映像の再生位置, 押した所) 返り値を呼ぶと片付ける
 //   紹介の画像と映像（media/P-0002.webp・mp4）も、この絵を1コマずつ書き出したもの（?test の __beat3d.frame）
 import * as THREE from './vendor/three.r170.module.min.js';
@@ -15,14 +15,16 @@ pic.colorSpace=THREE.NoColorSpace;pic.flipY=false;pic.generateMipmaps=false;pic.
 const S=new THREE.Scene,cam=new THREE.PerspectiveCamera(FOV,ASPECT,.1,200),own=[pic];
 const U={T:{value:0},live:{value:1},hit:{value:0},B:{value:pic},rg:{value:Array.from({length:RINGS},()=>new THREE.Vector3(0,0,-1))},px:{value:1},lw:{value:.004}};
 // 波紋：広がるほど弱くなる。s は床の上の位置
-const RING=`uniform vec3 rg[${RINGS}];float ring(vec2 s){float a=0.;for(int i=0;i<${RINGS};i++){float t=rg[i].z;if(t>=0.){float d=distance(s,rg[i].xy)-t*${SPEED.toFixed(1)};float f=1.-t/${LIFE.toFixed(1)};a+=exp(-d*d*1.5)*f*f*smoothstep(0.,.12,t);}}return a;}`;
+const RING=`uniform vec3 rg[${RINGS}];float ring(vec2 s){float a=0.;for(int i=0;i<${RINGS};i++){float t=rg[i].z;if(t>=0.){float d=distance(s,rg[i].xy)-t*${SPEED.toFixed(1)};float f=1.-t/${LIFE.toFixed(1)};a+=exp(-d*d*1.5)*f*smoothstep(0.,.12,t);}}return a;}`;
+// 建物の光：波が届いた所から光り、通り過ぎると1秒ほどで消える。遠くで押した波でも、はっきり光る
+const REACH=`uniform vec3 rg[${RINGS}];float reach(vec2 s){float a=0.;for(int i=0;i<${RINGS};i++){float t=rg[i].z;if(t>=0.){float d=distance(s,rg[i].xy)-t*${SPEED.toFixed(1)};a=max(a,(d>0.?exp(-d*d*2.):exp(d*.42))*(1.-smoothstep(${(LIFE-1).toFixed(1)},${LIFE.toFixed(1)},t))*smoothstep(0.,.12,t));}}return a;}`;
 // ---------- 建物 ----------
 const wall=part=>new THREE.ShaderMaterial({side:THREE.DoubleSide,uniforms:U,vertexShader:`attribute vec2 ctr;varying vec3 p,n;varying vec2 C;void main(){C=ctr;p=position;n=normal;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-fragmentShader:`precision highp float;varying vec3 p,n;varying vec2 C;uniform float T,hit;${RING}
+fragmentShader:`precision highp float;varying vec3 p,n;varying vec2 C;uniform float T,hit,live;${REACH}
 float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
-void main(){vec3 N=normalize(n)*(gl_FrontFacing?1.:-1.);float front=clamp(N.z,0.,1.),w=min(ring(vec2(${part===2?'C.x':'p.x'},${(BACK+.5).toFixed(1)})),1.);vec3 base=vec3(.012,.02,.04)*(.5+N.y+front),col;
- ${part===2?`float id=floor(C.x*3.1+40.),fl=floor(C.y*.9),on=.5+.5*sin(id*2.3+fl*1.7+T*12.5664);vec3 c=mix(vec3(.05,.25,1.),vec3(.05,1.,.8),1.-smoothstep(0.,3.,abs(C.x)));c=mix(c,vec3(.6,.15,1.),step(.72,h2(vec2(id,fl))));col=c*(.25+on*.4+hit*.18+w*1.1);`:
- `col=base*(.6+hit*.3)+vec3(.04,.22,.5)*pow(1.-min(1.,abs(N.z)),2.)*.12+vec3(.03,.10,.30)*${part===1?'(.3+hit*.12+w*.9)':'w*.35'};`}
+void main(){vec3 N=normalize(n)*(gl_FrontFacing?1.:-1.);float front=clamp(N.z,0.,1.),w=min(reach(vec2(${part===2?'C.x':'p.x'},${(BACK+.5).toFixed(1)})),1.);vec3 base=vec3(.012,.02,.04)*(.5+N.y+front),col;
+ ${part===2?`float id=floor(C.x*3.1+40.),fl=floor(C.y*.9),on=.5+.5*sin(id*2.3+fl*1.7+T*12.5664);vec3 c=mix(vec3(.05,.25,1.),vec3(.05,1.,.8),1.-smoothstep(0.,3.,abs(C.x)));c=mix(c,vec3(.6,.15,1.),step(.72,h2(vec2(id,fl))));col=c*(mix(.035,.25+on*.4+hit*.18,live)+w*(.75+.35*on));`:
+ `col=base*(.6+hit*.3*live)+vec3(.04,.22,.5)*pow(1.-min(1.,abs(N.z)),2.)*.12+vec3(.03,.10,.30)*${part===1?'(.3+hit*.12*live+w*.9)':'w*.35'};`}
  gl_FragColor=vec4(col,1.);}`});
 const A=new THREE.Group;A.position.z=BACK;parts().forEach((g,i)=>{const m=wall(i);own.push(m);A.add(new THREE.Mesh(g,m))});S.add(A);
 // ---------- 音の波：1本の線が、ある瞬間の音の高さごとの強さ。建物から手前へ流れる ----------
