@@ -57,6 +57,11 @@ function build(S){
  const go=id=>{for(const b of tabs.children)b.setAttribute('aria-selected',String(b.dataset.tab===id));for(const k in pane)pane[k].hidden=k!==id;refresh()};
  const warn=$('v2-warning');if(warn)panes.append(warn);
 
+ // ---------- 建物 ----------
+ // 建物の画像を使う作品だけ、読み込み欄と建物まわりの欄を「見本」の左のタブに出す
+ const building=S.pane('project').querySelector('input[data-building]')?.closest('.v2-block');
+ if(building)addTab('building','建物',building,...[...S.pane('project').children].filter(b=>b!==building&&/^(読み取り方|出力サイズ|建物の登録)/.test(b.querySelector('h3')?.textContent.trim()||'')));
+
  // ---------- 見本・色 ----------
  const presetBlocks=[...S.pane('presets').children],isTheme=b=>/^配色/.test(b.querySelector('h3')?.textContent||'');
  for(const b of S.pane('presets').querySelectorAll('button'))if(/^初期値に戻す/.test(b.textContent))b.hidden=true;// 誤って押さないよう、メニューの中へ

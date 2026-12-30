@@ -61,3 +61,4 @@ body.tc .v2-menu{min-width:240px;max-height:90dvh;overflow-y:auto;border-radius:
 .tc-full .af-preview>:not(canvas):not(.af-overlay){visibility:hidden}
 #tc .tc-own{flex:none!important;height:min(32dvh,230px);min-height:0;overflow:auto;border:0;border-top:1px solid var(--line)}
 #tc .tc-own .v2-help{display:none}#tc .tc-own .sq-clip i{width:20px}#tc .tc-own .sq-rows{min-height:130px}
+#tc .v2-slots{gap:8px;margin-top:8px}#tc .v2-slots button{padding:8px 6px;font-size:14px}#tc .v2-slots small{font-size:12px}
