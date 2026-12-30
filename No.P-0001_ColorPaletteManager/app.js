@@ -1,11 +1,11 @@
 // 画面と操作。データの計算は model.js、保存は storage.js、書き出しは exports.js。
-import * as C from './colors.js?v=4';
-import * as M from './model.js?v=4';
-import * as S from './storage.js?v=4';
-import * as X from './extract.js?v=4';
-import * as E from './exports.js?v=4';
+import * as C from './colors.js?v=5';
+import * as M from './model.js?v=5';
+import * as S from './storage.js?v=5';
+import * as X from './extract.js?v=5';
+import * as E from './exports.js?v=5';
 import {readPaletteImage} from '../No.0000_Home/studio/palette-image.js?v=1';
-import {drawBuilding,drawMarks} from './preview.js?v=4';
+import {drawBuilding,drawMarks} from './preview.js?v=5';
 const $=id=>document.getElementById(id);
 // 文字は必ずテキストとして入れる（HTMLとしては扱わない）
 function h(tag,props={},...kids){
@@ -29,7 +29,11 @@ const p=()=>palettes.find(q=>q.id===cur);
 const autoName=()=>{let n=1;while(palettes.some(q=>q.name===`パレット ${n}`))n++;return `パレット ${n}`};
 let undo=[],redo=[],last='';
 const snap=()=>JSON.stringify({palettes,cur});
-function restore(text){({palettes,cur}=JSON.parse(text));last=text;if(!M.colorOf(p(),sel))sel=null;queue();render()}
+function restore(text){
+ const was=cur,had=new Set(p().colors.map(c=>c.id));({palettes,cur}=JSON.parse(text));last=text;if(!M.colorOf(p(),sel))sel=null;
+ const back=was===cur?p().colors.filter(c=>!had.has(c.id)):[];if(back.length===1&&!phoneSheet())sel=back[0].id; // 消した色が戻ったら、選んだ状態にする
+ queue();render();
+}
 function commit(){ // 変更を1回分として確定する
  p().updatedAt=new Date().toISOString();undo.push(last);if(undo.length>100)undo.shift();redo=[];last=snap();queue();render();
 }
@@ -71,10 +75,10 @@ function addColors(list,adopt=true){
  toast(!added?'すでに入っている色です':`${added}色を${adopt?'追加':'控えに追加'}しました${dup&&added<list.length?`（${list.length-added}色はすでにあります）`:''}`);
  return first;
 }
-function newColor(){ // まず置いて、すぐ右側で直す
+function newColor(){ // まず置いて、すぐ右側で直す。そのままコードを打ち始めればHEX欄に入り、Deleteなら消える
  const have=new Set(p().colors.map(c=>c.hex)),base=C.hexToHsv(M.used(p()).at(-1)?.color.hex||'#FF3B30');let hex,i=0;
  do hex=C.hsvToHex([(base[0]+47*++i)%360,Math.max(70,base[1]),Math.max(85,base[2])]);while(have.has(hex)&&i<300);
- sel=M.addColor(p(),hex).id;commit();if(!phoneSheet()){$('f-hex').focus();$('f-hex').select()}
+ sel=M.addColor(p(),hex).id;commit();
 }
 const eye=async f=>{try{f((await new EyeDropper().open()).sRGBHex)}catch{}};
 const eyeBtn=(text,f)=>'EyeDropper' in window&&btn(text,()=>eye(v=>f(C.normalizeHex(v)||C.rgbToHex(v.match(/\d+/g).slice(0,3).map(Number)))));
@@ -255,7 +259,7 @@ function edit(){
   h('div',{className:'row'},eyeBtn('画面から拾う',setHex),
    btn('複製',()=>{const n=M.addColor(q,c.hex,{name:c.name,adopt:false});if(slot)q.defaultSet.splice(at+1,0,{colorId:n.id,role:slot.role});sel=n.id;commit()}),
    slot?btn('控えにする',()=>{M.release(q,c.id);commit();toast('控えにしました。色数には数えません')}):btn('配色に入れる',()=>{M.adopt(q,c.id);commit()}),
-   btn('削除',()=>{const g=M.gradientsWith(q,c.id);if(!M.removeColor(q,c.id)){toast(`「${g[0].name}」で使っているので削除できません`);return}sel=null;commit();toast('削除しました（元に戻すで戻せます）')})));
+   btn('削除',removeSelected,{title:'Delete・BackSpaceキーでも消せます'})));
  sync();if(keep&&$(keep))$(keep).focus();
 }
 
@@ -275,6 +279,11 @@ function rules(){
   h('h3',{},'使ってはいけない色'),...k.bannedColors.map(b=>h('div',{className:'ban'},h('i',{style:{background:b.hex}}),b.hex,h('span',{className:'soft'},b.reason),icon(X_MARK,b.hex+' を外す',()=>{k.bannedColors=k.bannedColors.filter(x=>x!==b);again()}))),
   h('form',{className:'row',onsubmit:e=>{e.preventDefault();const v=C.normalizeHex(hex.value);if(!v){toast('カラーコードは #FF0000 の形で入れてください');return}if(k.bannedColors.some(b=>b.hex===v)){toast('すでに登録されています');return}k.bannedColors.push({id:M.uid(),hex:v,reason:why.value.trim()});again()}},hex,why,h('button',{className:'btn'},'追加')),h('hr'),
   h('p',{className:'soft'},'数えるのは、配色とグラデーションに指定した色です。控えの色は数えません。完成した映像の中の色数を調べるものではないので、大会の規定は別に確認してください。'));
+}
+function removeSelected(){
+ const c=M.colorOf(p(),sel);if(!c)return;const g=M.gradientsWith(p(),c.id);
+ if(!M.removeColor(p(),c.id)){toast(`「${g[0].name}」で使っているので削除できません`);return}
+ sel=null;commit();toast(`${c.name||c.hex} を削除しました（${matchMedia('(pointer:coarse)').matches?'元に戻すボタン':/Mac/.test(navigator.platform)?'⌘+Z':'Ctrl+Z'}で戻せます）`);
 }
 function addMany(){
  const area=h('input',{placeholder:'#FF0000, #00E5FF, FFD27A …',maxLength:5000,'aria-label':'カラーコード',autocomplete:'off'}),others=palettes.filter(q=>q.id!==cur&&q.colors.length),picked=new Map(),go=btn('選んだ色を追加',()=>{$('dlg').close();addColors([...picked.values()])},{className:'btn solid',disabled:true});
@@ -330,10 +339,20 @@ function confirmImport(got){
 /* ---------- 画面全体の操作 ---------- */
 $('b-list').onclick=()=>{$('list').classList.add('open');render()};$('shade').onclick=closeList;$('b-undo').onclick=doUndo;$('b-redo').onclick=doRedo;$('b-export').onclick=exporter;
 $('name').onchange=()=>{const v=$('name').value.trim();if(v)p().name=v;$('name').value=p().name;commit()};$('name').onkeydown=e=>{if(e.key==='Enter')$('name').blur()};
-const typing=()=>document.activeElement?.matches('input:not([type=range],[type=checkbox]),select,textarea');
+const typing=()=>document.activeElement?.matches('input:not([type=range],[type=checkbox]),textarea');
+// 書きかけの文字がある入力欄では、Ctrl+Zは文字の取り消しに使う。書きかけがなければ、配色の操作を元に戻す
+let field=null,start='';addEventListener('focusin',e=>{field=e.target;start=field.value});addEventListener('change',e=>{if(e.target===field)start=field.value});
+const halfway=()=>typing()&&document.activeElement===field&&field.value!==start;
 addEventListener('keydown',e=>{
  if($('dlg').open)return;
- if((e.ctrlKey||e.metaKey)&&!typing()){const k=e.key.toLowerCase();if(k==='z'){e.preventDefault();e.shiftKey?doRedo():doUndo()}else if(k==='y'){e.preventDefault();doRedo()}}
+ if(e.isComposing)return;const at=document.activeElement;
+ if(e.ctrlKey||e.metaKey){
+  const k=e.key==='Process'?e.code.slice(-1).toLowerCase():e.key.toLowerCase(),back=k==='z'&&!e.shiftKey; // 日本語入力がオンの時は key が Process になる
+  if(e.altKey||(k!=='z'&&k!=='y')||halfway())return;e.preventDefault();if(down)return;
+  back?doUndo():doRedo();if(at===$('name')){at.value=start=p().name}
+ }
+ else if((e.key==='Delete'||e.key==='Backspace')&&sel&&!typing()&&!at?.matches('.knob')){e.preventDefault();if(!e.repeat&&!down)removeSelected()}
+ else if(sel&&!phoneSheet()&&!e.altKey&&/^[#0-9a-f]$/i.test(e.key)&&!typing()&&!at?.matches('select')){$('f-hex').focus();$('f-hex').select()}
  else if(e.key==='Escape'){if($('list').classList.contains('open'))closeList();else if(sel&&!typing())select(null)}
 });
 addEventListener('paste',e=>{
