@@ -1,7 +1,7 @@
 // 作品一覧。できあがった作品（ready.js が1以上）だけを並べる。絵が動くのは、上の大きな1つと、カーソルを合わせた1つだけ。
-import {works as all} from './catalog.js?v=2';
-import {ready} from './ready.js?v=2';
-import {stage,load,defaults} from './kit/stage.js?v=2';
+import {works as all} from './catalog.js?v=3';
+import {ready} from './ready.js?v=3';
+import {stage,load,defaults} from './kit/stage.js?v=3';
 const $=id=>document.getElementById(id),q=new URLSearchParams(location.search),works=all.filter(w=>ready[w.id]),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const h=(t,p={},...kids)=>{const e=document.createElement(t);for(const [k,v] of Object.entries(p))k in e?e[k]=v:e.setAttribute(k,v);e.append(...kids.filter(Boolean));return e};
 const STAGE=[['','すべて'],['e','小学校'],['j','中学校'],['h','高校']],THEME=[['','すべて'],['number','数と式'],['shape','図形'],['change','変化と関数'],['data','データと確率']];
