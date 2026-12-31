@@ -1,8 +1,8 @@
 // Art Factory Studio V2：素材・物理の作品（No.T-0022〜）の画面。設定の一覧（cfg）から、カメラ・建物マスク・音の連動・仕上げまでをまとめて用意する。
 // 描画の道具（gl.js）と音の解析（audio.js）は各作品のものを受け取る。使い方は各作品の kit.js と README.md を参照。
-import {mansion,mansionBlack} from './mansion.js?v=20261231-11';
-import {createSuite,P,h,normalizeHex} from './suite.js?v=20261231-11';
-import {createBuildingImages,sortPictures,readPicture,isBuildingDrop} from './building-images.js?v=20261231-11';
+import {mansion,mansionBlack} from './mansion.js?v=20261231-12';
+import {createSuite,P,h,normalizeHex} from './suite.js?v=20261231-12';
+import {createBuildingImages,sortPictures,readPicture,isBuildingDrop} from './building-images.js?v=20261231-12';
 export const FPS=30;
 const SIZES={hd:[1920,1080,'1920×1080'],wide:[3840,1080,'3840×1080'],uhd:[3840,2160,'3840×2160'],square:[1920,1920,'1920×1920'],tall:[1080,1920,'1080×1920']};
 const f2=v=>v.toFixed(2),pct=v=>Math.round(v*100)+'%',sec=v=>v+' 秒';

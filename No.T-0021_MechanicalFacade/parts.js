@@ -1,5 +1,5 @@
 // 機械の部品。歯車は歯の大きさ（モジュール）をそろえ、歯数の比で回転が決まる
-import {THREE,TAU} from './base/kit.js?v=20261231-11';
+import {THREE,TAU} from './base/kit.js?v=20261231-12';
 const V2=THREE.Vector2,V3=THREE.Vector3;
 export const SPOKES={12:6,18:6,24:6,36:6,48:8};
 export function merge(list){

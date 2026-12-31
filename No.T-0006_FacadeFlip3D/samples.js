@@ -1,5 +1,5 @@
 // 見本の建物と見本の映像（この作品のために描いたオリジナル）
-import {mansion} from '../No.0000_Home/studio/mansion.js?v=20261231-11';
+import {mansion} from '../No.0000_Home/studio/mansion.js?v=20261231-12';
 const make=(w,h,draw)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'));return c};
 // 建物は、全作品共通の洋館
 export const sampleBuilding=()=>{const {black,line,nothing}=mansion();return {black,line,nothing}};

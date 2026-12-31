@@ -1,7 +1,7 @@
 // No.T-0032 Slice Displacement: 3Dモデルを切り分け、切った部分をずらす・回す・拡大する・戻す
-import {createApp,fmt} from './kit/ui.js?v=20261231-11';
-import {vatUniforms,setVat,vatGLSL,meshGeometry,layerTexture} from './kit/model.js?v=20261231-11';
-import {pickSamples} from './kit/samples.js?v=20261231-11';
+import {createApp,fmt} from './kit/ui.js?v=20261231-12';
+import {vatUniforms,setVat,vatGLSL,meshGeometry,layerTexture} from './kit/model.js?v=20261231-12';
+import {pickSamples} from './kit/samples.js?v=20261231-12';
 
 const themes=[['白と朱',['#F4F1EA','#D9D4C8'],'#FF4A2B',0],['黒と青緑',['#1B2028','#39424F'],'#23F0D0'],['青',['#123A9C','#2F8CFF','#BFE6FF'],'#7FF3FF'],['金',['#7A5416','#E0A93B','#FFF0B8'],'#FFE9A8'],['桃',['#FF6FA8','#FFC1D8'],'#FFF36B'],['紫と橙',['#3A1C78','#8A4DFF'],'#FF8A2B'],['緑',['#0F4D3A','#35C98A','#D8FFE6'],'#F6FF6B'],['虹',['#FF4D4D','#FFC24D','#5BE37A','#4DB8FF','#A24DFF'],'#FFFFFF'],['白',['#FFFFFF','#E3E6EC'],'#5BC8FF']];
 const th=i=>({colors:themes[i][1],accent:themes[i][2]});

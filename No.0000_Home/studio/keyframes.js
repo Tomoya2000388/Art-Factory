@@ -150,18 +150,18 @@ export function createKeyframes({work,params,fps=30,durationFrames=300}){
   // lengthを渡すと、尺も同時に変える（キーがはみ出す長さは渡さない）
   // remapは {id:値→値}。出力サイズを変えた時に、すべてのキーの座標を合わせる、といった一括の変換に使う
   edit(changes,frame,t=null,length=0,remap=null){
-   const base={...doc.base},tracks={...doc.tracks};let changed=false;
-   for(const [id,f] of Object.entries(remap||{})){if(!map.has(id))continue;const to=v=>sanitize(map.get(id),f(v))??v;base[id]=to(base[id]);if(tracks[id])tracks[id]=tracks[id].map(k=>({...k,value:to(k.value)}));changed=true}
+   const base={...doc.base},tracks={...doc.tracks};let changed=false,keyed=false;
+   for(const [id,f] of Object.entries(remap||{})){if(!map.has(id))continue;const to=v=>sanitize(map.get(id),f(v))??v;base[id]=to(base[id]);if(tracks[id]){tracks[id]=tracks[id].map(k=>({...k,value:to(k.value)}));keyed=true}changed=true}
    for(const [id,raw] of Object.entries(changes)){
     const p=map.get(id),v=p&&sanitize(p,raw);
     if(v===undefined)continue;
     if(tracks[id]){
      const old=at(tracks[id],frame);
      if(same(value(id,frame),v))continue;
-     tracks[id]=put(tracks[id],makeKey(id,frame,v,old?.ease));changed=true;
+     tracks[id]=put(tracks[id],makeKey(id,frame,v,old?.ease));changed=keyed=true;
     }else if(!same(base[id],v)){base[id]=v;changed=true}
    }
-   let next={...doc,base,tracks};
+   let next={...doc,base,tracks:keyed?tracks:doc.tracks};
    if(length&&length!==doc.durationFrames){changed=true;next=resized(next,length)}
    return changed&&commit(next,t,frame);
   },

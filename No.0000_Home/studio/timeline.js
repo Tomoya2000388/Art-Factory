@@ -1,6 +1,6 @@
 // Art Factory Studio V2：After Effectsに近い操作の編集画面。
 // メニュー・ダイアログ・値の入力・エフェクトコントロール・タイムラインを提供する。データはkeyframes.js、再生はtransport.jsが持つ。
-import {EASES,isHold,parseTime,timecode} from './keyframes.js?v=20261231-11';
+import {EASES,isHold,parseTime,timecode} from './keyframes.js?v=20261231-12';
 import {normalizeHex} from './palette.js?v=20261228-3';
 
 export function h(tag,props={},...children){
@@ -99,16 +99,21 @@ export function hotNumber({label,show,get,set,step=1,parse=t=>{const v=Number(St
   input.addEventListener('blur',()=>end(true,false));
   el.replaceWith(input);input.focus();input.select();
  }
- el.addEventListener('pointerdown',e=>{if(e.button)return;e.stopPropagation();down={x:e.clientX,y:e.clientY,v:Number(get()),moved:false,tag:`${label}#${++gestures}`,sum:0,last:e.clientX};el.setPointerCapture(e.pointerId)});
- el.addEventListener('pointermove',e=>{
-  if(!down||!scrub)return;
+ // 動きと離した合図はwindowで受ける。描画が重くて処理が遅れても、途中で表示が作り直されても、ドラッグが切れない
+ el.addEventListener('pointerdown',e=>{
+  if(e.button||down)return;e.stopPropagation();down={id:e.pointerId,x:e.clientX,y:e.clientY,v:Number(get()),moved:false,tag:`${label}#${++gestures}`,sum:0,last:e.clientX};
+  try{el.setPointerCapture(e.pointerId)}catch{}
+  addEventListener('pointermove',move,true);addEventListener('pointerup',up,true);addEventListener('pointercancel',up,true);
+ });
+ const move=e=>{
+  if(!down||e.pointerId!==down.id||!scrub)return;
+  if(e.pointerType==='mouse'&&!(e.buttons&1)){up(e);return} // 離した合図が届かなかった時
   if(!down.moved&&Math.abs(e.clientX-down.x)<3)return;
   if(!down.moved){down.moved=true;down.last=e.clientX;document.body.classList.add('v2-scrubbing')}
   down.sum+=(e.clientX-down.last)*(e.shiftKey?10:e.ctrlKey||e.metaKey?.1:1);down.last=e.clientX;
   const v=down.v+Math.round(down.sum)*step;set(Number(v.toFixed(6)),down.tag);
- });
- const up=e=>{if(!down)return;const click=!down.moved&&e.type==='pointerup';down=null;document.body.classList.remove('v2-scrubbing');if(click)open()};
- el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
+ };
+ const up=e=>{if(!down||e.pointerId!==down.id)return;removeEventListener('pointermove',move,true);removeEventListener('pointerup',up,true);removeEventListener('pointercancel',up,true);const click=!down.moved&&e.type==='pointerup';down=null;document.body.classList.remove('v2-scrubbing');if(click)open()};
  el.addEventListener('keydown',e=>{
   if(e.key==='Enter'){e.preventDefault();open()}
   else if(scrub&&(e.key==='ArrowUp'||e.key==='ArrowDown')){e.preventDefault();set(Number((Number(get())+(e.key==='ArrowUp'?1:-1)*step*(e.shiftKey?10:1)).toFixed(6)),`${label}#key`)}
@@ -507,6 +512,8 @@ export function createTimeline({root,editing,groups:all,layer,inactive=()=>false
   const del=e.key==='Delete'||e.key==='Backspace',cmd=e.ctrlKey||e.metaKey;
   if(e.altKey||kf.locked||e.target?.matches?.('textarea,select,[contenteditable=true],input:not([type=range],[type=checkbox],[type=color])'))return false;
   if(cmd&&e.key?.toLowerCase()==='z'){e.preventDefault();closeMenu();e.shiftKey?kf.redo():kf.undo();return true}
+  // U：After Effectsと同じく、キーを打った項目だけを開いて見せる。もう一度押すと元の表示に戻る
+  if(e.code==='KeyU'&&!cmd&&!e.shiftKey&&main.offsetParent){e.preventDefault();closeMenu();if(!e.repeat){showKeyed(!onlyKeys);onSelect(selected.size)}return true}
   if(!del&&e.key!=='F9'||!main.offsetParent)return false;
   if(del&&(cmd||e.shiftKey)||!del&&cmd&&!e.shiftKey)return false;
   e.preventDefault();closeMenu();
@@ -516,6 +523,7 @@ export function createTimeline({root,editing,groups:all,layer,inactive=()=>false
   else editing.toast('選んだ項目は、キーに届いた時に切り替わるため補間を選べません');
   return true;
  }
+ function showKeyed(v){onlyKeys=v;if(v)folded.delete('*');layout();update();if(v)body.scrollTop=0}
  const easable=()=>list().some(([id])=>!isHold(kf.map.get(id)));
  function currentEase(){const e=new Set(list().filter(([id])=>!isHold(kf.map.get(id))).map(([id,f])=>kf.keyAt(id,f)?.ease));return e.size===1?[...e][0]:null}
  const easeItems=()=>Object.entries(EASES).map(([id,e])=>({label:e.label,hint:EASE_KEYS[id]||'',checked:currentEase()===id,disabled:!easable(),run:()=>kf.setEase(list(),id)}));
@@ -557,16 +565,19 @@ export function createTimeline({root,editing,groups:all,layer,inactive=()=>false
  kf.on((doc,before)=>{
   if(doc.durationFrames!==before.durationFrames&&fit){view.start=0;view.span=doc.durationFrames}
   clampView();
+  // キーの無い値だけの変更では、目盛りもキーも変わらない。値の表示は、作品側が次の画面更新でまとめて行う
+  if(doc.tracks===before.tracks&&doc.range===before.range&&doc.durationFrames===before.durationFrames)return;
   selected=new Set([...selected].filter(s=>{const i=s.lastIndexOf('@');return !!kf.keyAt(s.slice(0,i),Number(s.slice(i+1)))}));
-  if(onlyKeys)layout();else{drawTime();drawKeys()}
-  update();onSelect(selected.size);
+  onSelect(selected.size);
+  if(!repaint)repaint=requestAnimationFrame(()=>{repaint=0;if(onlyKeys)layout();else{drawTime();drawKeys()}update()});
  });
+ let repaint=0;
  new ResizeObserver(measure).observe(main);
  layout();update();
  return {
-  update,zoom,fitAll(){setView(0,kf.duration)},copy,paste,remove,selectAll,editKeys,easeItems,shortcut,undoKeys:mac?['⌘Z','⌘⇧Z']:['Ctrl+Z','Ctrl+Shift+Z'],
+  update,head(){if(!fit&&(transport.frame<view.start||transport.frame>view.start+view.span))update();else drawHead()},zoom,fitAll(){setView(0,kf.duration)},copy,paste,remove,selectAll,editKeys,easeItems,shortcut,undoKeys:mac?['⌘Z','⌘⇧Z']:['Ctrl+Z','Ctrl+Shift+Z'],
   get canPaste(){return !!clip?.length},get count(){return selected.size},
-  get onlyKeys(){return onlyKeys},set onlyKeys(v){onlyKeys=v;layout();update()},
+  get onlyKeys(){return onlyKeys},set onlyKeys(v){showKeyed(v)},
   set query(v){query=v.trim().toLowerCase();layout();update()},
   foldAll(v){folded.clear();if(v)for(const g of groups)folded.add(g.id);layout();update()}
  };

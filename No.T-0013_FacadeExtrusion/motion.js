@@ -1,5 +1,5 @@
 // 領域ごとの押し出し量。時刻pは1周を0〜1で表し、どの動きも p=0 と p=1 で同じ形になる（継ぎ目なくくり返せる）
-import {rnd} from './building.js?v=20261231-11';
+import {rnd} from './building.js?v=20261231-12';
 const TAU=Math.PI*2,clamp=v=>Math.min(1,Math.max(0,v)),smooth=v=>{v=clamp(v);return v*v*(3-2*v)},fract=v=>v-Math.floor(v);
 const soft=(v,k)=>k>0?Math.sign(v)*Math.pow(Math.abs(v),1-k*.75):v; // 角ばらせる（止まっている時間を長くする）
 export const MOTIONS={

@@ -1,6 +1,6 @@
 // 集光模様。光の網を波打つ面で曲げ、網の目が縮んだ所を明るくする
-import {lin,rng,distanceField} from './gl.js?v=20261231-11';
-import {transport} from './transport.js?v=20261231-11';
+import {lin,rng,distanceField} from './gl.js?v=20261231-12';
+import {transport} from './transport.js?v=20261231-12';
 const TAU=Math.PI*2,M=1.35;
 // 面の高さ（x）と、平らな結晶の面の傾き（yz）
 const HEIGHT=`in vec2 uv;out vec4 o;uniform vec2 ext,off;uniform float phase,scale,choppy,rough,evo,facet,lens,ring,ringN,ringF,ringD,turn;uniform int kind,nw,np;uniform vec4 waves[28];uniform vec4 pts[12];uniform sampler2D shape;uniform float shapeK,seed;

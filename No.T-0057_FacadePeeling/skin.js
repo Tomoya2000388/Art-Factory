@@ -1,5 +1,5 @@
 // 壁の皮。めくれる向きに沿って細かく切った面を、円筒に巻き付けるように曲げる（紙と同じで、伸び縮みしない）
-import {THREE,clamp,lerp,rng} from '../No.0000_Home/studio/architecture/kit.js?v=20261231-11';
+import {THREE,clamp,lerp,rng} from '../No.0000_Home/studio/architecture/kit.js?v=20261231-12';
 const COLS=3,ids=new WeakMap;
 // 画素ごとの領域の番号。領域ごとにはがすとき・残すときに使う
 export function idTexture(c){const b=c.b;if(ids.get(b)?.label===b.label)return ids.get(b).tex;ids.get(b)?.tex.dispose();const n=b.W*b.H,d=new Uint8Array(n*4);for(let i=0;i<n;i++){d[i*4]=b.label[i]&255;d[i*4+1]=b.label[i]>>8}const t=new THREE.DataTexture(d,b.W,b.H);t.minFilter=t.magFilter=THREE.NearestFilter;t.keep=true;t.needsUpdate=true;ids.set(b,{tex:t,label:b.label});return t}

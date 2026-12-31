@@ -1,6 +1,6 @@
 // 壁を硬い破片に分ける。破片ごとに膜の高さを読み、持ち上がり、傾き、強く押されると外へはじける。
 // 止まっているときは隙間なく並ぶので、元の壁とまったく同じに見える
-import {THREE,TAU,clamp} from './base/kit.js?v=20261231-11';
+import {THREE,TAU,clamp} from './base/kit.js?v=20261231-12';
 export const BREAK={skin:'膜（割れない）',rock:'岩の破片',shard:'横長の破片',radial:'放射状のひび',tile:'タイル',brick:'れんが',hex:'六角形',cube:'立方体',poly:'ポリゴン',vslat:'縦の板',hslat:'横の板'};
 const clip=(P,mx,my,nx,ny)=>{const o=[];for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length],p=(a[0]-mx)*nx+(a[1]-my)*ny,q=(b[0]-mx)*nx+(b[1]-my)*ny;if(p<=0)o.push(a);if(p<0!==q<0&&p!==q){const t=p/(p-q);if(t>0&&t<1)o.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t])}}return o};
 // 点の集まりから、ボロノイの多角形を作る

@@ -7,6 +7,8 @@
 // stateless:true の作品は、どのフレームもすぐ描ける（begin・advanceは使わない）。simIdsは一覧か、一覧を返す関数
 export function createTransport({kf,sim,simIds=[],stateless=false,onFrame=()=>{},onBusy=()=>{},onPlay=()=>{},onError=e=>{throw e}}){
  const SLICE=14,MAX_POINTS=120;
+ const REST=28; // 値を動かしている間、続けて描き直す間隔（ミリ秒）。映像は30fpsなので、それ以上は描かない
+ let drawn=0,later=0,near=false;
  let frame=0,at=-1,playing=false,loop=true,gap=30,points=new Map(),job=0,busy=false,settle=0,t0=0,f0=0,stale=false,waiting=false;
  const values=f=>kf.values(f);
  const range=()=>kf.range;
@@ -21,14 +23,22 @@ export function createTransport({kf,sim,simIds=[],stateless=false,onFrame=()=>{}
   if(stateless){at=target;return}
   let best=-1;for(const f of points.keys())if(f<=target&&f>best)best=f;
   if(at>=0&&at<=target&&at>=best)return;
+  near=false;
   if(best>=0){sim.load(points.get(best),values(best));at=best}else{sim.begin(values(0));at=0}
  }
- function step(){at++;if(!stateless)sim.advance(values(at),at);keep()}
- function draw(){sim.show(values(frame),frame);onFrame(frame)}
+ function step(){near=false;at++;if(!stateless)sim.advance(values(at),at);keep()}
+ function draw(){clearTimeout(later);later=0;drawn=performance.now();sim.show(values(frame),frame);drawn=Math.max(drawn,performance.now()-4);onFrame(frame)}
+ // 続けて届く変更（ドラッグなど）では、間隔を空けて描く。1回だけの変更はすぐ描き、最後の値も必ず描く
+ function drawSoon(){
+  const wait=drawn+REST-performance.now();
+  if(wait<=0&&!later){draw();return}
+  onFrame(frame);
+  if(!later)later=setTimeout(()=>{later=0;if(playing||busy||!(at===frame||near))return;try{draw()}catch(e){onError(e)}},Math.max(0,wait));
+ }
  // 戻り値：着いたらtrue、途中で別の操作に置き換わったらfalse
  function seek(target,{limit=true}={}){
   target=Math.max(0,Math.round(target));if(limit)target=Math.min(kf.duration-1,target);
-  clearTimeout(settle);settle=0;const id=++job;frame=target;
+  clearTimeout(settle);settle=0;clearTimeout(later);later=0;const id=++job;frame=target;
   if(stale){stale=false;at=-1}
   onFrame(frame);
   return new Promise(resolve=>{
@@ -80,17 +90,18 @@ export function createTransport({kf,sim,simIds=[],stateless=false,onFrame=()=>{}
   if(frame>=doc.durationFrames){invalidate(-1);void seek(doc.durationFrames-1);return}
   const first=stateless?Infinity:kf.firstChange(before,doc,typeof simIds==='function'?simIds():simIds);
   if(first<Infinity)invalidate(first);
-  else if(!waiting&&!busy&&!playing&&at===frame)draw();
+  else if(!waiting&&!busy&&!playing&&(at===frame||near))drawSoon();
  });
  // firstまでのコマは、今の計算結果をそのまま使える
  function invalidate(first){
   for(const f of points.keys())if(f>first)points.delete(f);
-  if(at<=first&&at===frame&&!busy){if(!playing)draw();return}
+  if(at<=first&&at===frame&&!busy){if(!playing)drawSoon();return}
   // 再生中は今の状態のまま続け、止めた時・先頭に戻った時に正しい状態へそろえる
   if(playing&&!waiting){stale=true;return}
   // 操作中はその場の近い絵を先に見せ、手が止まったら0フレーム目から正しく計算する
   job++;setBusy(false);
-  if(at>=0)try{draw()}catch(e){onError(e);return}
+  if(at===frame)near=true; // 計算済みの状態がまだ残っている間は、値を動かしながら見られる
+  if(at>=0||near)try{drawSoon()}catch(e){onError(e);return}
   at=-1;clearTimeout(settle);settle=setTimeout(()=>{settle=0;void seek(frame)},120);
  }
  return {

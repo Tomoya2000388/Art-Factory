@@ -16,6 +16,8 @@ html[data-pc-skin] .af-v2 button[aria-pressed=true] small{color:inherit}
 html[data-pc-skin] .af-v2 :is(select,input[type=text],input[type=search],input[type=number],textarea,.v2-text,.v2-hot-input){background:#000;color:var(--k-ink);border:1px solid var(--k-edge)}
 html[data-pc-skin] .af-v2 :is(select,input[type=search],.v2-text):hover{border-color:var(--k-ink)}
 html[data-pc-skin] .af-v2 select option{background:#000;color:var(--k-ink)}
+/* Safariの角丸の選択欄をやめ、ほかと同じ角ばった枠にする */
+html[data-pc-skin] .af-v2 select:not(#_){appearance:none;-webkit-appearance:none;padding-right:18px;background:linear-gradient(45deg,transparent 50%,var(--k-ink) 50%) right 9px center/4px 4px no-repeat,linear-gradient(-45deg,transparent 50%,var(--k-ink) 50%) right 5px center/4px 4px no-repeat,#000}
 html[data-pc-skin] .af-v2 input::placeholder{color:var(--k-soft)}
 html[data-pc-skin] .af-v2 input[type=checkbox]{accent-color:var(--k-ink)}
 html[data-pc-skin] .af-v2 .af-key{background:none;border-color:var(--k-edge);border-radius:0;color:inherit;box-shadow:none}

@@ -1,5 +1,5 @@
-import {createTool,fmt} from './kit.js?v=20261231-11';
-import {createEngine} from './engine.js?v=20261231-11';
+import {createTool,fmt} from './kit.js?v=20261231-12';
+import {createEngine} from './engine.js?v=20261231-12';
 const F=(...a)=>s=>a.includes(s.surf),G=s=>s.goal!=='none';
 createTool({
  no:'T-0051',name:'Caustics Generator',file:'Caustics',engine:createEngine,rates:{evo:'rate',ringN:'rate',turn:'rate',lightTurn:'rate'},shape:true,building:true,sec:10,pulse:'波の高さの反応',

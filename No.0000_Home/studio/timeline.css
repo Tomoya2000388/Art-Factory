@@ -48,6 +48,12 @@ body.af-studio.af-v2{background:var(--bg);color:var(--text);font:12px/1.4 system
 .v2-compbar .v2-info{margin-left:auto;font:11px var(--af-mono);color:var(--dim)}
 .v2-busy{position:absolute;right:8px;top:8px;padding:2px 9px;border-radius:3px;background:#000b;color:#9fd0ff;font:11px var(--af-mono);pointer-events:none}
 
+/* 描き直しの範囲を、変わった所だけに抑える（見た目と配置は変えない） */
+.v2-panel{contain:layout paint style}
+.tl-row{contain:layout paint style}
+.tl-playhead{will-change:transform}
+.tl-now,.v2-compbar{contain:layout style}
+
 /* 値 */
 .v2-value{display:inline-flex;align-items:center;gap:3px;min-width:0;color:var(--dim)}
 .v2-value label{display:flex;align-items:center;gap:5px;color:var(--hot);cursor:pointer}.v2-value input[type=checkbox]{margin:0;accent-color:#3f7fc0;width:13px;height:13px}

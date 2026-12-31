@@ -1,10 +1,10 @@
 // Art Factory Studio V2：After Effectsに近い制作画面を丸ごと用意する。作品（または作品群の部品）側は、
 // 「設定の一覧」と「1フレームの計算・描画」だけを渡す。使い方は README.md の「Studio V2」を参照。
 import {createStudio,bindPalette,isShortcut,normalizeHex} from './studio.js?v=20261228-3';
-import {createKeyframes,shownNo,formerNo,parseTime,timecode,same,sanitize,MAX_FRAMES} from './keyframes.js?v=20261231-11';
-import {createTransport} from './transport.js?v=20261231-11';
-import {h,ask,dialog,hotNumber,createMenuBar,openMenu,createEditing,createControls,createTimeline,createSplitters,createTabs} from './timeline.js?v=20261231-11';
-import {arrangeGroups,arrangePane,placeBlock} from './panel-order.js?v=20261231-11';
+import {createKeyframes,shownNo,formerNo,parseTime,timecode,same,sanitize,MAX_FRAMES} from './keyframes.js?v=20261231-12';
+import {createTransport} from './transport.js?v=20261231-12';
+import {h,ask,dialog,hotNumber,createMenuBar,openMenu,createEditing,createControls,createTimeline,createSplitters,createTabs} from './timeline.js?v=20261231-12';
+import {arrangeGroups,arrangePane,placeBlock} from './panel-order.js?v=20261231-12';
 import {makeZip} from './zip.js?v=20261229-3';
 // 作品一覧。指で使う端末からは、その端末用の一覧へ戻す（分け方は入口の entrance.js と同じ）
 const HOME=new URL(`../${!matchMedia('(pointer:coarse)').matches?'desktop':Math.min(screen.width,screen.height)<600?'phone':'tablet'}/`,import.meta.url).href;
@@ -46,7 +46,7 @@ export const P={
 // canvasは suite.canvas。作品の画像・見本などの操作は suite.block() で左のパネルに置く
 export function createSuite({no,title,links=[],canvasId='canvas'}){
  const css=(name,version)=>{if(!document.querySelector(`link[href*="studio/${name}"]`))document.head.append(h('link',{rel:'stylesheet',href:new URL(`./${name}?v=${version}`,import.meta.url).href}))};
- css('studio.css','20261228-3');css('timeline.css','20261231-11');
+ css('studio.css','20261228-3');css('timeline.css','20261231-12');
  if(!document.querySelector('link[rel=icon]'))document.head.append(h('link',{rel:'icon',type:'image/svg+xml',href:new URL('../logo/favicon.svg',import.meta.url).href}));
  document.title=`${title} | Art Factory`;document.body.className='af-studio af-v2';document.body.dataset.mobile='time';
  document.body.innerHTML=`<header class="v2-bar"><a class="v2-brand" href="${HOME}" title="作品一覧へ戻る"><span></span> <small>No.${shownNo(no)}</small></a><nav id="menubar" class="v2-menubar" aria-label="メニュー"></nav>
@@ -229,7 +229,7 @@ function startSuite(suite,o,setFail){
  const undoBtn=text('↶',()=>kf.undo(),'取り消し（'+timeline.undoKeys[0]+'）'),redoBtn=text('↷',()=>kf.redo(),'やり直し（'+timeline.undoKeys[1]+'）');
  const copyBtn=text('コピー',()=>timeline.copy()),pasteBtn=text('貼り付け',()=>timeline.paste(),'再生ヘッドの位置に貼り付け'),delBtn=text('削除',()=>timeline.remove(),'選んだキーフレームを削除（Delete / BackSpace）');
  const easeBtn=text('補間 ▾',function(){const r=this.getBoundingClientRect();openMenu(timeline.easeItems(),r.left,r.bottom,this)}),keyBtn=text('キー編集…',()=>void timeline.editKeys(),'選んだキーの時刻・値・補間を編集');
- const onlyBtn=text('キーありのみ',()=>{timeline.onlyKeys=!timeline.onlyKeys;schedule()},'キーフレームのある項目だけ表示');
+ const onlyBtn=text('キーありのみ',()=>{timeline.onlyKeys=!timeline.onlyKeys;schedule()},'キーフレームのある項目だけ表示（U）');
  $('tl-bar').append(
   h('div',{class:'tl-now'},nowFields[0].el,h('small',{},nowFields[1].el,nowFields[2].el)),
   h('div',{class:'tl-set'},btn('先頭へ','M2 2h1.8v10H2zM12.5 2v10L4.6 7z',()=>seek(0)),btn('1フレーム戻る','M9.5 2v10L3 7zM10.6 2h1.6v10h-1.6z',()=>seek(transport.frame-1)),playBtn,btn('1フレーム進む','M4.5 2v10L11 7zM1.8 2h1.6v10H1.8z',()=>seek(transport.frame+1)),btn('末尾へ','M10.2 2H12v10h-1.8zM1.5 2v10L9.4 7z',()=>seek(kf.duration-1)),loopBtn),
@@ -293,16 +293,21 @@ function startSuite(suite,o,setFail){
   ['コンポジション',()=>[{label:'尺を変更…',run:()=>void durationDialog()},...(cycle(kf.values(transport.frame))<Infinity?[{label:'尺を1周（1回）の長さに合わせる',run:()=>void editing.setDuration(cycle(kf.values(transport.frame)))}]:[]),'-',{label:'ワークエリアの開始を再生ヘッドに',run:()=>setStart(transport.frame)},{label:'ワークエリアの終了を再生ヘッドに',run:()=>setEnd(transport.frame+1)},{label:'ワークエリアを全体に戻す',run:()=>kf.setRange(0,kf.duration)},'-',{label:'レンダーキューに表示',run:goRender}]],
   ['アニメーション',()=>[{label:'キーフレームを編集…',disabled:!timeline.count,run:()=>void timeline.editKeys()},'-',{label:'選んだキーの補間'},...timeline.easeItems(),'-',{label:'表示中の全項目にキーフレームを追加',run(){transport.stop();const v=kf.values(transport.frame);kf.addKeys(groups.flatMap(g=>g.params).filter(id=>typeof id==='string'&&!hidden(id,v)),transport.frame)}},{label:'キーのある項目すべてに追加',run(){transport.stop();kf.addKeys(params.map(p=>p.id).filter(kf.isAnimated),transport.frame)}},...(o.random?['-',{label:'おまかせ生成',hint:'N',run:random}]:[]),...(o.themes?.length?[{label:'次の配色',hint:'C',run:nextTheme}]:[])]],
   ['ビュー',()=>[{label:'再生/停止',hint:'Space / P',run:()=>transport.toggle()},{label:'先頭から再生',hint:'T',run:restart},{label:'1フレーム進む',run:()=>seek(transport.frame+1)},{label:'1フレーム戻る',run:()=>seek(transport.frame-1)},'-',...(o.views?[...o.views(),'-']:[]),{label:'セーフ枠',checked:guide,run:toggleGuide},...outputIds.map(id=>({label:'出力：'+o.outputs[id],checked:now('output')===id,run:()=>edit({output:id})})),{label:'全画面',hint:'F',run:()=>void studio.full()}]],
-  ['ウィンドウ',()=>[{label:'今は使わない項目も表示',checked:showAll,run(){showAll=!showAll;schedule()}},{label:'キーフレームのある項目だけ表示',checked:timeline.onlyKeys,run(){timeline.onlyKeys=!timeline.onlyKeys;schedule()}},{label:'カテゴリをすべて閉じる',run:()=>timeline.foldAll(true)},{label:'カテゴリをすべて開く',run:()=>timeline.foldAll(false)},'-',{label:'タイムラインを拡大',run:()=>timeline.zoom(1/.6)},{label:'タイムラインを縮小',run:()=>timeline.zoom(.6)},{label:'タイムラインを全体表示',run:()=>timeline.fitAll()},'-',{label:'パネルの配置をリセット',run:()=>splitters.reset()}]]
+  ['ウィンドウ',()=>[{label:'今は使わない項目も表示',checked:showAll,run(){showAll=!showAll;schedule()}},{label:'キーフレームのある項目だけ表示',hint:'U',checked:timeline.onlyKeys,run(){timeline.onlyKeys=!timeline.onlyKeys;schedule()}},{label:'カテゴリをすべて閉じる',run:()=>timeline.foldAll(true)},{label:'カテゴリをすべて開く',run:()=>timeline.foldAll(false)},'-',{label:'タイムラインを拡大',run:()=>timeline.zoom(1/.6)},{label:'タイムラインを縮小',run:()=>timeline.zoom(.6)},{label:'タイムラインを全体表示',run:()=>timeline.fitAll()},'-',{label:'パネルの配置をリセット',run:()=>splitters.reset()}]]
  ]);
 
  // ---------- 表示の更新 ----------
  const press=(id,on)=>$(id).setAttribute('aria-pressed',String(!!on));
- let drawing=false;
+ let drawing=false;const seen={doc:null,playing:false,skipped:0};
  function schedule(){if(drawing)return;drawing=true;requestAnimationFrame(()=>{drawing=false;refresh()})}
  function refresh(){
   if(!ready)return;
   const v=kf.values(transport.frame),[a,b]=kf.range,loop=cycle(v);
+  // 再生中で、設定にキーが無ければ、変わるのは時刻だけ。ほかの表示は時々だけ確かめ、描画に時間を回す
+  const same=transport.playing&&seen.playing&&seen.doc===kf.doc&&!Object.keys(kf.doc.tracks).length;
+  seen.playing=transport.playing;seen.doc=kf.doc;
+  if(same&&++seen.skipped<10){timeline.head();for(const f of nowFields)f.update();o.refresh?.(v);return}
+  seen.skipped=0;
   controls.update();timeline.update();for(const f of palettes)f(v);
   for(const f of [...nowFields,...lenFields,...rangeFields])f.update();
   const n=fresh?b:b-a,from=fresh?0:a;

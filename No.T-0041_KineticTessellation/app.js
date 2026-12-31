@@ -1,5 +1,5 @@
-import {createWorkbench,range,choice,toggle,palette,color,media,note,fmt,samplePicture} from '../No.0000_Home/studio/workbench.js?v=20261231-11';
-import {createEngine,TILES} from './engine.js?v=20261231-11';
+import {createWorkbench,range,choice,toggle,palette,color,media,note,fmt,samplePicture} from '../No.0000_Home/studio/workbench.js?v=20261231-12';
+import {createEngine,TILES} from './engine.js?v=20261231-12';
 import {FINISHES} from '../No.0000_Home/studio/stage3d.js?v=20261229-3';
 const {3:_,7:__,...F}=FINISHES;
 createWorkbench({

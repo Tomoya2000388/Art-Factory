@@ -1,7 +1,7 @@
 // 高次元の図形を回し、3次元へ射影（または切断）して描く
 import {createGL,rgb} from '../No.0000_Home/studio/glkit.js?v=20261229-3';
 import {createStage,sphere,cylinder,put,between,mul,move,scale} from '../No.0000_Home/studio/stage3d.js?v=20261229-3';
-import {make,parts} from './polytopes.js?v=20261231-11';
+import {make,parts} from './polytopes.js?v=20261231-12';
 const TAU=Math.PI*2,RAD=Math.PI/180,clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),ease=t=>t*t*(3-2*t);
 export const PLANES=[['XY',0,1],['XZ',0,2],['YZ',1,2],['XW',0,3],['YW',1,3],['ZW',2,3]],STEREO=['cell5','cell8','cell16','cell24','cell120','cell600','duo'];
 export function createEngine(api){

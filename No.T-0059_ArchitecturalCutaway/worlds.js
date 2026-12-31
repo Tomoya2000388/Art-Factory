@@ -1,7 +1,7 @@
 // 窓の奥の世界。部屋 r = {x0,x1,y0,y1,w,h,cx,cy,D,q,rand,air,ref,pal,group,mat(o),add(geo,mat),every(秒)}
 // 1本の映像の終わりで動きが元に戻るよう、周期は every() で整数回にそろえる
-import {THREE,TAU,clamp,lerp} from '../No.0000_Home/studio/architecture/kit.js?v=20261231-11';
-import {Solid,NOISE,stencil} from './solid.js?v=20261231-11';
+import {THREE,TAU,clamp,lerp} from '../No.0000_Home/studio/architecture/kit.js?v=20261231-12';
+import {Solid,NOISE,stencil} from './solid.js?v=20261231-12';
 const V3=THREE.Vector3,C=(h,k=1)=>new THREE.Color(h).multiplyScalar(k),pick=(r,a)=>a[Math.floor(r.rand()*a.length)%a.length];
 const M=new THREE.Matrix4,P=new V3,S=new V3,Q=new THREE.Quaternion,E=new THREE.Euler;
 const at=(mesh,i,x,y,z,s,rx=0,ry=0,rz=0)=>{Array.isArray(s)?S.set(...s):S.set(s,s,s);mesh.setMatrixAt(i,M.compose(P.set(x,y,z),Q.setFromEuler(E.set(rx,ry,rz)),S))};

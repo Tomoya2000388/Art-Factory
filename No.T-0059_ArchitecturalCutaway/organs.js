@@ -1,8 +1,8 @@
 // 建物の内部全体に広がる構造。階の高さと窓の位置に沿って、幹→横の管→窓ごとの枝の順に伸ばす
 // r.rows = [{y0,y1,y,wins:[{cx,cy,w,h}]}]（下から）、r.q = 1階ぶんの高さ
-import {THREE,TAU,clamp,lerp} from '../No.0000_Home/studio/architecture/kit.js?v=20261231-11';
-import {Solid} from './solid.js?v=20261231-11';
-import {sprites,air,GLOW,motes,gearSolid} from './worlds.js?v=20261231-11';
+import {THREE,TAU,clamp,lerp} from '../No.0000_Home/studio/architecture/kit.js?v=20261231-12';
+import {Solid} from './solid.js?v=20261231-12';
+import {sprites,air,GLOW,motes,gearSolid} from './worlds.js?v=20261231-12';
 const V3=THREE.Vector3,C=(h,k=1)=>new THREE.Color(h).multiplyScalar(k),SWELL='if(dat.y>9.5){float f=fract(dat.w-uFlow);wv+=normal*(exp(-(1.-f)*7.)+exp(-f*30.))*uSwell;}';
 const ease=(r,t)=>Math.max(2,Math.round(t.dur*r.beatRate));
 // 枝分かれの網。style: {gap 拍の間隔, w 太さ, wig うねり, dz 奥行き, fan 窓の先の枝の数}
