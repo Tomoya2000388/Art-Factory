@@ -87,6 +87,7 @@ ChatGPT・Claude・Geminiで制作するジェネラティブアート、映像�
 | P-0002 | [Beat Analyzer ビートアナライザー](No.P-0002_BeatAnalyzer/) | 曲の拍・小節・音が鳴った瞬間の時刻を探し、After Effectsのマーカーや表で書き出す | Web（制作支援ツール） |
 | P-0003 | [Video Inspector ビデオインスペクター](No.P-0003_VideoInspector/) | 集まった動画が決めた形式・解像度・長さどおりかを一度に確かめ、直してもらう動画を一覧とCSVで出す。オフライン版あり | Web（制作支援ツール） |
 | P-0004 | [Storyboard Creator ストーリーボードクリエイター](No.P-0004_StoryboardCreator/) | 建物の画像から、手で描く絵コンテの台紙（A4縦、3種類）を必要な枚数だけ作り、PDFで保存・印刷する。小学生向けに学年別の漢字へ切り替えられる | Web（制作支援ツール） |
+| P-0005 | [Mapping Calibrator マッピングキャリブレーター](No.P-0005_MappingCalibrator/) | 建物のLine画像から、MadMapperでの型合わせに使う塗り分けの画像と映像、歪みを見つける縞と球の映像を、元の画像と同じ大きさで作る | Web（制作支援ツール） |
 
 
 ## 作品のカテゴリーとタグ

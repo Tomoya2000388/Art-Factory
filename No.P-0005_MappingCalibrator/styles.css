@@ -1,0 +1,45 @@
+/* No.P-0005 だけの見た目。共通の形は ../No.0000_Home/support/kit/ui.css */
+#bar h1{margin:0;align-self:center;font-size:18px;font-weight:700;white-space:nowrap}
+.small{font-size:13px}.wide{width:100%}#list>*,#edit>*,.sec>*{flex:none}
+#app{grid-template-columns:272px minmax(0,1fr) 312px}
+body.over main{outline:3px solid var(--ink);outline-offset:-3px}
+/* 見本：黒の中に、作った素材だけが浮かぶ */
+#view{position:relative;display:block;padding:0;overflow:hidden;touch-action:none;cursor:pointer;background:#0d0e0f}.none #view{cursor:default;touch-action:auto}
+#stage{position:absolute;left:0;top:0;transform-origin:0 0;outline:1px solid rgba(245,244,240,.14)}#stage>*{position:absolute;left:0;top:0;display:block}#stage>:is(#orig,#align,#warp){width:100%;height:100%}#stage.big>*{image-rendering:pixelated}
+#orig{background:#8d9294}#mark{pointer-events:none}
+#blank{position:absolute;inset:0;display:grid;place-items:center;padding:24px;overflow:auto}#blank>div{display:grid;gap:14px;max-width:460px;justify-items:center;text-align:center}#blank h2{font-size:26px}#blank .row{justify-content:center}
+#info{min-height:57px;flex-wrap:nowrap}#info[hidden]+*{margin:0}.zooms{align-items:center}.zooms span{min-width:52px;padding-left:10px}#seek{flex:1;min-width:80px}#time{white-space:nowrap}
+.confirm{padding:0 14px;border:1px solid var(--line);font-weight:700;cursor:pointer}.confirm.todo{border-color:var(--warn);color:var(--warn)}
+/* 設定 */
+.file{min-width:0;flex:1 1 180px}.file b,.file small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.file small{color:var(--soft);font-size:12px}.item{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}.item .seg{flex:1 1 150px}.item .seg .btn:first-child{flex:1}
+.sum{display:flex;align-items:baseline;gap:10px}.sum b{font-size:30px;line-height:1.1}
+.seg.even .btn{flex:1;padding:0 4px;min-width:0}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:6px}.grid2 .btn{padding:0 4px;font-size:13px}
+.stack{gap:6px}.sec{display:flex;flex-direction:column;gap:14px}
+.note{display:grid;gap:8px;border-left:2px solid var(--warn);padding:2px 0 2px 12px;font-size:13px}.note .btn{justify-self:start}
+summary{cursor:pointer;min-height:40px;display:flex;align-items:center;gap:8px;font-size:13px;list-style:none}summary::-webkit-details-marker{display:none}summary::after{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 1.6px 1.6px 0;transform:rotate(45deg) translate(-2px,-2px)}details[open] summary::after{transform:rotate(-135deg) translate(-2px,-2px)}details .sec{padding-top:6px}
+.swatches{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}.swatches button{aspect-ratio:1;padding:0;border:0}.swatches [aria-pressed=true]{outline:2px solid var(--ink);outline-offset:2px}
+.pick{display:flex;align-items:center;justify-content:space-between;font-size:13px}.pick input{width:88px!important;padding:3px!important;cursor:pointer}
+.num{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13px}.num input{width:76px!important;text-align:right}.num .row{gap:6px;flex-wrap:nowrap}.num .btn{padding:0 8px;font-size:12px}
+.left{justify-self:start;text-align:left;align-self:flex-start}
+i.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--warn);margin-left:5px;vertical-align:middle}
+/* 書き出し：3つの素材を、大きなボタンで */
+.outs{display:grid;border:1px solid var(--edge)}.out{display:grid;gap:2px;text-align:left;padding:14px 18px;background:none;border:0;transition:background-color .2s,color .2s}.out+.out{border-top:1px solid var(--line)}.out b{font-size:17px}.out span{font-size:13px;color:var(--soft)}.out .warn{color:var(--warn)}.out:disabled{opacity:.5;cursor:default}
+@media(hover:hover){.out:not(:disabled):hover{background:var(--ink);color:#111}.out:not(:disabled):hover span{color:#444}}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px}.check small{display:block;font-size:12px;line-height:1.5}
+progress{width:100%;height:4px;appearance:none;-webkit-appearance:none;border:0;background:var(--line)}progress::-webkit-progress-bar{background:var(--line)}progress::-webkit-progress-value{background:var(--ink)}progress::-moz-progress-bar{background:var(--ink)}.fname{display:block;overflow-wrap:anywhere}
+/* タブレットを横に持った時：左に見本、右に切り替え付きの設定 */
+.one #app{grid-template-columns:minmax(0,1fr) 352px}.one #list{display:none}
+.side{position:sticky;top:-16px;z-index:1;margin:-16px -16px 2px;display:grid;grid-template-columns:repeat(3,1fr);background:var(--bg);border-bottom:1px solid var(--line)}.side button{min-height:56px;padding:0;background:none;border:0;border-bottom:2px solid transparent;color:var(--soft);font-size:15px}.side [aria-selected=true]{color:var(--ink);font-weight:700;border-color:var(--ink)}
+.one .seg.even .btn,.one .grid2 .btn{min-height:50px;font-size:15px}.one .stack,.one .num,.one .pick,.one summary{font-size:14px}
+@media(max-width:1100px){#info{gap:8px 10px}.zooms span{display:none}}
+/* スマホと、縦に持ったタブレット：上に見本、下に設定、一番下に切り替え */
+.phone{
+ & #bar h1{flex:1;font-size:16px;min-width:0;overflow:hidden;text-overflow:ellipsis}& #b-redo{display:none}& #state:not(:empty){display:block;position:fixed;left:50%;top:calc(60px + env(safe-area-inset-top));transform:translateX(-50%);background:var(--ink);color:#111;padding:4px 12px;font-weight:700;z-index:3;margin:0}
+ & #app{display:flex}& #view{order:1;flex:none;height:36dvh;border-top:1px solid var(--line)}&.none #view{height:auto;flex:1}&.none #edit{display:none}& #blank h2{font-size:22px}
+ & #info{order:2;padding:0;gap:0;min-height:52px;border-bottom:1px solid var(--line)}& #info .btn{min-height:52px;padding:0 11px;border-width:0 1px 0 0;border-color:var(--line);font-size:13px}& #info .icon{width:52px}& .confirm{flex:1;min-width:0;min-height:52px;margin:0;padding:0 10px;gap:8px;border:0;font-size:12.5px;line-height:1.35}& #seek{margin:0 12px}& #time{font-size:13px;padding-right:12px}
+ & #info:has(#seek) .zooms{display:none}
+ & #edit{order:3;display:flex;flex:1;min-height:0;padding:16px 14px 20px}& .swatches{gap:8px}
+ & .item .file{flex:1 1 120px}& .item .seg{flex:0 1 auto}& .two{grid-template-columns:1fr}
+}
+@media(min-width:601px){.phone{& #view{height:44dvh}& #edit{padding:20px 28px}& .sec{gap:18px}& #info,& #info .btn,& .confirm{min-height:60px;font-size:15px}& #info .btn{padding:0 20px}& #info:has(#seek) .zooms{display:flex}& .swatches{max-width:520px}& .two{grid-template-columns:1fr 1fr}}}
+@media(max-height:500px){.phone #view{height:44dvh}}

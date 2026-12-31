@@ -2,7 +2,7 @@
 //   media/id.webp（映像の最初の1コマ。1600×678）と media/id.mp4（つなぎ目のない短い映像）を使う。映像は画面に見えている間だけ動く
 //   開いた瞬間から動いて見えるように、映像を最優先で読む。背景の光（entrance.js）は準備が重く、先に始めると映像が止まって見えるため、映像が動いてから始める
 //   まん中の丸いボタン（画像のどこを押してもよい）で、その場で触れる3Dに切り替わる。音は出さない
-import {TOOLS,GROUPS} from './tools.js?v=15';
+import {TOOLS,GROUPS} from './tools.js?v=16';
 import {dust} from './dust.js?v=1';
 const $=s=>document.querySelector(s),sky=$('#stage'),rows=$('#rows'),tabs=$('#areas'),none=$('#none'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 dust($('#dust'));
