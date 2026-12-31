@@ -8,6 +8,7 @@ export function makeWall(canvas,{pick,hover}){
    const cx=X+(i%n+.5)*cw,cy=Y+((i/n|0)+.5)*ch,a=e.w&&e.h?Math.max(.18,Math.min(6,e.w/e.h)):16/9;let w=bw,h=w/a;if(h>bh){h=bh;w=h*a}const x=cx-w/2,y=cy-h/2,s=e.status;
    c.lineWidth=1;c.globalAlpha=1;
    if(e.busy){moving=true;const k=still?.5:(t/900+i*.13)%1;c.strokeStyle='rgba(245,244,240,.55)';c.strokeRect(x,y,w,h);c.fillStyle='rgba(245,244,240,.14)';c.fillRect(x,y,w*k,h);c.fillStyle=INK;c.fillRect(x+w*k-1,y-2,2,h+4)}
+   else if(s==='wait'&&cw<34){c.strokeStyle='rgba(245,244,240,.26)';c.strokeRect(x,y,w,h)}
    else if(s==='wait'){const l=Math.min(w,h)*.28;c.strokeStyle='rgba(245,244,240,.42)';c.beginPath();for(const [px,py,sx,sy] of [[x,y,1,1],[x+w,y,-1,1],[x,y+h,1,-1],[x+w,y+h,-1,-1]]){c.moveTo(px+l*sx,py);c.lineTo(px,py);c.lineTo(px,py+l*sy)}c.stroke()}
    else{
     const at=seen.get(e.id),age=still||at==null?1:Math.min(1,(t-at)/700);if(age<1)moving=true;const m=Math.min(w,h)*.2;
