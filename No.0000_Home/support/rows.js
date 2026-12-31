@@ -1,5 +1,6 @@
 // 制作支援ツールの一覧。tools.js を読み、1つのツールを1段にして、映像と説明を左右交互に並べる。
-//   media/id.webp（1600×678）と media/id.mp4（同じ構図の、つなぎ目のない短い映像）を使う。映像は画面に見えている間だけ動く
+//   media/id.webp（映像の最初の1コマ。1600×678）と media/id.mp4（つなぎ目のない短い映像）を使う。映像は画面に見えている間だけ動く
+//   開いた瞬間から動いて見えるように、映像を最優先で読む。背景の光（entrance.js）は準備が重く、先に始めると映像が止まって見えるため、映像が動いてから始める
 //   まん中の丸いボタン（画像のどこを押してもよい）で、その場で触れる3Dに切り替わる。音は出さない
 import {TOOLS,GROUPS} from './tools.js?v=13';
 import {dust} from './dust.js?v=1';
@@ -10,9 +11,13 @@ const icon=d=>{const s=document.createElementNS('http://www.w3.org/2000/svg','sv
 const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),seen=new Map;
 document.documentElement.classList.add('js');
 
+// 背景の光は、見えている映像がすべて動き出してから。動き出せない時も、少し待って始める
+let begun=false;const light=()=>{if(begun)return;begun=true;import('../entrance.js?v=19')};
+const lit=()=>{if(all.every(e=>!e.near||e.video.classList.contains('on'))){light();for(const e of all)e.video.preload='auto'}};// 残りの映像も先に読んでおき、下へ送った時にもう動いているようにする
+
 function row(t){
- const img=make('img',{src:`./media/${t.id}.webp?v=2`,alt:'',width:1600,height:678}),video=make('video',{muted:true,loop:true,playsInline:true,preload:'none',src:`./media/${t.id}.mp4?v=2`,tabIndex:-1});video.setAttribute('aria-hidden','true');
- video.addEventListener('playing',()=>video.classList.add('on'));
+ const img=make('img',{src:`./media/${t.id}.webp?v=3`,alt:'',loading:'lazy',width:1600,height:678}),video=make('video',{muted:true,loop:true,playsInline:true,preload:'none',src:`./media/${t.id}.mp4?v=2`,tabIndex:-1});video.setAttribute('aria-hidden','true');
+ video.addEventListener('playing',()=>{video.classList.add('on');lit()});
  const shot=make('div',{className:'shot'},img,video);
  if(t.play){
   const b=make('button',{type:'button',className:'act'},icon(PLAY),make('span',{textContent:'触ってみる'}));
@@ -25,9 +30,12 @@ function row(t){
 }
 // 見えている段の映像だけを動かし、背景の光を、いちばん大きく見えている段の色に染める
 const eye=new IntersectionObserver(list=>{
- for(const {target:e,intersectionRatio:r,isIntersecting:on} of list){seen.set(e,on?r:0);if(r>.25)e.classList.add('seen');if(e.video.isConnected){if(on&&!still)e.video.play().catch(()=>{});else if(!on){e.video.pause()}}}
+ for(const {target:e,intersectionRatio:r,isIntersecting:on} of list){seen.set(e,on?r:0);if(r>.25)e.classList.add('seen');}
  const top=[...seen].filter(([e])=>e.isConnected).sort((a,b)=>b[1]-a[1])[0];if(top?.[1])sky.light=(top[0].tool.light||['#f0f7ff','#f0f7ff','#f0f7ff']).map(rgb);
 },{threshold:[0,.1,.26,.5,.75,1]});
+// 映像は、画面に入る少し手前から動かしておく
+const roll=e=>{if(!still&&e.near&&e.video.isConnected)e.video.play().catch(()=>{})};
+const ahead=new IntersectionObserver(list=>{for(const {target:e,isIntersecting:on} of list){e.near=on;if(on)roll(e);else e.video.pause()}},{rootMargin:'40% 0px'});
 const all=TOOLS.map(row),norm=s=>s.normalize('NFKC').toLowerCase();let group='',find='';
 // 分類は、まだツールがないものも見せる（何が増えていくか分かるように）。言葉で探す時は、すべての分類から探す
 function fill(){
@@ -38,5 +46,8 @@ function fill(){
 }
 for(const g of ['',...GROUPS]){const b=make('button',{type:'button',textContent:g||'すべて'});b.dataset.group=g;b.onclick=()=>{group=g;find=$('#search').value='';fill();if(scrollY>rows.offsetTop)rows.scrollIntoView()};tabs.append(b)}
 $('#search').oninput=e=>{find=e.target.value;fill()};
-fill();for(const e of all)eye.observe(e);
-if(location.hash)document.getElementById(location.hash.slice(1))?.scrollIntoView();
+fill();if(location.hash)document.getElementById(location.hash.slice(1))?.scrollIntoView();
+// 最初に見えている段は、見張り（IntersectionObserver）の知らせを待たずに動かす
+for(const e of all){const b=e.getBoundingClientRect();e.near=b.top<innerHeight&&b.bottom>0;roll(e)}
+for(const e of all){eye.observe(e);ahead.observe(e)}
+if(still)light();else setTimeout(light,2500);
