@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100" role="img" aria-label="ArtFactory Benchmark icon">
+<title>ArtFactory Benchmark icon</title>
+<g fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="square" stroke-linejoin="round">
+  <rect x="1.5" y="1.5" width="97" height="97" rx="12"/>
+  <path d="M9.5 69 A40.5 40.5 0 0 1 90.5 69 M9.5 69 H19 M90.5 69 H81 M21.36 40.36 L28.4 47.4 M50 28.5 V38 M78.64 40.36 L71.6 47.4"/>
+  <circle cx="50" cy="69" r="5.4"/>
+</g>
+<path d="M54 65 L67 52" fill="none" stroke="#B7BDC4" stroke-width="3.5" stroke-linecap="round"/>
+</svg>

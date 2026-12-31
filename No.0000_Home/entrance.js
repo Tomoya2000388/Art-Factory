@@ -4,8 +4,6 @@ const touch=matchMedia('(pointer:coarse)').matches,still=matchMedia('(prefers-re
 // おすすめを示すだけで、どの入口も選べる。指で使う端末は、短い辺が600px未満ならスマホ
 const device=!touch?'desktop':Math.min(screen.width,screen.height)<600?'phone':'tablet';
 const door=document.getElementById('door-'+device);if(door){door.querySelector('em').hidden=false;door.classList.add('mine')}
-// 右上のベンチマーク。確認が終わるまでは ?bench を付けた時だけ出す
-const bench=document.getElementById('bench');if(bench&&q.has('bench'))bench.hidden=false;
 
 const canvas=document.getElementById('stage'),note=document.getElementById('note');
 const poster=`url(${new URL(`./posters/${look}${dark?'-black':''}${innerHeight>innerWidth?'-tall':''}.webp`,import.meta.url)})`;document.body.style.backgroundImage=poster;
