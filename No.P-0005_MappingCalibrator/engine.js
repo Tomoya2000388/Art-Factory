@@ -4,6 +4,10 @@ export const LIMIT={side:4096,pixels:4096*2160,regions:60000};
 export const KINDS=[['alpha','透過'],['dark','黒い線'],['light','白い線']],REPAIR=3,OUT=0,NONE=65535;
 // となり合う場所が見分けやすい、明るい色。最初の1色は、いちばん多くの場所と接する所（たいてい壁）に使う
 export const PALETTE=['#2F6BFF','#FFD400','#FF3B30','#16D45C','#FF43C0','#00D9FF','#FF8A00','#A35CFF'];
+// 場所の種類。色は、ツールで変えたものを次も使う
+export const KIND={wall:['壁','#2F6BFF'],window:['窓','#FFD400'],frame:['窓の枠','#FF8A00'],eave:['ひさし','#FF3B30'],trim:['柱・帯','#00D9FF']};
+// 対称に塗る時の、窓の4色
+export const SYM=['#FFD400','#FF43C0','#16D45C','#B45CFF'];
 const luma=(d,i)=>d[i]*.299+d[i+1]*.587+d[i+2]*.114;
 
 /* ---------- 線の種類と、線らしさ（0〜255） ---------- */
@@ -77,6 +81,42 @@ export function colorize(count,pairs){
  for(let i=1;i<=count;i++){if(c[i]!==255)continue;const no=new Set(by[i].map(j=>c[j]));let best=-1;for(let k=0;k<PALETTE.length;k++)if(!no.has(k)&&(best<0||used[k]<used[best]))best=k;if(best<0){best=0;for(let k=1;k<PALETTE.length;k++)if(used[k]<used[best])best=k}c[i]=best;used[best]++}
  return c.map(v=>v===255?0:v);
 }
+// 建物の外（画像の端からつながる黒）に触れている領域。窓の中の黒い桟などは、外とはみなさない
+function touching(lab,w,h){
+ const m=new Uint8Array(lab.length);for(let i=0;i<m.length;i++)m[i]=lab[i]?1:0;const out=components(m,w,h,{min:0}).paint(),on=new Set;
+ for(let y=0,i=0;y<h;y++)for(let x=0;x<w;x++,i++){if(!lab[i])continue;if(x===0||y===0||x===w-1||y===h-1||out[i-1]===OUT||out[i+1]===OUT||out[i-w]===OUT||out[i+w]===OUT)on.add(lab[i])}
+ return on;
+}
+// 種類を見分ける。ほかの領域にすっかり囲まれたかたまりを「窓」とみなし、その中の細い所を枠、上や下の横長をひさしにする。
+//   囲まれていない所は、太い所が壁、細い所が柱・帯。tone は、左右・上下で対称になる窓の色の番号（0〜3）
+export function classify(list,pairs,outer){
+ const n=list.length,by=Array.from({length:n+1},()=>[]);for(const [a,b] of pairs){by[a].push(b);by[b].push(a)}for(const a of outer){by[a].push(0);by[0].push(a)}
+ // 外から順にたどり、「必ず通る領域」（＝囲んでいる領域）を求める
+ const seen=new Uint8Array(n+1),post=[],stack=[[0,0]];seen[0]=1;while(stack.length){const f=stack.at(-1),k=by[f[0]][f[1]++];if(k===undefined){post.push(f[0]);stack.pop()}else if(!seen[k]){seen[k]=1;stack.push([k,0])}}
+ const no=new Int32Array(n+1).fill(-1),dom=new Int32Array(n+1).fill(-1);post.forEach((v,i)=>{no[v]=i});dom[0]=0;
+ for(let go=true;go;){go=false;for(let i=post.length-2;i>=0;i--){const v=post[i];let d=-1;for(const u of by[v]){if(dom[u]<0)continue;if(d<0){d=u;continue}let a=u,b=d;while(a!==b){while(no[a]<no[b])a=dom[a];while(no[b]<no[a])b=dom[b]}d=a}if(d!==dom[v]){dom[v]=d;go=true}}}
+ const W=o=>o.x1-o.x0+1,H=o=>o.y1-o.y0+1,thick=o=>o.area/Math.max(W(o),H(o)),inner=new Float64Array(n+1);
+ for(const v of post)if(v&&dom[v]>0)inner[dom[v]]+=list[v-1].area+inner[v]; // post の順なので、内側から足される
+ const base=new Uint8Array(n+1);for(let v=1;v<=n;v++)base[v]=dom[v]<=0||(inner[v]>0&&list[v-1].area>=inner[v]*.5)?1:0;
+ const middle=a=>{a=[...a].sort((p,q)=>p[0]-q[0]);let s=a.reduce((p,q)=>p+q[1],0)/2;for(const [v,k] of a)if((s-=k)<=0)return v;return 0};
+ const out=list.map(()=>({kind:'wall',tone:null})),ref=middle(list.filter((o,i)=>base[i+1]).map(o=>[thick(o),o.area]));
+ list.forEach((o,i)=>{if(base[i+1]&&thick(o)<ref*.4)out[i].kind='trim'});
+ // 柱や帯の線に触れていて囲まれていない所も、囲まれた窓と形がほぼ同じなら、窓の仲間に入れる
+ const near=(a,b)=>Math.abs(a-b)<=Math.max(3,b*.12),free=list.filter((o,i)=>!base[i+1]);
+ if(n<=4000)list.forEach((o,i)=>{if(base[i+1]&&free.filter(q=>near(W(o),W(q))&&near(H(o),H(q))&&near(o.area,q.area)).length>1)base[i+1]=0});
+ // 窓のかたまり：となり合う、囲まれた領域をまとめる
+ const units=[],done=new Uint8Array(n+1);for(let v=1;v<=n;v++){if(base[v]||done[v])continue;const u=[v];done[v]=1;for(let i=0;i<u.length;i++)for(const k of by[u[i]])if(k&&!base[k]&&!done[k]){done[k]=1;u.push(k)}
+  const q=u.map(k=>list[k-1]),x0=Math.min(...q.map(o=>o.x0)),x1=Math.max(...q.map(o=>o.x1)),y0=Math.min(...q.map(o=>o.y0)),y1=Math.max(...q.map(o=>o.y1)),uw=x1-x0+1,uh=y1-y0+1,flat=o=>u.length>2&&W(o)>=uw*.85&&W(o)>H(o)*3&&H(o)<uh*.5&&(o.y0-y0<uh*.1||y1-o.y1<uh*.1),t=middle(q.filter(o=>!flat(o)).map(o=>[thick(o),o.area]));
+  u.forEach((k,i)=>{const o=q[i];out[k-1].kind=flat(o)?'eave':u.length>1&&(thick(o)<t*.4||inner[k]>o.area)?'frame':'window'});units.push({u,x0,x1,y0,y1,area:uw*uh})}
+ // 窓の並びからかけ離れて大きい、四角くない飾りの囲み（破風など）は、窓にしない
+ const usual=units.length>3?middle(units.map(q=>[q.area,1])):0;for(let i=units.length;i--;){const q=units[i];if(usual&&q.area>usual*2&&q.u.reduce((a,k)=>a+list[k-1].area,0)<q.area*.7){for(const k of q.u)out[k-1].kind='trim';units.splice(i,1)}}
+ // 列と段に並べ、端から数えた番号（左右・上下で同じになる）で色を決める
+ const line=(a,b)=>{let g=[];for(const q of [...units].sort((p,r)=>p[a]+p[b]-r[a]-r[b])){const c=(q[a]+q[b])/2,l=g.at(-1);if(l&&c<=l.to&&c>=l.from)l.q.push(q);else g.push({from:q[a],to:q[b],q:[q]})}
+  // 1つだけ離れた所は列や段に数えず、近い列の番号を借りる
+  const many=g.filter(l=>l.q.length>1);if(many.length>1)g=many;const mid=l=>(l.from+l.to)/2,at=new Map;for(const q of units){const c=(q[a]+q[b])/2;let k=0;g.forEach((l,i)=>{if(l.q.includes(q)||(!g[k].q.includes(q)&&Math.abs(mid(l)-c)<Math.abs(mid(g[k])-c)))k=i});at.set(q,Math.min(k,g.length-1-k))}return at};
+ const cx=line('x0','x1'),cy=line('y0','y1');for(const q of units)for(const k of q.u)out[k-1].tone=(cx.get(q)+cy.get(q))%SYM.length;
+ return out;
+}
 // まとめ：線らしさ → 領域。返す lab は線の下まで広げた番号、solid は「線ではなく、広く塗りつぶされた所」（建物の外の黒など。いつも黒のまま）
 export function analyze(conf,w,h,{th=64,fix=0,min=16,closed={}}={}){
  const raw=maskOf(conf,th),m=repair(raw,w,h,fix),got=components(m,w,h,{min,closed});
@@ -84,10 +124,10 @@ export function analyze(conf,w,h,{th=64,fix=0,min=16,closed={}}={}){
  // 切れ目の知らせ：補修した時としない時の数をくらべる
  const plain=fix?components(raw,w,h,{min,closed}).list.length:got.list.length,mended=fix?got.list.length:components(repair(raw,w,h,2),w,h,{min,closed}).list.length;
  const R=Math.max(4,Math.round(Math.max(w,h)/480)),solid=dilate(erode(raw,w,h,R),w,h,R+2),lab=got.paint();spread(lab,w,h,R+4);
- const seen=new Set;let last=-1;const pair=(a,b)=>{if(a===b||!a||!b)return;const k=a<b?a*65536+b:b*65536+a;if(k!==last)seen.add(last=k)};
+ const seen=new Set;let last=-1;const pair=(a,b)=>{if(a===b)return;const k=a<b?a*65536+b:b*65536+a;if(k!==last)seen.add(last=k)};
  for(let y=0;y<h;y++)for(let x=0,p=y*w;x<w;x++,p++){if(x)pair(lab[p-1],lab[p]);if(y)pair(lab[p-w],lab[p])}
- const colors=colorize(got.list.length,[...seen].map(k=>[Math.floor(k/65536),k%65536]));
- return {list:got.list.map(({run,...o},i)=>({...o,color:colors[i+1]})),noise:got.noise,plain,mended,lab,solid};
+ const pairs=[...seen].map(k=>[Math.floor(k/65536),k%65536]),colors=colorize(got.list.length,pairs.filter(([a])=>a)),sort=classify(got.list,pairs.filter(([a])=>a),touching(lab,w,h));
+ return {list:got.list.map(({run,...o},i)=>({...o,color:colors[i+1],...sort[i]})),noise:got.noise,plain,mended,lab,solid};
 }
 
 /* ---------- 絵にする ---------- */

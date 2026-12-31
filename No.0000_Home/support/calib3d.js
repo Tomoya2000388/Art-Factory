@@ -13,7 +13,7 @@ if(!gl.getExtension('EXT_color_buffer_float')&&!gl.getExtension('EXT_color_buffe
 let broken=false;r.debug.onShaderError=(g,p,v,f)=>{broken=true;console.warn(g.getProgramInfoLog(p),g.getShaderInfoLog(v),g.getShaderInfoLog(f))};
 r.setClearColor(0,1);r.outputColorSpace=THREE.LinearSRGBColorSpace;
 const S=new THREE.Scene,cam=new THREE.PerspectiveCamera(FOV,ASPECT,.1,200),own=[],rnd=seedling(31);
-const tex=await new THREE.TextureLoader().loadAsync(new URL('./media/P-0005-areas.webp?v=1',import.meta.url).href);tex.minFilter=THREE.LinearMipmapLinearFilter;tex.anisotropy=8;own.push(tex);
+const tex=await new THREE.TextureLoader().loadAsync(new URL('./media/P-0005-areas.webp?v=2',import.meta.url).href);tex.minFilter=THREE.LinearMipmapLinearFilter;tex.anisotropy=8;own.push(tex);
 // ---------- 映像：建物のどこに何が映るか。ゆがみ（mis＝全体のずれ、rg＝押した所からのゆれ）を通して読む ----------
 const geo=parts(),bb=new THREE.Box3;for(const g of geo){g.computeBoundingBox();bb.union(g.boundingBox)}const MX=(bb.min.x+bb.max.x)/2,FW=7.02,FH=FW*2*996/3580;
 const U={T:{value:0},map:{value:tex},mis:{value:0},wob:{value:0},base:{value:0},show:{value:0},pulse:{value:0},rg:{value:Array.from({length:RINGS},()=>new THREE.Vector4(0,0,-1,0))},ba:{value:Array.from({length:BALLS},()=>new THREE.Vector3(0,99,0))},px:{value:1}};

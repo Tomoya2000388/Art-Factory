@@ -1,5 +1,5 @@
 // 画像を確かめて開く。元のファイルは変えない。向きの情報（EXIF）がある写真は、見た目の向きで扱う。
-import {LIMIT} from './engine.js?v=1';
+import {LIMIT} from './engine.js?v=2';
 const at=(b,i,s)=>[...s].every((c,k)=>b[i+k]===c.charCodeAt(0));
 // 拡張子ではなく中身で見分ける。動く画像は使えない
 export function sniff(b){

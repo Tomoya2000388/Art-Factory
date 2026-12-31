@@ -1,5 +1,5 @@
 // 重い解析を画面と別の場所で行う。画像は1度だけ受け取り、線の種類ごとの「線らしさ」を覚えておく。
-import {guess,confidence,analyze} from './engine.js?v=1';
+import {guess,confidence,analyze} from './engine.js?v=2';
 let pic=null;
 onmessage=({data:q})=>{
  try{

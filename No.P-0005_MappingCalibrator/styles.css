@@ -21,6 +21,9 @@ summary{cursor:pointer;min-height:40px;display:flex;align-items:center;gap:8px;f
 .pick{display:flex;align-items:center;justify-content:space-between;font-size:13px}.pick input{width:88px!important;padding:3px!important;cursor:pointer}
 .num{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13px}.num input{width:76px!important;text-align:right}.num .row{gap:6px;flex-wrap:nowrap}.num .btn{padding:0 8px;font-size:12px}
 .left{justify-self:start;text-align:left;align-self:flex-start}
+/* 種類ごとの色 */
+.kinds{display:grid;border:1px solid var(--line)}.kinds label{display:flex;align-items:center;gap:12px;padding:6px 10px;cursor:pointer}.kinds label+label{border-top:1px solid var(--line)}.kinds input{width:44px!important;height:28px!important;min-height:0!important;padding:0!important;border:0!important;background:none!important;cursor:pointer;flex:none}.kinds input::-webkit-color-swatch-wrapper{padding:0}.kinds input::-webkit-color-swatch{border:0;border-radius:0}.kinds .soft{margin-left:auto;font-size:13px}.kinds .off{opacity:.5}
+.scope .btn{display:grid;align-content:center;line-height:1.3;min-height:48px}.scope small{font-size:11px;font-weight:400;opacity:.75}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.grid3 .btn{padding:0 2px;font-size:13px}
 i.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--warn);margin-left:5px;vertical-align:middle}
 /* 書き出し：3つの素材を、大きなボタンで */
 .outs{display:grid;border:1px solid var(--edge)}.out{display:grid;gap:2px;text-align:left;padding:14px 18px;background:none;border:0;transition:background-color .2s,color .2s}.out+.out{border-top:1px solid var(--line)}.out b{font-size:17px}.out span{font-size:13px;color:var(--soft)}.out .warn{color:var(--warn)}.out:disabled{opacity:.5;cursor:default}
@@ -38,7 +41,7 @@ progress{width:100%;height:4px;appearance:none;-webkit-appearance:none;border:0;
  & #app{display:flex}& #view{order:1;flex:none;height:36dvh;border-top:1px solid var(--line)}&.none #view{height:auto;flex:1}&.none #edit{display:none}& #blank h2{font-size:22px}
  & #info{order:2;padding:0;gap:0;min-height:52px;border-bottom:1px solid var(--line)}& #info .btn{min-height:52px;padding:0 11px;border-width:0 1px 0 0;border-color:var(--line);font-size:13px}& #info .icon{width:52px}& .confirm{flex:1;min-width:0;min-height:52px;margin:0;padding:0 10px;gap:8px;border:0;font-size:12.5px;line-height:1.35}& #seek{margin:0 12px}& #time{font-size:13px;padding-right:12px}
  & #info:has(#seek) .zooms{display:none}
- & #edit{order:3;display:flex;flex:1;min-height:0;padding:16px 14px 20px}& .swatches{gap:8px}
+ & #edit{order:3;display:flex;flex:1;min-height:0;padding:16px 14px 20px}& .swatches{gap:8px}& .kinds label{min-height:46px}
  & .item .file{flex:1 1 120px}& .item .seg{flex:0 1 auto}& .two{grid-template-columns:1fr}
 }
 @media(min-width:601px){.phone{& #view{height:44dvh}& #edit{padding:20px 28px}& .sec{gap:18px}& #info,& #info .btn,& .confirm{min-height:60px;font-size:15px}& #info .btn{padding:0 20px}& #info:has(#seek) .zooms{display:flex}& .swatches{max-width:520px}& .two{grid-template-columns:1fr 1fr}}}

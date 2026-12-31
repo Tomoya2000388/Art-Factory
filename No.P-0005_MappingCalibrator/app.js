@@ -1,21 +1,22 @@
 // 画面と操作。解析と塗り分けは engine.js（analysis.worker.js の中で動く）、縞と球は pattern.js、動画は video.js、画像は picture.js。
 import {h,fill,btn,icon,X_MARK,toast,dialog,whenReleased,typing,shortcuts,narrow,storage,fileName,deliver} from '../No.0000_Home/support/kit/ui.js?v=2';
 import {mansion} from '../No.0000_Home/studio/mansion.js?v=20261231-14';
-import * as E from './engine.js?v=1';
+import * as E from './engine.js?v=2';
 import * as P from './pattern.js?v=1';
 import * as V from './video.js?v=1';
-import {open,pixels} from './picture.js?v=1';
+import {open,pixels} from './picture.js?v=2';
 const $=id=>document.getElementById(id),touch=matchMedia('(pointer:coarse)');
 const phone=narrow(()=>{render();requestAnimationFrame(fit)}),mid=matchMedia('(max-width:1180px)');mid.addEventListener('change',()=>render());
 
 /* ---------- 状態 ---------- */
-const KEEP=['line','dir','laps','fps','sec']; // 次に開いた時も残す設定。画像と、画像ごとの調整は残さない
-const FRESH={kind:'auto',th:64,fix:0,min:16,closed:{},edits:[],ok:false,band:null,ball:null,range:'all'}; // 画像ごとの調整
-const fresh=()=>({img:null,...structuredClone(FRESH),line:'white',dir:'v',laps:2,fps:30,sec:10});
+const KEEP=['mode','kinds','tones','line','dir','laps','fps','sec']; // 次に開いた時も残す設定。「窓は黄色」のような色の決まりも残す。画像と、画像ごとの調整は残さない
+const FRESH={kind:'auto',th:64,fix:0,min:16,closed:{},edits:[],hide:[],ok:false,band:null,ball:null,range:'all'}; // 画像ごとの調整
+const fresh=()=>({img:null,...structuredClone(FRESH),mode:'kind',kinds:{},tones:{},line:'white',dir:'v',laps:2,fps:30,sec:10});
 let s=fresh(),tab='align',sel=0,undo=[],redo=[],last='',imgs=new Map,A=null,showOrig=false,job=null;
 const store=storage('artfactory:p0005:settings:v1');
 {const {text}=store.load();try{const d=JSON.parse(text||'{}');for(const k of KEEP)if(k in d)s[k]=d[k];tidy()}catch{s=fresh()}}
 function tidy(){const n=(v,a,b,d)=>v!==null&&Number.isFinite(+v)?Math.max(a,Math.min(b,Math.round(+v))):d,p=pic();
+ if(!['kind','sym','each'].includes(s.mode))s.mode='kind';for(const [k,keys] of [['kinds',Object.keys(E.KIND)],['tones',['0','1','2','3']]])s[k]=Object.fromEntries(keys.filter(q=>/^#[0-9A-F]{6}$/.test(s[k]?.[q])).map(q=>[q,s[k][q]]));
  s.th=n(s.th,8,240,64);s.fix=n(s.fix,0,E.REPAIR,0);s.min=n(s.min,0,5000,16);s.laps=n(s.laps,1,5,2);s.sec=n(s.sec,5,30,10);if(![30,60].includes(s.fps))s.fps=30;if(!['white','black','none'].includes(s.line))s.line='white';if(!['v','h'].includes(s.dir))s.dir='v';
  s.band=p?n(s.band,2,Math.max(p.w,p.h)>>1,null):null;s.ball=p?n(s.ball,4,Math.min(p.w,p.h),null):null}
 last=JSON.stringify(s);
@@ -42,7 +43,7 @@ async function send(key){
  const id=++seq,p=pic(),img=s.img,q={id,kind:s.kind,opts:{th:s.th,fix:s.fix,min:s.min,closed:s.closed}};if(A&&A.img!==img)A=null;
  try{
   let buf=null;if(inWorker!==img){buf=await pixels(p);if(id!==seq)return}
-  if(!worker){worker=new Worker('analysis.worker.js?v=1',{type:'module'});worker.onerror=e=>{e.preventDefault?.();failed(img,key,'解析を始められませんでした。ページを読み込み直してください。')};
+  if(!worker){worker=new Worker('analysis.worker.js?v=2',{type:'module'});worker.onerror=e=>{e.preventDefault?.();failed(img,key,'解析を始められませんでした。ページを読み込み直してください。')};
    worker.onmessage=({data:r})=>{if(r.id!==seq)return;const done=busy;busy='';if(r.error){failed(img,done,r.error);return}A={...r,key:done,img:s.img,w:pic().w,h:pic().h};if(sel>A.list.length)sel=0;refresh()}}
   inWorker=img;worker.postMessage({...q,rgba:buf,w:p.w,h:p.h},buf?[buf]:[]);
  }catch(e){if(id===seq)failed(img,key,String(e.message||e))}
@@ -51,21 +52,45 @@ function failed(img,key,text){stop();A={key,img,error:text,list:[],w:pic()?.w,h:
 
 /* ---------- 領域ごとの色と、使う・使わない ---------- */
 // 直した所は、番号ではなく「押した点」で覚える。線の拾い方を変えて番号がずれても、同じ場所に効く
-function areas(){const L=A?.lab?A.list.map(o=>({c:E.PALETTE[o.color],off:false})):[];if(A?.lab)for(const e of s.edits){const k=A.lab[e.y*A.w+e.x];if(k&&L[k-1]){if(e.c)L[k-1].c=e.c;if('off' in e)L[k-1].off=e.off}}return L}
-function edit(k,v){const now=areas()[k-1],[x,y]=A.list[k-1].at,c=now.c===E.PALETTE[A.list[k-1].color]?undefined:now.c;s.edits=s.edits.filter(e=>A.lab[e.y*A.w+e.x]!==k);const e={x,y,...(c&&{c}),...(now.off&&{off:true}),...v};if(!e.off)delete e.off;if(e.c||e.off)s.edits.push(e);if('off' in v)redoCheck();commit()}
+// 色は、仲間（壁・窓・枠…。対称に塗る時の窓は4つに分かれる）ごとに決まり、1か所だけの直しがその上に重なる
+const groupOf=(k,tone)=>s.mode==='sym'&&k==='window'&&tone!==null?'window'+tone:k;
+const colorOf=g=>/\d$/.test(g)?s.tones[g.at(-1)]??E.SYM[+g.at(-1)]:s.kinds[g]??E.KIND[g][1];
+let memo={};
+function areas(){
+ if(!A?.lab)return [];const key=JSON.stringify([A.key,s.edits,s.hide,s.mode,s.kinds,s.tones]);if(memo.key===key)return memo.L;
+ const e=new Map;for(const q of s.edits){const k=A.lab[q.y*A.w+q.x];if(k)e.set(k,{...e.get(k),...q})}
+ const L=A.list.map((o,i)=>{const q=e.get(i+1)??{},kind=q.k??o.kind,g=groupOf(kind,o.tone),off=q.off??s.hide.includes(g);return {kind,g,off,c:q.c??(s.mode==='each'?E.PALETTE[o.color]:colorOf(g))}});memo={key,L};return L;
+}
+// 直す相手：この場所だけ・同じ形ぜんぶ・同じ仲間ぜんぶ
+let scope='group';
+function members(k=sel){
+ const L=areas(),o=A.list[k-1],w=q=>q.x1-q.x0+1,h=q=>q.y1-q.y0+1,near=(a,b)=>Math.abs(a-b)<=Math.max(3,b*.06),all=L.map((q,i)=>i+1);
+ return scope==='one'?[k]:scope==='shape'?all.filter(i=>{const q=A.list[i-1];return i===k||near(w(q),w(o))&&near(h(q),h(o))&&near(q.area,o.area)}):all.filter(i=>s.mode==='each'?L[i-1].kind===L[k-1].kind:L[i-1].g===L[k-1].g);
+}
+function edit(v){ // v は {c:色}・{off:使わない}・{k:種類} のどれか
+ const g=areas()[sel-1].g,group=scope==='group'&&s.mode!=='each',ids=new Set(members());
+ const change=(q)=>{const e={...q,...v};if('k' in v)delete e.c;if(group){for(const n in v)delete e[n]}return e},old=new Map;
+ for(const q of s.edits){const k=A.lab[q.y*A.w+q.x];if(ids.has(k))old.set(k,{...old.get(k),...q})}
+ s.edits=s.edits.filter(q=>!ids.has(A.lab[q.y*A.w+q.x]));
+ for(const k of ids){const [x,y]=A.list[k-1].at,e={...change(old.get(k)??{}),x,y};if('c' in e||'off' in e||'k' in e)s.edits.push(e)}
+ if(group&&v.c)paintGroup(g,v.c);if(group&&'off' in v)s.hide=v.off?[...new Set([...s.hide,g])]:s.hide.filter(q=>q!==g);
+ if('off' in v)redoCheck();commit();
+}
+const paintGroup=(g,c)=>{if(/\d$/.test(g))s.tones={...s.tones,[g.at(-1)]:c};else s.kinds={...s.kinds,[g]:c}};
 const ready=()=>!!A?.lab&&!busy,usable=()=>ready()?areas().filter(a=>!a.off).length:0;
 
 /* ---------- 絵：型合わせ・歪み補正。書き出しも同じ canvas・同じ関数を使う ---------- */
 const canvas=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
 let alignKey='',warp=null,warpKey='';
 function paintAlign(){
- const c=$('align'),key=ready()?JSON.stringify([A.key,s.edits,s.line]):'';if(!key||key===alignKey)return;alignKey=key;
+ const c=$('align'),key=ready()?JSON.stringify([memoKey(),s.line]):'';if(!key||key===alignKey)return;alignKey=key;
  if(c.width!==A.w||c.height!==A.h){c.width=A.w;c.height=A.h}
  const g=c.getContext('2d',{alpha:false,willReadFrequently:true}),m=g.createImageData(A.w,A.h);E.paint(m.data,A,[null,...areas().map(a=>a.off?null:E.rgb(a.c))],s.line);g.putImageData(m,0,0);
 }
+const memoKey=()=>{areas();return memo.key};
 const size=()=>{const p=pic();return {band:s.band??P.autoBand(p.w),d:s.ball??P.autoBall(p.w,p.h)}};
 function layers(){
- const p=pic();if(!p)return null;const cutOn=s.range==='areas'&&ready(),key=JSON.stringify([s.img,s.dir,size().band,cutOn&&[A.key,s.edits]]);if(key===warpKey)return warp;warpKey=key;
+ const p=pic();if(!p)return null;const cutOn=s.range==='areas'&&ready(),key=JSON.stringify([s.img,s.dir,size().band,cutOn&&memoKey()]);if(key===warpKey)return warp;warpKey=key;
  for(const c of [warp?.back,warp?.cut])if(c)c.width=0;const back=canvas(p.w,p.h);P.stripes(back.getContext('2d',{alpha:false}),p.w,p.h,{band:size().band,dir:s.dir});let cut=null;
  if(cutOn){cut=canvas(p.w,p.h);const g=cut.getContext('2d'),m=g.createImageData(p.w,p.h),on=new Uint8Array(A.list.length+1);areas().forEach((a,i)=>{on[i+1]=a.off?0:1});E.stencil(m.data,A,on);g.putImageData(m,0,0)}
  return warp={back,cut};
@@ -117,7 +142,7 @@ for(const n of ['pointerup','pointercancel'])$('view').addEventListener(n,e=>{if
 $('view').addEventListener('wheel',e=>{if(!pic())return;e.preventDefault();zoomTo(view.k*Math.exp(-e.deltaY*(e.ctrlKey?.01:.0016)*(e.deltaMode?16:1)),...local(e))},{passive:false});
 function pick(x,y){
  if(tab==='warp'){play();return}if(!ready()||showOrig)return;const X=Math.floor((x-view.x)/view.k),Y=Math.floor((y-view.y)/view.k),k=X>=0&&Y>=0&&X<A.w&&Y<A.h?A.lab[Y*A.w+X]:0;
- sel=k===sel?0:k;if(sel&&tab==='image')tab='align';show();render();
+ sel=k===sel?0:k;if(sel&&tab==='image')tab='align';show();render();if(sel&&phone())$('edit').scrollTop=0;
 }
 const play=()=>{playing=!playing;lastT=performance.now();if(playing&&!raf)raf=requestAnimationFrame(tick);render()};
 
@@ -176,18 +201,29 @@ function notes(p){
  if(!s.fix&&A.mended>n)out.push([`線に小さな切れ目がありそうです。つなぐと ${n} → ${A.mended}か所になります。`,'つないでみる',()=>{s.fix=2;redoCheck();commit()}]);
  return out.map(([t,b,f])=>h('div',{className:'note'},h('p',{},t),b&&btn(b,f)));
 }
+const MODES=[['kind','種類で統一'],['sym','対称'],['each','ばらばら']];
+const SAY={kind:'窓は窓、壁は壁の色にそろえます。',sym:'窓の色が、左右と上下で対称になるように塗ります。',each:'1か所ずつ、となりと違う色で塗ります。'};
+const groupName=g=>/\d$/.test(g)?'窓 '+'ABCD'[g.at(-1)]:E.KIND[g][0];
 function secAlign(){
- if(!pic())return [h('h2',{},'型合わせ'),h('p',{className:'soft'},'画像を入れると、窓や壁を1か所ずつ違う色で塗り分けます。投影して、色の境目を建物に合わせます。')];
- const L=areas(),a=sel&&L[sel-1],off=L.filter(q=>q.off).length;
- return [h('h2',{},'型合わせ'),
+ if(!pic())return [h('h2',{},'型合わせ'),h('p',{className:'soft'},'画像を入れると、窓・壁・枠などを見分けて塗り分けます。投影して、色の境目を建物に合わせます。')];
+ const L=areas(),a=sel&&L[sel-1],off=L.filter(q=>q.off).length,rows=new Map;for(const q of L)rows.set(q.g,(rows.get(q.g)||0)+1);const order=['wall','window','window0','window1','window2','window3','frame','eave','trim'].filter(g=>rows.has(g));
+ const first=!!a&&phone();// スマホでは、選んだ場所の設定を一番上に出す
+ return [h('h2',{},'型合わせ'),first&&[...picked(a),h('hr')],
+  h('div',{className:'stack'},h('span',{},'塗り方'),pressed(MODES,s.mode,v=>{s.mode=v}),h('p',{className:'soft small'},SAY[s.mode])),
+  s.mode!=='each'&&h('div',{className:'kinds'},order.map(g=>h('label',{className:s.hide.includes(g)?'off':''},h('input',{id:'k-'+g,type:'color',value:colorOf(g),'aria-label':groupName(g)+'の色',onchange:e=>{paintGroup(g,e.target.value.toUpperCase());commit()}}),h('b',{},groupName(g)),h('span',{className:'soft'},s.hide.includes(g)?'使わない':rows.get(g)+'か所')))),
   h('div',{className:'stack'},h('span',{},'線'),pressed([['white','白'],['black','黒'],['none','なし']],s.line,v=>{s.line=v})),h('hr'),
-  a?[h('div',{className:'head'},h('h3',{},a.off?'選んだ場所（使わない）':'選んだ場所'),h('span',{className:'soft small'},`${A.list[sel-1].x1-A.list[sel-1].x0+1}×${A.list[sel-1].y1-A.list[sel-1].y0+1}px`)),
-    !a.off&&h('div',{className:'swatches'},E.PALETTE.map((c,i)=>{const b=h('button',{type:'button','aria-label':`色${i+1}`,title:c,'aria-pressed':String(a.c===c),onclick:()=>edit(sel,{c})});b.style.background=c;return b})),
-    !a.off&&h('label',{className:'pick'},'ほかの色',h('input',{type:'color',value:a.c,onchange:e=>edit(sel,{c:e.target.value.toUpperCase()})})),
-    btn(a.off?'この場所を使う':'この場所を使わない'+(touch.matches?'':'（Delete）'),()=>edit(sel,{off:!a.off}),{className:'btn wide'})]
-   :h('p',{className:'soft'},ready()&&!L.length?'塗り分ける場所がありません。':(phone()?'上の絵の':'絵の中の')+'場所を押すと、色を変えたり、使わない場所（黒）にしたりできます。'),
-  off>0&&btn(`使わない${off}か所を、全部戻す`,()=>{s.edits=s.edits.map(({off,...e})=>e).filter(e=>e.c);redoCheck();commit()},{className:'text left'}),
-  s.edits.some(e=>e.c)&&btn('色を最初に戻す',()=>{s.edits=s.edits.filter(e=>e.off).map(({c,...e})=>e);commit()},{className:'text left'})].flat();
+  a?!first&&picked(a):h('p',{className:'soft'},ready()&&!L.length?'塗り分ける場所がありません。':(phone()?'上の絵の':'絵の中の')+'場所を押すと、色や種類を直したり、使わない場所（黒）にしたりできます。'),
+  off>0&&btn(`使わない${off}か所を、全部戻す`,()=>{s.hide=[];s.edits=s.edits.map(({off,...e})=>e).filter(e=>e.c||e.k);redoCheck();commit()},{className:'text left'}),
+  (s.edits.some(e=>e.c||e.k)||Object.keys({...s.kinds,...s.tones}).length>0)&&btn('色と種類を最初に戻す',()=>{s.kinds={};s.tones={};s.edits=s.edits.filter(e=>'off' in e).map(({c,k,...e})=>e);commit()},{className:'text left'})].flat();
+}
+function picked(a){
+ const n=k=>{const was=scope;scope=k;const c=members().length;scope=was;return c},set=v=>{scope=v;render()};
+ return [h('div',{className:'head'},h('h3',{},`選んだ場所：${s.mode==='each'?E.KIND[a.kind][0]:groupName(a.g)}${a.off?'（使わない）':''}`)),
+  h('div',{className:'seg even scope'},[['one','ここだけ'],['shape','同じ形'],['group','同じ種類']].map(([v,t])=>btn([t,h('small',{},n(v)+'か所')],()=>set(v),{'aria-pressed':String(scope===v)}))),
+  !a.off&&h('div',{className:'swatches'},E.PALETTE.map((c,i)=>{const b=h('button',{type:'button','aria-label':`色${i+1}`,title:c,'aria-pressed':String(a.c===c),onclick:()=>edit({c})});b.style.background=c;return b})),
+  !a.off&&h('label',{className:'pick'},'ほかの色',h('input',{type:'color',value:a.c,onchange:e=>edit({c:e.target.value.toUpperCase()})})),
+  !a.off&&scope!=='group'&&s.mode!=='each'&&h('div',{className:'stack'},h('span',{},'種類が違う時は'),h('div',{className:'grid3'},Object.entries(E.KIND).map(([k,[t]])=>btn(t,()=>edit({k}),{'aria-pressed':String(a.kind===k)})))),
+  btn(a.off?'使う':'使わない'+(touch.matches?'':'（Delete）'),()=>edit({off:!a.off}),{className:'btn wide'})];
 }
 function px(id,label,now,auto,min,max,set){return h('div',{className:'num'},h('label',{htmlFor:id},label),h('div',{className:'row'},h('input',{id,type:'number',inputMode:'numeric',min,max,value:now??auto,onchange:e=>{set(e.target.value===''?null:Math.max(min,Math.min(max,+e.target.value)));commit()},onkeydown:e=>{if(e.key==='Enter')e.target.blur()}}),h('span',{},'px'),now!==null&&btn('標準',()=>{set(null);commit()})))}
 function secWarp(){
@@ -236,7 +272,7 @@ addEventListener('beforeunload',e=>{if(job){e.preventDefault();e.returnValue=''}
 
 /* ---------- 操作 ---------- */
 $('b-undo').onclick=doUndo;$('b-redo').onclick=doRedo;$('b-export').onclick=exporter;
-shortcuts({undo:doUndo,redo:doRedo,busy:()=>!!job,remove:()=>{if(!sel||!ready()||tab==='warp')return false;const a=areas()[sel-1];if(!a.off)edit(sel,{off:true});return true},
+shortcuts({undo:doUndo,redo:doRedo,busy:()=>!!job,remove:()=>{if(!sel||!ready()||tab==='warp')return false;if(!areas()[sel-1].off)edit({off:true});return true},
  other:e=>{if(typing()||e.target.matches?.('select')||!pic())return;if(e.code==='Space'&&tab==='warp'&&!e.target.matches?.('button,input,summary')){e.preventDefault();play()}else if(e.key==='Escape'&&sel){sel=0;show();render()}}});
 let over=0;const files=e=>[...e.dataTransfer?.types||[]].includes('Files');
 addEventListener('dragenter',e=>{if(files(e)){e.preventDefault();over++;document.body.classList.add('over')}});addEventListener('dragover',e=>{if(files(e))e.preventDefault()});addEventListener('dragleave',e=>{if(files(e)&&--over<=0){over=0;document.body.classList.remove('over')}});
