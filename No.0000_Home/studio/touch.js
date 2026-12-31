@@ -252,29 +252,6 @@ function build(S){
  setInterval(measure,250);
  function report(){openSheet('この端末での動き',h('div',{class:'tc-save'},h('p',{text:speed===null?'再生の速さ：まだ測っていません。3秒ほど再生してから開いてください。':`再生の速さ：本来の${Math.min(100,Math.round(speed*100))}%（100%なら、なめらかに再生できています）`}),h('p',{text:`MP4の書き出し：${$('af-codec').textContent}`}),h('p',{text:lastJob||'書き出しの時間：まだ書き出していません'}),h('p',{text:`映像の大きさ：${S.width}×${S.height}　画面：${innerWidth}×${innerHeight}`})))}
 
- // ---------- 全作品の速さの自動測定（studio/check/ から開かれた時だけ） ----------
- async function bench(B){
-  const sleep=ms=>new Promise(r=>setTimeout(r,ms)),text=h('span');root.append(h('div',{class:'tc-resume'},text,btn('中断',()=>B.quit(),'tc-main')));
-  const say=t=>{text.textContent=`${B.index+1} / ${B.total}　${t}`};say('準備中…');
-  try{wake=await navigator.wakeLock?.request('screen')}catch{}
-  await sleep(1500);
-  for(let again=0;;again++){
-   while(document.hidden)await sleep(300);
-   if(S.failed)return B.finish({fail:'描画エラー'});
-   say('測定中…');S.restart();
-   for(let i=0;i<100&&!(transport.playing&&!transport.busy&&transport.frame>1);i++)await sleep(100);
-   await sleep(800);
-   // 先頭へ戻る時の計算し直しは数えず、進んだコマ数だけを実時間と比べる
-   let f=transport.frame,t=performance.now(),frames=0,ms=0,hid=false;const parts=[];
-   for(let i=0;i<50;i++){await sleep(100);const g=transport.frame,n=performance.now();if(document.hidden)hid=true;if(g>=f){frames+=g-f;ms+=n-t;if(ms-(parts.at(-1)?.ms||0)>1000)parts.push({ms,frames})}f=g;t=n}
-   if(hid&&again<5)continue;
-   if(S.failed)return B.finish({fail:'描画エラー'});
-   if(!ms||!frames)return B.finish({fail:'再生が進まない'});
-   const pct=x=>Math.min(100,Math.round(x*100)),avg=pct(frames/(ms/1000*FPS)),low=pct(Math.min(...parts.map((p,i)=>(p.frames-(parts[i-1]?.frames||0))/((p.ms-(parts[i-1]?.ms||0))/1000*FPS)),avg/100));
-   return B.finish({avg,low});
-  }
- }
-
  // ---------- 表示の更新 ----------
  let queued=false;const refresh=()=>{if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;draw()})};
  let lastFrame=-1,lastPlay=null;
@@ -308,6 +285,5 @@ function build(S){
  // ---------- 開いた時 ----------
  const recover=!window.__bench&&[...S.pane('project').querySelectorAll('button')].find(b=>b.textContent==='前回の作業を復元');
  if(recover&&!recover.hidden){const n=h('div',{class:'tc-resume'},h('span',{text:'前回の続きがあります'}),btn('続きから',()=>{recover.click();n.remove()},'tc-main'),btn('閉じる',()=>n.remove(),'tc-tool',icon(I.close)));root.append(n);setTimeout(()=>n.remove(),12000)}
- if(window.__bench)void bench(window.__bench);
  go(phone?'looks':'set');layout();document.documentElement.classList.remove('tc-wait');
 }

@@ -1,0 +1,45 @@
+@font-face{font-family:Archivo;src:url(../fonts/archivo.woff2) format('woff2');font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+@view-transition{navigation:auto}
+/* 色・線・ボタンは作品選択画面（../select.css）とそろえる */
+:root{--bg:#050608;--ink:#f5f4f0;--soft:#b4b6b5;--line:rgba(245,244,240,.26);--edge:rgba(245,244,240,.5);--warn:#ffd27a;--pad:clamp(16px,3.2vw,56px);color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.7 Archivo,"Hiragino Sans","Yu Gothic UI","Noto Sans JP",sans-serif}
+button{font:inherit;color:inherit;cursor:pointer;border-radius:0}a{color:inherit}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+header{padding:max(12px,env(safe-area-inset-top)) var(--pad) 0}.mark{display:inline-flex;align-items:center;min-height:44px}.mark img{display:block;height:28px;width:auto}
+main{max-width:1160px;margin:0 auto;padding:clamp(24px,6vh,64px) var(--pad) calc(48px + env(safe-area-inset-bottom))}
+h1,h2,p{margin:0}h1{font-size:clamp(28px,3.4vw,46px);line-height:1.25;letter-spacing:-.01em}h2{font-size:22px;line-height:1.35}
+.lead p{margin-top:12px;max-width:40em}
+#setup{margin-top:clamp(24px,4vh,40px)}
+#kinds{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--edge)}
+#kinds button{min-height:52px;padding:4px 6px;border:0;border-left:1px solid var(--edge);background:none;line-height:1.35}#kinds button:first-child{border-left:0}
+#kinds button[aria-pressed=true]{background:var(--ink);color:#111;font-weight:700}#kinds button:focus-visible{outline-offset:-4px}
+#starts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+#starts button{padding:clamp(18px,3vh,28px) clamp(16px,2.4vw,28px);border:1px solid var(--edge);background:none;text-align:left}
+#starts b{display:block;font-size:clamp(20px,2vw,26px);line-height:1.4}#starts span{display:block;color:var(--soft);font-size:15px}
+#resume{margin-top:12px;padding:18px clamp(16px,2.4vw,28px) 20px;border:1px solid var(--warn)}#resume .acts{margin-top:12px}
+.tips{margin:20px 0 0;padding:0 0 0 1.2em;color:var(--soft);font-size:15px}
+#result{margin-top:clamp(36px,7vh,64px);padding-top:28px;border-top:1px solid var(--line)}
+.head{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 18px}.head p{color:var(--soft);font-size:15px}
+#sums{display:grid;grid-template-columns:repeat(4,1fr);margin:18px 0 0;border:1px solid var(--line)}
+#sums div{display:flex;flex-direction:column-reverse;justify-content:flex-end;padding:14px 16px;border-left:1px solid var(--line)}#sums div:first-child{border-left:0}
+#sums dt{font-size:14px;line-height:1.45;color:var(--soft)}#sums dd{margin:0;font-size:32px;font-weight:700;line-height:1.3;font-variant-numeric:tabular-nums}
+#sums .on:not(.ok) dt{color:var(--warn)}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.acts :is(a,button){min-height:48px;display:flex;align-items:center;justify-content:center;padding:0 20px;border:1px solid var(--line);background:none;text-decoration:none}.acts .main{border-color:var(--edge);font-weight:700}
+@media(hover:hover){:is(#starts,.acts) :is(a,button):hover{background:#fff;border-color:#fff;color:#111}#starts button:hover span{color:#333}}
+:is(#starts,.acts) :is(a,button):is(:active,:focus-visible){background:#fff;border-color:#fff;color:#111}#starts button:is(:active,:focus-visible) span{color:#333}
+#rows h3{margin:30px 0 4px;font-size:16px}#rows .care{color:var(--warn)}
+#rows ul{list-style:none;margin:0;padding:0}
+#rows li{display:grid;grid-template-columns:4.2em minmax(0,1fr) minmax(80px,30%) 8.5em;align-items:center;gap:14px;padding:8px 0;border-bottom:1px solid var(--line)}
+#rows .no{color:var(--soft);font-size:14px;font-variant-numeric:tabular-nums}#rows .ja{color:var(--soft);font-size:14px;margin-left:.8em}
+#rows .bar{height:6px;background:rgba(245,244,240,.14)}#rows .bar i{display:block;height:100%;background:var(--ink)}#rows .care+ul .bar i{background:var(--warn)}
+#rows .val{text-align:right;font-variant-numeric:tabular-nums;line-height:1.4}
+.note{margin-top:28px;color:var(--soft);font-size:14px;max-width:52em}
+@media(max-width:760px){
+ #kinds button{font-size:14px}#starts{grid-template-columns:1fr}
+ #sums{grid-template-columns:1fr 1fr}#sums div:nth-child(3){border-left:0}#sums div:nth-child(n+3){border-top:1px solid var(--line)}
+ .acts :is(a,button){flex:1 1 auto}
+ #rows li{grid-template-columns:minmax(0,1fr) auto;gap:4px 12px}#rows .no{display:none}#rows .bar{grid-column:1/-1;grid-row:2}#rows .ja{display:block;margin:0;font-size:13px;line-height:1.4}
+}
+@media(prefers-reduced-motion:reduce){@view-transition{navigation:none}}

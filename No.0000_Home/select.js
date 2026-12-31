@@ -2,12 +2,18 @@
 import {works as all} from './catalog.js?v=8';
 import * as devices from './devices.js?v=10';
 import {flow} from './flow.js?v=6';
+import {readResults,level,LEVEL} from './benchmark/store.js?v=1';
 // body の data-kind="interactive" は、インタラクティブ作品（No.I-）だけの一覧。それ以外は制作ツール（No.T-）の一覧
 const playing=document.body.dataset.kind==='interactive',works=all.filter(w=>w.id.startsWith(playing?'I-':'T-'));
 const $=id=>document.getElementById(id),q=new URLSearchParams(location.search),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const device=document.body.dataset.device,short=device==='phone'?'スマホ':'タブレット';
 const h=(tag,props={},...kids)=>{const e=document.createElement(tag);for(const [k,v] of Object.entries(props))k in e?e[k]=v:e.setAttribute(k,v);e.append(...kids.filter(x=>x!=null&&x!==false));return e};
 const norm=s=>String(s||'').normalize('NFKC').toLowerCase(),fit=w=>device==='desktop'?'ok':devices[device][w.id]||'wait'; // ok / warn / wait / no
+// 一覧に付ける注意。この端末でベンチマーク（benchmark/）を回していればその結果、まだなら devices.js の実測に従う。label＝表記、ask＝開く前の確認画面の文
+const measured=playing?{}:readResults(device),here=device==='desktop'?'このPC':'この端末';
+const mark=w=>{const k=fit(w),r=measured[w.id],l=level(r);if(k==='no')return {label:`${short}版では動作しません`,text:`${short}版では動作しません。`};
+ if(l){const m=LEVEL[l];return l==='ok'?null:{label:m.name,text:`${m.name}。`+(r.fail?`${here}での測定では、最後まで測れませんでした。`:`${here}での測定では、本来の${r.avg}%の速さでした。`),ask:m.ask}}
+ return k==='warn'?{label:'動作しない可能性があります',text:`${short}では動作しない可能性があります。`,ask:`この作品は処理が重く、${short}では動きが止まったり、画面が閉じたりすることがあります。`}:null};
 const ALL='all',order=['建築物特化系','建築錯視・空間変形系','数理・パーティクル系','幾何学・空間構造系','物理シミュレーション系','光学・マテリアル系','人体・生命・生物表現系','映像変換・トランジション系','特殊演出系','実験的表現・数理アート系'];
 const areas=playing?[ALL]:[ALL,...order.filter(c=>works.some(w=>w.category===c)),...new Set(works.map(w=>w.category).filter(c=>!order.includes(c)))],HOME=ALL;
 const at=q.get('area')||q.get('cat'),state={area:areas.includes(at)?at:HOME,q:q.get('q')||'',pm:q.get('pm')==='1'};
@@ -67,8 +73,8 @@ function show(first){
  const old=scatter();for(const b of boxes){halt(b);seen.unobserve(b)}boxes.clear();
  $('name').textContent=find?'検索結果':playing?'インタラクティブ作品で遊ぶ':state.area===ALL?'すべての作品':state.area;$('count').textContent=list.length+'作品';$('none').hidden=list.length>0;
  $('prev').parentNode.hidden=find||playing;
- $('grid').replaceChildren(...list.map(w=>{const box=shot(w),k=fit(w);boxes.add(box);seen.observe(box);
-  const b=h('button',{type:'button',onclick:()=>zoned()?swap(w,box):enter(w,box),disabled:k==='no'},box,h('span',{className:'label'},h('b',{},w.name),h('i',{},h('span',{},'No.'+w.no),h('span',{},w.ja))));if(k==='no'||k==='warn')box.append(h('i',{className:'alert'},k==='no'?`${short}版では動作しません`:'動作しない可能性があります'));
+ $('grid').replaceChildren(...list.map(w=>{const box=shot(w),k=fit(w),m=mark(w);boxes.add(box);seen.observe(box);
+  const b=h('button',{type:'button',onclick:()=>zoned()?swap(w,box):enter(w,box),disabled:k==='no'},box,h('span',{className:'label'},h('b',{},w.name),h('i',{},h('span',{},'No.'+w.no),h('span',{},w.ja))));if(m)box.append(h('i',{className:'alert'},m.label));
   b.onpointerenter=e=>{if(e.pointerType==='mouse'){box.hot=true;play(box);tint(w,260)}};b.onpointerleave=()=>{box.hot=false;tint(zoned()&&face?works.find(x=>x.id===face.no):null,500);if(!(box.vis>.3))halt(box)};return h('li',{className:k==='no'?'off':''},b)}));
  $('main').scrollTop=0;zone(!find&&(playing||state.area!==ALL),first);size();gather(old);
  for(const b of $('areas').children){const on=!find&&b.dataset.area===state.area;b.setAttribute('aria-pressed',String(on));if(on)$('areas').scrollTo({left:b.offsetLeft-($('areas').clientWidth-b.offsetWidth)/2,behavior:first||still?'auto':'smooth'})}
@@ -99,10 +105,10 @@ function lamp(){const el=h('canvas',{className:'light',width:64,height:36}),c=el
 const light=lamp();
 // 作品の説明と開くボタン。大きな映像の横と、選んだ作品の画面で同じものを使う
 function about(w,info,back){
- const k=fit(w),main=w.links.filter(l=>l.main),other=w.links.filter(l=>!l.main);
- const ask=url=>{const a=h('a',{href:url,className:'main'},'それでも開く');info.replaceChildren(h('small',{},`No.${w.no} ${w.name}`),h('h2',{className:'ask'},'動作しない可能性があります'),h('p',{},`この作品は処理が重く、${short}では動きが止まったり、画面が閉じたりすることがあります。`),h('div',{className:'go'},a,h('button',{type:'button',onclick:back||(()=>about(w,info))},'やめる')));a.focus()};
- const link=(l,c)=>{const ui=(k==='ok'||k==='warn')&&device!=='desktop'?(l.href.includes('?')?'&':'?')+'ui='+device:'',a=h('a',{href:root+l.href+(c?ui:''),className:c},l.label);if(l.download)a.download=l.download;if(k==='warn'&&c)a.onclick=e=>{e.preventDefault();ask(a.href)};return a};
- info.replaceChildren(...[h('small',{},'No.'+w.no),h('h2',back?{id:'work-name'}:{},w.name,!!w.ja&&h('span',{},w.ja)),h('p',{className:'text'},w.text),h('p',{className:'about'},[w.category,...w.tags].join('、')),k==='warn'&&h('p',{className:'alert'},`${short}では動作しない可能性があります。`),k==='no'&&h('p',{className:'alert'},`${short}版では動作しません。`),k==='wait'&&h('p',{className:'alert'},`${short}用の操作画面はありません。PC用の画面で開きます。`),
+ const k=fit(w),m=mark(w),main=w.links.filter(l=>l.main),other=w.links.filter(l=>!l.main);
+ const ask=url=>{const a=h('a',{href:url,className:'main'},'それでも開く');info.replaceChildren(h('small',{},`No.${w.no} ${w.name}`),h('h2',{className:'ask'},m.label),h('p',{},m.ask),h('div',{className:'go'},a,h('button',{type:'button',onclick:back||(()=>about(w,info))},'やめる')));a.focus()};
+ const link=(l,c)=>{const ui=(k==='ok'||k==='warn')&&device!=='desktop'?(l.href.includes('?')?'&':'?')+'ui='+device:'',a=h('a',{href:root+l.href+(c?ui:''),className:c},l.label);if(l.download)a.download=l.download;if(m?.ask&&c)a.onclick=e=>{e.preventDefault();ask(a.href)};return a};
+ info.replaceChildren(...[h('small',{},'No.'+w.no),h('h2',back?{id:'work-name'}:{},w.name,!!w.ja&&h('span',{},w.ja)),h('p',{className:'text'},w.text),h('p',{className:'about'},[w.category,...w.tags].join('、')),!!m&&h('p',{className:'alert'},m.text),k==='wait'&&h('p',{className:'alert'},`${short}用の操作画面はありません。PC用の画面で開きます。`),
   h('div',{className:'go'},...(k==='no'?[]:[...main.map(l=>link(l,'main')),...other.map(l=>link(l,''))]),!!back&&h('button',{type:'button',onclick:back},'戻る'))].filter(Boolean));
 }
 function open(w){
