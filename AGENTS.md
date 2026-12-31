@@ -12,6 +12,9 @@ ChatGPT、Claude、Geminiなどの開発担当は、変更前にこのファイ�
 - Processingはスケッチフォルダ名とPDEファイル名を一致させる（例：`No.T-0001_ParticleTrail/ParticleTrail/ParticleTrail.pde`）。
 - 制作支援ツール（`P-`）は入口の「制作支援ツール」（`No.0000_Home/support/`）に並べる。ツールを足す時は `support/tools.js` に1行足し、短い映像 `support/media/P-番号.mp4` と、その最初の1コマの画像 `support/media/P-番号.webp`（1600×678。違うコマだと、開いた時に絵が飛んで見える）、低電力モードのSafari用の動く画像 `support/media/P-番号-anim.webp`（作り方は `support/tools.js`）を置く。
 
+## MathArt Lab（数学のアート作品）
+- `MathArt_Lab/` に、番号 `MA-001`〜`MA-100` の作品を置く（番号と内容は `MathArt_Lab/catalog.js` で決まっている）。作り方・点検・公開の手順は [MathArt_Lab/README.md](MathArt_Lab/README.md)。1作品＝`works/番号/` の1フォルダで完結させ、共通の `kit/` は変えない。数式は必ずLaTeX（同梱のKaTeX）で出す。
+
 ## 独立性
 - 原則として作品ごとにソース・アセット・状態を完結させる。他作品のファイルを直接参照しない。制作ツール型に限り、No.0000の共通UIと録画モジュールは明示的な共通依存として利用する。
 - 作品間でグローバル変数、DOM、キーボード処理、カメラ、WebGLなどを不用意に共有しない。ホームはリンクで遷移し、作品を同一ページに埋め込まない。

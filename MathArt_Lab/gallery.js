@@ -1,0 +1,36 @@
+// 作品一覧。できあがった作品（ready.js が1以上）だけを並べる。絵が動くのは、上の大きな1つと、カーソルを合わせた1つだけ。
+import {works as all} from './catalog.js?v=1';
+import {ready} from './ready.js?v=1';
+import {stage,load,defaults} from './kit/stage.js?v=1';
+const $=id=>document.getElementById(id),q=new URLSearchParams(location.search),works=all.filter(w=>ready[w.id]),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const h=(t,p={},...kids)=>{const e=document.createElement(t);for(const [k,v] of Object.entries(p))k in e?e[k]=v:e.setAttribute(k,v);e.append(...kids.filter(Boolean));return e};
+const STAGE=[['','すべて'],['e','小学校'],['j','中学校'],['h','高校']],THEME=[['','すべて'],['number','数と式'],['shape','図形'],['change','変化と関数'],['data','データと確率']];
+const GRADE={e:[1,2,3,4,5,6].map(n=>['e'+n,n+'年']),j:[1,2,3].map(n=>['j'+n,n+'年']),h:['I','A','II','B','III','C'].map(n=>['h'+n,'数学'+n])};
+const S={stage:q.get('stage')||'',grade:q.get('grade')||'',theme:q.get('theme')||'',dim:q.get('dim')||'',q:q.get('q')||''};if(!GRADE[S.stage])S.stage='';
+const norm=s=>s.normalize('NFKC').toLowerCase(),text=new Map(works.map(w=>[w,norm([w.id,w.en,w.ja,w.grade,w.domain,w.topic,w.see,w.play,w.dim].join(' '))]));
+const url=w=>`./play.html?w=${w.id}`;
+
+// ───── 上の大きな作品。そのまま触れる
+let hero=null,order=[...works].sort(()=>Math.random()-.5),turn=0,heroSeen=true;
+async function feature(){const w=order[turn%order.length];if(!w)return;$('n-en').textContent=w.en;$('n-ja').textContent=w.ja;$('n-open').href=url(w);$('live').classList.add('off');
+ try{const W=await load(w.id,w.dim);if(order[turn%order.length]!==w)return;await new Promise(r=>setTimeout(r,hero?450:0));if(order[turn%order.length]!==w)return;hero?.destroy();const s=defaults(W);if(still)s.speed=.35;hero=stage($('live'),W,{state:s,max:1.8e6});if(!document.hidden&&heroSeen)hero.start();$('live').classList.remove('off')}catch(e){console.warn(e);if(order.length>1&&turn<order.length){turn++;feature()}}}
+$('n-next').onclick=()=>{turn++;feature()};
+new IntersectionObserver(([e])=>{heroSeen=e.isIntersecting;heroSeen&&!document.hidden?hero?.start():hero?.stop()}).observe($('hero'));
+document.addEventListener('visibilitychange',()=>document.hidden||!heroSeen?hero?.stop():hero?.start());
+
+// ───── 一覧
+let mini=null;const rest=()=>{if(!mini)return;const m=mini;mini=null;m.gone=true;m.s?.destroy();m.box.remove()};
+async function wake(w,shot){if(still||mini?.w===w)return;rest();const box=h('span',{className:'mini'});const m=mini={w,box};shot.append(box);try{const W=await load(w.id,w.dim);if(m.gone)return;m.s=stage(box,W,{state:defaults(W),small:true,max:4e5});m.s.to(2);m.s.start();box.classList.add('on')}catch{rest()}}
+const cards=new Map(works.map(w=>{const shot=h('span',{className:'shot'},h('img',{src:`./works/${w.id}/thumb.webp?v=${ready[w.id]}`,alt:'',loading:'lazy',decoding:'async',width:640,height:360})),a=h('a',{href:url(w)},shot,h('span',{className:'label'},h('b',{},w.en),h('span',{className:'ja'},w.ja),h('small',{},w.grade)));
+ let t;a.onpointerenter=e=>{if(e.pointerType==='mouse')t=setTimeout(()=>wake(w,shot),120)};a.onpointerleave=()=>{clearTimeout(t);if(mini?.w===w)rest()};return[w,h('li',{},a)]}));
+function show(first){
+ const terms=norm(S.q).trim().split(/\s+/).filter(Boolean),list=works.filter(w=>(!S.stage||w.stage===S.stage)&&(!S.grade||w.key===S.grade)&&(!S.theme||w.theme===S.theme)&&(!S.dim||w.dim===S.dim)&&terms.every(t=>text.get(w).includes(t)));rest();
+ $('grid').replaceChildren(...list.map(w=>cards.get(w)));$('none').hidden=list.length>0;$('grid').hidden=!list.length;$('count').textContent=list.length===works.length?`${works.length}作品を公開中（全${all.length}作品）`:`${list.length}作品`;
+ for(const b of $('stages').children)b.setAttribute('aria-pressed',String(b.dataset.k===S.stage));
+ $('grades').replaceChildren(...(GRADE[S.stage]||[]).map(([k,t])=>h('button',{type:'button','aria-pressed':String(k===S.grade),onclick:()=>{S.grade=S.grade===k?'':k;show()}},t)));$('theme').value=S.theme;$('dim').value=S.dim;
+ if(!first){if(!still)list.slice(0,24).forEach((w,i)=>cards.get(w).animate([{opacity:0,transform:'translateY(16px)'},{opacity:1,transform:'none'}],{duration:500,delay:i*25,easing:'ease-out',fill:'backwards'}));const u=new URLSearchParams;for(const k in S)if(S[k])u.set(k,S[k]);history.replaceState(null,'',u.size?'?'+u:location.pathname);
+  if(scrollY>$('hero').offsetHeight)scrollTo(0,$('hero').offsetHeight)}}
+for(const [k,t] of STAGE)$('stages').append(h('button',{type:'button','data-k':k,onclick:()=>{S.stage=k;S.grade='';show()}},t));
+$('theme').append(...THEME.map(([k,t])=>h('option',{value:k},k?t:'分野：すべて')));$('dim').append(...['','2D','3D'].map(k=>h('option',{value:k},k||'2D・3D')));
+$('theme').onchange=e=>{S.theme=e.target.value;show()};$('dim').onchange=e=>{S.dim=e.target.value;show()};$('search').value=S.q;$('search').oninput=e=>{S.q=e.target.value;show()};
+show(true);feature();
