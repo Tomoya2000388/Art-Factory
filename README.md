@@ -86,7 +86,7 @@ ChatGPT・Claude・Geminiで制作するジェネラティブアート、映像�
 | P-0001 | [Color Palette Manager カラーパレットマネージャー](No.P-0001_ColorPaletteManager/) | 作品全体で使う配色を決め、PNGで保存・共有して各作品へ読み込む | Web（制作支援ツール） |
 | P-0002 | [Beat Analyzer ビートアナライザー](No.P-0002_BeatAnalyzer/) | 曲の拍・小節・音が鳴った瞬間の時刻を探し、After Effectsのマーカーや表で書き出す | Web（制作支援ツール） |
 | P-0003 | [Video Inspector ビデオインスペクター](No.P-0003_VideoInspector/) | 集まった動画が決めた形式・解像度・長さどおりかを一度に確かめ、直してもらう動画を一覧とCSVで出す。オフライン版あり | Web（制作支援ツール） |
-| P-0004 | [Storyboard Creator ストーリーボードクリエイター](No.P-0004_StoryboardCreator/) | 建物のLine画像から、手で描く絵コンテの台紙（A4）を作り、PDFで保存・印刷する。小学生向けに学年別の漢字へ切り替えられる | Web（制作支援ツール） |
+| P-0004 | [Storyboard Creator ストーリーボードクリエイター](No.P-0004_StoryboardCreator/) | 建物の画像から、手で描く絵コンテの台紙（A4縦、3種類）を必要な枚数だけ作り、PDFで保存・印刷する。小学生向けに学年別の漢字へ切り替えられる | Web（制作支援ツール） |
 
 
 ## 作品のカテゴリーとタグ

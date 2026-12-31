@@ -2,6 +2,7 @@
 //   id     管理用の番号（画面には出さない）
 //   group  GROUPS のどれか1つ。上の帯の分類になる
 //   tags   検索で見つかるようにする言葉（画面には出さない）
+//   v      画像と映像を差し替えた時に上げる番号（なければ2）
 //   light  背景の霧の光の色（3色、なければ白）
 //   play   まん中の丸いボタンで触れる3Dに切り替える。そのモジュール（start(置き場所, 背景のcanvas, 映像の再生位置) を書き出し、描けてから中身を入れ替える）
 export const GROUPS=['制作','現地調査','品質管理'];
@@ -9,5 +10,5 @@ export const TOOLS=[
  {id:'P-0001',name:'Color Palette Manager',ja:'カラーパレットマネージャー',group:'制作',tags:['配色','画像入力','PNG書き出し','作品連携'],href:'../../No.P-0001_ColorPaletteManager/',light:['#FF4B2B','#FFC145','#B0124A'],play:'./house3d.js?v=2',text:'作品全体で使う色を決めて、チームでそろえるためのツール。建物に当てた時の見え方を確かめ、配色をPNGで保存して共有する。そのPNGは、PC版とタブレット版の全作品で読み込める。'},
  {id:'P-0002',name:'Beat Analyzer',ja:'ビートアナライザー',group:'制作',tags:['音楽解析','BPM','JSX・CSV・JSON書き出し','作品連携'],href:'../../No.P-0002_BeatAnalyzer/',light:['#1F6BFF','#17E5C4','#7A3CFF'],play:'./beat3d.js?v=3',text:'曲を入れると、拍や小節の頭、音が鳴った瞬間の時刻を自動で探すツール。建物の光り方と確認音で確かめて直し、作品制作に連携できる。'},
  {id:'P-0003',name:'Video Inspector',ja:'ビデオインスペクター',group:'品質管理',tags:['動画検査','納品','解像度','形式','ZIP','CSV書き出し','オフライン'],href:'../../No.P-0003_VideoInspector/',light:['#2BFF9A','#E9FFF4','#FFB020'],play:'./inspect3d.js?v=1',text:'集まった動画が、決めた形式・解像度・長さどおりかを一度に確かめるツール。フォルダやZIPをそのまま入れると、直してもらう動画と理由が一覧で分かる。動画は端末の外へ送らず、ネットなしでも使える。'},
- {id:'P-0004',name:'Storyboard Creator',ja:'ストーリーボードクリエイター',group:'制作',tags:['絵コンテ','台紙','Line画像','A4','印刷','PDF書き出し','小学生','学年別漢字'],href:'../../No.P-0004_StoryboardCreator/',light:['#FF7A4D','#FFF1DC','#8A5CFF'],play:'./board3d.js?v=1',text:'建物のLine画像を1枚入れるだけで、手で描くための絵コンテの台紙を作るツール。A4の紙に建物の線と記入欄が並び、PDFにして印刷できる。小学生に配る時は、習った学年までの漢字だけで見出しを作る。'}
+ {id:'P-0004',v:3,name:'Storyboard Creator',ja:'ストーリーボードクリエイター',group:'制作',tags:['絵コンテ','台紙','Line画像','A4','印刷','PDF書き出し','小学生','学年別漢字'],href:'../../No.P-0004_StoryboardCreator/',light:['#FF7A4D','#FFF1DC','#8A5CFF'],play:'./board3d.js?v=2',text:'建物の画像を1枚入れるだけで、手で描くための絵コンテの台紙を作るツール。A4の紙に建物の絵と記入欄が並び、必要な枚数をPDFにして印刷できる。小学生に配る時は、習った学年までの漢字だけで見出しを作る。'}
 ];

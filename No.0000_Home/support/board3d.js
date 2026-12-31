@@ -1,11 +1,11 @@
 // No.P-0004 の「触ってみる」。洋館の線を写した絵コンテの紙が並び、紙に描いた絵が、そのまま建物の映像になる景色。音は出さない
 //   紹介映像：右から来る白い紙に、建物の線が引かれ、色が塗られ、まん中に来た時に絵が建物へ飛んで広がる
-//   触ってみる：紙は線だけに戻って待つ。紙を押すとその紙に、ほかの所を押すと新しい紙が出て、絵が描かれ、建物へ飛んで広がる
+//   触ってみる：紙は紹介映像と同じに右から左へ流れ、まん中に来た順に絵が飛ぶ。紙を押すとその紙がすぐに、ほかの所を押すと新しい紙が出て、絵が描かれ、建物へ飛んで広がる（押した後しばらくは、順番の絵は飛ばさない）
 //   start(置き場所, 背景のcanvas, 映像の再生位置, 押した所) 返り値を呼ぶと片付ける。紹介の画像と映像も、この絵を1コマずつ書き出したもの（?test の __board3d.frame）
 import * as THREE from './vendor/three.r170.module.min.js';
 import {parts} from './house3d.js?v=2';
 import {mansion,MANSION} from '../studio/mansion.js?v=20261231-14';
-const LOOP=232/30,ASPECT=1600/678,KINDS=5,RINGS=4,ROW=9,FREE=5,N=ROW+FREE,GHOSTS=6,BACK=-4,STEP=2.5,ZR=7.2,PY=1.02,HX=1.125,HY=.795,TAU=Math.PI*2,EYE=new THREE.Vector3(-2.2,5.1,20.2),AIM=new THREE.Vector3(-.05,1.32,0),FOV=26;
+const FRAMES=580,LOOP=FRAMES/30,ASPECT=1600/678,KINDS=10,PACE=KINDS/LOOP,RINGS=4,ROW=9,FREE=5,N=ROW+FREE,GHOSTS=6,BACK=-4,STEP=2.5,ZR=7.2,PY=1.02,HX=1.125,HY=.795,TAU=Math.PI*2,EYE=new THREE.Vector3(-2.2,5.1,20.2),AIM=new THREE.Vector3(-.05,1.32,0),FOV=26;
 const seedling=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296},mix=(a,b,k)=>a+(b-a)*k,clamp=v=>Math.max(0,Math.min(1,v)),soft=v=>{v=clamp(v);return v*v*(3-2*v)};
 // 洋館の線・建物の形・窓（明かりがつく窓は明るく）を、1枚の画像の赤・緑・青に入れる。紙に写す線と、建物の線は、同じこの画像から描く
 let plate;function facade(){
@@ -13,16 +13,22 @@ let plate;function facade(){
  const l=read(line),n=read(nothing);g.setTransform(w/sw,0,0,h/sh,-x0*w/sw,-y0*h/sh);g.fillStyle='#000';g.fillRect(0,0,4000,1200);MANSION.windows.forEach((q,i)=>{const v=(i*7)%10<6?235:110;g.fillStyle=`rgb(${v},${v},${v})`;g.beginPath();if(q.arch){g.moveTo(q.x,q.y+q.h);g.arc(q.x+q.w/2,q.y+q.w/2,q.w/2,Math.PI,0);g.lineTo(q.x+q.w,q.y+q.h)}else g.rect(q.x,q.y,q.w,q.h);g.fill()});const b=g.getImageData(0,0,w,h).data,o=new Uint8Array(w*h*4);for(let i=0;i<w*h*4;i+=4){const j=(h-1-Math.floor(i/4/w))*w*4+i%(w*4),f=255-n[i+3];o[j]=Math.max(0,l[i+3]-n[i+3]);o[j+1]=f;o[j+2]=b[i];o[j+3]=255}
  return plate={data:o,w,h};
 }
-// 5つの絵。u は建物の中の位置（横0〜1、縦0〜1）、返す色は光の強さ
+// 10種類の絵（火の輪・波・花・窓明かり・三角・花火・魚・ステンドグラス・オーロラ・風船）。u は建物の中の位置（横0〜1、縦0〜1）、返す色は光の強さ
 const ART=`uniform sampler2D fac;uniform float T;
 float h1(float n){return fract(sin(n*127.1)*43758.5453);}float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
+vec3 hue(float h){return clamp(abs(fract(h+vec3(0.,.667,.333))*6.-3.)-1.,0.,1.);}
 vec3 art(float k,vec2 u){float a=6.2831853*T;vec2 p=(u-vec2(.5,.42))*vec2(3.6,1.);float wb=texture2D(fac,u).b,win=smoothstep(.2,.4,wb);
  if(k<.5){float r=length(p*vec2(1.,1.15)),w=r*7.-a*2./6.2831853;float s=smoothstep(.12,.0,abs(fract(w)-.5)-.22);vec3 c=mix(vec3(1.,.13,.03),vec3(1.,.62,.10),h1(floor(w-T*0.)+3.));c=mix(vec3(1.,.10,.04),vec3(1.,.66,.12),.5+.5*sin(r*9.));return c*(.16+s*.9);}
  if(k<1.5){float y=u.y*5.+sin(u.x*9.+a)*.55+sin(u.x*21.-a)*.2,f=fract(y),i=floor(y);vec3 c=mix(vec3(.01,.16,.95),vec3(.02,.85,.95),fract(i*.37+.1));return c*(.22+.85*smoothstep(0.,.12,f)*smoothstep(1.,.55,f));}
  if(k<2.5){vec3 c=vec3(.10,.01,.09);for(int i=0;i<9;i++){float n=float(i);vec2 q=p-vec2((n-4.)*.43+.1*sin(n*4.),.30*sin(n*2.4)+.04*sin(a+n));float r=length(q),t=atan(q.y,q.x)+.35*sin(a+n),R=(.17+.09*h1(n+2.))*(.62+.38*abs(cos(t*2.5)));vec3 e=mix(vec3(1.,.10,.38),vec3(1.,.42,.62),h1(n*3.+1.));c=mix(c,e*(.55+.75*r/R),smoothstep(R,R-.02,r));c=mix(c,vec3(1.,.72,.12),smoothstep(.045,.03,r));}return c;}
  if(k<3.5){vec2 g=floor(u*vec2(14.,3.));float on=smoothstep(.55,.8,wb);vec3 c=vec3(.13,.03,.42)*(.55+.6*u.y);c+=vec3(.25,.06,.6)*smoothstep(.02,.0,abs(fract(u.x*7.+.0)-.5)-.47);return mix(c,mix(vec3(.2,.08,.5),vec3(1.,.70,.20)*(1.05+.2*sin(a+g.x*2.+g.y)),on),win);}
- vec2 q=vec2(u.x*12.,u.y*3.4);vec2 i=floor(q),f=fract(q);float up=step(f.x,f.y),e=h2(i+up*17.);vec3 c=mix(vec3(.01,.42,.22),vec3(.55,.95,.12),e);c=mix(c,vec3(.0,.62,.62),step(.72,h2(i*3.+up)));return c*(.45+.55*sin(a+e*12.566)*.5+.35);}`;
+ if(k<4.5){vec2 q=vec2(u.x*12.,u.y*3.4);vec2 i=floor(q),f=fract(q);float up=step(f.x,f.y),e=h2(i+up*17.);vec3 c=mix(vec3(.01,.42,.22),vec3(.55,.95,.12),e);c=mix(c,vec3(.0,.62,.62),step(.72,h2(i*3.+up)));return c*(.45+.55*sin(a+e*12.566)*.5+.35);}
+ if(k<5.5){vec3 c=mix(vec3(.02,.02,.20),vec3(.10,.02,.26),u.y);for(int i=0;i<9;i++){float n=float(i),g=fract(T+h1(n+4.)),R=(.26+.16*h1(n+9.))*(1.-pow(1.-g,3.));vec2 q=p-vec2((n-4.)*.42+.12*sin(n*5.),.12+.26*sin(n*2.1));float r=length(q),t=atan(q.y,q.x),y=pow(abs(cos(t*7.+n)),5.);vec3 e=hue(h1(n*7.+1.))*.8+.2;c+=e*(y*smoothstep(R,R-.03,r)*smoothstep(R*.25,R,r)*1.5+exp(-r*r*90.)*.9)*(1.-g*g*g);}return c;}
+ if(k<6.5){float cs=sin(p.x*9.+sin(p.y*13.+a)*1.3)*sin(p.y*17.+sin(p.x*7.-a)*1.2);vec3 c=mix(vec3(.0,.16,.30),vec3(.0,.42,.46),u.y)+vec3(.05,.35,.32)*smoothstep(.55,1.,cs);for(int i=0;i<10;i++){float n=float(i),s=1.+.5*h1(n+6.);vec2 q=(p-vec2(2.2-fract(n*.1+.03*sin(n*9.)+T)*4.4,-.30+.78*fract(n*.382)+.03*sin(a+n)))/s;q.y+=.018*sin(q.x*16.+a*3.+n);float b=length(q*vec2(1.,2.1))-.15,tl=max(abs(q.y)-(q.x-.10)*.75,abs(q.x-.19)-.075),d=min(b,tl);vec3 e=mix(vec3(1.,.20,.02),vec3(1.,.85,.70),step(.5,vn(q*17.+n*8.)));e=mix(e,vec3(.02),smoothstep(.016,.010,length(q-vec2(-.095,.015))));c=mix(c,e,smoothstep(.012,0.,d));}return c;}
+ if(k<7.5){vec2 q=vec2(u.x*15.,u.y*4.2),i=floor(q),id=i;float m1=9.,m2=9.;for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 g=i+vec2(float(x),float(y)),o=g+.5+.38*sin(a+6.2831853*vec2(h2(g),h2(g+7.)))-q;float d=length(o);if(d<m1){m2=m1;m1=d;id=g;}else m2=min(m2,d);}float e=h2(id+3.);return (hue(e)*.85+vec3(.10,.05,.10))*(.55+.6*h2(id+11.))*(.75+.25*vn(q*5.))*smoothstep(.03,.10,m2-m1)+.01;}
+ if(k<8.5){vec3 c=mix(vec3(.02,.05,.20),vec3(.01,.01,.10),u.y);c+=vec3(.9,.95,1.)*step(.985,h2(floor(u*vec2(150.,42.))))*.8;for(int i=0;i<4;i++){float n=float(i),b=.16+n*.13+.10*sin(u.x*(7.+n*2.)+a*(mod(n,2.)*2.-1.)+n*2.)+.04*sin(u.x*23.+a+n),d=u.y-b,ry=.6+.4*vn(vec2(u.x*70.+n*9.,n));c+=mix(vec3(.02,1.,.42),vec3(.62,.10,1.),clamp(d*2.2+n*.12,0.,1.))*smoothstep(-.02,.02,d)*exp(-max(d,0.)*4.6)*ry*.75;}return c;}
+ vec3 c=mix(vec3(.45,.78,1.),vec3(.05,.34,.95),u.y)*.62;c=mix(c,vec3(.85,.9,.95),smoothstep(.52,.75,vn(vec2(p.x*2.6,p.y*6.))*.7+vn(p*vec2(7.,15.))*.3)*.75);for(int i=0;i<14;i++){float n=float(i),s=.10+.05*h1(n+2.);vec2 q=p-vec2((n-6.5)*.27+.03*sin(a+n),-.72+1.65*fract(n*.382+T));float r=length(q*vec2(1.,.86));vec3 e=hue(n*.283)*.92+.05;c=mix(c,vec3(.12),smoothstep(.006,.002,abs(q.x-.012*sin(q.y*28.)))*step(q.y,-s)*step(-s-.22,q.y)*.8);c=mix(c,e*(.70+.35*q.y/s)+.8*exp(-dot(q-vec2(-.35,.4)*s,q-vec2(-.35,.4)*s)/(s*s*.03)),smoothstep(s,s-.012,r));}return c;}`;
 export async function start(box,sky,from=0,press0=null){
 const canvas=document.createElement('canvas'),still=matchMedia('(prefers-reduced-motion:reduce)'),r=new THREE.WebGLRenderer({canvas,antialias:false,powerPreference:'high-performance'}),gl=r.getContext();
 if(!gl.getExtension('EXT_color_buffer_float')&&!gl.getExtension('EXT_color_buffer_half_float')){r.dispose();throw Error('この環境では3Dを描けません')}
@@ -78,21 +84,27 @@ const card=()=>({x:0,y:PY,z:ZR,s:1,yaw:0,tilt:0,lp:1,cp:0,k:0,a:1,seed:rnd(),t:-
 const place=(o,q)=>{o.x=q*STEP;o.z=ZR-.03*q*q;o.y=PY*.94;o.s=.92;o.yaw=-q*.04;o.tilt=0};
 // 絵が飛ぶ道。g は 0→1
 function fly(v,g){const e=g*g*(3-2*g);v.X=mix(v.x,0,e);v.Y=mix(v.y,0,e)+Math.sin(Math.PI*g)*.75;v.Z=mix(v.z+.05,BACK+.75,e);v.W=mix(.95*v.s,FW,e);v.A=soft(g/.12)*(1-soft((g-.86)/.14))}
-function promo(){ // 紹介映像：時刻だけで決まる。1周で紙が4枚進み、絵は4種類なので、つなぎ目がない
- const p=clock*4;row.forEach((o,i)=>{const j=Math.floor(p)-4+i,q=j-p;place(o,q);o.k=((j%4)+4)%4;o.lp=soft((3.1-q)/1.0);o.cp=clamp((2.05-q)/1.65);o.a=soft((4.4-q)/.8)*soft((q+4.4)/.6);o.seed=((j%4)+4)%4*.21+.1});
- for(const o of free)o.a=0;ghosts.length=0;rings.length=0;const f=p%1,j=Math.floor(p),v={x:-f*0,y:PY-.095,z:ZR,s:.92,k:j%4};
+const kin=j=>((j%KINDS)+KINDS)%KINDS;
+function promo(){ // 紹介映像：時刻だけで決まる。1周で紙が10枚進み、絵も10種類なので、つなぎ目がない
+ const p=clock*KINDS;row.forEach((o,i)=>{const j=Math.floor(p)-4+i,q=j-p;place(o,q);o.k=kin(j);o.lp=soft((3.1-q)/1.0);o.cp=clamp((2.05-q)/1.65);o.a=soft((4.4-q)/.8)*soft((q+4.4)/.6);o.seed=o.k*.093+.05});
+ for(const o of free)o.a=0;ghosts.length=0;rings.length=0;const f=p%1,j=Math.floor(p),v={x:-f*0,y:PY-.095,z:ZR,s:.92,k:kin(j)};
  // 絵が着くと、建物のまん中から広がる
- const go=clamp(f/.62);if(go<1){fly(v,go);v.c=0;ghosts.push(v)}const land=.56;baseKind=(j+3)%4;if(f>land)rings.push({x:0,y:1.7,R:(f-land)*LOOP/4*11.5,k:j%4});else rings.push({x:0,y:1.7,R:(f+1-land)*LOOP/4*11.5,k:(j+3)%4}),baseKind=(j+2)%4;
+ const go=clamp(f/.62);if(go<1){fly(v,go);v.c=0;ghosts.push(v)}const land=.56;baseKind=kin(j-1);if(f>land)rings.push({x:0,y:1.7,R:(f-land)/PACE*11.5,k:kin(j)});else rings.push({x:0,y:1.7,R:(f+1-land)/PACE*11.5,k:kin(j-1)}),baseKind=kin(j-2);
 }
 // 触ってみる：1枚ずつの時間 0〜 紙が出る → 線 → 色 → 建物へ
-let kind=0;const PRINT=[.12,.6],COLOR=[.5,1.45],SEND=1.5,FLY=.95;
-function begin(){promo();for(const o of row){o.q=o.x/STEP;o.t=-1;o.sent=true;o.wait=o.cp<1&&o.cp>0?1:0}kind=(Math.floor(clock*4)+1)%KINDS;const top=rings[0];baseKind=top.R>9?top.k:baseKind;if(top.R>9)rings.length=0;ghosts.length=0}
-function draw1(o){o.k=kind;kind=(kind+1)%KINDS;o.t=o.free?0:PRINT[0];o.sent=false;o.cp=0;o.wait=0}
+// 流れる紙は j 番目の紙が j 番目の絵。flow が、まん中にある紙の番号
+let kind=0,flow=0,hush=0;const PRINT=[.12,.6],COLOR=[.5,1.45],SEND=1.5,FLY=.95;
+function begin(){promo();flow=clock*KINDS;row.forEach((o,i)=>{o.j=Math.floor(flow)-4+i;o.t=-1;o.sent=o.j<=flow});kind=kin(Math.floor(flow)+5);const top=rings[0];if(top.R>9){baseKind=top.k;rings.length=0}ghosts.length=0}
+const send=o=>{o.sent=true;ghosts.push({x:o.x,y:o.y-.095*o.s,z:o.z,s:o.s,k:o.k,g:0,c:0});if(ghosts.length>GHOSTS)ghosts.shift()};
 function live(dt){
- // 並んだ紙は、まん中の数の位置へなめらかに落ち着く
- row.forEach((o,i)=>{const q=i-4;o.q=mix(o.q,q,1-Math.exp(-dt*2.2));if(o.q>5)o.q=5;const y=o.lift||0;place(o,o.q);o.y+=y;o.a=mix(o.a,1,1-Math.exp(-dt*3));if(o.t<0){o.lp=Math.min(1,o.lp+dt*.8);if(o.wait)o.cp=Math.min(1,o.cp+dt*.8)}o.lift=mix(y,o.t>=0&&!o.sent?.16:0,1-Math.exp(-dt*7))});
- for(const o of cards){if(o.t<0)continue;o.t+=dt;if(o.free){o.lp=soft((o.t-PRINT[0])/(PRINT[1]-PRINT[0]));o.s=mix(.6,1.05,1-Math.pow(1-clamp(o.t/.4),3));o.a=soft(o.t/.2)*(1-soft((o.t-2.7)/.8));o.y+=dt*.03;if(o.t>3.5){o.t=-1;o.a=0;continue}}else o.lp=1;
-  o.cp=clamp((o.t-COLOR[0])/(COLOR[1]-COLOR[0]));if(!o.sent&&o.t>SEND){o.sent=true;ghosts.push({x:o.x,y:o.y-.095*o.s,z:o.z,s:o.s,k:o.k,g:0,c:0});if(ghosts.length>GHOSTS)ghosts.shift()}if(!o.free&&o.t>5)o.t=-1}
+ if(!still.matches)flow+=dt*PACE;hush-=dt;
+ for(const o of row){if(o.j-flow<-4.45){o.j+=ROW;o.lp=o.cp=o.lift=0;o.t=-1;o.sent=false}
+  const q=o.j-flow;place(o,q);o.k=kin(o.j);o.seed=o.k*.093+.05;o.a=soft((4.4-q)/.8)*soft((q+4.4)/.6);o.lp=Math.max(o.lp,soft((3.1-q)/1));o.cp=Math.max(o.cp,clamp((2.05-q)/1.65));
+  if(o.t>=0){o.t+=dt;o.lp=Math.min(1,o.lp+dt*3);o.cp=Math.min(1,o.cp+dt/(COLOR[1]-COLOR[0]));if(!o.sent&&o.cp>=1){send(o);o.t=-1}}
+  else if(!o.sent&&q<=0){if(hush<0)send(o);o.sent=true}
+  o.lift=mix(o.lift||0,o.t>=0?.16:0,1-Math.exp(-dt*7));o.y+=o.lift}
+ for(const o of free){if(o.t<0)continue;o.t+=dt;o.lp=soft((o.t-PRINT[0])/(PRINT[1]-PRINT[0]));o.s=mix(.6,1.05,1-Math.pow(1-clamp(o.t/.4),3));o.a=soft(o.t/.2)*(1-soft((o.t-2.7)/.8));o.y+=dt*.03;if(o.t>3.5){o.t=-1;o.a=0;continue}
+  o.cp=clamp((o.t-COLOR[0])/(COLOR[1]-COLOR[0]));if(!o.sent&&o.t>SEND)send(o)}
  for(let i=ghosts.length;i--;){const v=ghosts[i],b=v.g;v.g+=dt/FLY;if(b<.9&&v.g>=.9){rings.push({x:0,y:1.7,R:.01,k:v.k});if(rings.length>RINGS)baseKind=rings.shift().k}if(v.g>=1){ghosts.splice(i,1);continue}fly(v,v.g)}
  for(const q of rings)q.R+=dt*11.5;while(rings.length&&rings[0].R>16){baseKind=rings.shift().k}
 }
@@ -108,19 +120,19 @@ function aim(){const a=clock*TAU;cam.position.copy(EYE);cam.position.x+=Math.sin
 // 押した所：紙があればその紙、なければ、そこに新しい紙を出す
 function tap(x,y){
  ray.set(x*2-1,1-y*2,.5).unproject(cam).sub(cam.position).normalize();let hit=null,near=1e9;const c=cam.position;
- for(const o of cards){if(o.a<.6)continue;const k=(o.z-c.z)/ray.z,px=c.x+ray.x*k,py=c.y+ray.y*k;if(k>0&&k<near&&Math.abs(px-o.x)<HX*o.s&&Math.abs(py-o.y)<HY*o.s){near=k;hit=o}}
- if(hit){if(hit.t<0||hit.sent){if(hit.free)hit.t=PRINT[0];draw1(hit);if(hit.free)hit.t=PRINT[1]*.8}}
- else{const o=free.find(o=>o.t<0)||free.reduce((a,b)=>a.t>b.t?a:b),k=(8.2-c.z)/ray.z;o.x=c.x+ray.x*k;o.y=Math.max(.9,c.y+ray.y*k);o.z=8.2+rnd()*.3;o.yaw=(rnd()-.5)*.25-o.x*.02;o.tilt=(rnd()-.5)*.12;o.s=.6;o.a=0;draw1(o)}
- sky.light=LIGHT[(kind+KINDS-1)%KINDS];
+ for(const o of cards){if(o.a<.6)continue;const k=(o.z-c.z)/ray.z,px=c.x+ray.x*k,py=c.y+ray.y*k;if(k>0&&k<near&&Math.abs(px-o.x)<HX*o.s&&Math.abs(py-o.y)<HY*o.s){near=k;hit=o}}hush=4.5;
+ let k=kind;if(hit){k=hit.k;if(hit.free){if(hit.sent)send(hit)}else if(hit.t<0){hit.t=0;hit.sent=false}}
+ else{const o=free.find(o=>o.t<0)||free.reduce((a,b)=>a.t>b.t?a:b),k=(8.2-c.z)/ray.z;o.x=c.x+ray.x*k;o.y=Math.max(.9,c.y+ray.y*k);o.z=8.2+rnd()*.3;o.yaw=(rnd()-.5)*.25-o.x*.02;o.tilt=(rnd()-.5)*.12;o.s=.6;o.a=0;o.k=kind;kind=kin(kind+3);o.t=0;o.sent=false;o.cp=0}
+ sky.light=LIGHT[k];
 }
-const LIGHT=[[[255,90,40],[255,190,70],[255,240,220]],[[30,90,255],[30,220,240],[230,245,255]],[[255,70,130],[255,150,190],[255,220,120]],[[110,60,255],[255,195,80],[90,40,190]],[[40,200,110],[190,240,70],[20,180,180]]];
+const LIGHT=[[[255,90,40],[255,190,70],[255,240,220]],[[30,90,255],[30,220,240],[230,245,255]],[[255,70,130],[255,150,190],[255,220,120]],[[110,60,255],[255,195,80],[90,40,190]],[[40,200,110],[190,240,70],[20,180,180]],[[255,90,160],[90,120,255],[255,210,90]],[[0,150,170],[255,110,40],[180,240,230]],[[255,80,80],[70,130,255],[255,210,60]],[[30,240,130],[150,60,255],[60,120,220]],[[70,160,255],[255,110,110],[240,245,255]]];
 function step(dt){
  t+=dt;if(!still.matches)clock=(clock+dt/LOOP)%1;
  if(!still.matches){const s=1-Math.exp(-dt*2.5);sway[0]+=((ptr.on?(ptr.x-.5)*1.8:0)-sway[0])*s;sway[1]+=((ptr.on?(.5-ptr.y)*.5:0)-sway[1])*s}
  live(dt);aim();
 }
 function draw(){
- U.T.value=clock;upload();
+ U.T.value=clock*3%1;upload();
  r.setRenderTarget(main);r.clear();r.render(S,cam);const one=(x,y,dx,dy)=>{blur.uniforms.a.value=x.texture;blur.uniforms.d.value.set(dx,dy);go(blur,y)};one(main,b2,2/1280,0);one(b2,b1,0,2/1280*w/h);go(fin,null);
 }
 function loop(n){raf=requestAnimationFrame(loop);const ms=n-last,dt=Math.min(ms/1000,.05);last=n;if(dt<=0||!seen)return;step(dt);draw();
@@ -139,6 +151,6 @@ const sizes=new ResizeObserver(resize),sight=new IntersectionObserver(e=>{seen=e
 const stop=()=>{cancelAnimationFrame(raf);sizes.disconnect();sight.disconnect();document.removeEventListener('visibilitychange',run);still.removeEventListener('change',run);box.classList.remove('deep');for(const x of own)x.dispose();r.dispose()};
 if(new URLSearchParams(location.search).has('test'))window.__board3d={cards,rings,ghosts,go(s){cancelAnimationFrame(raf);for(let i=0;i<s*30;i++)step(1/30);draw()},hit,
  // 紹介の画像と映像の1コマ
- frame(f,W,H){cancelAnimationFrame(raf);sizes.disconnect();view(W,H);clock=f/232;sway=[0,0];aim();promo();draw();return canvas.toDataURL('image/png')}};
+ frame(f,W,H){cancelAnimationFrame(raf);sizes.disconnect();view(W,H);clock=f/FRAMES;sway=[0,0];aim();promo();draw();return canvas.toDataURL('image/png')}};
 return stop;
 }
