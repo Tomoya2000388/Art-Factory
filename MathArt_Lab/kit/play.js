@@ -1,9 +1,9 @@
 // 作品の画面。作品の定義（works/番号/work.js）を読み、操作を組み立てる。作品ごとの画面は作らない。
-import {works} from '../catalog.js?v=1';
-import {ready} from '../ready.js?v=1';
-import {stage,still,load,defaults,tidy} from './stage.js?v=1';
-import {tex,rich,loadTex} from './tex.js?v=1';
-import {PALETTES} from './base.js?v=1';
+import {works} from '../catalog.js?v=2';
+import {ready} from '../ready.js?v=2';
+import {stage,still,load,defaults,tidy} from './stage.js?v=2';
+import {tex,rich,loadTex} from './tex.js?v=2';
+import {PALETTES} from './base.js?v=2';
 const $=id=>document.getElementById(id),q=new URLSearchParams(location.search),still_=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const h=(t,p={},...kids)=>{const e=document.createElement(t);for(const [k,v] of Object.entries(p)){if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else if(k==='style')Object.assign(e.style,v);else if(k in e)e[k]=v;else if(v!==false&&v!=null)e.setAttribute(k,v)}e.append(...kids.flat().filter(x=>x!=null&&x!==false));return e};
 const icon=(d,label,onclick,p={})=>{const b=h('button',{type:'button',className:'btn icon','aria-label':label,title:label,onclick,...p});draw(b,d);return b};
@@ -101,7 +101,7 @@ async function deliver(blob,name){const f=new File([blob],name,{type:blob.type})
 const download=(blob,name)=>{const a=h('a',{href:URL.createObjectURL(blob),download:name});a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)};
 const choice=(title,opts,v,on)=>{const bs=opts.map(([k,t])=>h('button',{type:'button',className:'btn',role:'radio','aria-checked':String(k===v),onclick:()=>{on(k);bs.forEach((b,i)=>b.setAttribute('aria-checked',String(opts[i][0]===k)))}},t));return h('div',{role:'radiogroup','aria-label':title},h('h3',{},title),h('div',{className:'row'},bs))};
 const want={size:'1920x1080',back:'black',sec:10};
-async function saveDialog(){const X=await import('./export.js?v=1'),d=$('dlg');let stop=null;const bar=h('progress',{max:1,value:0,hidden:true}),note=h('p',{className:'soft'},X.canVideo()?'動画は1コマずつ作るので、少し時間がかかります。背景は黒です。':'このブラウザでは動画を作れません。画像は保存できます。');
+async function saveDialog(){const X=await import('./export.js?v=2'),d=$('dlg');let stop=null;const bar=h('progress',{max:1,value:0,hidden:true}),note=h('p',{className:'soft'},X.canVideo()?'動画は1コマずつ作るので、少し時間がかかります。背景は黒です。':'このブラウザでは動画を作れません。画像は保存できます。');
  const run=async f=>{if(exporting)return;exporting=true;bs.forEach(b=>b.disabled=true);bar.hidden=false;try{const [W2,H2]=want.size.split('x').map(Number);await f(W2,H2)}catch(e){if(e.name!=='AbortError'){note.textContent=e.message||'書き出せませんでした。小さいサイズで試してください。';console.error(e)}}finally{exporting=false;bar.hidden=true;bs.forEach(b=>b.disabled=false);stop=null}};
  const name=e=>`${w.id}_${w.en.replace(/[^A-Za-z0-9]+/g,'')}.${e}`,bs=[h('button',{type:'button',className:'btn',onclick:()=>run(async(W2,H2)=>deliver(await X.image(S,{w:W2,h:H2,clear:want.back==='clear'}),name('png')))},'画像を保存'),h('button',{type:'button',className:'btn',disabled:!X.canVideo(),onclick:()=>run(async(W2,H2)=>{stop=new AbortController;await deliver(await X.video(S,{w:W2,h:H2,seconds:want.sec,signal:stop.signal,progress:v=>{bar.value=v}}),name('mp4'))})},'動画を保存')];
  d.replaceChildren(h('h2',{},'保存'),choice('大きさ',[['1920x1080','1920×1080'],['3840x2160','3840×2160'],['3840x1080','3840×1080'],['1080x1920','縦 1080×1920'],['2048x2048','正方形']],want.size,v=>want.size=v),choice('画像の背景',[['black','黒'],['clear','透明']],want.back,v=>want.back=v),choice('動画の長さ',[[5,'5秒'],[10,'10秒'],[20,'20秒']],want.sec,v=>want.sec=v),note,bar,h('div',{className:'row'},bs,h('button',{type:'button',className:'btn',onclick:()=>{if(stop)stop.abort();else d.close()}},'やめる')));

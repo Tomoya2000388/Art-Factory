@@ -20,7 +20,7 @@ export const blend=(a,b,t)=>[mix(a[0],b[0],t),mix(a[1],b[1],t),mix(a[2],b[2],t)]
 export const PALETTES=[['極光','#2de2c5','#3aa0ff','#8a6bff','#ff6fb5','#ffd28a'],['花あかり','#ff5d8f','#ff9a76','#ffd98a','#c79bff','#7cc8ff'],['深海','#0fd4ff','#2b7bff','#2be0a8','#b6f5ff','#5b5bff'],['残照','#ff4d3d','#ff8a3c','#ffc861','#ff5fa2','#7a5cff'],['森','#4be38a','#b7f06a','#23c4a7','#f6e58d','#5aa9ff'],['藤','#b48cff','#7f8cff','#ff8fd8','#e6d4ff','#66e0ff'],['金箔','#ffd773','#ffb347','#fff1c9','#e08b3a','#8fb7c9'],['白光','#ffffff','#cfe4f2','#9db9cc','#f3e9dc','#7f98aa']];
 // ───── 数の書き方（LaTeX用）
 // 小数は d 桁まで。余分な0は付けない
-export const num=(x,d=2)=>{if(!Number.isFinite(x))return x>0?'\\infty':x<0?'-\\infty':'\\text{なし}';const s=x.toFixed(d).replace(/\.?0+$/,m=>m.includes('.')?'':m);return s==='-0'?'0':s};
+export const num=(x,d=2)=>{if(!Number.isFinite(x))return x>0?'\\infty':x<0?'-\\infty':'\\text{なし}';let s=x.toFixed(d);if(s.includes('.'))s=s.replace(/\.?0+$/,'');return s==='-0'?'0':s};
 // ちょうどなら = 、丸めたなら ≒ （日本の教科書の書き方）
 export const eq=(x,d=2)=>(Math.abs(x-Number(x.toFixed(d)))<1e-9?'= ':'\\fallingdotseq ')+num(x,d);
 export const signed=(x,d=2)=>(x<0?'- ':'+ ')+num(Math.abs(x),d); // 式の途中に書く数
