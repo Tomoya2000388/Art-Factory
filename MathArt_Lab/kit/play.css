@@ -66,6 +66,13 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border:0;border-radiu
 table{border-collapse:collapse;width:100%;font-size:14px}.scroll{overflow-x:auto}th,td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;font-weight:400}thead th{color:var(--soft)}tr.on td{background:rgba(245,244,240,.12)}
 ol{margin:0;padding-left:1.5em;display:grid;gap:8px}ruby rt{font-size:.55em}
 
+/* 数学のコラム：丸い「！」から開く。作品が見えるように、PCは右、スマホは下に出す */
+#bang{position:absolute;right:14px;top:14px;z-index:1}body:has(#column[open]) #bang{visibility:hidden}
+.tall #bang{right:8px;top:8px;width:48px;height:48px;padding:0;justify-content:center;border:0;background:none}.tall #bang span{display:none}.tall #bang i{width:36px;height:36px;background:rgba(0,0,0,.6)}
+#column{margin:0;width:min(420px,100vw);max-width:none;height:100dvh;max-height:none;inset:0 0 0 auto;padding:max(20px,env(safe-area-inset-top)) max(24px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) 24px;border-width:0 0 0 1px;overflow:auto;overscroll-behavior:contain;align-content:start}#column::backdrop{background:none}
+#column .top{display:flex;align-items:center;justify-content:space-between;gap:12px}#column .top h2{font-size:14px;font-weight:400;color:var(--soft)}
+.tall #column{inset:auto 0 0;width:100vw;height:auto;max-height:62dvh;padding:12px 20px max(20px,env(safe-area-inset-bottom));border-width:1px 0 0}
+
 /* 小窓・お知らせ */
 dialog{width:min(480px,calc(100vw - 24px));padding:20px;background:#000;color:inherit;border:1px solid var(--edge)}dialog::backdrop{background:rgba(0,0,0,.65)}dialog[open]{display:grid;gap:16px}dialog h2{font-size:18px}dialog h3{font-size:14px;margin-bottom:8px}
 progress{width:100%;height:4px;appearance:none;border:0;background:var(--line)}progress::-webkit-progress-bar{background:var(--line)}progress::-webkit-progress-value{background:var(--ink)}progress::-moz-progress-bar{background:var(--ink)}
@@ -87,5 +94,5 @@ progress{width:100%;height:4px;appearance:none;border:0;background:var(--line)}p
 .tall .params{gap:6px}.tall #hint{bottom:12px;font-size:13px}.tall #toast{bottom:calc(72px + env(safe-area-inset-bottom))}
 @media(min-width:700px){.tall section{padding:18px 28px}.tall .params{display:grid;grid-template-columns:1fr 1fr;gap:10px 28px}.tall .look{flex-basis:190px}.tall .looks{margin:0 -28px;padding:2px 28px}}
 /* 作品だけ */
-.bare{grid-template:"stage" 100dvh/100vw}.bare #bar,.bare #panel,.bare #tabs{display:none}.bare #stage{grid-row:1}.bare.idle{cursor:none}
+.bare{grid-template:"stage" 100dvh/100vw}.bare #bar,.bare #panel,.bare #tabs,.bare #bang{display:none}.bare #stage{grid-row:1}.bare.idle{cursor:none}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}

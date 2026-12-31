@@ -2,7 +2,8 @@
 
 数学を、遊べるアートに。小学校1年から高校の数学Cまで、全100作品（`MA-001`〜`MA-100`）の一覧と作品です。元の企画は制作者のPDF「MathArt Lab 100作品企画集」で、内容は `catalog.js` にそのまま入っています。
 
-- 一覧：`index.html`（`gallery.js`・`gallery.css`）。入口（No.0000_Home）の「MathArt Lab」から開く。できあがった作品だけが並ぶ。
+- 一覧：`index.html`（`gallery.js`・`gallery.css`）。入口（No.0000_Home）の「MathArt Lab」から開く。できあがった作品だけが並ぶ。作品を押すと、先に作品紹介（`?about=番号`）が出て、「作品を開く」で作品へ進む。
+- 数学のコラム：文は全作品分を `columns.js` にまとめている（書き方はファイルの先頭）。作品の画面の丸い「！」と、一覧の作品紹介に同じ文が出る（組み立ては `kit/column.js`）。新しい作品には必ず書く。
 - 作品の画面：`play.html?w=MA-084`。全作品で共通。作品ごとのHTMLは作らない。
 - 作品：`works/MA-084/work.js` と `thumb.webp` だけ。**1作品＝1フォルダで完結させる。**
 
@@ -20,8 +21,9 @@
 2. `works/MA-xxx/work.js` を書く。`works/MA-084/`（2D）、`MA-063/`（つまめる点・影）、`MA-033/`（描いた線）、`MA-055/`（3D）が見本。
 3. `node MathArt_Lab/tools/shot.mjs MA-xxx --fast` で `thumb.webp` と見本の一覧（`/tmp/mathart/MA-xxx-looks.jpg`）を作り、**目で見て**、美しくなるまで直す。
 4. `node MathArt_Lab/tools/shot.mjs MA-xxx` でPC・タブレット・スマホ・まなびの画面を確かめる。番号はいくつも並べられる。
-5. `node MathArt_Lab/tools/check.mjs MA-xxx` が `✓` になるまで直す。
-6. `ready.js` の自分の行を `1` にして、`git pull --rebase` してから main へ push。直した時は数字を1つ上げる（公開中のページは、反映まで最大10分ほど古い内容が残る）。
+5. `node MathArt_Lab/tools/check.mjs MA-xxx` が（6のコラムも書いた上で） `✓` になるまで直す。
+6. `columns.js` にコラムを書く（使っている数学、数学の話、画面のどこを見るか）。小学校の作品で習っていない漢字にふりがながないと、`check.mjs` が知らせる。
+7. `ready.js` の自分の行を `1` にして、`git pull --rebase` してから main へ push。直した時は数字を1つ上げる（公開中のページは、反映まで最大10分ほど古い内容が残る）。
 
 ## 作品の決まり
 
@@ -74,7 +76,7 @@ export default ({TAU,num,css,glow})=>({           // K から使う道具だけ�
 
 ## 土台を変える時
 
-`kit/`・`gallery.*` を変えたら、`node MathArt_Lab/tools/bump.mjs` で全部の `?v=` を1つ上げる。`tools/check.mjs`（番号なし＝公開中の全部）と、2D・3Dを1つずつ `tools/shot.mjs` で確かめる。
+`kit/`・`gallery.*`・`columns.js` を変えたら、`node MathArt_Lab/tools/bump.mjs` で全部の `?v=` を1つ上げる。`tools/check.mjs`（番号なし＝公開中の全部）と、2D・3Dを1つずつ `tools/shot.mjs` で確かめる。
 
 共通の機能：見本・おまかせ・元に戻す（Ctrl/⌘+Z）・色・アート／まなび／ラボの切り替え・並べてくらべる・状態のURL・画像（透明も可）・動画（MP4、WebCodecsのあるブラウザ）・作品だけの表示（F）・一時停止（Space）・おまかせ（R）。「動きを減らす」設定の端末ではゆっくり動く。
 

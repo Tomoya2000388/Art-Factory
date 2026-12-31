@@ -1,0 +1,7 @@
+/* 丸い「！」と、数学のコラム */
+.bang{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 14px 0 6px;border:1px solid rgba(245,244,240,.5);background:rgba(0,0,0,.6);color:inherit;font-size:14px;font-weight:700;white-space:nowrap;cursor:pointer;transition:background-color .2s,color .2s}
+.bang i{width:30px;height:30px;border:2px solid;border-radius:50%;display:grid;place-items:center;font-style:normal}.bang i::before{content:'';width:3px;height:16px;background:linear-gradient(currentColor 10px,transparent 10px 13px,currentColor 13px)}
+.bang:active{background:#fff;color:#111}@media(hover:hover){.bang:hover{background:#fff;color:#111}}
+.use{display:flex;flex-wrap:wrap;gap:6px}.use span{border:1px solid rgba(245,244,240,.4);padding:3px 10px;font-size:14px;line-height:1.7}.use rt,.mathcol rt{font-size:.55em}
+.mathcol h3{margin:0;font-size:20px;line-height:1.5;font-weight:700;color:var(--ink)}.mathcol h4{margin:20px 0 0;padding-left:10px;border-left:3px solid;font-size:14px;line-height:1.4}
+.mathcol p{margin:8px 0 0;font-size:15px;line-height:2;-webkit-user-select:text;user-select:text}.mathcol .tex{margin-top:12px;padding:6px 0;overflow-x:auto;overflow-y:hidden;font-size:17px;scrollbar-width:none}.mathcol .katex-display{margin:0;text-align:left}.mathcol .katex-display>.katex{text-align:left}
