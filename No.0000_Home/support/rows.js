@@ -35,6 +35,9 @@ const eye=new IntersectionObserver(list=>{
 },{threshold:[0,.1,.26,.5,.75,1]});
 // 映像は、画面に入る少し手前から動かしておく
 const roll=e=>{if(!still&&e.near&&e.video.isConnected)e.video.play().catch(()=>{})};
+// 端末の設定（Macの低電力モードや、Safariの自動再生の設定など）で自動再生を止められた時は、画面に戻った時や、どこかを押した時にもう一度動かす
+const again=()=>{if(!document.hidden)for(const e of all)if(e.video.paused)roll(e)};
+for(const n of ['pointerup','keydown'])addEventListener(n,again,{passive:true});for(const n of ['focus','pageshow'])addEventListener(n,again);document.addEventListener('visibilitychange',again);
 const ahead=new IntersectionObserver(list=>{for(const {target:e,isIntersecting:on} of list){e.near=on;if(on)roll(e);else e.video.pause()}},{rootMargin:'40% 0px'});
 const all=TOOLS.map(row),norm=s=>s.normalize('NFKC').toLowerCase();let group='',find='';
 // 分類は、まだツールがないものも見せる（何が増えていくか分かるように）。言葉で探す時は、すべての分類から探す
