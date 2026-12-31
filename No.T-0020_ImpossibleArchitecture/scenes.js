@@ -1,6 +1,6 @@
 // だまし絵の立体。平行投影では「視線の向きにずらしても見た目が変わらない」ことを使い、
 // 本当は離れている端どうしを、決まった向きからだけつながって見せる
-import {THREE,TAU,clamp,lerp,smooth,EASE,rng} from './base/kit.js?v=20261231-13';
+import {THREE,TAU,clamp,lerp,smooth,EASE,rng} from './base/kit.js?v=20261231-14';
 const V3=THREE.Vector3,M4=THREE.Matrix4;
 export const TONES={dusk:['夕暮れ','#FFD9A0','#E8765A','#8C3B5E','#1F1433','#E58A66'],moon:['月夜','#E9ECF8','#8A93C8','#424A86','#0B0E2B','#343A7C'],sea:['深海','#C9F5E8','#3FA7A0','#1C4A66','#071826','#1D5A72'],stone:['石','#EFE5D0','#B5A68C','#665A47','#0F0D0A','#463B2C'],peach:['桃色','#FFF1E6','#F5A3B4','#B0568A','#2C1A45','#EFA59B'],mono:['白黒','#FFFFFF','#8C8C8C','#1A1A1A','#000000','#2A2A2A']};
 // 面の向きだけで3色に塗り分ける質感。平行投影の錯視では、影や遠近の手がかりを出さない

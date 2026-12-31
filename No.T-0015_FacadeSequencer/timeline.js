@@ -1,6 +1,6 @@
 // シーケンス。クリップを拍に合わせて置き、動かし、伸び縮みさせる（下のパネルの1つめのタブ）
-import {ROWS} from './pattern.js?v=20261231-13';
-import {nameOf} from './looks.js?v=20261231-13';
+import {ROWS} from './pattern.js?v=20261231-14';
+import {nameOf} from './looks.js?v=20261231-14';
 export function createSequence(h,{read,select,move,seek,locked,add,duplicate,remove}){
  const ruler=h('div',{class:'sq-ruler'}),rows=h('div',{class:'sq-rows'}),head=h('div',{class:'sq-head'}),body=h('div',{class:'sq-body'},ruler,rows,head),pos=h('output'),key=k=>h('span',{class:'af-key',text:k});
  const dup=h('button',{type:'button',onclick:duplicate},'複製 ',key('D')),del=h('button',{type:'button',onclick:remove},'消す ',key('Delete'));

@@ -1,6 +1,6 @@
-import {createSuite,P,BACKGROUNDS,h} from '../No.0000_Home/studio/suite.js?v=20261231-13';
-import {createEngine,motion,totalFrames,greenish,WIDTH,HEIGHT,FPS,MAX} from './phyllotaxis.js?v=20261231-13';
-import {DEFAULTS,LOOKS,THEMES} from './looks.js?v=20261231-13';
+import {createSuite,P,BACKGROUNDS,h} from '../No.0000_Home/studio/suite.js?v=20261231-14';
+import {createEngine,motion,totalFrames,greenish,WIDTH,HEIGHT,FPS,MAX} from './phyllotaxis.js?v=20261231-14';
+import {DEFAULTS,LOOKS,THEMES} from './looks.js?v=20261231-14';
 
 const GOLDEN=137.508;
 const CHOICES={

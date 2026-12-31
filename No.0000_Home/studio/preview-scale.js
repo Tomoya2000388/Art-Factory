@@ -156,6 +156,11 @@ export function createPreviewScale(canvas){
   for(const n of ['clear','clearBufferfv','clearBufferfi','clearBufferiv','clearBufferuiv'])gl[n]=(...a)=>{touched();raw[n](...a)};
  }
  const mine={
+  sync(){
+   if(!gl||gl.isContextLost())return null;
+   const s=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);if(!s)return null;gl.flush();
+   return ()=>{if(gl.isContextLost()||gl.getSyncParameter(s,gl.SYNC_STATUS)===gl.SIGNALED){gl.deleteSync(s);return true}return false};
+  },
   get scale(){return k},
   // フルに戻して1回描いた後に呼ぶ。粗いまま使い回されている下絵が残っていればtrue
   blurred:()=>blurred(),
@@ -164,5 +169,8 @@ export function createPreviewScale(canvas){
  };
  if(all[0]?.scale<1)mine.set(all[0].scale);
  all.push(mine);
- return {get scale(){return k},set:v=>all.map(s=>s.set(v)).some(Boolean),blurred:()=>all.map(s=>s.blurred()).some(Boolean)};
+ return {get scale(){return k},
+  // 今までの描画をGPUが描き終えたかを調べる関数を返す
+  fence(){const list=all.map(s=>s.sync()).filter(Boolean);return ()=>{while(list.length&&list[0]())list.shift();return !list.length}},
+  set:v=>all.map(s=>s.set(v)).some(Boolean),blurred:()=>all.map(s=>s.blurred()).some(Boolean)};
 }

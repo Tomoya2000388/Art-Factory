@@ -1,8 +1,8 @@
 // No.T-0025 Ribbon Body: 動く人体や動物を、体に沿うリボンの集まりに変える
-import {createApp,fmt} from './kit/ui.js?v=20261231-13';
-import {vatUniforms,setVat,vatGLSL,meshGeometry,cornerColor,rng} from './kit/model.js?v=20261231-13';
-import {pickSamples} from './kit/samples.js?v=20261231-13';
-import {analyze,trace} from './ribbon.js?v=20261231-13';
+import {createApp,fmt} from './kit/ui.js?v=20261231-14';
+import {vatUniforms,setVat,vatGLSL,meshGeometry,cornerColor,rng} from './kit/model.js?v=20261231-14';
+import {pickSamples} from './kit/samples.js?v=20261231-14';
+import {analyze,trace} from './ribbon.js?v=20261231-14';
 
 const themes=[['紅白金',['#D7263D','#FF6B5E','#FFF1DC','#E8B04A'],'#FFE7B0'],['シアンと紫',['#24D3FF','#5B7CFF','#C04DFF'],'#C8F6FF'],['絹',['#F7EFE2','#D9C7A8','#A8895C'],'#FFFFFF'],['炎',['#FF2E1F','#FF8A1F','#FFE08A'],'#FFF0C0'],['桜',['#FF6FA8','#FFC4DA','#FFFFFF'],'#FFFFFF'],['氷',['#1F5BFF','#7FDCFF','#FFFFFF'],'#FFFFFF'],['新緑',['#0C8F5C','#7BE36A','#F2FFB0'],'#F0FFD0'],['墨',['#F4F4F4','#8D8D92','#2C2C30'],'#FFFFFF'],['虹',['#FF4D4D','#FFC24D','#5BE37A','#4DB8FF','#A24DFF'],'#FFFFFF'],['藍と金',['#F0C35A','#C98B2B','#2F6BFF'],'#FFE9B0']];
 const th=i=>({colors:themes[i][1],accent:themes[i][2]});

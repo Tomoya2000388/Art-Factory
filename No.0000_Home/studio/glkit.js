@@ -1,5 +1,5 @@
 // WebGL2の小さな道具箱（workbench.jsと組み合わせて使う）。外部ライブラリは使わない。
-import {createPreviewScale} from './preview-scale.js?v=20261231-13';
+import {createPreviewScale} from './preview-scale.js?v=20261231-14';
 export function createGL(canvas=document.createElement('canvas'),{antialias=false}={}){
  createPreviewScale(canvas);// 「プレビューの画質」に合わせて、画面と同じ大きさの描き込み先だけを小さくする
  const gl=canvas.getContext('webgl2',{alpha:true,premultipliedAlpha:true,antialias,preserveDrawingBuffer:false,powerPreference:'high-performance'});

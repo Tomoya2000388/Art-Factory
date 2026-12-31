@@ -1,5 +1,5 @@
 // 蔓の伸びる道筋。建物の窓と外形を避けたりなぞったりしながら、空いている所へ枝分かれしていく
-import {TAU,clamp,lerp} from './base/kit.js?v=20261231-13';
+import {TAU,clamp,lerp} from './base/kit.js?v=20261231-14';
 export function growVines(c,s,r,inside){
  const w=c.wall,H=w.h,cell=H/70,nx=Math.ceil(w.w/cell)+2,ny=Math.ceil(H/cell)+2,D=new Float32Array(nx*ny),win=new Uint8Array(nx*ny),out=new Uint8Array(nx*ny),occ=new Float32Array(nx*ny),seg=[];
  for(const p of c.shapes('outline'))p.forEach((a,i)=>seg.push([a,p[(i+1)%p.length]]));

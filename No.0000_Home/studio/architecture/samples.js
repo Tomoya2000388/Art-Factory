@@ -1,5 +1,5 @@
 // 見本の建物。洋館は全作品共通（../mansion.js）。ビルと塔のある家は、ここで Black・Line・Nothing・写真代わりの絵と部材（parts）を描く
-import {mansion,pictures,R,P,path} from '../mansion.js?v=20261231-13';
+import {mansion,pictures,R,P,path} from '../mansion.js?v=20261231-14';
 // ビル：1920×1080。同じ大きさの窓が並ぶ
 function tower(){
  const W=1920,H=1080,windows=[];for(let r=0;r<6;r++)for(let c=0;c<10;c++)windows.push({x:282+c*138,y:118+r*136,w:104,h:88,n:2});

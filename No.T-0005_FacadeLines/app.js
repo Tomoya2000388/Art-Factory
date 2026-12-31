@@ -1,10 +1,10 @@
-import {createSuite,P,BACKGROUNDS,h} from '../No.0000_Home/studio/suite.js?v=20261231-13';
-import {createBuildingImages,sortPictures,combine,readPicture} from '../No.0000_Home/studio/building-images.js?v=20261231-13';
-import {createShots} from '../No.0000_Home/studio/shots.js?v=20261231-13';
-import {createEngine,cycleFrames,timing,tracing,FPS} from './engine.js?v=20261231-13';
+import {createSuite,P,BACKGROUNDS,h} from '../No.0000_Home/studio/suite.js?v=20261231-14';
+import {createBuildingImages,sortPictures,combine,readPicture} from '../No.0000_Home/studio/building-images.js?v=20261231-14';
+import {createShots} from '../No.0000_Home/studio/shots.js?v=20261231-14';
+import {createEngine,cycleFrames,timing,tracing,FPS} from './engine.js?v=20261231-14';
 import {STYLES,COLOR_THEMES} from './styles.js?v=20261228-2';
 import {readSvg} from './svgpath.js?v=20261228-2';
-import {SAMPLES} from './samples.js?v=20261231-13';
+import {SAMPLES} from './samples.js?v=20261231-14';
 
 const DIR={up:'下から上',down:'上から下',right:'左から右',left:'右から左',out:'中心から',in:'外側から'};
 const SHOW={draw:'描く',center:'中央から描く',fade:'フェード',flicker:'明滅',fly:'飛ぶ',dots:'点線'};

@@ -1,6 +1,6 @@
-import {createGL,PALETTE,paletteUniform,rgb} from '../No.0000_Home/studio/glkit.js?v=20261231-13';
+import {createGL,PALETTE,paletteUniform,rgb} from '../No.0000_Home/studio/glkit.js?v=20261231-14';
 import {readMask} from '../No.0000_Home/studio/mask.js?v=20261229-3';
-import {buildNetwork} from './network.js?v=20261231-13';
+import {buildNetwork} from './network.js?v=20261231-14';
 const SWAY=`uniform float sway,swayT;vec3 bend(vec3 p){return p+sway*vec3(sin(p.y*2.1+swayT+p.z),sin(p.x*1.7+swayT*1.+1.3),sin(p.x*1.3+p.y+swayT+4.))*.06;}`;
 const VS=`layout(location=0) in vec4 a;layout(location=1) in vec4 b;layout(location=2) in vec4 t;layout(location=3) in vec4 m;
 uniform mat4 vp;uniform vec3 eye;uniform float grow,fade,thick,thin,px;uniform int exitMode;${SWAY}

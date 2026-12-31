@@ -1,5 +1,5 @@
 // 1コマ前（または数コマ前）の絵を少し変形して、その上に素材を重ねる。これを毎コマくり返す
-import {createGL,NOISE,PALETTE,paletteUniform} from '../No.0000_Home/studio/glkit.js?v=20261231-13';
+import {createGL,NOISE,PALETTE,paletteUniform} from '../No.0000_Home/studio/glkit.js?v=20261231-14';
 const TAU=Math.PI*2,RAD=Math.PI/180;
 export const SHAPES={ring:'輪',poly:'多角形',star:'星',bars:'線',dots:'回る点',frame:'画面の枠',sparks:'火花',wave:'波線',picture:'画像・動画',text:'文字'};
 export const WARPS={none:'なし',swirl:'渦',flow:'流れ',ripple:'波紋',lens:'レンズ',pinch:'十字に引く',invert:'内外の反転'};

@@ -1,7 +1,7 @@
 // カオス力学系の軌跡。たくさんの出発点を4次のルンゲ・クッタ法でGPU上で同時に進め、履歴を線・帯・粒として描く。
-import {HEAD,LIB,FORMULA_GLSL,parseFormula,rng} from '../No.0000_Home/studio/lab/lab.js?v=20261231-13';
+import {HEAD,LIB,FORMULA_GLSL,parseFormula,rng} from '../No.0000_Home/studio/lab/lab.js?v=20261231-14';
 import {TW,rows,AT,createRibbons} from '../No.0000_Home/studio/lab/particles.js?v=20261229-6';
-import {SYSTEMS,VARS} from './systems.js?v=20261231-13';
+import {SYSTEMS,VARS} from './systems.js?v=20261231-14';
 const STEP=f=>HEAD+LIB+FORMULA_GLSL+AT+`out vec4 o;uniform sampler2D pos;uniform int N,iter,value,frame;uniform float a,b,c,d,e,f,t,dt,scl,bound,jitter,vref;uniform vec3 ctr,seed;
 vec3 F(vec3 p){float x=p.x,y=p.y,z=p.z;return vec3(f_ok(${f[0]}),f_ok(${f[1]}),f_ok(${f[2]}));}
 void main(){int id=int(gl_FragCoord.x)+int(gl_FragCoord.y)*1024;if(id>=N){o=vec4(0);return;}vec4 P=texelFetch(pos,pid(id),0);vec3 p=P.xyz/scl+ctr,v=vec3(0);

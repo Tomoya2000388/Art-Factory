@@ -1,10 +1,10 @@
-import {runWork,R,C,K,N,f,THREE,TAU,EASE,clamp,lerp,smooth,TEXT} from './base/kit.js?v=20261231-13';
-import {Membrane,NOISE} from './membrane.js?v=20261231-13';
-import {hand,handObject,serpent,scales,beast,BEAST_IDS} from './shapes.js?v=20261231-13';
-import {loadHead,facet} from './heads.js?v=20261231-13';
-import {FINISH,GLOSSY,finishId,finish,CALL,MATL_U,matlUniforms,modelMaterial} from './materials.js?v=20261231-13';
-import {BREAK,PIECE_VS,pieces} from './pieces.js?v=20261231-13';
-import {loadModel,loadUrl,isModel} from './models.js?v=20261231-13';
+import {runWork,R,C,K,N,f,THREE,TAU,EASE,clamp,lerp,smooth,TEXT} from './base/kit.js?v=20261231-14';
+import {Membrane,NOISE} from './membrane.js?v=20261231-14';
+import {hand,handObject,serpent,scales,beast,BEAST_IDS} from './shapes.js?v=20261231-14';
+import {loadHead,facet} from './heads.js?v=20261231-14';
+import {FINISH,GLOSSY,finishId,finish,CALL,MATL_U,matlUniforms,modelMaterial} from './materials.js?v=20261231-14';
+import {BREAK,PIECE_VS,pieces} from './pieces.js?v=20261231-14';
+import {loadModel,loadUrl,isModel} from './models.js?v=20261231-14';
 import {clone} from './vendor/SkeletonUtils.js';
 const V3=THREE.Vector3,OBJ={face:'眠る顔',grin:'笑う顔',laugh:'大笑いの顔',angry:'怒る顔',scream:'叫ぶ顔',shock:'驚く顔',pout:'すねた顔',old:'老人の顔',faces:'いろいろな顔',wolf:'狼',bull:'牛',lion:'獅子',eagle:'鷲',skull:'どくろ',hand:'手',human:'人',robot:'ロボット',serpent:'大蛇',ball:'球',own:'自分のモデル',none:'なし'},
  FACE={face:'calm',grin:'grin',laugh:'laugh',angry:'angry',scream:'scream',shock:'shock',pout:'pout',old:'calm',faces:''},MIXED=['scream','grin','angry','calm','shock','laugh','pout'];

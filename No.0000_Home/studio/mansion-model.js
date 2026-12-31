@@ -1,6 +1,6 @@
 // 洋館の3Dモデル。mansion.js の寸法を、そのまま閉じた立体の組み合わせにする（切る・砕く・粒にする作品でも使えるように、穴のない立体だけで組む）
 // 使い方： mansionModel(THREE) → THREE.Group（正面が+Z、地面がy=0、幅およそ14）
-import {MANSION as M} from './mansion.js?v=20261231-13';
+import {MANSION as M} from './mansion.js?v=20261231-14';
 export function mansionModel(THREE,colors={}){
  const c={wall:'#b9a88c',trim:'#e3d8c2',glass:'#39465a',roof:'#5d6b74',...colors},mats=Object.fromEntries(Object.entries(c).map(([k,v])=>[k,new THREE.MeshStandardMaterial({color:new THREE.Color(v)})]));
  const G=new THREE.Group,U=255,X=x=>(x-1920)/U,Y=y=>(1030-y)/U,add=(g,m,z)=>{const o=new THREE.Mesh(g,mats[m]);o.position.z=z;G.add(o)};

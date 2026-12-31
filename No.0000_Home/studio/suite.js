@@ -1,11 +1,11 @@
 // Art Factory Studio V2：After Effectsに近い制作画面を丸ごと用意する。作品（または作品群の部品）側は、
 // 「設定の一覧」と「1フレームの計算・描画」だけを渡す。使い方は README.md の「Studio V2」を参照。
 import {createStudio,bindPalette,isShortcut,normalizeHex} from './studio.js?v=20261228-3';
-import {createKeyframes,shownNo,formerNo,parseTime,timecode,same,sanitize,MAX_FRAMES} from './keyframes.js?v=20261231-13';
-import {createTransport} from './transport.js?v=20261231-13';
-import {h,ask,dialog,hotNumber,createMenuBar,openMenu,createEditing,createControls,createTimeline,createSplitters,createTabs} from './timeline.js?v=20261231-13';
-import {arrangeGroups,arrangePane,placeBlock} from './panel-order.js?v=20261231-13';
-import {createPreviewScale} from './preview-scale.js?v=20261231-13';
+import {createKeyframes,shownNo,formerNo,parseTime,timecode,same,sanitize,MAX_FRAMES} from './keyframes.js?v=20261231-14';
+import {createTransport} from './transport.js?v=20261231-14';
+import {h,ask,dialog,hotNumber,createMenuBar,openMenu,createEditing,createControls,createTimeline,createSplitters,createTabs} from './timeline.js?v=20261231-14';
+import {arrangeGroups,arrangePane,placeBlock} from './panel-order.js?v=20261231-14';
+import {createPreviewScale} from './preview-scale.js?v=20261231-14';
 import {makeZip} from './zip.js?v=20261229-3';
 // 作品一覧。指で使う端末からは、その端末用の一覧へ戻す（分け方は入口の entrance.js と同じ）
 const HOME=new URL(`../${!matchMedia('(pointer:coarse)').matches?'desktop':Math.min(screen.width,screen.height)<600?'phone':'tablet'}/`,import.meta.url).href;
@@ -192,13 +192,14 @@ function startSuite(suite,o,setFail){
   onFrame(f){o.follow?.(f,transport.playing&&!rec);schedule()},
   onBusy(on,p){$('v2-busy').hidden=!on;$('v2-busy').textContent=`計算中 ${Math.round(p*100)}%`},
   onPlay(on,f){o.follow?.(f,on,true);if(!on)settle();schedule()},
-  onError(e){fail(e);studio.refresh()}
+  onError(e){fail(e);studio.refresh()},
+  fence:()=>suite.scaler.fence(),tune:ms=>tune(ms)
  });
  // 止まっている時は、動画などをそのフレームに正確に合わせて描き直す
  let settling=0;
  function settle(){
   if(!o.prepare)return;clearTimeout(settling);
-  settling=setTimeout(async()=>{const f=transport.frame;if(transport.playing||rec||sequence)return;if(await o.prepare(f)===false)return;if(f===transport.frame&&!transport.playing&&!rec)transport.redraw()},60);
+  settling=setTimeout(async()=>{if(kf.gesture){settle();return}const f=transport.frame;if(transport.playing||rec||sequence)return;if(await o.prepare(f)===false)return;if(f===transport.frame&&!transport.playing&&!rec)transport.redraw()},60);
  }
  async function exact(f){if(o.prepare)await o.prepare(f);return transport.goto(f)}
 
@@ -345,18 +346,33 @@ function startSuite(suite,o,setFail){
  // ---------- プレビューの画質 ----------
  // 粗く描くのは見ている間だけ。書き出しとPNG保存の間（fine）は、必ずフルにする
  const QUALITY='artfactory_v2_quality',query=new URLSearchParams(location.search),fixed=query.has('bench')||query.has('ui');// 測定とタッチ版はフルのまま
- let quality=1,fine=false;
+ let quality=1,fine=false,ease=1;
  const redo=async()=>{if(o.sim)await transport.reload();else if(!transport.playing)await transport.seek(transport.frame)};
  async function rescale(){
-  if(!suite.scaler.set(fine?1:quality)||!ready)return;
+  if(!suite.scaler.set(fine?1:Math.min(quality,ease))||!ready)return;
   await redo();
   // 作品が作り置きしている下絵が粗いままなら、すべての設定を渡し直して作り直してもらう
   if(suite.scaler.scale<1)return;
   if(transport.playing)await new Promise(r=>setTimeout(r,120));
-  if(!suite.scaler.blurred())return;
+  if(suite.scaler.blurred())await refill();
+ }
+ async function refill(){
   for(const id in applied)applied[id]=undefined;width=0;applySize();transport.redraw();
   for(let i=0;i<400&&!canDraw()&&!suite.failed;i++)await new Promise(r=>setTimeout(r,50));
   await redo();
+ }
+ // アダプティブ解像度（After Effectsと同じ）：値をドラッグしている間、描くのに時間がかかる作品だけ粗く描き、手を離したら選んだ画質に戻す
+ // 前のコマの結果を使う作品（sim）と、粗い下絵を使い回す作品では、戻す時の計算が重いので行わない
+ let adaptive=!fixed&&!o.sim,skip=0,easing=0;
+ function tune(ms){
+  if(!adaptive||fine||!ready)return;if(skip>0){skip--;return}
+  const next=ms>120?.25:ms>30?Math.min(ease,ease<1&&ms>45?.25:.5):ease;
+  if(next<ease&&next<quality){ease=next;skip=1;suite.scaler.set(Math.min(quality,ease));clearTimeout(easing);easing=setTimeout(relax,120)}
+ }
+ async function relax(){
+  if(kf.gesture||busy()){easing=setTimeout(relax,80);return}
+  easing=0;ease=1;skip=0;if(!suite.scaler.set(fine?1:quality))return;transport.redraw();
+  if(suite.scaler.scale===1&&suite.scaler.blurred()){adaptive=false;await refill()}
  }
  async function setFine(on){fine=on;await rescale()}
  function setQuality(q){quality=[1,.5,.25].includes(q)&&!fixed?q:1;$('v2-quality').value=String(quality).replace('0.','.');if(!busy())void rescale()}

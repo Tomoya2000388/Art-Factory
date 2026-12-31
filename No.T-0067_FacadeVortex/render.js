@@ -1,4 +1,4 @@
-import {THREE,rng} from '../No.0000_Home/studio/architecture/kit.js?v=20261231-13';
+import {THREE,rng} from '../No.0000_Home/studio/architecture/kit.js?v=20261231-14';
 import {MOTION} from './motion.js?v=5';
 import {fracture,area,centroid} from './fracture.js?v=5';
 const V2=THREE.Vector2,V3=THREE.Vector3,V4=THREE.Vector4,ADD={transparent:true,depthWrite:false,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneFactor,blendSrcAlpha:THREE.OneFactor,blendDstAlpha:THREE.OneFactor};

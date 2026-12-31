@@ -1,6 +1,6 @@
 // 布の描画。影・織り目・つや・透けを計算する
-import {createCloth,FLOOR} from './cloth.js?v=20261231-13';
-import {lin} from './gl.js?v=20261231-13';
+import {createCloth,FLOOR} from './cloth.js?v=20261231-14';
+import {lin} from './gl.js?v=20261231-14';
 const VS=`layout(location=0) in vec3 p;layout(location=1) in vec3 n;layout(location=2) in float e;out float ed;uniform mat4 vp;uniform ivec2 grid;out vec3 P,N;out vec2 uv;
 void main(){P=p;N=n;ed=e;uv=vec2(gl_VertexID%grid.x,gl_VertexID/grid.x)/vec2(grid-1);gl_Position=vp*vec4(p,1);}`;
 const FRAY=`float fray(float e,vec2 uv){vec2 q=uv*900.;return e<=0.?0.:e-.42-.3*sin(q.x*.37+sin(q.y*.23)*2.)*sin(q.y*.41+1.7)-.22*sin(q.x*1.7)*sin(q.y*1.9);}`;

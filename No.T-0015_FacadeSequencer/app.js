@@ -1,11 +1,11 @@
-import {createTool,download,h,f1,f2,pct,sec,or0} from './kit.js?v=20261231-13';
-import {sanitize} from '../No.0000_Home/studio/suite.js?v=20261231-13';
-import {ORDERS} from './building.js?v=20261231-13';
-import {createEngine} from './engine.js?v=20261231-13';
-import {analyzeAudio} from './audio.js?v=20261231-13';
-import {createSequence} from './timeline.js?v=20261231-13';
-import {CLIP,PATTERNS,TARGETS,FILLS,PARTS,RATES,REACTS,BLENDS,COLOR_BY,ROWS,duration} from './pattern.js?v=20261231-13';
-import {DEFAULTS,STYLES,THEMES,makeClip} from './looks.js?v=20261231-13';
+import {createTool,download,h,f1,f2,pct,sec,or0} from './kit.js?v=20261231-14';
+import {sanitize} from '../No.0000_Home/studio/suite.js?v=20261231-14';
+import {ORDERS} from './building.js?v=20261231-14';
+import {createEngine} from './engine.js?v=20261231-14';
+import {analyzeAudio} from './audio.js?v=20261231-14';
+import {createSequence} from './timeline.js?v=20261231-14';
+import {CLIP,PATTERNS,TARGETS,FILLS,PARTS,RATES,REACTS,BLENDS,COLOR_BY,ROWS,duration} from './pattern.js?v=20261231-14';
+import {DEFAULTS,STYLES,THEMES,makeClip} from './looks.js?v=20261231-14';
 
 // 右の設定欄とタイムラインは、選んでいるクリップのもの。値は設定（kf）側にあり、ほかのクリップの値とキーは
 // clips[i] の中（keys:{設定:[{frame,value,ease}]}）にしまっておく。選び直す時に、まとめて入れ替える

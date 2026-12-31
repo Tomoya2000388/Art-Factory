@@ -1,6 +1,6 @@
 // 登場するキャラクター。計算で作る人形（忍者・猫・猿など）と、読み込んだモデルを、同じ動きの名前で動かす
-import {THREE,TAU,clamp,lerp,smooth} from '../No.0000_Home/studio/architecture/kit.js?v=20261231-13';
-import {Solid} from './solid.js?v=20261231-13';
+import {THREE,TAU,clamp,lerp,smooth} from '../No.0000_Home/studio/architecture/kit.js?v=20261231-14';
+import {Solid} from './solid.js?v=20261231-14';
 import {clone} from '../No.0000_Home/studio/architecture/vendor/SkeletonUtils.js';
 const V3=THREE.Vector3,s=Math.sin,cs=Math.cos,PI=Math.PI,M4=THREE.Matrix4;
 // 壁の奥（z<0）にある部分は、いまいる窓の範囲だけに見せる

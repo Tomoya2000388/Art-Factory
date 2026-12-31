@@ -1,6 +1,6 @@
 // Art Factory Studio V2：After Effectsに近い操作の編集画面。
 // メニュー・ダイアログ・値の入力・エフェクトコントロール・タイムラインを提供する。データはkeyframes.js、再生はtransport.jsが持つ。
-import {EASES,isHold,parseTime,timecode} from './keyframes.js?v=20261231-13';
+import {EASES,isHold,parseTime,timecode} from './keyframes.js?v=20261231-14';
 import {normalizeHex} from './palette.js?v=20261228-3';
 
 export function h(tag,props={},...children){
@@ -79,8 +79,19 @@ export const format=(p,v)=>{
   default:return p.format?p.format(v):v.toFixed(digitsOf(p))+(p.unit||'');
  }
 };
+// 数値の最小の刻み（画面に出る桁）と、1px動かした時に変わる量。
+// どの設定も、およそ200pxで端から端まで届き、少し動かしただけで必ず数字が変わる速さにそろえる（%と角度はAfter Effectsと同じ1pxで約1）
+const unitOf=p=>p.percent||p.type==='int'||p.type==='seed'?1:10**-digitsOf(p);
+const rateOf=p=>{
+ const u=unitOf(p),[a,b]=p.soft||[p.min,p.max],span=(b-a)*(p.percent?100:1);
+ if(p.type==='vec')return Math.max(u,p.scrub||0);
+ if(p.type==='seed'||!(span>0&&span<Infinity)||p.type==='number'&&u===1&&span>=1000)return u; // シードと、画面の座標（px）は1pxで1
+ const fast=Math.max(u,span/200);return p.type==='int'?Math.min(fast,Math.max(.2,span/40)):Math.min(fast,u*10,span/40);
+};
+// つまみの刻み。粗いと、つまみが飛び飛びに動いて遅れて見える
+const slideOf=p=>p.type==='int'?p.step:Math.min(p.step||1,p.percent?.01:unitOf(p));
 // 青い数値：左右ドラッグで増減（Shiftで10倍、Ctrl/⌘で1/10）、クリックで直接入力
-export function hotNumber({label,show,get,set,step=1,parse=t=>{const v=Number(String(t).normalize('NFKC').replace(/[^\d.+-]/g,''));return Number.isFinite(v)&&/\d/.test(t)?v:null},scrub=true,cls=''}){
+export function hotNumber({label,show,get,set,step=1,rate=step,parse=t=>{const v=Number(String(t).normalize('NFKC').replace(/[^\d.+-]/g,''));return Number.isFinite(v)&&/\d/.test(t)?v:null},scrub=true,cls=''}){
  const el=h('span',{class:'v2-hot '+cls,tabIndex:0,role:'spinbutton','aria-label':label,title:label+'：ドラッグで増減、クリックで直接入力'});
  let input=null,down=null;
  function open(){
@@ -108,10 +119,10 @@ export function hotNumber({label,show,get,set,step=1,parse=t=>{const v=Number(St
  const move=e=>{
   if(!down||e.pointerId!==down.id||!scrub)return;
   if(e.pointerType==='mouse'&&!(e.buttons&1)){up(e);return} // 離した合図が届かなかった時
-  if(!down.moved&&Math.abs(e.clientX-down.x)<3)return;
-  if(!down.moved){down.moved=true;down.last=e.clientX;document.body.classList.add('v2-scrubbing')}
+  if(!down.moved&&Math.abs(e.clientX-down.x)<2)return;
+  if(!down.moved){down.moved=true;document.body.classList.add('v2-scrubbing')}
   down.sum+=(e.clientX-down.last)*(e.shiftKey?10:e.ctrlKey||e.metaKey?.1:1);down.last=e.clientX;
-  const v=down.v+Math.round(down.sum)*step;set(Number(v.toFixed(6)),down.tag);
+  const v=Number((down.v+Math.round(down.sum*rate/step)*step).toFixed(6));if(v!==down.now){down.now=v;set(v,down.tag)}
  };
  const up=e=>{if(!down||e.pointerId!==down.id)return;removeEventListener('pointermove',move,true);removeEventListener('pointerup',up,true);removeEventListener('pointercancel',up,true);const click=!down.moved&&e.type==='pointerup';down=null;document.body.classList.remove('v2-scrubbing');if(click)open()};
  el.addEventListener('keydown',e=>{
@@ -167,7 +178,7 @@ export function valueField(p,{get,edit}){
  const count=p.type==='vec'?p.labels.length:1,digits=digitsOf(p);
  const fields=Array.from({length:count},(_,i)=>{
   const one=()=>p.type==='vec'?get()[i]:get();
-  const f=hotNumber({label:p.label+(p.type==='vec'?' '+p.labels[i]:''),step:p.percent?1:p.scrub||p.step||1,
+  const f=hotNumber({label:p.label+(p.type==='vec'?' '+p.labels[i]:''),step:unitOf(p),rate:rateOf(p),
    show:()=>p.type==='vec'?one().toFixed(digits):format(p,one()),
    get:()=>p.percent?+(one()*100).toFixed(2):+one().toFixed(Math.max(digits,p.type==='vec'?3:digits)),
    set(v,t){if(p.type==='vec'){const now=get().slice();now[i]=v;edit(now,t)}else edit(p.percent?v/100:v,t)}});
@@ -250,7 +261,7 @@ export function createControls({root,editing,groups,title,buttons=[],inactive=()
    let slider=null;
    if(p.type==='number'||p.type==='int'){
     const [a,b]=p.soft||[p.min,p.max];let tag='';
-    slider=h('input',{type:'range',min:a,max:b,step:p.step,'aria-label':p.label+' スライダー',onpointerdown(){tag=`${id}#${++gestures}`},oninput(){edit(Number(slider.value),tag||id+'#range')},onchange(){tag=''}});
+    slider=h('input',{type:'range',min:a,max:b,step:slideOf(p),'aria-label':p.label+' スライダー',onpointerdown(){tag=`${id}#${++gestures}`},oninput(){edit(Number(slider.value),tag||id+'#range')},onchange(){tag=''}});
     row.append(slider);
    }
    row.addEventListener('contextmenu',e=>{e.preventDefault();openMenu(paramMenu(editing,id),e.clientX,e.clientY)});

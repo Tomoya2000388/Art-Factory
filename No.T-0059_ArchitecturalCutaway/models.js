@@ -1,5 +1,5 @@
 // モデルの読み込み（GLB / glTF / FBX / OBJ）。ファイルは外部に送信しない。高さを1、中心を原点にそろえる
-import {THREE} from '../No.0000_Home/studio/architecture/kit.js?v=20261231-13';
+import {THREE} from '../No.0000_Home/studio/architecture/kit.js?v=20261231-14';
 const ext=n=>n.split('.').pop().toLowerCase(),base=n=>decodeURIComponent(n).replace(/\\/g,'/').split('/').pop().toLowerCase();
 export const isModel=f=>/\.(glb|gltf|fbx|obj|blend)$/i.test(f.name);
 export async function loadModel(files){

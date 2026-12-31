@@ -1,5 +1,5 @@
-import {createTool,fmt} from './kit.js?v=20261231-13';
-import {createEngine} from './engine.js?v=20261231-13';
+import {createTool,fmt} from './kit.js?v=20261231-14';
+import {createEngine} from './engine.js?v=20261231-14';
 const morph=s=>['text','human','wall'].includes(s.form),free=s=>s.form!=='wall';
 createTool({
  no:'T-0023',name:'Liquid Metal',file:'LiquidMetal',engine:createEngine,rates:{envSpin:'rate'},shape:true,camera:{min:2,max:12},minPitch:-60,lite:true,sec:8,pulse:'しずくの大きさの反応',

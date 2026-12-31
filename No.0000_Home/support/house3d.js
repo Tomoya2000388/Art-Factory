@@ -3,7 +3,7 @@
 //   押す＝次の配色が、押した所から波のように広がる ／ なぞる＝その場所に光がともる ／ 色の帯に触れる＝その色の部分だけが光る
 // 3Dを描けない環境では、平らな洋館（building.js）に切り替わる。絵の作り方は紹介映像と同じ（media/P-0001.mp4 と構図・色・動きがそろう）
 import * as THREE from './vendor/three.r170.module.min.js';
-import {mansionModel} from '../studio/mansion-model.js?v=20261231-13';
+import {mansionModel} from '../studio/mansion-model.js?v=20261231-14';
 // 順番は メイン・アクセント（窓の明かりもこの色）・差し色・サブ・深い色。1つめは紹介映像の色
 const PALETTES=[
  ['#FF4E27','#FFAA38','#1A7CCE','#CE167C','#4B21AD'],

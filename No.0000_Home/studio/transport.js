@@ -5,8 +5,13 @@
 //  show(values,frame)     時間を進めずに、今の設定で描く
 //  save() / load(state)   途中の状態の保存と復元（戻るシークを速くする）。saveが無い作品は、戻るたびに0フレーム目から計算する
 // stateless:true の作品は、どのフレームもすぐ描ける（begin・advanceは使わない）。simIdsは一覧か、一覧を返す関数
-export function createTransport({kf,sim,simIds=[],stateless=false,onFrame=()=>{},onBusy=()=>{},onPlay=()=>{},onError=e=>{throw e}}){
+export function createTransport({kf,sim,simIds=[],stateless=false,onFrame=()=>{},onBusy=()=>{},onPlay=()=>{},onError=e=>{throw e},fence=null,tune=()=>{}}){
  const SLICE=14,MAX_POINTS=120;
+ // 値をドラッグしている間は、前の絵をGPUが描き終えるまで次を送らない。描画がたまると、つまみや数字まで遅れて動くため
+ // fence() は「描き終えたか」を調べる関数を返す。tune(ミリ秒) は、ドラッグ中に描く直前に、前の絵にかかった時間を渡して呼ぶ
+ let pending=null,sent=0,cost=0,gapUntil=0,heavy=0,touched=0;
+ const drawing=()=>{if(!pending)return false;const t=performance.now()-sent;if(!pending()&&t<500)return true;pending=null;cost=t;gapUntil=performance.now()+Math.min(100,t*.5);return false};
+ const watch=()=>{if(drawing())setTimeout(watch,4)}; // 手が止まっていても、かかった時間を正しく測る
  const REST=28; // 値を動かしている間、続けて描き直す間隔（ミリ秒）。映像は30fpsなので、それ以上は描かない
  let drawn=0,later=0,near=false;
  let frame=0,at=-1,playing=false,loop=true,gap=30,points=new Map(),job=0,busy=false,settle=0,t0=0,f0=0,stale=false,waiting=false;
@@ -27,13 +32,20 @@ export function createTransport({kf,sim,simIds=[],stateless=false,onFrame=()=>{}
   if(best>=0){sim.load(points.get(best),values(best));at=best}else{sim.begin(values(0));at=0}
  }
  function step(){near=false;at++;if(!stateless)sim.advance(values(at),at);keep()}
- function draw(){clearTimeout(later);later=0;drawn=performance.now();sim.show(values(frame),frame);drawn=Math.max(drawn,performance.now()-4);onFrame(frame)}
+ function draw(){
+  clearTimeout(later);later=0;const held=kf.gesture&&fence;if(held){tune(cost);cost=0}
+  drawn=performance.now();sim.show(values(frame),frame);
+  if(held){sent=performance.now();heavy=sent-drawn;pending=fence();setTimeout(watch,0)}
+  drawn=Math.max(drawn,performance.now()-4);onFrame(frame);
+ }
  // 続けて届く変更（ドラッグなど）では、間隔を空けて描く。1回だけの変更はすぐ描き、最後の値も必ず描く
  function drawSoon(){
   const wait=drawn+REST-performance.now();
-  if(wait<=0&&!later){draw();return}
-  onFrame(frame);
-  if(!later)later=setTimeout(()=>{later=0;if(playing||busy||!(at===frame||near))return;try{draw()}catch(e){onError(e)}},Math.max(0,wait));
+  if(wait<=0&&!later&&!kf.gesture){draw();return}
+  onFrame(frame);touched=performance.now();
+  // ドラッグ中は、つまみと数字を先に画面へ出してから描く。形の作り直しなどで重い時は、手が少し止まるのを待つ
+  const run=()=>{later=0;if(playing||busy||!(at===frame||near))return;if(kf.gesture&&(drawing()||performance.now()<gapUntil||heavy>50&&performance.now()-touched<90&&performance.now()-drawn<600)){later=setTimeout(run,4);return}try{draw()}catch(e){onError(e)}};
+  if(!later)later=setTimeout(run,Math.max(kf.gesture?8:0,wait));
  }
  // 戻り値：着いたらtrue、途中で別の操作に置き換わったらfalse
  function seek(target,{limit=true}={}){
@@ -76,6 +88,7 @@ export function createTransport({kf,sim,simIds=[],stateless=false,onFrame=()=>{}
   try{
    const now=performance.now(),want=f0+Math.floor((now-t0)*kf.fps/1000),end=range()[1];
    if(at!==frame){void wrap();return}
+   if(kf.gesture&&drawing()){requestAnimationFrame(tick);return}
    let moved=false;
    while(frame<want&&frame<end-1&&performance.now()-now<24){step();frame=at;moved=true}
    if(moved)draw();

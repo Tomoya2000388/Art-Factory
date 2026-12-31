@@ -1,5 +1,5 @@
 // 敷き詰めたパネルに、波を伝えながら回転・開閉・分離させる。すべて時刻だけで決まる
-import {createGL,rgb} from '../No.0000_Home/studio/glkit.js?v=20261231-13';
+import {createGL,rgb} from '../No.0000_Home/studio/glkit.js?v=20261231-14';
 import {createStage,prism,put,mul,move,turn,scale} from '../No.0000_Home/studio/stage3d.js?v=20261229-3';
 const TAU=Math.PI*2,S3=Math.sqrt(3),clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),ease=t=>t*t*(3-2*t),reg=(n,r,o)=>Array.from({length:n},(_,i)=>{const a=o+i/n*TAU;return [Math.cos(a)*r,Math.sin(a)*r]});
 // 並べ方：各タイルの中心・向き・互い違いの符号と、1枚の形（大きさ1）
