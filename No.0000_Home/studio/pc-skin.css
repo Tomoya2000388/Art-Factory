@@ -1,8 +1,8 @@
 /* PC版の見た目（黒地に白）。timeline.css の後に読み、html[data-pc-skin] に効く。
    色・線・書体だけを変える。配置・大きさ・行の高さ・つかめる範囲は timeline.css のまま（After Effectsに近い操作感を変えない）。
-   色が付くのは作品と配色見本だけ。例外は注意書きの黄色。選択中と触れた時＝反転、押せるもの＝細い枠線、動かせる数値＝点線の下線。 */
+   色が付くのは作品と配色見本だけ。例外は注意書きの黄色と、キーを打っている項目のストップウォッチの水色。選択中と触れた時＝反転、押せるもの＝細い枠線、動かせる数値＝点線の下線。 */
 @font-face{font-family:Archivo;src:url(../fonts/archivo.woff2) format('woff2');font-weight:100 900;font-stretch:62% 125%;font-display:swap}
-html[data-pc-skin]{--k-bg:#000;--k-ink:#f5f4f0;--k-soft:#a9aaa8;--k-line:rgba(245,244,240,.17);--k-hair:rgba(245,244,240,.09);--k-edge:rgba(245,244,240,.38);--k-tint:rgba(245,244,240,.09);--k-alert:#ffd27a;--k-font:Archivo,"Hiragino Sans","Yu Gothic UI","Noto Sans JP","Noto Sans CJK JP",sans-serif}
+html[data-pc-skin]{--k-bg:#000;--k-ink:#f5f4f0;--k-soft:#a9aaa8;--k-line:rgba(245,244,240,.17);--k-hair:rgba(245,244,240,.09);--k-edge:rgba(245,244,240,.38);--k-tint:rgba(245,244,240,.09);--k-alert:#ffd27a;--k-key:#4cc3ff;--k-font:Archivo,"Hiragino Sans","Yu Gothic UI","Noto Sans JP","Noto Sans CJK JP",sans-serif}
 html[data-pc-skin] body.af-studio.af-v2{--bg:#000;--panel:#000;--panel2:#000;--line:var(--k-line);--soft:var(--k-tint);--text:var(--k-ink);--dim:var(--k-soft);--hot:var(--k-ink);--sel:var(--k-ink);--head:var(--k-ink);--work:var(--k-soft);--af-text:var(--k-ink);--af-muted:var(--k-soft);--af-border:var(--k-line);--af-accent:var(--k-alert);--af-mono:var(--k-font);background:#000;color:var(--k-ink);font-family:var(--k-font);font-variant-numeric:tabular-nums}
 
 /* ボタン：枠線だけ。選択中と触れた時は反転 */
@@ -66,8 +66,9 @@ html[data-pc-skin] .af-v2 .v2-value label{color:var(--k-ink)}
 html[data-pc-skin] .af-v2 :is(.v2-watch,.tl-kbtn,.v2-twirl){background:none;color:var(--k-ink);border-color:transparent}
 html[data-pc-skin] .af-v2 :is(.v2-watch,.tl-kbtn,.v2-twirl):is(:hover,:active,[aria-pressed=true]):not(:disabled){background:none;border-color:transparent;color:var(--k-ink)}
 html[data-pc-skin] .af-v2 .v2-watch{color:#8b8c8a}
-html[data-pc-skin] .af-v2 .v2-watch[aria-pressed=true] circle{fill:var(--k-ink)}
-html[data-pc-skin] .af-v2 .v2-watch[aria-pressed=true] path{stroke:var(--k-ink)}
+/* キーを打っている項目のストップウォッチは、After Effectsと同じ水色（ユーザーの希望。白にしない） */
+html[data-pc-skin] .af-v2 .v2-watch[aria-pressed=true] svg{stroke:var(--k-key)}
+html[data-pc-skin] .af-v2 .v2-watch[aria-pressed=true] circle{fill:#12608f}
 html[data-pc-skin] .af-v2 .v2-twirl:before{border-left-color:var(--k-ink)}
 
 /* エフェクトコントロール */

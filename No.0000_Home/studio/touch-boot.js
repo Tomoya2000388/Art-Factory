@@ -22,7 +22,7 @@
  })();
  if(ui!=='tablet'&&ui!=='phone'){
   // PC版の見た目（黒地に白）の試作。?skin=black の時だけ pc-skin.css を読む。直したら K を上げる
-  const K='1';
+  const K='2';
   if(q.get('skin')==='black'){const s=d.createElement('link');s.rel='stylesheet';s.href=new URL('pc-skin.css?v='+K,base).href;d.head.append(s);d.documentElement.dataset.pcSkin='black'}
   addEventListener('DOMContentLoaded',palettes);return}
  const link=d.createElement('link');link.rel='stylesheet';link.href=new URL('touch.css?v='+V,base).href;d.head.append(link);
