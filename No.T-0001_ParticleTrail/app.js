@@ -13,7 +13,7 @@ const LOOKS={
 };
 const OUTPUTS={normal:'通常',matte:'白黒マット'};
 const state={...structuredClone(DEFAULTS),output:'normal'};
-const suite=createSuite({no:'T-0001',title:'ParticleTrail',links:[['Processing版（PDE）を保存','./ParticleTrail/ParticleTrail.pde']]}),{canvas}=suite,g=canvas.getContext('2d'),engine=createParticles();
+const suite=createSuite({no:'T-0001',title:'ParticleTrail'}),{canvas}=suite,g=canvas.getContext('2d'),engine=createParticles();
 canvas.width=1920;canvas.height=1080;
 
 // ---------- ポイント：渦の中心。After Effectsの「位置」と同じ座標（左上が 0, 0）で、プレビューのドラッグでも動かせる ----------

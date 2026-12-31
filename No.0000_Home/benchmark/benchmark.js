@@ -1,5 +1,5 @@
 // ベンチマークの画面。作品側の測定は ../studio/bench.js、保存と区分は store.js。
-import {works as all} from '../catalog.js?v=8';
+import {works as all} from '../catalog.js?v=9';
 import {readResults,clearResults,readRun,writeRun,addResult,level,LEVEL,FAIL} from './store.js?v=1';
 // さくっと計測で測る作品：実機で遅かった作品と、計算や描画の負荷が大きかった作品。新しく重い作品を足したら、ここにも足す
 const HEAVY=['0002','0003','0004','0007','0008','0012','0014','0017','0022','0027','0047','0048','0053','0055','0064','0065'].map(n=>'T-'+n);

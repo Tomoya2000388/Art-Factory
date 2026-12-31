@@ -1,5 +1,5 @@
 // 作品選択。端末は各ページの body の data-device で決まる。カテゴリーごとに1画面へ収め、作品をはっきり並べる。スクロールの代わりに画面を切り替える。
-import {works as all} from './catalog.js?v=8';
+import {works as all} from './catalog.js?v=9';
 import * as devices from './devices.js?v=10';
 import {flow} from './flow.js?v=6';
 import {readResults,level,LEVEL} from './benchmark/store.js?v=1';

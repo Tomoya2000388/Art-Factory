@@ -13,7 +13,7 @@ const PRESETS=[
 ];
 const times=v=>v.toFixed(2)+'x',percent=v=>Math.round(v*100)+'%';
 const state={seed:284910,background:'#000000',customColors:['#E62217','#FFB71C'],output:'normal',...DEFAULTS};
-const suite=createSuite({no:'T-0002',title:'Koi Generator',links:[['4K（3840×2160）で書き出せるオリジナル版','./legacy.html']]}),{canvas}=suite;
+const suite=createSuite({no:'T-0002',title:'Koi Generator'}),{canvas}=suite;
 let engine=null;try{engine=createKoiEngine({canvas,state})}catch(e){suite.fail(e)}
 
 // シードから構成を作る。乱数を引く順番はオリジナル版と同じ（同じシードで同じ構成になる）
