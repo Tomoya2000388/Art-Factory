@@ -1,0 +1,141 @@
+/* PC版の見た目（黒地に白）。timeline.css の後に読み、html[data-pc-skin] に効く。
+   色・線・書体だけを変える。配置・大きさ・行の高さ・つかめる範囲は timeline.css のまま（After Effectsに近い操作感を変えない）。
+   色が付くのは作品と配色見本だけ。例外は注意書きの黄色。選択中と触れた時＝反転、押せるもの＝細い枠線、動かせる数値＝点線の下線。 */
+@font-face{font-family:Archivo;src:url(../fonts/archivo.woff2) format('woff2');font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+html[data-pc-skin]{--k-bg:#000;--k-ink:#f5f4f0;--k-soft:#a9aaa8;--k-line:rgba(245,244,240,.17);--k-hair:rgba(245,244,240,.09);--k-edge:rgba(245,244,240,.38);--k-tint:rgba(245,244,240,.09);--k-alert:#ffd27a;--k-font:Archivo,"Hiragino Sans","Yu Gothic UI","Noto Sans JP","Noto Sans CJK JP",sans-serif}
+html[data-pc-skin] body.af-studio.af-v2{--bg:#000;--panel:#000;--panel2:#000;--line:var(--k-line);--soft:var(--k-tint);--text:var(--k-ink);--dim:var(--k-soft);--hot:var(--k-ink);--sel:var(--k-ink);--head:var(--k-ink);--work:var(--k-soft);--af-text:var(--k-ink);--af-muted:var(--k-soft);--af-border:var(--k-line);--af-accent:var(--k-alert);--af-mono:var(--k-font);background:#000;color:var(--k-ink);font-family:var(--k-font);font-variant-numeric:tabular-nums}
+
+/* ボタン：枠線だけ。選択中と触れた時は反転 */
+html[data-pc-skin] .af-v2 :is(button,select,input){border-radius:0}
+html[data-pc-skin] .af-v2 button:where(:not(.v2-swatch,.af-palette-swatch,.v2-handle,.fc-handle,.sq-clip)){background:transparent;color:var(--k-ink);border-color:var(--k-edge)}
+html[data-pc-skin] .af-v2 button:where(:not(.v2-swatch,.af-palette-swatch,.v2-handle,.fc-handle,.sq-clip)):hover:not(:disabled){background:var(--k-tint);border-color:var(--k-ink)}
+html[data-pc-skin] .af-v2 button:where(:not(.v2-swatch,.af-palette-swatch,.v2-handle,.fc-handle,.sq-clip)):is([aria-pressed=true],:active:not(:disabled)),
+html[data-pc-skin] .af-v2 button.main,html[data-pc-skin] .af-v2 .af-record{background:var(--k-ink);border-color:var(--k-ink);color:#000;font-weight:600}
+html[data-pc-skin] .af-v2 :is(button.main,.af-record):hover:not(:disabled){background:#000;color:var(--k-ink)}
+html[data-pc-skin] .af-v2 button[aria-pressed=true] small{color:inherit}
+html[data-pc-skin] .af-v2 :is(select,input[type=text],input[type=search],input[type=number],textarea,.v2-text,.v2-hot-input){background:#000;color:var(--k-ink);border:1px solid var(--k-edge)}
+html[data-pc-skin] .af-v2 :is(select,input[type=search],.v2-text):hover{border-color:var(--k-ink)}
+html[data-pc-skin] .af-v2 select option{background:#000;color:var(--k-ink)}
+html[data-pc-skin] .af-v2 input::placeholder{color:var(--k-soft)}
+html[data-pc-skin] .af-v2 input[type=checkbox]{accent-color:var(--k-ink)}
+html[data-pc-skin] .af-v2 .af-key{background:none;border-color:var(--k-edge);border-radius:0;color:inherit;box-shadow:none}
+
+/* 上の帯とタブ */
+html[data-pc-skin] .af-v2 .v2-bar{background:#000}
+html[data-pc-skin] .af-v2 .v2-brand{color:var(--k-ink)}
+html[data-pc-skin] .af-v2 .v2-menubar-item{border-color:transparent}
+html[data-pc-skin] .af-v2 .v2-menubar-item:hover:not(:disabled){border-color:transparent}
+html[data-pc-skin] .af-v2 .v2-menubar-item[aria-expanded=true]{background:var(--k-ink);color:#000}
+html[data-pc-skin] .af-v2 .af-codec{background:none;border-color:var(--k-line);border-radius:0;color:var(--k-soft)}
+html[data-pc-skin] .af-v2 .v2-tabs button{border-width:0 1px 0 0;border-color:var(--k-line);color:var(--k-soft)}
+html[data-pc-skin] .af-v2 .v2-tabs button:hover:not(:disabled){border-color:var(--k-line);color:var(--k-ink)}
+html[data-pc-skin] .af-v2 .v2-tabs button:active:not(:disabled){background:none;color:var(--k-ink)}
+html[data-pc-skin] .af-v2 .v2-tabs :is(button[aria-selected=true],span){background:#000;color:var(--k-ink);font-weight:600;box-shadow:inset 0 2px var(--k-ink)}
+/* 境目は、つかめる幅のまま細い線に見せる */
+html[data-pc-skin] .af-v2 .v2-split{background:#000}
+html[data-pc-skin] .af-v2 :is(#split-left,#split-right){background:linear-gradient(var(--k-line),var(--k-line)) center/1px 100% no-repeat #000}
+html[data-pc-skin] .af-v2 #split-time{background:linear-gradient(var(--k-edge),var(--k-edge)) center/100% 1px no-repeat #000}
+html[data-pc-skin] .af-v2 .v2-split:hover{background:var(--k-ink)}
+html[data-pc-skin] .af-v2 .v2-pane,html[data-pc-skin] .af-v2 .tl-body{scrollbar-color:var(--k-edge) transparent}
+
+/* 見本・素材 */
+html[data-pc-skin] .af-v2 .v2-block h3{color:var(--k-ink)}
+html[data-pc-skin] .af-v2 :is(.v2-look,.v2-card,.px-theme):where(:not([aria-pressed=true],:hover)){border-color:var(--k-line)}
+html[data-pc-skin] .af-v2 :is(.v2-card,.v2-slots,.fc-slots,.fc-clip) :is(canvas,img){border-radius:0}
+html[data-pc-skin] .af-v2 .v2-warn{color:var(--k-alert)}
+html[data-pc-skin] .af-v2 .af-link{color:var(--k-ink);text-decoration:underline;text-decoration-color:var(--k-edge);text-underline-offset:3px}
+html[data-pc-skin] .af-v2 .af-palette-row{background:none;border-color:var(--k-line);border-radius:0}
+html[data-pc-skin] .af-v2 :is(.v2-swatch,.af-palette-swatch){border-color:var(--k-edge);border-radius:0;background:none}
+html[data-pc-skin] .af-v2 :is(.v2-swatch,.af-palette-swatch)::-webkit-color-swatch{border:0;border-radius:0}
+
+/* 作品のまわり */
+html[data-pc-skin] .af-v2 .v2-comp .af-stage{background:#0b0b0b}
+html[data-pc-skin] .af-v2 .v2-busy{background:#000;color:var(--k-ink);border-radius:0}
+html[data-pc-skin] .af-v2 :is(.v2-toast,#toast){background:var(--k-ink);color:#000;border-radius:0}
+html[data-pc-skin] .af-v2 :is(.fc-bar,.fl-bar){background:#000;border-color:var(--k-edge)}
+html[data-pc-skin] .af-v2 :is(.ff-busy,.fl-busy){border-radius:0;background:#000}
+html[data-pc-skin] .af-v2 .v2-handle:is(.sel,:hover){background:var(--k-ink)!important;color:#000!important}
+
+/* 値：After Effectsと同じく、左右にドラッグできる数値だけに下線 */
+html[data-pc-skin] .af-v2 .v2-hot{border-bottom:1px dotted var(--k-edge)}
+html[data-pc-skin] .af-v2 .v2-hot:hover{border-bottom:1px solid var(--k-ink)}
+html[data-pc-skin] .af-v2 .tl-now .v2-hot{border-bottom:0}
+html[data-pc-skin] .af-v2 .tl-now small .v2-hot{color:var(--k-soft)}
+html[data-pc-skin] .af-v2 .tl-now .v2-tc{font-weight:500;letter-spacing:0}
+html[data-pc-skin] .af-v2 .v2-value label{color:var(--k-ink)}
+html[data-pc-skin] .af-v2 :is(.v2-watch,.tl-kbtn,.v2-twirl){background:none;color:var(--k-ink);border-color:transparent}
+html[data-pc-skin] .af-v2 :is(.v2-watch,.tl-kbtn,.v2-twirl):is(:hover,:active,[aria-pressed=true]):not(:disabled){background:none;border-color:transparent;color:var(--k-ink)}
+html[data-pc-skin] .af-v2 .v2-watch{color:#8b8c8a}
+html[data-pc-skin] .af-v2 .v2-watch[aria-pressed=true] circle{fill:var(--k-ink)}
+html[data-pc-skin] .af-v2 .v2-watch[aria-pressed=true] path{stroke:var(--k-ink)}
+html[data-pc-skin] .af-v2 .v2-twirl:before{border-left-color:var(--k-ink)}
+
+/* エフェクトコントロール */
+html[data-pc-skin] .af-v2 .v2-fx-head{background:#000}
+html[data-pc-skin] .af-v2 .v2-fx{color:var(--k-ink)}
+html[data-pc-skin] .af-v2 .v2-fx-body>.v2-group{background:#121212;border-bottom:1px solid var(--k-line);font-weight:600}
+html[data-pc-skin] .af-v2 :is(.v2-row,.v2-extra){border-bottom-color:var(--k-hair)}
+html[data-pc-skin] .af-v2 :is(.v2-row,.tl-param):hover{background:var(--k-tint)}
+html[data-pc-skin] .af-v2 .v2-row.on-key{box-shadow:inset 2px 0 var(--k-ink)}
+html[data-pc-skin] .af-v2 .v2-row>input::-webkit-slider-runnable-track{height:1px;background:var(--k-edge)}
+html[data-pc-skin] .af-v2 .v2-row>input::-moz-range-track{height:1px;background:var(--k-edge)}
+html[data-pc-skin] .af-v2 .v2-row>input::-webkit-slider-thumb{width:11px;height:11px;margin-top:-5px;border-radius:50%;background:var(--k-ink);box-shadow:0 0 0 3px #000}
+html[data-pc-skin] .af-v2 .v2-row>input::-moz-range-thumb{width:11px;height:11px;border-radius:50%;background:var(--k-ink);box-shadow:0 0 0 3px #000}
+html[data-pc-skin] .af-v2 .v2-row>input:hover::-webkit-slider-thumb{background:#fff;box-shadow:0 0 0 2px #000,0 0 0 3px #fff}
+html[data-pc-skin] .af-v2 .v2-row>input:hover::-moz-range-thumb{background:#fff;box-shadow:0 0 0 2px #000,0 0 0 3px #fff}
+html[data-pc-skin] .af-v2 .af-control input[type=range]{accent-color:var(--k-ink)}
+html[data-pc-skin] .af-v2 .af-control input[type=range]::-webkit-slider-runnable-track{height:1px;background:var(--k-edge)}
+html[data-pc-skin] .af-v2 .af-control input[type=range]::-webkit-slider-thumb{width:13px;height:13px;margin-top:-6px;border:0;background:var(--k-ink);box-shadow:0 0 0 3px #000}
+html[data-pc-skin] .af-v2 .af-control input[type=range]::-moz-range-thumb{border:0;background:var(--k-ink);box-shadow:none}
+
+/* タイムライン */
+html[data-pc-skin] .af-v2 .tl-nav{background:var(--k-tint);border-radius:0}
+html[data-pc-skin] .af-v2 .tl-nav-bar{background:rgba(245,244,240,.24);border-radius:0}
+html[data-pc-skin] .af-v2 :is(.tl-nav-bar,.tl-work-bar) i{background:var(--k-ink);border-radius:0}
+html[data-pc-skin] .af-v2 .tl-work{background:var(--k-tint)}
+html[data-pc-skin] .af-v2 .tl-work-bar{background:rgba(245,244,240,.42);border-radius:0}
+html[data-pc-skin] .af-v2 .tl-ruler>i{background:rgba(245,244,240,.3)}
+html[data-pc-skin] .af-v2 .tl-ruler>i.big{background:rgba(245,244,240,.6)}
+html[data-pc-skin] .af-v2 .tl-ruler span{color:var(--k-soft)}
+html[data-pc-skin] .af-v2 .tl-row{border-bottom-color:var(--k-hair)}
+html[data-pc-skin] .af-v2 :is(.tl-layer-row,.tl-group){background:#121212}
+html[data-pc-skin] .af-v2 .tl-param.animated:not(:hover){background:#0b0b0b}
+html[data-pc-skin] .af-v2 .tl-lane{background:linear-gradient(90deg,#fff1 var(--wa,0),transparent var(--wa,0),transparent var(--wb,100%),#fff1 var(--wb,100%))}
+html[data-pc-skin] .af-v2 .tl-chip{background:var(--k-ink);border-radius:0}
+html[data-pc-skin] .af-v2 .tl-layer{background:rgba(245,244,240,.26);border-radius:0;box-shadow:inset 0 0 0 1px var(--k-edge)}
+html[data-pc-skin] .af-v2 .tl-dot i{border-color:var(--k-soft)}
+html[data-pc-skin] .af-v2 .tl-dot[aria-pressed=true] i{background:var(--k-ink);border-color:var(--k-ink)}
+/* キー：ふだんは灰色、選ぶと白く光る */
+html[data-pc-skin] .af-v2 .tl-key i{background:#8f908e}
+html[data-pc-skin] .af-v2 .tl-key.sum i{background:#6f706e}
+html[data-pc-skin] .af-v2 .tl-key:hover i{background:#d5d4d0}
+html[data-pc-skin] .af-v2 .tl-key.on i{background:#fff}
+html[data-pc-skin] .af-v2 .tl-key.on{background:radial-gradient(circle,rgba(245,244,240,.42),transparent 68%)}
+html[data-pc-skin] .af-v2 .tl-box{border-color:var(--k-ink);background:var(--k-tint)}
+html[data-pc-skin] .af-v2 .tl-tip{background:var(--k-ink);color:#000;border-radius:0}
+html[data-pc-skin] .af-v2 .tl-grip:hover{background:var(--k-edge)}
+
+/* レンダーキュー */
+html[data-pc-skin] .af-v2 .af-console{background:none}
+html[data-pc-skin] .af-v2 .af-rec{background:#000;border-color:var(--k-line)}
+html[data-pc-skin] .af-v2 .af-rec-heading{color:var(--k-ink)}
+html[data-pc-skin] .af-v2 .af-clock{background:none;border:1px solid var(--k-line);border-radius:0;box-shadow:none}
+html[data-pc-skin] .af-v2 .af-time{font-weight:500;letter-spacing:0;color:var(--k-ink)}
+html[data-pc-skin] .af-v2 .af-badge{background:none;border:1px solid var(--k-line);border-radius:0;color:var(--k-soft)}
+html[data-pc-skin] .af-v2 .af-rec :is(span,small){border-radius:0}
+html[data-pc-skin] .af-v2 .af-spec>*{background:none;border:1px solid var(--k-line);color:var(--k-soft)}
+html[data-pc-skin] .af-v2 .af-console[data-state=recording] :is(.af-badge,.af-record){background:var(--k-alert);border-color:var(--k-alert);color:#000}
+
+/* メニュー・ダイアログ */
+html[data-pc-skin] .af-v2 :is(.v2-menu,.v2-dialog){background:#000;color:var(--k-ink);border:1px solid var(--k-edge);border-radius:0;box-shadow:none}
+html[data-pc-skin] .af-v2 .v2-menu hr{border-color:var(--k-line)}
+html[data-pc-skin] .af-v2 .v2-menu button{border-color:transparent}
+html[data-pc-skin] .af-v2 .v2-menu button:is(:hover,:focus-visible,:active):not(:disabled){background:var(--k-ink);color:#000;border-color:transparent;outline:0}
+html[data-pc-skin] .af-v2 .v2-menu small{color:var(--k-soft)}
+html[data-pc-skin] .af-v2 .v2-menu button:is(:hover,:focus-visible):not(:disabled) small{color:inherit}
+html[data-pc-skin] .af-v2 .v2-dialog::backdrop{background:rgba(0,0,0,.66)}
+
+/* 作品ごとの部品 */
+html[data-pc-skin] .af-v2 .sq-rows{background:repeating-linear-gradient(to bottom,#0000 0,#0000 calc(20% - 1px),#222 calc(20% - 1px),#222 20%),repeating-linear-gradient(to right,#3a3a3a 0,#3a3a3a 1px,#0000 1px,#0000 calc(100%/var(--beats)*4)),#000}
+html[data-pc-skin] .af-v2 .sq-clip{border-radius:0}
+html[data-pc-skin] .af-v2 .ff-help :is(ol,ul){color:var(--k-soft)}

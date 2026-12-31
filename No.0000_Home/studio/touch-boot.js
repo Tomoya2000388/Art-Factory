@@ -20,7 +20,11 @@
   let left=90;setInterval(()=>{if(!d.hidden&&--left<=0)B.finish({fail:window.__studio?.kf?'time':'load'})},1000);
   addEventListener('DOMContentLoaded',()=>{void import(new URL('bench.js?v='+M,base).href)});
  })();
- if(ui!=='tablet'&&ui!=='phone'){addEventListener('DOMContentLoaded',palettes);return}
+ if(ui!=='tablet'&&ui!=='phone'){
+  // PC版の見た目（黒地に白）の試作。?skin=black の時だけ pc-skin.css を読む。直したら K を上げる
+  const K='1';
+  if(q.get('skin')==='black'){const s=d.createElement('link');s.rel='stylesheet';s.href=new URL('pc-skin.css?v='+K,base).href;d.head.append(s);d.documentElement.dataset.pcSkin='black'}
+  addEventListener('DOMContentLoaded',palettes);return}
  const link=d.createElement('link');link.rel='stylesheet';link.href=new URL('touch.css?v='+V,base).href;d.head.append(link);
  // 見た目（黒地に白。2026-12-31に標準になった）。直したら S を上げる
  const S='2',s2=d.createElement('link');s2.rel='stylesheet';s2.href=new URL('touch-skin.css?v='+S,base).href;d.head.append(s2);d.documentElement.dataset.skin='black';
