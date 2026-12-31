@@ -2,7 +2,7 @@
 //   media/id.webp（映像の最初の1コマ。1600×678）と media/id.mp4（つなぎ目のない短い映像）を使う。映像は画面に見えている間だけ動く
 //   開いた瞬間から動いて見えるように、映像を最優先で読む。背景の光（entrance.js）は準備が重く、先に始めると映像が止まって見えるため、映像が動いてから始める
 //   まん中の丸いボタン（画像のどこを押してもよい）で、その場で触れる3Dに切り替わる。音は出さない
-import {TOOLS,GROUPS} from './tools.js?v=13';
+import {TOOLS,GROUPS} from './tools.js?v=14';
 import {dust} from './dust.js?v=1';
 const $=s=>document.querySelector(s),sky=$('#stage'),rows=$('#rows'),tabs=$('#areas'),none=$('#none'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 dust($('#dust'));
@@ -16,7 +16,7 @@ let begun=false;const light=()=>{if(begun)return;begun=true;import('../entrance.
 const lit=()=>{if(all.every(e=>!e.near||e.video.classList.contains('on'))){light();for(const e of all)e.video.preload='auto'}};// 残りの映像も先に読んでおき、下へ送った時にもう動いているようにする
 
 function row(t){
- const img=make('img',{src:`./media/${t.id}.webp?v=3`,alt:'',loading:'lazy',width:1600,height:678}),video=make('video',{muted:true,loop:true,playsInline:true,preload:'none',src:`./media/${t.id}.mp4?v=2`,tabIndex:-1});video.setAttribute('aria-hidden','true');
+ const img=make('img',{src:`./media/${t.id}.webp?v=${t.v||3}`,alt:'',loading:'lazy',width:1600,height:678}),video=make('video',{muted:true,loop:true,playsInline:true,preload:'none',src:`./media/${t.id}.mp4?v=${t.v||2}`,tabIndex:-1});video.setAttribute('aria-hidden','true');
  video.addEventListener('playing',()=>{video.classList.add('on');lit()});
  const shot=make('div',{className:'shot'},img,video);
  if(t.play){
