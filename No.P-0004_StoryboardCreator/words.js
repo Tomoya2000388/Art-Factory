@@ -17,7 +17,7 @@ export function check(text,g){
 export const reason=({c,grade})=>/[\uFE00-\uFE0F\u{E0100}-\u{E01EF}]/u.test(c)?'字の形を選ぶ記号':`「${c}」${grade?grade+'年で習う':'小学校で習わない'}`;
 // 習う学年が上がるごとに、漢字の見出しへ変わる
 const G0={title:'えコンテ',group:['ねん','くみ','はん'],person:'なまえ：',work:'さくひんタイトル：',staff:'なまえ：',song:'つかうきょく：',name:'なまえ：',sheets:'まいめ',no:'ばんごう',cut:'CUT',time:'じかん',pic:'がめん',draw:'がめん／え',act:'ないよう',note:'メモ',se:'おとなど',sec:'びょう／コマ',how:'ないよう・うごき・エフェクトなど',wish:'このえいぞうでつたえたいこと／やりたいこと',memo:'【メモ】'};
-const G1={...G0,group:['年','くみ','はん'],person:'名まえ：',staff:'名まえ：',name:'名まえ：',se:'音など'};
+const G1={...G0,sheets:'まい目',group:['年','くみ','はん'],person:'名まえ：',staff:'名まえ：',name:'名まえ：',se:'音など'};
 const G2={...G1,title:'絵コンテ',group:['年','組','はん'],person:'名前：',staff:'名前：',name:'名前：',no:'シーン番ごう',time:'時間',pic:'画めん',draw:'画めん／絵',act:'内よう',how:'内よう・うごき・エフェクトなど'};
 const G3={...G2,work:'作品タイトル：',song:'使用予定曲：',no:'シーン番号',pic:'画面',draw:'画面／絵',se:'音など',sec:'秒／コマ',how:'内よう・動き・使用エフェクト等'};
 const G4={...G3,name:'氏名：',wish:'このえいぞうで伝えたいこと／やりたいこと'};

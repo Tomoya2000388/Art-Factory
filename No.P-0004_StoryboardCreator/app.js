@@ -1,8 +1,8 @@
 // 画面と操作。台紙の設計は layout.js、見出しと漢字の検査は words.js、画像は line.js、描くのは paper.js（画面・印刷）と pdf.js。
 import {h,fill,btn,icon,svg,X_MARK,LEFT,RIGHT,toast,dialog,whenReleased,typing,shortcuts,narrow,storage,fileName,deliver} from '../No.0000_Home/support/kit/ui.js?v=2';
 import {mansion} from '../No.0000_Home/studio/mansion.js?v=20261231-14';
-import * as W from './words.js?v=2';
-import * as L from './layout.js?v=2';
+import * as W from './words.js?v=3';
+import * as L from './layout.js?v=3';
 import * as I from './line.js?v=2';
 import {draw,fontOf,measurer} from './paper.js?v=2';
 import {makePdf} from './pdf.js?v=2';
@@ -91,10 +91,10 @@ function secLine(){
 // 形の見取り図
 function mini(k){const a=L.LAYOUTS[k],NS='http://www.w3.org/2000/svg',e=document.createElementNS(NS,'svg'),add=(n,o)=>{const r=document.createElementNS(NS,n);for(const [i,v] of Object.entries(o))r.setAttribute(i,v);e.append(r)},bot=a.box?23:26,rh=(bot-5)/a.per;let x=1.5;e.setAttribute('viewBox','0 0 20 28');
  for(const [c,w] of a.cols){const q=w/194*17;if(c==='pic')for(let i=0;i<a.per;i++)add('rect',{x:x+.5,y:5+rh*i+.5,width:q-1,height:rh-1,class:'m'});if(x>2)add('path',{d:`M${x} 5V${bot}`});x+=q}
- for(let i=1;i<a.per;i++)add('path',{d:`M1.5 ${5+rh*i}H18.5`});add('rect',{x:1.5,y:5,width:17,height:bot-5});add('path',{d:'M7 2.5H13'});if(a.box)add('rect',{x:1.5,y:24,width:k==='scene'?13:17,height:2.5});return e}
+ for(let i=1;i<a.per;i++)add('path',{d:`M1.5 ${5+rh*i}H18.5`});add('rect',{x:1.5,y:5,width:17,height:bot-5});add('path',{d:'M7 2.5H13'});if(a.box)add('rect',{x:1.5,y:24,width:17,height:2.5});return e}
 const secLayout=()=>[h('h2',{},'台紙の形（A4の縦）'),h('div',{className:'shapes'},Object.entries(L.LAYOUTS).map(([k,a])=>h('button',{type:'button',className:'btn shape','aria-pressed':String(s.layout===k),onclick:()=>{s.layout=k;commit()}},mini(k),h('b',{},a.name),h('small',{},a.per+'コマ')))),h('p',{className:'soft small'},L.LAYOUTS[s.layout].note),L.LAYOUTS[s.layout].box&&check('memo',`下に「${W.words('free')[L.LAYOUTS[s.layout].box].replace(/[【】]/g,'')}」の欄を付ける`,s.memo,v=>{s.memo=v})];
 function count(id,label,value,max,set){const go=v=>{set(Math.max(1,Math.min(max,Math.round(v)||1)));commit()};return h('div',{className:'num'},h('label',{htmlFor:id},label),h('div',{className:'seg'},icon('M5 12h14','減らす',()=>go(value-1),{disabled:value<=1}),h('input',{id,type:'number',inputMode:'numeric',min:1,max,value,onchange:e=>go(+e.target.value),onkeydown:e=>{if(e.key==='Enter')e.target.blur()}}),icon('M5 12h14M12 5v14','増やす',()=>go(value+1),{disabled:value>=max})))}
-function secCount(){const per=L.LAYOUTS[s.layout].per,cuts=s.layout!=='time';return [h('h2',{},'印刷する枚数'),count('pages','枚数',s.pages,L.MAX_PAGES,v=>{s.pages=v}),h('p',{className:'sum'},h('b',{},s.pages*per+'コマ'),h('span',{className:'soft'},`1枚に${per}コマ`)),check('num',cuts?'番号と「何枚目」を印字する':'「何枚目」を印字する',s.num,v=>{s.num=v}),h('p',{className:'soft small'},s.num?'通し番号で印字します。':'空欄のままなので、手で書けます。'),s.num&&cuts&&count('start','始まりの番号',s.start,L.MAX_START,v=>{s.start=v})]}
+function secCount(){const per=L.LAYOUTS[s.layout].per,cuts=s.layout!=='time';return [h('h2',{},'印刷する枚数'),count('pages','枚数',s.pages,L.MAX_PAGES,v=>{s.pages=v}),h('p',{className:'sum'},h('b',{},s.pages*per+'コマ'),h('span',{className:'soft'},`1枚に${per}コマ`)),h('p',{className:'soft small'},`紙の右上に「1／${s.pages}枚目」のように入ります。`),cuts&&check('num','コマの番号も印字する',s.num,v=>{s.num=v}),s.num&&cuts&&count('start','始まりの番号',s.start,L.MAX_START,v=>{s.start=v})]}
 function secKanji(){
  return [h('h2',{},'配る相手（漢字）'),h('div',{className:'levels'},W.LEVELS.map(([v,t])=>btn(t,()=>{s.grade=v;s.seen=false;commit()},{'aria-pressed':String(s.grade===v)}))),
   h('p',{className:'soft small'},s.grade==='free'?'大人どうしで使う時は「通常」。小学生に配る時は、習った学年を選ぶと、見出しの漢字と言葉が変わります。':s.grade===0?'見出しを全部かなにします。':`小学${s.grade}年までに習う漢字だけで見出しを作ります。年度の途中に配るなら、1つ下の学年が安心です。`),

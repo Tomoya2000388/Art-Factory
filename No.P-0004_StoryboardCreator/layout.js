@@ -2,7 +2,7 @@
 //   sheet(設定, 文字の幅を測る関数, 画像の縦横比, 画像のまわりが黒いか) → {w, h, pages, per, page(i)}
 //   page(i) は描く物の並び：{t:'text',x,y,s,v,b,a,g} {t:'line',x,y,x2,y2,k,g,d} {t:'rect',x,y,w,h,k,g} {t:'fill',x,y,w,h,g} {t:'img',x,y,w,h}
 //     s=文字の大きさ b=太字 a=そろえ（start/middle/end） k=線の太さ g=濃さ（0が黒、255が白） d=点線の間隔
-import {words} from './words.js?v=2';
+import {words} from './words.js?v=3';
 // 列：[見出しの名前, 幅, 点線で区切るか]。pic が絵の列、no が番号の入る列。fields は上に印字できる文字
 export const LAYOUTS={
  scene:{name:'シーン',note:'番号・画面・内容・備考',per:5,cols:[['no',19],['pic',82],['act',73],['note',20]],fields:['title','person','work'],box:'wish',boxH:25},
@@ -25,8 +25,9 @@ export function sheet(s,measure,ratio=0,dark=false){
   const put=(x,y,w,h,v,max=4,o={})=>{if(!v)return;let q=fit(v,w,h,measure,Math.min(max,h*.8),!!o.b);if(!q){out.over=true;q={size:1.7,lines:['文字が長すぎて入りません']}}q.lines.forEach((t,i)=>text(x,y-(q.lines.length-1-i)*q.size*1.12,q.size,t,{b:false,...o}))};
   // 見出しの後ろに、入れてあれば値を印字する。空なら手で書く
   const entry=(x,y,w,label,v,z=3.7,h=7)=>{text(x,y,z,label);const a=x+measure(label,z,true)+1.5;put(a,y,x+w-a-1,h,v)};
-  const mark=s.num?`${n+1}`:'';
-  put(W/2,M+6.5,R-M,7,f.title||T.title,6,{a:'middle',b:true});
+  // 何枚目かの枠。どの台紙でも右上の同じ場所に、いつも印字する
+  const bw=31,bh=8,count=`${n+1}／${pages}${T.sheets}`;rect(R-bw,M,bw,bh);put(R-bw/2,M+5.5,bw-2,bh,count,4,{a:'middle',b:true});
+  put(W/2,M+6.5,R-M-bw*2-6,8,f.title||T.title,6,{a:'middle',b:true});
   // 題の下の、名前などの行。top は表の上の端
   let top;
   if(s.layout==='scene'){
@@ -34,14 +35,13 @@ export function sheet(s,measure,ratio=0,dark=false){
    for(const p of T.group){text(x,y-1.4,3.7,p);x+=measure(p,3.7,true)+9}x-=5;
    entry(x,y-1.4,M+98-x,T.person,f.person);entry(M+109,y-1.4,R-M-109,T.work,f.work);top=y+1.5;
   }else if(s.layout==='cut'){
-   const y=23.5;entry(M+1,y-1.4,13,'No.',mark);entry(M+15,y-1.4,86,'Part：',f.part);entry(M+104,y-1.4,R-M-104,T.staff,f.staff);top=y;
+   const y=23.5;entry(M+1,y-1.4,100,'Part：',f.part);entry(M+104,y-1.4,R-M-104,T.staff,f.staff);top=y;
   }else{
    const y=30,x=M+102;rect(M,17,102,13);text(M+1.3,17+4.6,3.7,T.song);put(M+3,y-1.6,97,7,f.song);line(x,y,R,y);
-   const tail=T.sheets,tw=measure(tail,3.7,true);text(R-1,y-1.6,3.7,tail+'）',{a:'end'});const a=R-1-tw-3.7-10;text(a-3.7,y-1.6,3.7,'（');text(a+5,y-1.6,3.9,mark,{a:'middle',b:false});
-   entry(x+1.5,y-1.6,a-3.7-x-2,T.name,f.name);top=y+2;
+   entry(x+1.5,y-1.6,R-x-2.5,T.name,f.name);top=y+2;
   }
   // 表
-  const foot=L.box&&s.memo?L.boxH+2.2:s.layout==='scene'?8:0,end=H-M-foot,hh=5.6,y0=top+hh,rh=(end-y0)/L.per,xs=[];let x=M;
+  const foot=L.box&&s.memo?L.boxH+2.2:0,end=H-M-foot,hh=5.6,y0=top+hh,rh=(end-y0)/L.per,xs=[];let x=M;
   for(const [k,w] of L.cols){xs.push(x);x+=w}
   L.cols.forEach(([k,w],i)=>{const v=T[k==='pic'&&s.layout==='time'?'draw':k],q=fit(v,w-1.6,hh,measure,3.7,true)||{size:2,lines:[v]};q.lines.forEach((t,j)=>text(xs[i]+w/2,y0-1.5-(q.lines.length-1-j)*q.size*1.1+(q.lines.length>1?.6:0),q.size,t,{a:'middle'}))});
   for(let q=0;q<L.per;q++){
@@ -51,9 +51,8 @@ export function sheet(s,measure,ratio=0,dark=false){
   }
   L.cols.forEach(([,w,dash],i)=>{if(i)line(xs[i],top,xs[i],end,dash?2.4:0)});line(M,y0,R,y0);
   for(let q=1;q<L.per;q++)line(M,y0+rh*q,R,y0+rh*q);rect(M,top,R-M,end-top);
-  // 下の欄と、何枚目か
-  const wide=s.layout==='scene'?R-M-measure(T.sheets,3.7,true)-32:R-M;if(L.box&&s.memo){const y=H-M-L.boxH;rect(M,y,wide,L.boxH);text(M+1.3,y+4.4,3.3,T[L.box])}
-  if(s.layout==='scene'){const y=H-M-1.5,tw=measure(T.sheets,3.7,true),a=R-tw-1,b=a-2-10;text(R,y,3.7,T.sheets,{a:'end'});line(b,y+.6,b+10,y+.6);line(b-4,y+.8,b-.6,y-3.4);line(b-15,y+.6,b-5,y+.6);if(mark){text(b-10,y-.4,3.9,mark,{a:'middle',b:false});text(b+5,y-.4,3.9,`${pages}`,{a:'middle',b:false})}}
+  // 下の欄
+  if(L.box&&s.memo){const y=H-M-L.boxH;rect(M,y,R-M,L.boxH);text(M+1.3,y+4.4,3.3,T[L.box])}
   return out;
  }
  return {w:W,h:H,pages,per:L.per,page};
