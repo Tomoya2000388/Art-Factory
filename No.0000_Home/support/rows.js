@@ -2,7 +2,7 @@
 //   media/id.webp（映像の最初の1コマ。1600×678）と media/id.mp4（つなぎ目のない短い映像）を使う。映像は画面に見えている間だけ動く
 //   開いた瞬間から動いて見えるように、映像を最優先で読む。背景の光（entrance.js）は準備が重く、先に始めると映像が止まって見えるため、映像が動いてから始める
 //   まん中の丸いボタン（画像のどこを押してもよい）で、その場で触れる3Dに切り替わる。音は出さない
-import {TOOLS,GROUPS} from './tools.js?v=14';
+import {TOOLS,GROUPS} from './tools.js?v=15';
 import {dust} from './dust.js?v=1';
 const $=s=>document.querySelector(s),sky=$('#stage'),rows=$('#rows'),tabs=$('#areas'),none=$('#none'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 dust($('#dust'));
@@ -22,11 +22,11 @@ function row(t){
  if(t.play){
   const b=make('button',{type:'button',className:'act'},icon(PLAY),make('span',{textContent:'触ってみる'}));
   let spot=null;shot.addEventListener('click',e=>{if(b.isConnected&&!b.disabled&&e.target!==b&&!b.contains(e.target)){const r=shot.getBoundingClientRect();spot=[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height];b.click()}});
-  b.onclick=async()=>{b.disabled=true;try{const m=await import(new URL(t.play,import.meta.url).href);await m.start(shot,sky,video.currentTime,spot);video.pause();shot.querySelector('.press')?.focus({preventScroll:true})}catch(e){console.warn(e);shot.replaceChildren(img,video,b);b.disabled=false}};shot.append(b);
+  b.onclick=async()=>{b.disabled=true;try{const m=await import(new URL(t.play,import.meta.url).href);await m.start(shot,sky,el.anim?(performance.now()-el.anim)/1000%(t.loop||232/30):video.currentTime,spot);video.pause();shot.querySelector('.press')?.focus({preventScroll:true})}catch(e){console.warn(e);shot.replaceChildren(img,video,b);b.disabled=false}};shot.append(b);
  }
  const go=make('a',{className:'go',href:t.href,textContent:'ツールを使う'});go.setAttribute('aria-label',`${t.name}を使う`);
  const el=make('section',{className:'row',id:t.id},shot,make('div',{className:'text'},make('h2',{},t.name,make('span',{textContent:t.ja})),make('p',{textContent:t.text}),go));
- el.tool=t;el.video=video;el.shot=shot;return el;
+ el.tool=t;el.video=video;el.img=img;el.shot=shot;return el;
 }
 // 見えている段の映像だけを動かし、背景の光を、いちばん大きく見えている段の色に染める
 const eye=new IntersectionObserver(list=>{
@@ -34,7 +34,9 @@ const eye=new IntersectionObserver(list=>{
  const top=[...seen].filter(([e])=>e.isConnected).sort((a,b)=>b[1]-a[1])[0];if(top?.[1])sky.light=(top[0].tool.light||['#f0f7ff','#f0f7ff','#f0f7ff']).map(rgb);
 },{threshold:[0,.1,.26,.5,.75,1]});
 // 映像は、画面に入る少し手前から動かしておく
-const roll=e=>{if(!still&&e.near&&e.video.isConnected)e.video.play().catch(()=>{})};
+// 自動再生を止められた時（Macの低電力モードのSafariなど）は、映像の代わりに、同じ絵の動く画像（media/id-anim.webp）を見せる
+const swap=e=>{if(e.anim)return;e.anim=performance.now();const t=e.tool,a=make('img');a.onload=()=>{e.anim=performance.now();e.img.src=a.src;light()};a.onerror=()=>{e.anim=0};a.src=`./media/${t.id}-anim.webp?v=${t.v||3}`};
+const roll=e=>{if(!still&&!e.anim&&e.near&&e.video.isConnected)e.video.play().catch(x=>{if(x.name==='NotAllowedError')swap(e)})};
 // 端末の設定（Macの低電力モードや、Safariの自動再生の設定など）で自動再生を止められた時は、画面に戻った時や、どこかを押した時にもう一度動かす
 const again=()=>{if(!document.hidden)for(const e of all)if(e.video.paused)roll(e)};
 for(const n of ['pointerup','keydown'])addEventListener(n,again,{passive:true});for(const n of ['focus','pageshow'])addEventListener(n,again);document.addEventListener('visibilitychange',again);
