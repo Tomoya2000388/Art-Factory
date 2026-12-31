@@ -28,7 +28,7 @@ export default ({TAU,PI,GOLD,clamp,mix,ease,mod,num,css,blend,glow,smooth})=>{
   const scr=(u,k,b,D)=>mix(Math.pow(b,(u-1)*D),u,k);
   return {
   resize(){},step(dt){run+=dt;stars();if(a.p.lens&&!from){L=[Math.cos(run*.33)*a.w*.32,Math.sin(run*.41)*a.h*.32]}},
-  down(x,y,id){from??={id,x,m:a.p.mix};if(a.p.lens)L=[x,y]},move(x,y,id){if(from?.id!==id)return;if(a.p.lens)L=[x,y];else a.set('mix',clamp(from.m+(x-from.x)*.7))},up(){from=null},
+  down(x,y,id){from??={id,x,m:a.p.mix};if(a.p.lens)L=[x,y]},move(x,y,id){if(from?.id!==id)return;if(a.p.lens)L=[x,y];else a.set('mix',clamp(from.m+Math.abs(x-from.x)*(from.m>.5?-1:1)*.9))},up(){from=null},
   draw(g,t){const p=a.p,e=a.e,W=[255,255,255],T=R(),b=e.b,D=e.D,k=e.mix,spin=t*.025,lensR=Math.min(a.w,a.h)*.42;g.globalCompositeOperation='lighter';
    const at=(u,q,kk)=>{const r=scr(u,kk,b,D)*T;return[Math.cos(q)*r,Math.sin(q)*r]};
    const sky=(kk,al,cx=0,cy=0,sc=1)=>{const dec=Math.floor(D);
