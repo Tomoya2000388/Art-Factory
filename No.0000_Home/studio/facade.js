@@ -1,8 +1,8 @@
 // Art Factory Studio V2：建物の光と流体の作品（No.T-0013〜T-0015）の画面。
 // 建物の画像（Black・Line・Nothing）の読み込み、領域の編集、写真・動画、位置の目印をまとめて用意し、設定の一覧（d）からUIを作る。
 // 画像の読み取り（building.js）と見本の建物（samples.js）は各作品のものを受け取る。使い方は各作品の kit.js と README.md を参照。
-import {createSuite,P,h,download,normalizeHex,stamp} from './suite.js?v=20261231-12';
-import {createBuildingImages,readPicture as readImage} from './building-images.js?v=20261231-12';
+import {createSuite,P,h,download,normalizeHex,stamp} from './suite.js?v=20261231-13';
+import {createBuildingImages,readPicture as readImage} from './building-images.js?v=20261231-13';
 export {download,h};
 export const FPS=30;
 export const f1=v=>v.toFixed(1),f2=v=>v.toFixed(2),pct=v=>Math.round(v*100)+'%',sec=v=>f1(v)+' 秒',px=v=>+v.toFixed(1)+' px',or0=(f,z='なし')=>v=>v?f(v):z;
@@ -20,7 +20,7 @@ export function createFacadeTool({analyze,inkRatio,SAMPLES}){return function cre
  const styleIds=Object.keys(d.styles),first=styleIds[0],lookOf=id=>({...structuredClone(d.defaults),...structuredClone(d.styles[id].look),style:id});
  const defaults={seed:42,...lookOf(first)},state={...structuredClone(defaults),output:'normal'};
  const suite=createSuite({no:d.no,title:d.title}),{canvas,toast,fail}=suite;
- if(!document.querySelector('link[href*="studio/facade.css"]'))document.head.append(h('link',{rel:'stylesheet',href:new URL('./facade.css?v=20261231-12',import.meta.url).href}));
+ if(!document.querySelector('link[href*="studio/facade.css"]'))document.head.append(h('link',{rel:'stylesheet',href:new URL('./facade.css?v=20261231-13',import.meta.url).href}));
  let engine=null,busy=true,b=null,thumbs=[],guides=true,shown=0,pics=null,sampleId=Object.keys(SAMPLES)[0],source='auto',fit='image',edits=[],editing=false,tool='rect',draft=null,hover=null,compare=null,begun=false;
  const still=new URLSearchParams(location.search).has('still'),total=(s=state)=>Math.max(1,Math.round(d.duration(s)*FPS)),status=[];
  const locked=()=>{if(suite.busy()){toast('書き出しが終わってから操作してください');return true}return false};

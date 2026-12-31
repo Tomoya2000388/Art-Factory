@@ -1,5 +1,5 @@
 // くり返しても継ぎ目の出ない、立体のもやもや（64×64×64）
-import {rng} from './gl.js?v=20261231-12';
+import {rng} from './gl.js?v=20261231-13';
 export function cloudNoise(n=64){
  const r=rng(20260),out=new Float32Array(n*n*n),F=x=>x*x*x*(x*(x*6-15)+10);
  let a=1;for(const f of [4,8,16,32]){

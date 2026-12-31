@@ -1,5 +1,5 @@
 // フラクタル空間：距離関数（Distance Estimator）をレイマーチングで描く
-import {createGL,NOISE,PALETTE,paletteUniform} from '../No.0000_Home/studio/glkit.js?v=20261229-3';
+import {createGL,NOISE,PALETTE,paletteUniform} from '../No.0000_Home/studio/glkit.js?v=20261231-13';
 export const SHAPES={bulb:'マンデルバルブ',box:'マンデルボックス',julia:'ジュリア集合',menger:'メンガー（KIFS）',tetra:'シェルピンスキー（KIFS）',apollo:'アポロニウス'};
 const ids=Object.keys(SHAPES);
 // 形と見せ方は定数として埋めこみ、組み合わせごとに別のプログラムにする。1本にまとめると、Windows（Direct3D）では変換が100秒以上終わらない

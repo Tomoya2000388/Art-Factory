@@ -1,5 +1,5 @@
-import {createLab,fmt} from '../No.0000_Home/studio/lab/lab.js?v=20261231-12';
-import {createEngine,VARS} from './engine.js?v=20261231-12';
+import {createLab,fmt} from '../No.0000_Home/studio/lab/lab.js?v=20261231-13';
+import {createEngine,VARS} from './engine.js?v=20261231-13';
 const d3=s=>s.dims==='3d',rib=s=>['line','ribbon'].includes(s.view);
 const FORMULAS=[['渦',['-y','x','0']],['並んだ渦',['sin(k*y)','sin(k*x)','sin(k*x+t)']],['双極',['x^2-y^2-0.3','2*x*y','0']],['うねる風',['1','sin(k*x+t)*0.8','cos(k*x)*0.5']],['らせん',['-y-x*0.3','x-y*0.3','0.4']],['花',['cos(a)*sin(5*a+t)-y*0.5','sin(a)*sin(5*a+t)+x*0.5','sin(k*r)']],['ABC流',['sin(k*z)+cos(k*y)','sin(k*x)+cos(k*z)','sin(k*y)+cos(k*x)']],['振り子',['y','-sin(x*k)','0']]];
 const f=i=>({fx:FORMULAS[i][1][0],fy:FORMULAS[i][1][1],fz:FORMULAS[i][1][2]});

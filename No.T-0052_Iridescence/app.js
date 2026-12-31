@@ -1,5 +1,5 @@
-import {createTool,fmt} from './kit.js?v=20261231-12';
-import {createEngine} from './engine.js?v=20261231-12';
+import {createTool,fmt} from './kit.js?v=20261231-13';
+import {createEngine} from './engine.js?v=20261231-13';
 const F=(...a)=>s=>a.includes(s.form),D3=F('bubble','swarm','blob','ring');
 createTool({
  no:'T-0052',name:'Iridescence Lab',file:'Iridescence',engine:createEngine,rates:{evo:'rate',flowN:'rate',spin:'rate',rise:'rate'},shape:true,building:true,camera:{min:1.2,max:9},sec:12,pulse:'膜の厚さの反応',

@@ -1,5 +1,5 @@
 // 建物の形（窓をあけた厚みのある壁）と、弾む変形
-import {THREE} from './base/kit.js?v=20261231-12';
+import {THREE} from './base/kit.js?v=20261231-13';
 // 窓の辺に線をそろえた格子から、壁・窓の奥の面・側面を作る
 export function buildingGeometry(c,{depth,reveal,inside}){
  const step=c.w/(c.thumb?110:300),lines=(a,b,extra)=>{const n=Math.round((b-a)/step),L=[];for(let i=0;i<=n;i++)L.push(a+(b-a)*i/n);for(const e of extra)if(e>a&&e<b)L.push(e);L.sort((p,q)=>p-q);const o=[L[0]];for(const v of L)if(v-o.at(-1)>step*.12)o.push(v);else if(extra.includes(v)&&!extra.includes(o.at(-1)))o[o.length-1]=v;return o};

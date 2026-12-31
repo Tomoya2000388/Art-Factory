@@ -1,10 +1,11 @@
 // Art Factory Studio V2：After Effectsに近い制作画面を丸ごと用意する。作品（または作品群の部品）側は、
 // 「設定の一覧」と「1フレームの計算・描画」だけを渡す。使い方は README.md の「Studio V2」を参照。
 import {createStudio,bindPalette,isShortcut,normalizeHex} from './studio.js?v=20261228-3';
-import {createKeyframes,shownNo,formerNo,parseTime,timecode,same,sanitize,MAX_FRAMES} from './keyframes.js?v=20261231-12';
-import {createTransport} from './transport.js?v=20261231-12';
-import {h,ask,dialog,hotNumber,createMenuBar,openMenu,createEditing,createControls,createTimeline,createSplitters,createTabs} from './timeline.js?v=20261231-12';
-import {arrangeGroups,arrangePane,placeBlock} from './panel-order.js?v=20261231-12';
+import {createKeyframes,shownNo,formerNo,parseTime,timecode,same,sanitize,MAX_FRAMES} from './keyframes.js?v=20261231-13';
+import {createTransport} from './transport.js?v=20261231-13';
+import {h,ask,dialog,hotNumber,createMenuBar,openMenu,createEditing,createControls,createTimeline,createSplitters,createTabs} from './timeline.js?v=20261231-13';
+import {arrangeGroups,arrangePane,placeBlock} from './panel-order.js?v=20261231-13';
+import {createPreviewScale} from './preview-scale.js?v=20261231-13';
 import {makeZip} from './zip.js?v=20261229-3';
 // 作品一覧。指で使う端末からは、その端末用の一覧へ戻す（分け方は入口の entrance.js と同じ）
 const HOME=new URL(`../${!matchMedia('(pointer:coarse)').matches?'desktop':Math.min(screen.width,screen.height)<600?'phone':'tablet'}/`,import.meta.url).href;
@@ -58,7 +59,7 @@ export function createSuite({no,title,links=[],canvasId='canvas'}){
 <div id="af-stage" class="af-stage"><div id="af-preview" class="af-preview"><canvas id="${canvasId}" width="1920" height="1080"></canvas>
 <div id="v2-guide" class="v2-guide" hidden><i><span>ACTION 90%</span></i><i><span>TITLE 80%</span></i><b></b></div><div id="v2-busy" class="v2-busy" hidden></div>
 <div id="v2-toast" class="af-hint v2-toast" role="status"></div><div id="v2-error" class="af-overlay" hidden><h2>描画を開始できませんでした</h2><p id="v2-error-text"></p></div></div></div>
-<div class="v2-compbar" id="compbar"><select id="v2-zoom" aria-label="表示倍率"><option value="">全体表示</option><option value=".5">50%</option><option value="1">100%</option></select><select id="v2-output" aria-label="出力する素材" hidden></select><button id="v2-guide-toggle" type="button">セーフ枠</button><button id="v2-png" type="button">PNG</button><button id="v2-alpha" type="button">透過PNG</button><span class="v2-info"></span></div></main>
+<div class="v2-compbar" id="compbar"><select id="v2-zoom" aria-label="表示倍率"><option value="">全体表示</option><option value=".5">50%</option><option value="1">100%</option></select><select id="v2-quality" aria-label="プレビューの画質" title="プレビューの画質：下げると動きが軽くなります。書き出しとPNG保存は、いつもフル画質です"><option value="1">フル画質</option><option value=".5">1/2画質</option><option value=".25">1/4画質</option></select><select id="v2-output" aria-label="出力する素材" hidden></select><button id="v2-guide-toggle" type="button">セーフ枠</button><button id="v2-png" type="button">PNG</button><button id="v2-alpha" type="button">透過PNG</button><span class="v2-info"></span></div></main>
 <div id="split-right" class="v2-split" title="ドラッグで幅を変更、ダブルクリックで戻す"></div>
 <aside class="v2-panel v2-right"><div class="v2-tabs"><span>エフェクトコントロール</span></div><p id="v2-warning" class="v2-warn" role="status" hidden></p><div id="controls" class="v2-pane"></div></aside>
 <div id="split-time" class="v2-split" title="ドラッグで高さを変更、ダブルクリックで戻す"></div>
@@ -73,10 +74,11 @@ export function createSuite({no,title,links=[],canvasId='canvas'}){
 <nav class="v2-mobile-tabs" id="mobile" aria-label="画面の切り替え"><button type="button" data-go="time">タイムライン</button><button type="button" data-go="right">設定</button><button type="button" data-go="left">見本・素材</button></nav>`;
  document.querySelector('.v2-brand span').append(h('img',{src:new URL('../logo/horizontal.svg',import.meta.url).href,alt:'Art Factory',width:106,height:18}),title.toUpperCase());$('v2-comp-name').textContent=`コンポジション：${title}`;document.querySelector('[data-tab=timeline]').textContent=`タイムライン：${title}`;
  const canvas=$(canvasId);canvas.setAttribute('aria-label',`${title}のプレビュー`);
+ const scaler=createPreviewScale(canvas);// 作品が canvas を使い始める前に入れる
  let failed=false,toastTimer=0,onFail=()=>{};
  const pane=id=>document.querySelector(`[data-pane="${id}"]`);
  const suite={
-  no,title,canvas,h,preview:$('af-preview'),stage:$('af-stage'),compbar:$('compbar'),console:$('af-console'),
+  no,title,canvas,h,scaler,preview:$('af-preview'),stage:$('af-stage'),compbar:$('compbar'),console:$('af-console'),
   get failed(){return failed},
   toast(text){const e=$('v2-toast');e.textContent=text;e.style.opacity=1;clearTimeout(toastTimer);toastTimer=setTimeout(()=>{e.style.opacity=0},3500)},
   fail(e){if(failed)return;console.error(e);failed=true;$('v2-error').hidden=false;$('v2-error-text').textContent=(e?.message||String(e)).slice(0,400)+'\nブラウザのハードウェアアクセラレーション（WebGL）を有効にして、再読み込みしてください。';onFail()},
@@ -340,6 +342,27 @@ function startSuite(suite,o,setFail){
  const zoom=()=>{const k=+$('v2-zoom').value;if(k)suite.stage.style.setProperty('--zoom-w',width*k+'px');else suite.stage.style.removeProperty('--zoom-w')};
  $('v2-zoom').onchange=e=>{e.target.blur();zoom()};
 
+ // ---------- プレビューの画質 ----------
+ // 粗く描くのは見ている間だけ。書き出しとPNG保存の間（fine）は、必ずフルにする
+ const QUALITY='artfactory_v2_quality',query=new URLSearchParams(location.search),fixed=query.has('bench')||query.has('ui');// 測定とタッチ版はフルのまま
+ let quality=1,fine=false;
+ const redo=async()=>{if(o.sim)await transport.reload();else if(!transport.playing)await transport.seek(transport.frame)};
+ async function rescale(){
+  if(!suite.scaler.set(fine?1:quality)||!ready)return;
+  await redo();
+  // 作品が作り置きしている下絵が粗いままなら、すべての設定を渡し直して作り直してもらう
+  if(suite.scaler.scale<1)return;
+  if(transport.playing)await new Promise(r=>setTimeout(r,120));
+  if(!suite.scaler.blurred())return;
+  for(const id in applied)applied[id]=undefined;width=0;applySize();transport.redraw();
+  for(let i=0;i<400&&!canDraw()&&!suite.failed;i++)await new Promise(r=>setTimeout(r,50));
+  await redo();
+ }
+ async function setFine(on){fine=on;await rescale()}
+ function setQuality(q){quality=[1,.5,.25].includes(q)&&!fixed?q:1;$('v2-quality').value=String(quality).replace('0.','.');if(!busy())void rescale()}
+ $('v2-quality').hidden=fixed;
+ $('v2-quality').onchange=e=>{const q=+e.target.value;e.target.blur();if(busy()){e.target.value=String(quality).replace('0.','.');toast('書き出しが終わってから切り替えてください');return}setQuality(q);try{localStorage.setItem(QUALITY,q)}catch{}};
+
  // ---------- 書き出し（共通モジュール） ----------
  // 共通モジュールの上限（256MiB）に収まるよう、長い映像だけビットレートを下げる
  const area=()=>Math.max(1,width*height/(1920*1080));
@@ -357,7 +380,7 @@ function startSuite(suite,o,setFail){
   },
   // 範囲の先頭まで計算してから、必ず1コマずつ進める
   async prepareFrame(i){
-   if(!i){lock(true);await lead(rec.start)}
+   if(!i){lock(true);await setFine(true);await lead(rec.start)}
    if(!await exact(rec.start+i)&&studio.active()&&!suite.failed)throw Error('描画の準備が中断されました。');
    if(suite.failed)throw Error('描画が中断されました。');
   }
@@ -366,7 +389,7 @@ function startSuite(suite,o,setFail){
  // 動画を取り込みながら計算する作品は、途中から書き出す時も0フレーム目から1コマずつ進める
  async function lead(start){if(o.sim&&o.prepare&&start>0&&o.exactMedia?.()){transport.reload();for(let f=0;f<start&&(rec||sequence);f++)await exact(f)}}
  function lock(on){transport.stop();hq=on;if(on)kf.locked=true;else kf.locked=false;document.body.classList.toggle('v2-locked',on);o.locked?.(on)}
- function release(back){rec=null;lock(false);void seek(Math.min(kf.duration-1,back));schedule()}
+ function release(back){rec=null;lock(false);void setFine(false);void seek(Math.min(kf.duration-1,back));schedule()}
  new MutationObserver(()=>{
   // Spaceは再生に使うため、共通モジュールのボタン表示を書き出し用に直す
   const b=$('af-record');b.textContent=studio.active()?(b.disabled?'保存中…':'■ 中止してここまでを保存'):'● 書き出し開始';
@@ -384,7 +407,7 @@ function startSuite(suite,o,setFail){
  async function image(clear){const was=alpha;alpha=clear;hq=true;try{if(o.alphaBlob&&clear){show(valuesAt(shown),shown);return await o.alphaBlob()}show(valuesAt(shown),shown);return await blobOf()}finally{alpha=was;hq=!!rec||!!sequence}}
  async function savePng(clear=false){
   if(!canDraw())return;if(busy()){toast('書き出しを停止してから保存してください');return}
-  try{transport.stop();await transport.seek(transport.frame);if(o.prepare)await o.prepare(transport.frame);const blob=await image(clear);transport.redraw();download(blob,`${name()}${clear?'-alpha':''}-${stamp()}.png`);toast(clear?'背景なしの透過PNGを保存しました':'今のフレームをPNGで保存しました')}catch(e){toast(e.message||'保存できませんでした')}
+  try{transport.stop();await setFine(true);await transport.seek(transport.frame);if(o.prepare)await o.prepare(transport.frame);let blob;try{blob=await image(clear)}finally{await setFine(false)}transport.redraw();download(blob,`${name()}${clear?'-alpha':''}-${stamp()}.png`);toast(clear?'背景なしの透過PNGを保存しました':'今のフレームをPNGで保存しました')}catch(e){toast(e.message||'保存できませんでした')}
  }
  async function exportSequence(){
   if(sequence){sequence.stop=true;return}
@@ -392,6 +415,7 @@ function startSuite(suite,o,setFail){
   const [a,b]=kf.range,start=fresh?0:a,job=sequence={done:0,total:b-start,stop:false},back=transport.frame,files=[],base=name()+'-alpha';let bytes=0;
   lock(true);studio.refresh();studio.setStatus('');schedule();
   try{
+   await setFine(true);
    await lead(start);
    for(let i=0;i<job.total&&!job.stop&&!suite.failed;i++){
     await exact(start+i);const blob=await image(true);bytes+=blob.size;files.push([`${base}/${base}_${String(i).padStart(5,'0')}.png`,blob]);
@@ -464,10 +488,11 @@ function startSuite(suite,o,setFail){
   get frame(){return transport.frame},get playing(){return transport.playing},get exporting(){return !!rec||!!sequence},get width(){return width},get height(){return height},
   // 素材を読み込んだ時など、設定以外が変わった時に呼ぶ。計算を積み重ねる作品は最初から計算し直す
   reload:()=>transport.reload(),redraw(){if(transport.playing)return;transport.redraw()},settle,
-  applySize(){applySize()},sizeChanged(){width=0;applySize()}
+  setQuality,setFine,get quality(){return quality},applySize(){applySize()},sizeChanged(){width=0;applySize()}
  }));
  window.__studio=suite;// 動作確認用の入口
  applySize();ready=true;studio.resize();
+ try{setQuality(+localStorage.getItem(QUALITY)||1)}catch{}
  const still=new URLSearchParams(location.search).has('still');
  void seek(0).then(()=>{if(!still&&o.autoplay!==false&&canDraw())void transport.play()});
  schedule();return suite;

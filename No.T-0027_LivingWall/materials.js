@@ -1,6 +1,6 @@
 // 壁とモデルに共通の質感。絵柄はすべてシェーダーの計算で作る
-import {THREE} from './base/kit.js?v=20261231-12';
-import {NOISE} from './membrane.js?v=20261231-12';
+import {THREE} from './base/kit.js?v=20261231-13';
+import {NOISE} from './membrane.js?v=20261231-13';
 export const FINISH={wall:'壁のまま',plaster:'石膏',marble:'白い大理石',bmarble:'黒い大理石',sand:'砂岩',clay:'素焼きの土',ceramic:'ひび焼き陶器',rubber:'ゴム',wood:'木',moss:'苔',rust:'さびた鉄',bronze:'青銅',copper:'銅',gold:'金',chrome:'液体の金属',black:'黒曜石',jade:'翡翠',ice:'氷',pearl:'真珠',lava:'溶岩',neon:'光の網目',light:'光る'};
 const ID=Object.keys(FINISH);
 export const finishId=k=>['wall','rubber'].includes(k)?0:Math.max(0,ID.indexOf(k));

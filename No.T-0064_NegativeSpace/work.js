@@ -1,6 +1,6 @@
-import {runWork,R,C,K,N,f,THREE,TAU,clamp,lerp,smooth} from '../No.0000_Home/studio/architecture/kit.js?v=20261231-12';
-import {createRelief} from '../No.0000_Home/studio/architecture/relief.js?v=20261231-12';
-import {createFigure,ORDERS,SHAPES,LINES,ENC} from './figure.js?v=20261231-12';
+import {runWork,R,C,K,N,f,THREE,TAU,clamp,lerp,smooth} from '../No.0000_Home/studio/architecture/kit.js?v=20261231-13';
+import {createRelief} from '../No.0000_Home/studio/architecture/relief.js?v=20261231-13';
+import {createFigure,ORDERS,SHAPES,LINES,ENC} from './figure.js?v=20261231-13';
 const T=(name,note,look,thumb=.12,group)=>({name,note,look,thumb,group}),A='実体が空間になる',B='図と地',D='だまし絵の縞',BW=['#FFFFFF','#050505'];
 const types={
  swap:T('へこみと出っ張りの交代','窓が奥から手前へせり出し、柱が壁の中へ沈みます。白い模型の陰影だけで見せます。',{make:'relief',enc:'fill',mono:1,dNeg:1.4,dPos:1.2,dur:8},.62,A),

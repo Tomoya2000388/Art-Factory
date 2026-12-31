@@ -1,6 +1,6 @@
 // 断面の形（外周・床・仕切り）と、外壁の開き方
-import {THREE} from '../No.0000_Home/studio/architecture/kit.js?v=20261231-12';
-import {inset,shape,ring,area} from './frames.js?v=20261231-12';
+import {THREE} from '../No.0000_Home/studio/architecture/kit.js?v=20261231-13';
+import {inset,shape,ring,area} from './frames.js?v=20261231-13';
 export {area};
 // 多角形を四角で切り取る（Sutherland–Hodgman）
 export function clip(poly,x0,y0,x1,y1){let P=poly;for(const [k,v,s] of [[0,x0,1],[0,x1,-1],[1,y0,1],[1,y1,-1]]){const Q=[];for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length],A=(a[k]-v)*s>=0,B=(b[k]-v)*s>=0;if(A)Q.push(a);if(A!==B){const t=(v-a[k])/(b[k]-a[k]);Q.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t])}}P=Q;if(P.length<3)return []}return ring(P)}

@@ -1,5 +1,5 @@
 // Space Colonization：栄養源に引かれて枝が伸び、届いた栄養源は消える。長さの単位は画面の高さ＝4
-import {random} from '../No.0000_Home/studio/workbench.js?v=20261231-12';
+import {random} from '../No.0000_Home/studio/workbench.js?v=20261231-13';
 const TAU=Math.PI*2;
 export function buildNetwork(s,aspect,mask,bright){
  const rnd=random(s.seed),hw=2*aspect,flat=s.space==='flat',U=1080/4,toMask=(x,y)=>mask.at((x+hw)*U,(2-y)*U),free=(x,y)=>!mask||!s.obstacle||toMask(x,y)>.02*U;

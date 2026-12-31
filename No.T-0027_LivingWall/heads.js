@@ -1,5 +1,5 @@
 // 人の頭。MakeHuman（CC0）の頭部と表情を読み込み、細分化してなめらかにする。表情はモーフで切り替わる
-import {THREE} from './base/kit.js?v=20261231-12';
+import {THREE} from './base/kit.js?v=20261231-13';
 // Catmull-Clark の1段。位置にも表情の差分にも、同じ重みをかける
 function subdivide(n,Q,layers){
  const E=new Map,ends=[],ef=[],f=Q.length/4,vf=Array.from({length:n},()=>[]),ve=Array.from({length:n},()=>[]),fe=new Int32Array(f*4).fill(-1),corners=[];

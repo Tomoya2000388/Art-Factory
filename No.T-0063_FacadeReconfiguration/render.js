@@ -1,5 +1,5 @@
 // 部材を1つの形にまとめ、部材ごとの位置をテクスチャで渡して動かす
-import {THREE} from '../No.0000_Home/studio/architecture/kit.js?v=20261231-12';
+import {THREE} from '../No.0000_Home/studio/architecture/kit.js?v=20261231-13';
 const COLS=6,TW=COLS*64,masks=new WeakMap;
 // 建物の範囲（R）・窓（G）・柱（B）の画素。元画像と同じ細かさで切り抜くために使う
 export function maskTexture(c){

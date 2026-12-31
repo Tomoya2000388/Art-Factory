@@ -1,6 +1,6 @@
-import {createSuite,P,BACKGROUNDS,h} from '../No.0000_Home/studio/suite.js?v=20261231-12';
+import {createSuite,P,BACKGROUNDS,h} from '../No.0000_Home/studio/suite.js?v=20261231-13';
 import {applyGradient} from '../No.0000_Home/studio/studio.js?v=20261228-3';
-import {createParticles,W,H,FPS} from './particles.js?v=20261231-12';
+import {createParticles,W,H,FPS} from './particles.js?v=20261231-13';
 
 const THEMES=[['青と紫',['#1478FF','#7832FF']],['炎',['#FF3C1E','#FFAA1E']],['銀',['#C8DCFF']],['オーロラ',['#3DFFB0','#28C8FF','#7A5CFF']],['桜',['#FFE3EC','#FF7AB8']],['金',['#FFF3C9','#E8B64A']]];
 const DEFAULTS={count:50,speed:3,swirl:350,width:1.5,tail:1,colors:THEMES[0][1],background:'#000000',point:[960,540],power:1,seed:1};

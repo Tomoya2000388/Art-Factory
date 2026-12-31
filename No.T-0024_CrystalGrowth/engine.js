@@ -1,5 +1,5 @@
 // 結晶の成長。霜＝フェーズフィールド法（小林モデル）の計算、宝石＝凸多面体の中で光を屈折・反射させる描画
-import {rng,distanceField,lin} from './gl.js?v=20261231-12';
+import {rng,distanceField,lin} from './gl.js?v=20261231-13';
 const TAU=Math.PI*2,NMAX=1400;
 // ---- 霜：R=固体の割合 G=温度 B=結晶の向き A=固まった時刻 ----
 const FROST=`in vec2 uv;out vec4 o;uniform sampler2D src,mask;uniform vec2 px;uniform float dt,sym,delta,latent,noise,undercool,now,jit,eps;

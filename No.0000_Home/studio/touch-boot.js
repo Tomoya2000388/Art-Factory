@@ -1,7 +1,7 @@
 // タッチ版の起動。?ui=tablet / ?ui=phone の時だけ touch.js・touch.css を読む。付いていなければPC版のまま。
 // touch.js か touch.css を直したら、下の V だけを上げる（作品側の index.html は触らなくてよい）。
 (()=>{
- const V='20261231-t11',d=document,q=new URLSearchParams(location.search),ui=q.get('ui'),base=d.currentScript.src;
+ const V='20261231-t12',d=document,q=new URLSearchParams(location.search),ui=q.get('ui'),base=d.currentScript.src;
  // 配色の読み込み（saved-palettes.js）と拍でキーフレーム（saved-beats.js）はPC版とタブレット版だけ。直したら P・Q を上げる
  const P='4',Q='2',part=n=>import(new URL(n,base).href).then(m=>m.ready).catch(()=>{}),palettes=async()=>{await part('saved-palettes.js?v='+P);await part('saved-beats.js?v='+Q)};
  // ベンチマーク（../benchmark/）から ?bench で開かれた時。測定は bench.js。直したら M を上げる

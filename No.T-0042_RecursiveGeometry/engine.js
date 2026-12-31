@@ -1,5 +1,5 @@
 // 1つの形を、同じ規則でくり返し分けたり複製したりする。子は必ず親の動きに乗る
-import {createGL,rgb} from '../No.0000_Home/studio/glkit.js?v=20261229-3';
+import {createGL,rgb} from '../No.0000_Home/studio/glkit.js?v=20261231-13';
 import {createStage,prism,box,sphere,put,mul,move,turn,scale} from '../No.0000_Home/studio/stage3d.js?v=20261229-3';
 const TAU=Math.PI*2,clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),ease=t=>t*t*(3-2*t),H=(n,k)=>{const v=Math.sin(n*12.9898+k*78.233)*43758.5453;return v-Math.floor(v)};
 export const RULES={

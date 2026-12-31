@@ -1,6 +1,6 @@
-import {createWorkbench,range,choice,toggle,palette,color,media,note,fmt} from '../No.0000_Home/studio/workbench.js?v=20261231-12';
-import {createEngine,KINDS} from './engine.js?v=20261231-12';
-import {SAMPLES,readModel} from './model.js?v=20261231-12';
+import {createWorkbench,range,choice,toggle,palette,color,media,note,fmt} from '../No.0000_Home/studio/workbench.js?v=20261231-13';
+import {createEngine,KINDS} from './engine.js?v=20261231-13';
+import {SAMPLES,readModel} from './model.js?v=20261231-13';
 const names=o=>Object.fromEntries(Object.entries(o).map(([k,v])=>[k,v[0]])),F={0:'マット',1:'つや',2:'金属',4:'ネオン',5:'真珠'};
 createWorkbench({
  no:'T-0034',file:'SurfaceEvolution',title:'Surface Evolution',engine:createEngine,sim:true,camera:{min:2,max:14},plays:{endless:'育ち続ける',once:'出現→保持→退場'},keep:['quality'],vary:['kind','kind2','gradient','height','round','scale','finishA','finishB','seeds'],

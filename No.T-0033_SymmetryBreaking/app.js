@@ -1,5 +1,5 @@
-import {createLab,fmt} from '../No.0000_Home/studio/lab/lab.js?v=20261231-12';
-import {createEngine} from './engine.js?v=20261231-12';
+import {createLab,fmt} from '../No.0000_Home/studio/lab/lab.js?v=20261231-13';
+import {createEngine} from './engine.js?v=20261231-13';
 const blade=s=>s.model==='blade',ring=s=>s.model==='ring',line=s=>blade(s)||ring(s),area=s=>!line(s);
 const LOOKS={
  turbine:['ねじれる花',{model:'blade',fold:12,perFold:2,rings:9,unit:'petal',couple:.7,colors:['#17408B','#E8E4D8','#E0452F']}],

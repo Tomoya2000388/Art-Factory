@@ -1,5 +1,5 @@
-import {runWork,R,C,K,N,f,THREE,TAU,EASE,clamp,lerp,smooth,rng,DATA} from './base/kit.js?v=20261231-12';
-import {sequence,hinge,tree,box,at,CRANE} from './folds.js?v=20261231-12';
+import {runWork,R,C,K,N,f,THREE,TAU,EASE,clamp,lerp,smooth,rng,DATA} from './base/kit.js?v=20261231-13';
+import {sequence,hinge,tree,box,at,CRANE} from './folds.js?v=20261231-13';
 const M4=THREE.Matrix4,PI=Math.PI;
 const T=(name,note,look,thumb=.32)=>({name,note,look,thumb});
 const types={

@@ -1,6 +1,6 @@
-import {runWork,R,C,K,N,f,THREE,TAU,clamp,lerp,smooth} from './base/kit.js?v=20261231-12';
-import {buildingGeometry,elasticMaterial} from './elastic.js?v=20261231-12';
-import {analyzeSound} from './sound.js?v=20261231-12';
+import {runWork,R,C,K,N,f,THREE,TAU,clamp,lerp,smooth} from './base/kit.js?v=20261231-13';
+import {buildingGeometry,elasticMaterial} from './elastic.js?v=20261231-13';
+import {analyzeSound} from './sound.js?v=20261231-13';
 const T=(name,note,look,thumb=.5)=>({name,note,look,thumb}),SN=1024,EN=32;
 const types={
  jelly:T('ゼリーのビル','拍に合わせて、建物がぷるぷると左右に揺れます。',{sway:1,squash:.35,drive:'beat',bpm:100},.09),

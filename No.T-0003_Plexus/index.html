@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="icon" href="../No.0000_Home/logo/favicon.svg" type="image/svg+xml"><link rel="icon" href="../No.0000_Home/logo/favicon-48.png" sizes="48x48" type="image/png"><link rel="apple-touch-icon" href="../No.0000_Home/logo/touch-icon.png"><title>Plexus | Art Factory</title><link rel="stylesheet" href="../No.0000_Home/studio/studio.css"><link rel="stylesheet" href="../No.0000_Home/studio/timeline.css?v=20261231-12">
+<link rel="icon" href="../No.0000_Home/logo/favicon.svg" type="image/svg+xml"><link rel="icon" href="../No.0000_Home/logo/favicon-48.png" sizes="48x48" type="image/png"><link rel="apple-touch-icon" href="../No.0000_Home/logo/touch-icon.png"><title>Plexus | Art Factory</title><link rel="stylesheet" href="../No.0000_Home/studio/studio.css"><link rel="stylesheet" href="../No.0000_Home/studio/timeline.css?v=20261231-13">
 <style>
 /* 作品固有の部品だけを定義 */
 .af-v2 .px-theme{display:flex;align-items:center;gap:8px;padding:4px 8px;text-align:left;font-size:11px}
@@ -38,7 +38,7 @@
 <div id="af-stage" class="af-stage"><div id="af-preview" class="af-preview"><canvas id="canvas" width="1920" height="1080" aria-label="Plexus：つながる粒子のプレビュー。ドラッグで視点を動かせます"></canvas>
 <div id="guide" hidden><i><span>ACTION 90%</span></i><i><span>TITLE 80%</span></i><b></b></div><div id="busy" class="v2-busy" hidden></div>
 <div id="toast" class="af-hint" role="status"></div><div id="error" class="af-overlay" hidden><h2>描画を開始できませんでした</h2><p id="error-text"></p></div></div></div>
-<div class="v2-compbar"><select id="zoom" aria-label="表示倍率"><option value="">全体表示</option><option value="960">50%</option><option value="1920">100%</option></select><button id="guide-toggle" type="button">セーフ枠</button><button id="matte" type="button">白黒マット</button><select id="views" aria-label="視点"><option value="">視点…</option><option value="front">正面</option><option value="angle">斜め上</option><option value="top">真上</option></select><button id="png" type="button">PNG</button><button id="alpha-png" type="button">透過PNG</button><span class="v2-info">1920×1080 · 30fps</span></div></main>
+<div class="v2-compbar"><select id="zoom" aria-label="表示倍率"><option value="">全体表示</option><option value="960">50%</option><option value="1920">100%</option></select><select id="quality" aria-label="プレビューの画質" title="プレビューの画質：下げると動きが軽くなります。書き出しとPNG保存は、いつもフル画質です"><option value="1">フル画質</option><option value=".5">1/2画質</option><option value=".25">1/4画質</option></select><button id="guide-toggle" type="button">セーフ枠</button><button id="matte" type="button">白黒マット</button><select id="views" aria-label="視点"><option value="">視点…</option><option value="front">正面</option><option value="angle">斜め上</option><option value="top">真上</option></select><button id="png" type="button">PNG</button><button id="alpha-png" type="button">透過PNG</button><span class="v2-info">1920×1080 · 30fps</span></div></main>
 <div id="split-right" class="v2-split" title="ドラッグで幅を変更、ダブルクリックで戻す"></div>
 
 <aside class="v2-panel v2-right"><div class="v2-tabs"><span>エフェクトコントロール</span></div><p id="warning" class="v2-warn" role="status" hidden></p><div id="controls" class="v2-pane"></div></aside>
@@ -56,10 +56,11 @@
 
 <script type="module">
 import {createStudio,bindPalette,isShortcut,normalizeHex,hexToRgb} from '../No.0000_Home/studio/studio.js?v=20261228-3';
-import {arrangeGroups,arrangePane} from '../No.0000_Home/studio/panel-order.js?v=20261231-12';
-import {createKeyframes,parseTime,timecode,MAX_FRAMES} from '../No.0000_Home/studio/keyframes.js?v=20261231-12';
-import {createTransport} from '../No.0000_Home/studio/transport.js?v=20261231-12';
-import {h,ask,dialog,hotNumber,createMenuBar,openMenu,createEditing,createControls,createTimeline,createSplitters,createTabs} from '../No.0000_Home/studio/timeline.js?v=20261231-12';
+import {arrangeGroups,arrangePane} from '../No.0000_Home/studio/panel-order.js?v=20261231-13';
+import {createKeyframes,parseTime,timecode,MAX_FRAMES} from '../No.0000_Home/studio/keyframes.js?v=20261231-13';
+import {createTransport} from '../No.0000_Home/studio/transport.js?v=20261231-13';
+import {h,ask,dialog,hotNumber,createMenuBar,openMenu,createEditing,createControls,createTimeline,createSplitters,createTabs} from '../No.0000_Home/studio/timeline.js?v=20261231-13';
+import {createPreviewScale} from '../No.0000_Home/studio/preview-scale.js?v=20261231-13';
 import {createPlexusEngine,FIXED_DT,MAX_PARTICLES,VIEWS} from './plexus-timeline.js?v=20261230-1';
 import {readLogo} from './logo.js?v=20261228-2';
 import {analyze,createPlayer} from './audio.js?v=20261228-2';
@@ -131,6 +132,7 @@ function onCamera(next){
  for(const [id,v] of Object.entries(next)){const now=kf.value(id,transport.frame);if(v.some((x,i)=>Math.abs(x-now[i])>.0015))change[id]=v}
  if(Object.keys(change).length)editing.edit(change,cameraTag);
 }
+const scaler=createPreviewScale($('canvas'));// 作品が canvas を使い始める前に入れる
 try{engine=createPlexusEngine({canvas:$('canvas'),state,onCamera})}catch(e){fail(e)}
 engine?.controls.addEventListener('start',()=>{const now=performance.now();if(now-cameraTime>500)cameraTag='camera#'+now;cameraTime=now});
 engine?.controls.addEventListener('end',()=>{cameraTime=performance.now()});
@@ -156,6 +158,14 @@ function sound(restart=false){
  const t=state.audioStart+transport.frame/FPS;
  if(t<track.duration-.1&&(restart||!player.playing()||Math.abs(player.time()-t)>.25))player.play(track,t);
 }
+
+// プレビューの画質。書き出しとPNG保存の間は、必ずフルに戻す
+const QUALITY='artfactory_v2_quality',fixedQuality=['bench','ui'].some(k=>new URLSearchParams(location.search).has(k));
+let pixels=1;
+function setFine(on){if(scaler.set(on?1:pixels))transport.redraw()}
+function setQuality(q){pixels=[1,.5,.25].includes(q)&&!fixedQuality?q:1;$('quality').value=String(pixels).replace('0.','.');if(!kf.locked)setFine(false)}
+$('quality').hidden=fixedQuality;
+$('quality').onchange=e=>{const q=+e.target.value;e.target.blur();setQuality(q);try{localStorage.setItem(QUALITY,q)}catch{}};
 
 // ---------- 編集のルール ----------
 // ロゴの形が読める粒子数にし、ほかのフォーメーションの密度は変わらないように縮める
@@ -297,12 +307,12 @@ const studio=createStudio({
  },
  // 範囲の先頭まで計算してから、必ず1コマずつ進める
  async prepareFrame(i){
-  if(!i){transport.stop();player.stop();kf.locked=true;engine.controls.enabled=false;document.body.classList.add('v2-locked')}
+  if(!i){transport.stop();player.stop();kf.locked=true;setFine(true);engine.controls.enabled=false;document.body.classList.add('v2-locked')}
   if(!await transport.goto(rec.start+i)&&studio.active()&&!failed)throw Error('描画の準備が中断されました。');
  }
 });
 function finishExport(){
- rec=null;kf.locked=false;if(engine)engine.controls.enabled=true;document.body.classList.remove('v2-locked');
+ rec=null;kf.locked=false;setFine(false);if(engine)engine.controls.enabled=true;document.body.classList.remove('v2-locked');
  void transport.seek(Math.min(kf.duration-1,finishExport.back));schedule();
 }
 new MutationObserver(()=>{
@@ -323,7 +333,7 @@ function toggleGuide(){guide=!guide;schedule()}
 $('views').onchange=e=>{const v=e.target.value;e.target.value='';e.target.blur();if(v)setView(v)};
 $('zoom').onchange=e=>{const v=e.target.value;e.target.blur();if(v)$('af-stage').style.setProperty('--zoom-w',v+'px');else $('af-stage').style.removeProperty('--zoom-w')};
 $('matte').onclick=()=>edit({matte:!now('matte')});$('guide-toggle').onclick=toggleGuide;$('fresh').onclick=()=>{fresh=!fresh;schedule()};
-$('png').onclick=()=>studio.png();$('go-export').onclick=goRender;
+$('png').onclick=async()=>{if(kf.locked)return studio.png();transport.stop();await transport.seek(transport.frame);setFine(true);studio.png();setFine(false)};$('go-export').onclick=goRender;
 $('loop-export').onclick=()=>{if(studio.active()||$('af-record').disabled){toast('今は書き出しを開始できません');return}exporting=true;studio.start();exporting=false};
 async function durationDialog(){
  const input=h('input',{type:'text',value:timecode(kf.duration),autocomplete:'off',oninput(){const n=parseTime(input.value,'f',FPS);input.setCustomValidity(n>=1&&n<=MAX_FRAMES?'':'1フレーム〜10分の範囲で入力してください')}});
@@ -443,7 +453,7 @@ async function alphaPng(){
  if(!engine||failed)return;
  if(studio.active()){toast('書き出しを停止してから保存してください');return}
  transport.stop();await transport.seek(transport.frame);
- const image=engine.transparentImage(levels(transport.frame)),c=document.createElement('canvas');c.width=image.width;c.height=image.height;c.getContext('2d').putImageData(image,0,0);
+ setFine(true);const image=engine.transparentImage(levels(transport.frame)),c=document.createElement('canvas');c.width=image.width;c.height=image.height;c.getContext('2d').putImageData(image,0,0);setFine(false);
  c.toBlob(blob=>{
   if(!blob){toast('PNGを生成できませんでした');return}
   const url=URL.createObjectURL(blob);h('a',{href:url,download:`Plexus-${state.formation}-alpha-${state.seed}-${Date.now()}.png`}).click();setTimeout(()=>URL.revokeObjectURL(url),30000);
@@ -493,5 +503,6 @@ showFavs();
 $('canvas').addEventListener('webglcontextlost',e=>{e.preventDefault();transport.stop();if(studio.active())void studio.stop('描画が中断されたため、書き出しを停止しました。');toast('描画が中断されました。再読み込みしてください')});
 if(engine)void transport.seek(0);schedule();
 if(previous)toast('「プロジェクト」から前回の作業を復元できます');
-window.__studio={kf,transport,editing,timeline,studio,edit,loadLogo};
+if(engine)try{setQuality(+localStorage.getItem(QUALITY)||1)}catch{}
+window.__studio={canvas:$('canvas'),setQuality,kf,transport,editing,timeline,studio,edit,loadLogo};
 </script></body></html>

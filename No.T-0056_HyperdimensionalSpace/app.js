@@ -1,6 +1,6 @@
-import {createWorkbench,range,choice,toggle,palette,note,action,fmt} from '../No.0000_Home/studio/workbench.js?v=20261231-12';
-import {createEngine,PLANES,STEREO} from './engine.js?v=20261231-12';
-import {SHAPES} from './polytopes.js?v=20261231-12';
+import {createWorkbench,range,choice,toggle,palette,note,action,fmt} from '../No.0000_Home/studio/workbench.js?v=20261231-13';
+import {createEngine,PLANES,STEREO} from './engine.js?v=20261231-13';
+import {SHAPES} from './polytopes.js?v=20261231-13';
 import {FINISHES} from '../No.0000_Home/studio/stage3d.js?v=20261229-3';
 const {3:_,7:__,...F}=FINISHES,four=s=>STEREO.includes(s.shape)||s.dim===4,still={sXY:0,sXZ:0,sYZ:0,sXW:0,sYW:0,sZW:0},gem={edge:.5,vertex:0,faces:'cells',faceFinish:1};
 createWorkbench({
