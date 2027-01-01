@@ -95,6 +95,8 @@ export class Store {
       return done;
     });
   }
+  // 海から退場させる。登録は残り、あとで再登場できる
+  exit(projectId, ids) { return this.change(projectId, 'exit', ids, ({ session }) => { const gone = new Set(ids); session.queue = session.queue.filter((q) => !gone.has(q.id)); session.live = session.live.filter((l) => !gone.has(l.id)); }); }
   remove(projectId, ids) {
     return this.change(projectId, 'remove', ids, async ({ t, session }) => {
       const gone = new Set(ids), used = [];

@@ -25,6 +25,7 @@ const bus = new Bus('show', async (m) => {
   project = m.project; apply();
   if (m.type === 'remove') for (const id of m.ids) { works.delete(id); if (stage.director.live.has(id)) { stage.director.remove(id); stage.renderer.dropWork(id); } }
   if (m.type === 'approve') { await fetchWorks(m.ids); for (const id of m.ids) if (stage.director.live.has(id)) stage.bring(stage.director.live.get(id)); }
+  if (m.type === 'exit') for (const id of m.ids) stage.director.leave(stage.director.live.get(id));
   if (m.type === 'again') await fetchWorks(m.ids);
   stage.director.setQueue(m.queue); report();
 });
