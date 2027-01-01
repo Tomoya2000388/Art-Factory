@@ -12,7 +12,7 @@ const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),seen=new Map;
 document.documentElement.classList.add('js');
 
 // 背景の光は、見えている映像がすべて動き出してから。動き出せない時も、少し待って始める
-let begun=false;const light=()=>{if(begun)return;begun=true;import('../Shared/entrance/entrance.js?v=19')};
+let begun=false;const light=()=>{if(begun)return;begun=true;import('../Shared/entrance/entrance.js?v=20')};
 const lit=()=>{if(all.every(e=>!e.near||e.video.classList.contains('on'))){light();for(const e of all)e.video.preload='auto'}};// 残りの映像も先に読んでおき、下へ送った時にもう動いているようにする
 
 function row(t){
