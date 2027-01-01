@@ -1,4 +1,4 @@
-// スマホから届く写真を、中継所（relay/）から受け取る。切れたら自動でつなぎ直す。
+// スマホから届く写真を、中継所（docs/Interactive/No.I-0002_LivingOcean_relay/）から受け取る。切れたら自動でつなぎ直す。
 // 接続コードは「https://中継所のアドレス#合言葉」の形
 export function parseCode(text) { try { const u = new URL(String(text).trim()), key = u.hash.slice(1), local = ['localhost', '127.0.0.1'].includes(u.hostname); if ((u.protocol !== 'https:' && !(local && u.protocol === 'http:')) || !/^[A-Za-z0-9_-]{20,100}$/.test(key)) return null; return { origin: u.origin, key }; } catch { return null; } }
 export const newRoom = () => btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(16)))).replaceAll('+', '-').replaceAll('/', '_').replaceAll('=', '');

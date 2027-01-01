@@ -5,7 +5,7 @@
 //   GET  /host/部屋       管理画面がつなぐ所（WebSocket。接続コードが要る）
 import { DurableObject } from 'cloudflare:workers';
 import page from './phone.html';
-import logo from '../../../../Shared/logo/horizontal.svg';
+import logo from '../../../site/Shared/logo/horizontal.svg';
 
 const MAX = 12 * 1024 * 1024, PART = 512 * 1024, WAIT = 40000, PENDING = 24;
 const json = (o, status = 200) => Response.json(o, { status, headers: { 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' } });

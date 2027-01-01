@@ -6,9 +6,9 @@ export function h(tag, props = {}, ...kids) {
   if (tag === 'button' && !props.type) e.type = 'button'; e.append(...kids.filter((x) => x !== null && x !== undefined && x !== false)); return e;
 }
 // 確認の画面。input があれば入れた文字を、なければ true を返す。やめた時は null
-export function ask({ title, text, input, label, ok, only, match }) {
+export function ask({ title, text, input, max = 80, label, ok, only, match }) {
   const d = $('ask'); return new Promise((done) => {
-    const field = input !== undefined && h('input', { type: 'text', value: input, maxlength: 80, 'aria-label': label }), yes = h('button', { class: 'white', type: 'submit', disabled: match !== undefined }, ok); let out = null;
+    const field = input !== undefined && h('input', { type: 'text', value: input, maxlength: max, 'aria-label': label }), yes = h('button', { class: 'white', type: 'submit', disabled: match !== undefined }, ok); let out = null;
     if (field) field.addEventListener('input', () => { yes.disabled = match !== undefined && field.value.trim() !== match.trim(); });
     d.replaceChildren(h('form', { method: 'dialog', onsubmit: (e) => { e.preventDefault(); if (field && !field.value.trim()) return; out = field ? field.value.trim() : true; d.close(); } }, h('h3', {}, title), text ? h('p', {}, text) : null, field ? h('label', {}, h('span', { class: 'soft' }, label), field) : null, h('div', { class: 'row end' }, only ? null : h('button', { onclick: () => d.close() }, 'やめる'), yes)));
     d.onclose = () => done(out); d.showModal(); field && field.focus();

@@ -1,8 +1,8 @@
-// スマホ受付：中継所（relay/）をこの端末の中で動かし、スマホのページから海に入るまでを確かめる。先に import.test.mjs を実行しておく
+// スマホ受付：中継所（docs/Interactive/No.I-0002_LivingOcean_relay/）をこの端末の中で動かし、スマホのページから海に入るまでを確かめる。先に import.test.mjs を実行しておく
 // 環境変数 WRANGLER に wrangler の場所を入れる
 import { serve, launch, check, finish, base, site, out } from './harness.mjs'; import fs from 'node:fs'; import path from 'node:path'; import { spawn } from 'node:child_process';
-const KEY = 'local-test-key-0123456789', PORT = 8799, relay = `http://127.0.0.1:${PORT}`, tmp = `${out}/relay-site`, dir = `${tmp}${base}relay`;
-fs.rmSync(tmp, { recursive: true, force: true }); fs.cpSync(`${site}${base}relay`, dir, { recursive: true }); fs.mkdirSync(`${tmp}/Shared/logo`, { recursive: true }); fs.copyFileSync(`${site}/Shared/logo/horizontal.svg`, `${tmp}/Shared/logo/horizontal.svg`);
+const KEY = 'local-test-key-'.padEnd(90, '0123456789'), PORT = 8799, relay = `http://127.0.0.1:${PORT}`, tmp = `${out}/relay-site`, at = 'docs/Interactive/No.I-0002_LivingOcean_relay', dir = `${tmp}/${at}`;
+fs.rmSync(tmp, { recursive: true, force: true }); fs.cpSync(`${site}/../${at}`, dir, { recursive: true }); fs.mkdirSync(`${tmp}/site/Shared/logo`, { recursive: true }); fs.copyFileSync(`${site}/Shared/logo/horizontal.svg`, `${tmp}/site/Shared/logo/horizontal.svg`);
 let log = ''; const start = () => { const p = spawn(process.env.WRANGLER, ['dev', '--port', PORT, '--ip', '127.0.0.1', '--var', `HOST_KEY:${KEY}`, '--show-interactive-dev-session=false'], { cwd: dir, detached: true, env: { ...process.env, CI: '1', WRANGLER_SEND_METRICS: 'false', WRANGLER_HIDE_BANNER: 'true' } }); p.stdout.on('data', (d) => log += d); p.stderr.on('data', (d) => log += d); return p; }, kill = (p) => { try { process.kill(-p.pid, 'SIGTERM'); } catch { /* もう止まっている */ } };
 const until = async (f, ms = 20000) => { const t = Date.now(); for (;;) { const v = await Promise.resolve().then(f).catch(() => null); if (v) return v; if (Date.now() - t > ms) return null; await new Promise((q) => setTimeout(q, 150)); } };
 let w = start(); process.on('exit', () => kill(w)); if (!await until(async () => (await fetch(relay)).ok, 40000)) { console.log(log); check('中継所が動く', false); finish(); process.exit(1); }
