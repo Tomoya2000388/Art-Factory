@@ -5,12 +5,14 @@ import { exportProject, importProject } from '../core/backup.js';
 import { PRESETS } from '../core/quality.js';
 import { readBuilding, placeBuilding } from '../core/building.js';
 import * as theme from '../themes/ocean/theme.js';
+import { Remote, parseCode, newRoom, phoneUrl } from '../core/remote.js';
+import qrcode from '../vendor/qrcode/qrcode.mjs';
 import { Importer } from './importer.js';
 import { openEditor } from './editor.js';
 import { offlineZip } from './offline.js';
 import { h, $, ask, say, saveFile, pickFiles, size } from './dom.js';
 
-const TABS = [['works', '作品'], ['show', '上映'], ['look', '見た目'], ['sound', '音'], ['sheets', '台紙'], ['events', 'イベント']];
+const TABS = [['works', '作品'], ['phone', 'スマホ受付'], ['show', '上映'], ['look', '見た目'], ['sound', '音'], ['sheets', '台紙'], ['events', 'イベント']];
 const STAGE = { queue: '登場待ち', falling: '入水中', swim: '遊泳中', seek: '海底へ移動中', settled: '海底に定着', leaving: '退場中', kept: '保管中' };
 export const ERRORS = {
   'no-marker': '台紙の目印が見つかりません。台紙全体が写っているか確かめてください', 'missing-corner': '四隅の目印が足りません。四隅の位置を確かめてください', 'bad-corners': '四隅の並びが正しくありません', 'unknown-type': '知らない種類の台紙です。種類を選んでください', 'unknown-version': '知らない版の台紙です。版を選んでください', mixed: '種類のちがう目印が混ざっています', 'two-sheets': '2枚以上の台紙が写っています。1枚ずつ撮ってください', bent: '紙が大きく曲がっています。平らにして撮り直すときれいになります',
@@ -99,6 +101,19 @@ const PAGES = {
         h('button', { disabled: !done.some((a) => stateOf(a) === 'kept'), onclick: async () => { const r = await act(() => store.again(S.project.id, done.filter((a) => stateOf(a) === 'kept' && (!S.kind || a.type === S.kind)).map((a) => a.id))); if (r) say(`${r.value.length}点を待ち列に並べました`); refresh(); } }, '保管中をすべて再登場')),
         done.length ? h('div', { class: 'list', id: 'list' }, ...done.filter(passes).map(item)) : h('p', { class: 'soft' }, '承認した作品がここに並び、登録順に海へ入ります。'))];
   },
+  phone() {
+    const p = S.project, r = p.remote || {}, code = S.code && parseCode(S.code), st = { off: '受け付けていません', connecting: 'つないでいます…', on: '受付中', lost: '中継所につながりません。つなぎ直しています…', replaced: '別の管理画面が受け付けています' }[remote.state];
+    const connect = h('section', {}, h('h2', {}, '中継所'), h('p', { class: 'soft' }, 'スマホから送った写真は、中継所を通ってこのパソコンに届きます。中継所に写真は残りません。接続コードは、ほかの人に見せないでください。'), h('div', { class: 'row' }, h('button', { onclick: setCode }, code ? '接続コードを変える' : '接続コードを入れる'), code ? h('span', { class: 'soft' }, new URL(code.origin).host) : null));
+    if (!code) return [h('section', {}, h('h2', {}, 'スマホ受付'), h('p', {}, '参加者がQRコードを読み、台紙を撮って、そのまま海へ送れます。インターネットが必要です。初めに、中継所の接続コードを入れてください。')), connect];
+    const url = r.room && phoneUrl(S.code, r.room);
+    return [h('section', {}, h('div', { class: 'head' }, h('h2', {}, 'スマホ受付'), h('span', { class: `tag${r.on && remote.state !== 'on' ? ' warn' : ''}`, id: 'phone-state' }, st)), h('div', { class: 'cols' }, h('div', {},
+      h('div', { class: 'field' }, h('span', {}, '受付'), h('div', { class: 'seg' }, h('button', { 'aria-pressed': !r.on, onclick: () => phone({ on: false }) }, '止める'), h('button', { id: 'phone-on', 'aria-pressed': !!r.on, onclick: () => phone({ on: true, room: r.room || newRoom() }) }, '受け付ける'))),
+      h('div', { class: 'field' }, h('span', {}, '届いた作品'), h('div', {}, p.autoApprove ? '自動で承認し、そのまま海に入ります' : '「作品」の承認待ちに並びます')),
+      h('div', { class: 'field' }, h('span', {}, '自動承認'), h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: !!p.autoApprove, onchange: (e) => set({ autoApprove: e.target.checked }) }), '自動で承認する')),
+      p.autoApprove ? h('p', { class: 'warn', style: 'margin-top:12px' }, 'QRコードを知っている人の絵は、確認なしで映ります。台紙の目印がない写真は断りますが、描かれた内容までは確かめられません。') : null,
+      h('p', { class: 'soft', style: 'margin-top:12px' }, '目印を読めない写真は保存せず、送った人に撮り直しをお願いします。')),
+      url ? h('div', {}, Object.assign(qr(url, 280), { id: 'qr' }), h('div', { class: 'row', style: 'margin-top:14px' }, h('button', { onclick: () => bigQr(url) }, '大きく表示'), h('button', { onclick: () => qr(url, 1480).toBlob((b) => saveFile(b, 'LivingOcean_QR.png')) }, '画像を保存'), h('button', { onclick: async () => { if (await ask({ title: 'QRコードを作り直しますか？', text: '今のQRコードは使えなくなります。印刷して貼っている時は、貼り替えてください。', ok: '作り直す' })) phone({ on: !!r.on, room: newRoom() }); } }, '作り直す'))) : null)), connect];
+  },
   show() {
     const p = S.project, o = p.output, max = S.status?.max || 16384;
     const field = (name, ...c) => h('div', { class: 'field' }, h('span', {}, name), h('div', { class: 'row' }, ...c));
@@ -139,7 +154,7 @@ const PAGES = {
   events() {
     const sp = S.space; return [h('section', {}, h('div', { class: 'head' }, h('h2', {}, 'イベント'), h('span', { class: 'grow' }), h('button', { onclick: restore }, 'ZIPから読み込む'), h('button', { class: 'white', onclick: async () => { const n = await ask({ title: '新しいイベント', input: '', label: 'イベントの名前', ok: '作る' }); if (n) { const p = await act(() => store.create(n, S.project)); if (p) await change(p.id); } } }, '新しいイベント')), h('p', { class: 'soft' }, '作品・音・設定は、イベントごとに分けて保存されます。切り替えると、前のイベントの映像と音は止まります。'),
       h('ul', { class: 'events' }, ...S.events.map((e) => h('li', {}, h('b', {}, e.name), h('span', { class: 'soft' }, `作品 ${e.works}点・${new Date(e.updatedAt).toLocaleString('ja-JP', { dateStyle: 'medium', timeStyle: 'short' })}`), h('span', { class: 'grow' }), e.id === S.project.id ? h('span', { class: 'tag' }, '使用中') : h('button', { onclick: () => change(e.id) }, '切り替える'), h('button', { onclick: async () => { const n = await ask({ title: '名前を変える', input: e.name, label: 'イベントの名前', ok: '変える' }); if (n) { await act(() => store.settings(e.id, { name: n })); await refresh(); loadEvents(); } } }, '名前'), h('button', { onclick: () => backup(e.id) }, 'ZIPで保存'), h('button', { onclick: () => erase(e) }, '全消去'))))),
-      h('section', {}, h('h2', {}, '保存場所'), h('p', {}, '作品はこの端末の、このブラウザの中だけに保存されます。インターネットへは送りません。別の端末で使う時や会場へ移る前に、「ZIPで保存」で控えを取ってください。'), sp ? h('p', { class: 'soft' }, `使用中 ${size(sp.usage)}・使える量の目安 ${size(sp.quota)}${sp.kept ? '・自動で消されない設定です' : '・空きが少なくなると、ブラウザが自動で消すことがあります'}`) : null),
+      h('section', {}, h('h2', {}, '保存場所'), h('p', {}, '作品はこの端末の、このブラウザの中だけに保存されます。インターネットへは送りません（「スマホ受付」を使う時だけ、参加者の写真が中継所を通って届きます）。別の端末で使う時や会場へ移る前に、「ZIPで保存」で控えを取ってください。'), sp ? h('p', { class: 'soft' }, `使用中 ${size(sp.usage)}・使える量の目安 ${size(sp.quota)}${sp.kept ? '・自動で消されない設定です' : '・空きが少なくなると、ブラウザが自動で消すことがあります'}`) : null),
       h('section', {}, h('h2', {}, 'インターネットのない会場で使う'), h('p', {}, '必要なものをすべて入れたオフライン版を、先にダウンロードしておきます。中の「はじめに読んでください」に起動の手順があります。オフライン版とこのページは保存場所が別なので、作品はZIPで移してください。'), h('button', { onclick: (ev) => offline(ev.target) }, 'オフライン版をダウンロード'))];
   },
 };
@@ -167,9 +182,20 @@ function paintMeter() {
 // ---------- 操作 ----------
 const approve = async (ids) => { const r = await act(() => store.approve(S.project.id, ids)); for (const id of ids) S.picked.delete(id); if (r) say(`${r.value.length}点を承認しました`); await refresh(); };
 async function remove(list) { if (!await ask({ title: `${number(list[0])} ${speciesName(list[0].type)}を削除しますか？`, text: '原稿と切り抜きも消えます。元には戻せません。上映中なら、画面からも消えます。', ok: '削除する' })) return; await act(() => store.remove(S.project.id, list.map((a) => a.id))); refresh(); }
-const importer = new Importer({ store, project: () => S.project, changed: refresh, guard: act, errors: ERRORS, say, ready: async (id, work) => { if (S.project.id === id && S.project.autoApprove) await act(() => store.approve(id, [work])); } });
+const importer = new Importer({ store, project: () => S.project, changed: refresh, guard: act, errors: ERRORS, say, ready: async (id, work) => { if (S.project.id !== id || !S.project.autoApprove) return null; const r = await act(() => store.approve(id, [work])); return r?.value.length ? { status: 'approved', number: S.artworks.find((a) => a.id === work)?.number } : null; } });
 async function take(files) { if (files.length) { S.tab = 'works'; await importer.add(files); } }
 function editor(a) { openEditor({ art: a, theme, store, errors: ERRORS, redo: (x) => importer.ask('redo', x), save: async (result, tone, yes) => { const r = await act(() => store.redone(S.project.id, a.id, result, tone)); if (r && yes) await approve([a.id]); else await refresh(); return !!r; } }); }
+// スマホ受付
+const remote = new Remote({ changed: () => { if (S.tab === 'phone') paint(); paintNow(); }, receive: async (blob) => {
+  const { id, work } = await importer.one(blob, 'スマホから'); if (!work) return { code: 'saved' }; if (work.status === 'approved' || work.status === 'review') return { code: work.status, number: work.number };
+  // 読めない写真は残さない。送った人に撮り直してもらう
+  const why = work.status === 'failed' ? 'format' : work.place?.problems?.includes('two-sheets') ? 'two' : work.place?.problems?.every((p) => p === 'bent') ? 'bent' : 'sheet'; await act(() => store.remove(S.project.id, [id])); refresh(); return { code: why };
+} });
+const syncRemote = () => { const r = S.project?.remote; if (!r?.on || !r.room || !S.code) { if (remote.state !== 'off') remote.stop(); return; } if (remote.to?.room !== r.room || remote.code !== S.code || remote.state === 'off') { remote.code = S.code; remote.start(S.code, r.room); } };
+async function phone(x) { await set({ remote: { on: false, room: null, ...S.project.remote, ...x } }); syncRemote(); paint(); }
+async function setCode() { const v = await ask({ title: '中継所の接続コード', text: '「https://」から始まる接続コードを、そのまま貼り付けてください。', input: '', label: '接続コード', ok: '保存する' }); if (!v) return; if (!parseCode(v)) return void await ask({ title: '接続コードが正しくありません', text: '途中で切れていないか確かめて、もう一度貼り付けてください。', ok: '閉じる', only: true }); await act(() => store.note('relay', v)); S.code = v; syncRemote(); paint(); }
+function qr(text, size) { const q = qrcode(0, 'M'); q.addData(text); q.make(); const n = q.getModuleCount() + 8, k = Math.max(1, Math.floor(size / n)), c = h('canvas', { role: 'img', 'aria-label': 'スマホで読むQRコード', style: 'display:block;max-width:100%' }); c.width = c.height = n * k; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.fillStyle = '#000'; for (let y = 0; y < n - 8; y++) for (let x = 0; x < n - 8; x++) if (q.isDark(y, x)) g.fillRect((x + 4) * k, (y + 4) * k, k, k); return c; }
+function bigQr(url) { const d = h('dialog', { style: 'width:100vw;height:100dvh;background:#fff;color:#111;border:0', onclick: () => d.close(), onclose: () => d.remove() }, h('div', { style: 'height:100%;display:grid;place-items:center;align-content:center;gap:2vh;text-align:center' }, h('b', { style: 'font-size:clamp(24px,4vw,60px);line-height:1.3' }, 'スマホで絵を海へ送ろう'), Object.assign(qr(url, 1000), { style: 'width:min(66vh,86vw);height:auto' }), h('span', {}, '押すと閉じます'))); document.body.append(d); d.showModal(); }
 // 建物の形：壁だけに映し、壁の上端を天井、下端を海底にする
 let walls = { key: '', b: null, error: '' };
 const wallKey = () => { const b = S.project.building; return b?.asset ? `${b.asset}${b.invert}` : ''; };
@@ -205,12 +231,12 @@ async function audition(s, seam) {
 }
 function print(url) { $('printer')?.remove(); const f = h('iframe', { id: 'printer', src: url, style: 'position:fixed;width:1px;height:1px;right:0;bottom:0;border:0;opacity:0' }); f.onload = () => setTimeout(() => { try { f.contentWindow.focus(); f.contentWindow.print(); } catch { window.open(url); } }, 300); document.body.append(f); }
 async function loadEvents() { S.events = await store.projects(); const e = await navigator.storage?.estimate?.().catch(() => null); S.space = e && { ...e, kept: await navigator.storage.persisted?.() }; if (S.tab === 'events') paint(); }
-async function change(id) { if (S.status?.session && S.status.projectId === S.project.id && connected()) await store.saveSession(S.project.id, S.status.session).catch(() => {}); importer.stop(); S.project = await store.activate(id); S.picked.clear(); S.kind = S.state = ''; lastKey = ''; await refresh(); loadEvents(); importer.run(); }
+async function change(id) { if (S.status?.session && S.status.projectId === S.project.id && connected()) await store.saveSession(S.project.id, S.status.session).catch(() => {}); importer.stop(); S.project = await store.activate(id); S.picked.clear(); S.kind = S.state = ''; lastKey = ''; await refresh(); syncRemote(); loadEvents(); importer.run(); }
 async function backup(id = S.project.id) { if (typeof id !== 'string') id = S.project.id; say('ZIPを作っています…', 0); try { const r = await exportProject(id, (p) => say(`ZIPを作っています… ${Math.round(p * 100)}%`, 0)); const d = new Date(), z = (n) => String(n).padStart(2, '0'); saveFile(r.blob, `LivingOcean_${r.name.replace(/[\\/:*?"<>|]/g, '_')}_${d.getFullYear()}${z(d.getMonth() + 1)}${z(d.getDate())}.zip`); say(`ZIPを保存しました（${size(r.blob.size)}）${r.skipped ? `。変換前の${r.skipped}点は入っていません` : ''}`); } catch (e) { console.error(e); say('ZIPを作れませんでした'); } }
 async function restore() { const [f] = await pickFiles('.zip,application/zip', false); if (!f) return; say('ZIPを確かめています…', 0); try { const r = await importProject(f, theme); say(`「${r.project.name}」を読み込みました（${r.works}点）`); await change(r.project.id); } catch (e) { say(''); await ask({ title: '読み込めませんでした', text: `${ERRORS[e.code] || '保存できませんでした。端末の空きを確かめてください'}。今のデータは変わっていません。`, ok: '閉じる', only: true }); } }
 async function erase(e) {
   const d = await store.load(e.id), n = d.artworks.length; if (await ask({ title: `「${e.name}」をすべて消しますか？`, text: `作品 ${n}点と、その原稿・音・ロゴ・設定を消します。元には戻せません。続けるには、イベントの名前を入れてください。`, input: '', label: 'イベントの名前', ok: 'すべて消す', match: e.name }) === null) return;
-  const mine = e.id === S.project.id; if (mine) importer.stop(); await act(() => store.erase(e.id)); if (mine) { S.project = await store.start(today); await store.activate(S.project.id); lastKey = ''; await refresh(); } say(`「${e.name}」を消しました`); loadEvents();
+  const mine = e.id === S.project.id; if (mine) { importer.stop(); remote.stop(); } await act(() => store.erase(e.id)); if (mine) { S.project = await store.start(today); await store.activate(S.project.id); lastKey = ''; await refresh(); } say(`「${e.name}」を消しました`); loadEvents();
 }
 async function offline(b) { b.disabled = true; try { saveFile(await offlineZip((p) => { b.textContent = `準備しています… ${Math.round(p * 100)}%`; }), 'LivingOcean_オフライン版.zip'); say('オフライン版をダウンロードしました'); } catch (e) { console.error(e); say('ダウンロードできませんでした。通信を確かめて、もう一度押してください'); } b.disabled = false; b.textContent = 'オフライン版をダウンロード'; }
 const today = () => `${new Date().toLocaleDateString('ja-JP', { year: 'numeric', month: 'long', day: 'numeric' })}のイベント`;
@@ -224,9 +250,9 @@ addEventListener('dragleave', (e) => { if (!e.relatedTarget) document.body.class
 addEventListener('beforeunload', (e) => { if (saving || S.dirty) e.preventDefault(); });
 async function main(steal) {
   // 2つのタブで同時に書き換えないようにする
-  if (navigator.locks) { const ok = await new Promise((r) => navigator.locks.request('living-ocean-manager', steal ? { steal: true } : { ifAvailable: true }, (l) => { r(!!l); return l ? new Promise(() => {}) : undefined; }).catch(() => { $('main').replaceChildren(h('h2', {}, '別のタブに切り替わりました'), h('p', {}, 'このタブは閉じてください。')); S.project = null; $('tabs').replaceChildren(); importer.stop(); })); if (!ok) { $('main').replaceChildren(h('h2', {}, '管理画面は、別のタブで開いています'), h('p', {}, '保存が食い違わないよう、管理画面は1つだけ使えます。'), h('button', { class: 'white', onclick: () => main(true) }, 'このタブで使う')); return; } }
+  if (navigator.locks) { const ok = await new Promise((r) => navigator.locks.request('living-ocean-manager', steal ? { steal: true } : { ifAvailable: true }, (l) => { r(!!l); return l ? new Promise(() => {}) : undefined; }).catch(() => { $('main').replaceChildren(h('h2', {}, '別のタブに切り替わりました'), h('p', {}, 'このタブは閉じてください。')); S.project = null; $('tabs').replaceChildren(); importer.stop(); remote.stop(); })); if (!ok) { $('main').replaceChildren(h('h2', {}, '管理画面は、別のタブで開いています'), h('p', {}, '保存が食い違わないよう、管理画面は1つだけ使えます。'), h('button', { class: 'white', onclick: () => main(true) }, 'このタブで使う')); return; } }
   try { S.project = await store.start(today); } catch (e) { console.error(e); $('main').replaceChildren(h('h2', {}, '保存場所を使えません'), h('p', {}, 'シークレットウィンドウでは使えないことがあります。ふつうのウィンドウのGoogle Chromeで開いてください。')); return; }
-  navigator.storage?.persist?.().catch(() => {}); await refresh(); paintSaved(); bus.send('show', 'hello'); importer.run();
+  navigator.storage?.persist?.().catch(() => {}); await refresh(); paintSaved(); bus.send('show', 'hello'); S.code = await store.note('relay').catch(() => ''); syncRemote(); importer.run();
 }
 main();
-export { S, store, importer, newProject };
+export { S, store, importer, remote, newProject };

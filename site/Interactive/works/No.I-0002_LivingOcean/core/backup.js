@@ -11,7 +11,7 @@ export async function exportProject(id, progress) {
   // 変換前の元ファイルは、撮影場所が入っていることがあるので書き出さない
   const works = artworks.filter((a) => !a.input).map(({ label, input, error, ...a }) => a), list = assets.filter((a) => a.kind !== 'input');
   const entry = list.map((a) => ({ id: a.id, kind: a.kind, type: a.type, size: a.size, path: `assets/${a.id}.${EXT[a.type] || 'bin'}` }));
-  const manifest = { format: FORMAT, schemaVersion: SCHEMA, exportedAt: new Date().toISOString(), project, artworks: works, session, assets: entry };
+  const manifest = { format: FORMAT, schemaVersion: SCHEMA, exportedAt: new Date().toISOString(), project, artworks: works, session, assets: entry }; manifest.project = { ...project, remote: undefined };
   return { name: project.name, skipped: artworks.length - works.length, blob: await zip([{ name: 'manifest.json', blob: new Blob([JSON.stringify(manifest)]) }, ...list.map((a, i) => ({ name: entry[i].path, blob: a.blob }))], progress) };
 }
 const no = (code) => { throw Object.assign(new Error(code), { code }); };

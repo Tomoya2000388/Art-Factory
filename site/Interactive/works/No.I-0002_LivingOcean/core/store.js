@@ -4,7 +4,7 @@ import { uid } from './bus.js';
 
 export const SCHEMA = 1;
 export const newProject = (name) => ({
-  id: uid(), schemaVersion: SCHEMA, revision: 1, name, theme: 'ocean', background: 'reef', cap: 40, quality: 'standard', auto: true, mode: 'play', samples: false, autoApprove: false, building: { asset: null, show: true, invert: false, name: '' },
+  id: uid(), schemaVersion: SCHEMA, revision: 1, name, theme: 'ocean', background: 'reef', cap: 40, quality: 'standard', auto: true, mode: 'play', samples: false, autoApprove: false, building: { asset: null, show: true, invert: false, name: '' }, remote: { on: false, room: null },
   output: { kind: '16:9', w: 1920, h: 1080 }, mute: false,
   sound: { bgm: { asset: null, volume: 0.6, mute: false }, ambient: { asset: null, volume: 0.6, mute: false }, splash: { asset: null, volume: 0.8, mute: false } },
   logo: { asset: null, show: true, x: 'right', y: 'bottom', size: 0.14 }, createdAt: Date.now(), updatedAt: Date.now(), nextNumber: 1,
@@ -114,6 +114,8 @@ export class Store {
   saveSession(projectId, s) {
     return this.change(projectId, 'session', [], ({ session }) => { session.cursor = Math.max(session.cursor, s.cursor); session.queue = session.queue.filter((q) => q.seq > session.cursor); session.live = s.live; session.applied = s.applied; session.at = Date.now(); }, { quiet: true });
   }
+  // 端末ごとの設定（イベントにもZIPにも入れない）
+  note(key, value) { return value === undefined ? read(async (t) => (await t.meta.get(key))?.value) : write((t) => t.meta.put({ key, value })); }
   async erase(projectId) {
     await write(async (t) => { for (const s of ['artworks', 'assets']) for (const k of await t[s].keysOf(projectId)) await t[s].delete(k); await t.sessions.delete(projectId); await t.projects.delete(projectId); });
     this.tell('erased', { projectId });
