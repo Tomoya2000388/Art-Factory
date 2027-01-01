@@ -1,9 +1,9 @@
 // 作品一覧。できあがった作品（ready.js が1以上）だけを並べる。絵が動くのは、上の大きな1つと、カーソルを合わせた1つだけ。
-import {works as all} from './catalog.js?v=6';
-import {ready} from './ready.js?v=6';
-import {stage,load,defaults} from './kit/stage.js?v=6';
-import {tex,fit} from './kit/tex.js?v=6';
-import {columns} from './columns.js?v=6';
+import {works as all} from './catalog.js?v=7';
+import {ready} from './ready.js?v=7';
+import {stage,load,defaults} from './kit/stage.js?v=7';
+import {tex,fit} from './kit/tex.js?v=7';
+import {columns} from './columns.js?v=7';
 const $=id=>document.getElementById(id),q=new URLSearchParams(location.search),works=all.filter(w=>ready[w.id]),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const h=(t,p={},...kids)=>{const e=document.createElement(t);for(const [k,v] of Object.entries(p))k in e?e[k]=v:e.setAttribute(k,v);e.append(...kids.filter(Boolean));return e};
 // 3つめは、区分を表す記号（LaTeX）
@@ -48,9 +48,9 @@ tex($('fx'),'\\mathrm{Art}=f(\\mathrm{Math})');show(true);feature();
 // ───── 作品紹介。一覧で押すと先にこれが出て、「作品を開く」で作品へ進む。ブラウザの「戻る」でも閉じる
 let shown=null;
 function fill(w){shown=w;const view=h('div',{className:'pic'},h('img',{src:`./works/${w.id}/thumb.webp?v=${ready[w.id]}`,alt:`${w.ja}の絵`})),how=h('p',{className:'how'}),go=h('a',{href:url(w)},'作品を開く'),col=h('div',{className:'mathcol',id:'col',hidden:true}),use=h('p',{className:'use'}),
-  more=h('button',{type:'button',className:'bang','aria-expanded':'false','aria-controls':'col',onclick:()=>{col.hidden=!col.hidden;more.setAttribute('aria-expanded',String(!col.hidden));if(pic)pic.a.guide=!col.hidden;if(!col.hidden){import('./kit/column.js?v=6').then(m=>m.fits(col));col.scrollIntoView({block:'nearest',behavior:still?'auto':'smooth'})}}},h('i',{'aria-hidden':'true'}),'数学のコラム');
+  more=h('button',{type:'button',className:'bang','aria-expanded':'false','aria-controls':'col',onclick:()=>{col.hidden=!col.hidden;more.setAttribute('aria-expanded',String(!col.hidden));if(pic)pic.a.guide=!col.hidden;if(!col.hidden){import('./kit/column.js?v=7').then(m=>m.fits(col));col.scrollIntoView({block:'nearest',behavior:still?'auto':'smooth'})}}},h('i',{'aria-hidden':'true'}),'数学のコラム');
  dlg.replaceChildren(view,h('div',{className:'info'},h('small',{},`${w.grade}　${w.domain}`),h('h2',{id:'about-name'},w.en,h('span',{},w.ja)),tex(h('div',{className:'tex'}),columns[w.id]?.tex||'',true),h('p',{},w.see),how,h('div',{className:'go'},go,h('button',{type:'button',onclick:leave},'戻る')),h('div',{className:'maths'},h('h3',{},'使っている数学'),use,more,col)));dlg.scrollTop=0;if(matchMedia('(min-width:901px) and (orientation:landscape)').matches){col.hidden=false;more.setAttribute('aria-expanded','true')}
- import('./kit/column.js?v=6').then(m=>{if(shown===w){use.append(...m.tags(w.id));m.column(col,w.id,false)}});
+ import('./kit/column.js?v=7').then(m=>{if(shown===w){use.append(...m.tags(w.id));m.column(col,w.id,false)}});
  load(w.id,w.dim).then(W=>{if(shown!==w||!dlg.open)return;how.textContent=W.hint;pic?.destroy();const s=defaults(W);if(still)s.speed=.35;const live=h('div',{className:'live'});view.append(live);pic=stage(live,W,{state:s,max:1.8e6});pic.a.guide=!col.hidden;run();requestAnimationFrame(()=>live.classList.add('on'))}).catch(e=>console.warn(e));return go}
 const empty=()=>{shown=null;pic?.destroy();pic=null;dlg.close();dlg.replaceChildren();document.documentElement.classList.remove('locked');run()};
 // 一覧の絵が、そのまま大きな絵になる

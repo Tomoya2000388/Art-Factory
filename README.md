@@ -83,7 +83,7 @@ ChatGPT・Claude・Geminiで制作するジェネラティブアート、映像�
 | No. | 作品 | 内容 | 実行環境 |
 |---|---|---|---|
 | I-0001 | [GazeSwirl 視線の渦](No.I-0001_GazeSwirl/) | 視線・マウスで粒子の渦を作り、まばたきで衝撃波を出す | Google Chrome推奨（全画面） |
-| MA-001〜100 | [MathArt Lab 数学のアート](MathArt_Lab/) | 小学校から高校までの数学で作る、触って遊べる100のアート作品。数式はLaTeXで表示。できた作品から順に公開（一覧は [MathArt_Lab/README.md](MathArt_Lab/README.md)） | Web |
+| MA-001〜120 | [MathArt Lab 数学のアート](MathArt_Lab/) | 小学校から大学までの数学で作る、触って遊べる120のアート作品。数式はLaTeXで表示。できた作品から順に公開（一覧は [MathArt_Lab/README.md](MathArt_Lab/README.md)） | Web |
 | P-0001 | [Color Palette Manager カラーパレットマネージャー](No.P-0001_ColorPaletteManager/) | 作品全体で使う配色を決め、PNGで保存・共有して各作品へ読み込む | Web（制作支援ツール） |
 | P-0002 | [Beat Analyzer ビートアナライザー](No.P-0002_BeatAnalyzer/) | 曲の拍・小節・音が鳴った瞬間の時刻を探し、After Effectsのマーカーや表で書き出す | Web（制作支援ツール） |
 | P-0003 | [Video Inspector ビデオインスペクター](No.P-0003_VideoInspector/) | 集まった動画が決めた形式・解像度・長さどおりかを一度に確かめ、直してもらう動画を一覧とCSVで出す。オフライン版あり | Web（制作支援ツール） |

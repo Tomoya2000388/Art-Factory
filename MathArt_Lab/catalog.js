@@ -1,6 +1,6 @@
 // 全100作品の一覧（企画集 PDF のとおり）。ここは書き換えない。作品ができたら ready.js の自分の行だけを変える。
 // en 英語名／ja 日本語名／grade 学年・科目／domain 領域・分野／topic 内容／theme 一覧の分類／dim 2D・3D／see 見え方／play 遊び方／find 発見
-import {university} from './university.js?v=6';
+import {university} from './university.js?v=7';
 const school=[
 {"id":"MA-001","en":"Firefly Numbers","grade":"小学校 1年生","ja":"ほたるの森","domain":"A 数と計算","topic":"数の構成・大小・十のまとまり","see":"タッチのたび光るホタルが現れ、10匹で一つの光の群れになる。","play":"タップで追加、スワイプで集める・分ける。","find":"ばらの数と10の束を切替表示し、同じ数を別のまとめ方で表す。","theme":"number","dim":"2D","stage":"e","key":"e1"},
 {"id":"MA-002","en":"Bloom & Fade","grade":"小学校 1年生","ja":"花びらの足し引き","domain":"A 数と計算","topic":"加法・減法","see":"花が開くたび花びらが増え、風を送ると舞い落ちる。","play":"2色の花びらを足す、指定数を取り去る。","find":"前後の枚数と色別の個数を表示し、同じ合計を異なる組合せで作る。","theme":"number","dim":"2D","stage":"e","key":"e1"},
