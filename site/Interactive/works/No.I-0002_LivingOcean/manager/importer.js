@@ -25,7 +25,8 @@ export class Importer {
         const { artworks } = await this.store.load(p.id), a = artworks.find((x) => x.status === 'waiting'); if (!a || turn !== this.turn) break;
         this.now = a.id; await this.changed(); let r = null, err = null;
         try { const blob = await this.store.asset(a.input.asset); if (!blob) throw Object.assign(new Error('gone'), { code: 'image-broken' }); r = await this.ask('page', { source: { key: a.input.asset, blob, page: a.input.page } }); } catch (e) { err = { code: e.code || 'unknown', retry: e.retry !== false }; }
-        if (turn !== this.turn) break; if (!await this.guard(() => this.store.converted(p.id, a.id, r, err), false)) break;
+        if (turn !== this.turn) break; const saved = await this.guard(() => this.store.converted(p.id, a.id, r, err), false); if (!saved) break;
+        if (saved.value?.status === 'review') await this.ready?.(p.id, a.id);
       }
       await this.ask('close', {}).catch(() => {});
     } finally { if (turn === this.turn) { this.running = false; this.now = null; if (this.project()?.id === p.id) await this.changed(); } }

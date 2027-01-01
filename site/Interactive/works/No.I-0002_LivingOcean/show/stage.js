@@ -16,7 +16,7 @@ export class Stage {
     this.apply();
   }
   world() {
-    return this.w = Object.assign(this.w || {}, { aspect: this.renderer.aspect, unit: this.theme.unit(this.renderer.aspect), body: (t) => this.theme.BODY[t], actors: [...this.director.live.values()], splash: (a) => this.splash(a), gone: (a) => this.out.push(a),
+    return this.w = Object.assign(this.w || {}, { aspect: this.renderer.aspect, unit: this.theme.unit(this.renderer.aspect), body: (t) => this.theme.BODY[t], actors: [...this.director.live.values()], top: (x) => this.ceil(x, 'top'), low: (x) => this.ceil(x, 'low'), splash: (a) => this.splash(a), gone: (a) => this.out.push(a),
       flow: (x, y) => [0.010 * Math.sin(y * 4 + this.time * 0.11) + 0.006 * Math.sin(x * 2.3 - this.time * 0.17), 0.005 * Math.sin(x * 3.1 + this.time * 0.13)] });
   }
   // 画質の設定を反映する。preset：軽量・標準・高品質、cap：運営者が決めた上限
@@ -28,6 +28,9 @@ export class Stage {
     r.effects = q.effects; r.particles = q.particles; r.mesh = q.mesh; if (this.output) r.resize(...this.output, q.height);
   }
   resize(w, h) { this.output = [w, h]; const before = this.renderer.aspect; this.renderer.resize(w, h, this.q.height); const a = this.renderer.aspect; if (Math.abs(a - before) > 1e-4 || this.director.floor.aspect !== a) { this.director.resize(a); for (const o of this.director.live.values()) { o.x *= a / before; if (o.tx) o.tx *= a / before; } } this.still = ''; }
+  // 建物の形。null なら画面いっぱいの海
+  setBuilding(b) { this.renderer.setBuilding(b); this.resize(...this.output); }
+  ceil(x, key) { const b = this.renderer.building; if (!b) return 0; const l = b[key], i = x / this.renderer.aspect * l.length - 0.5, k = Math.max(0, Math.min(l.length - 1, Math.floor(i))), f = Math.max(0, Math.min(1, i - k)); return l[k] + (l[Math.min(l.length - 1, k + 1)] - l[k]) * f; }
   // 作品の画像を読み込んでから登場させる。load(actor) は画像（ImageBitmapなど）を返す
   async bring(a) {
     if (this.pending.has(a.id)) return; this.pending.set(a.id, 1);
@@ -44,8 +47,8 @@ export class Stage {
   setMode(mode) { this.mode = mode; this.still = ''; this.director.hold = mode !== 'play'; }
   // 1コマ進めて描く。dt は秒
   frame(dt) {
-    if (this.mode === 'black') { this.renderer.black(); return; }
-    if (this.mode === 'test') { const key = this.output.join(); if (this.still !== key) { this.still = key; this.testImage = pattern(...this.output); } this.renderer.show(this.testImage); return; }
+    if (this.mode === 'black' || this.waiting) { this.renderer.black(); return; }
+    if (this.mode === 'test') { const key = this.output.join(); if (this.still !== key) { this.still = key; this.testImage = pattern(...this.output, this.renderer.building && { ...this.renderer.place, mask: this.renderer.building.mask }); } this.renderer.show(this.testImage); return; }
     const step = Math.min(dt, 0.1), d = this.director;
     if (this.mode === 'play') {
       this.time += step; d.tick(this.time); this.out = [];

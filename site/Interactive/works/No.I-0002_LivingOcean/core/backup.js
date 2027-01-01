@@ -5,7 +5,7 @@ import { zip, unzip } from './zip.js';
 import { SCHEMA, newProject, newSession } from './store.js';
 
 const FORMAT = 'art-factory-living-ocean', EXT = { 'image/webp': 'webp', 'image/png': 'png', 'image/jpeg': 'jpg', 'image/svg+xml': 'svg' };
-const MIME = /^(image\/(webp|png|jpeg|svg\+xml)|audio\/[\w.+-]+|video\/mp4)$/, KINDS = ['source', 'texture', 'thumb', 'logo', 'audio'];
+const MIME = /^(image\/(webp|png|jpeg|svg\+xml)|audio\/[\w.+-]+|video\/mp4)$/, KINDS = ['source', 'texture', 'thumb', 'logo', 'audio', 'building'];
 export async function exportProject(id, progress) {
   const { project, artworks, session, assets } = await read(async (t) => ({ project: await t.projects.get(id), artworks: await t.artworks.of(id), session: await t.sessions.get(id), assets: await t.assets.of(id) }));
   // 変換前の元ファイルは、撮影場所が入っていることがあるので書き出さない
@@ -36,10 +36,11 @@ export async function importProject(blob, theme) {
     works.set(a.id, w); list.push(w);
   }
   const p = newProject(await freeName(String(m.project.name || 'イベント').slice(0, 70))), s = m.project;
-  Object.assign(p, { id: projectId, background: theme.BACKGROUNDS[s.background] ? s.background : p.background, cap: Math.round(num(s.cap, 1, 80, 40)), quality: ['light', 'standard', 'high'].includes(s.quality) ? s.quality : 'standard', auto: s.auto !== false, samples: !!s.samples, mute: !!s.mute, nextNumber: Math.max(1, ...list.map((w) => w.number + 1)) });
+  Object.assign(p, { id: projectId, background: theme.BACKGROUNDS[s.background] ? s.background : p.background, cap: Math.round(num(s.cap, 1, 80, 40)), quality: ['light', 'standard', 'high'].includes(s.quality) ? s.quality : 'standard', auto: s.auto !== false, samples: !!s.samples, autoApprove: !!s.autoApprove, mute: !!s.mute, nextNumber: Math.max(1, ...list.map((w) => w.number + 1)) });
   if (s.output) p.output = { kind: String(s.output.kind || 'free').slice(0, 8), w: Math.round(num(s.output.w, 64, 16384, 1920)), h: Math.round(num(s.output.h, 64, 16384, 1080)) };
   for (const k of Object.keys(p.sound)) { const o = s.sound?.[k]; if (o) p.sound[k] = { asset: ref(o.asset, 'audio'), name: String(o.name || '').slice(0, 120), volume: num(o.volume, 0, 1, 0.6), mute: !!o.mute }; }
   if (s.logo) p.logo = { asset: ref(s.logo.asset, 'logo'), name: String(s.logo.name || '').slice(0, 120), show: s.logo.show !== false, x: ['left', 'center', 'right'].includes(s.logo.x) ? s.logo.x : 'right', y: ['top', 'center', 'bottom'].includes(s.logo.y) ? s.logo.y : 'bottom', size: num(s.logo.size, 0.03, 0.6, 0.14) };
+  if (s.building) p.building = { asset: ref(s.building.asset, 'building'), name: String(s.building.name || '').slice(0, 120), show: s.building.show !== false, invert: !!s.building.invert };
   const se = newSession(projectId), put = (x) => { const w = works.get(x?.id); return w?.status === 'approved' ? w : null; }, used = new Set();
   // 上映していた作品は、続きから出す
   for (const l of m.session?.live || []) { const w = put(l); if (w && !used.has(w.id)) { used.add(w.id); se.live.push({ id: w.id, type: w.type, state: ['settled', 'seek', 'swim'].includes(l.state) ? l.state : 'swim', x: num(l.x, 0, 1, 0.5), y: num(l.y, 0, 1, 0.5), depth: num(l.depth, 0, 1, 0.5), yaw: num(l.yaw, 0, 3.15, 0), at: num(l.at, 0, 1e14, 0), spot: Number.isFinite(l.spot) ? num(l.spot, 0, 1, 0.5) : null }); } }

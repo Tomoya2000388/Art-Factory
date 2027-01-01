@@ -3,10 +3,11 @@ import { Stage } from './stage.js';
 import { Sound } from './audio.js';
 import { Bus, Inbox, uid } from '../core/bus.js';
 import { read } from '../core/db.js';
+import { readBuilding } from '../core/building.js';
 import * as theme from '../themes/ocean/theme.js';
 
 const canvas = document.getElementById('c'), me = uid(), inbox = new Inbox(), sound = new Sound();
-let project = null, stage = null, works = new Map(), loading = 0, dirty = false, logoAsset = null, entered = 0, splashes = 0, failed = new Set();
+let project = null, stage = null, works = new Map(), loading = 0, dirty = false, logoAsset = null, wallKey = '', entered = 0, splashes = 0, failed = new Set();
 const blobOf = (id) => read(async (t) => (await t.assets.get(id))?.blob);
 
 const bus = new Bus('show', async (m) => {
@@ -51,7 +52,14 @@ function apply() {
   const p = project; stage.configure({ quality: p.quality, cap: p.cap, auto: p.auto }); fit();
   stage.renderer.setBackground(p.background); stage.setMode(p.mode); if (p.samples !== stage.sampling) stage.samples(p.samples);
   stage.logo = p.logo; if (p.logo.asset !== logoAsset) { logoAsset = p.logo.asset; setLogo(); }
+  const wall = p.building?.asset && p.building.show ? `${p.building.asset}${p.building.invert}` : ''; if (wall !== wallKey) { wallKey = wall; setWall(); }
   sound.sync(p, blobOf).then(report, () => {});
+}
+async function setWall() {
+  const want = wallKey; if (!want) { stage.waiting = false; return stage.setBuilding(null); }
+  stage.waiting = !stage.renderer.building;          // 形を読み終わるまで、壁の外へ光を出さない
+  try { const b = await readBuilding(await blobOf(project.building.asset), project.building); if (want === wallKey) stage.setBuilding(b); } catch (e) { console.warn('建物の形を読めません', e); if (want === wallKey) stage.setBuilding(null); }
+  if (want === wallKey) { stage.waiting = false; stage.fadeIn = 0; } report();
 }
 async function setLogo() {
   const want = logoAsset; if (!want) return stage.renderer.setLogo(null);
@@ -73,7 +81,7 @@ function snapshot() {
 }
 function report() {
   if (!stage) return; const r = stage.renderer, c = stage.director.counts(), rect = canvas.getBoundingClientRect(), states = {}; for (const a of stage.director.live.values()) if (!a.sample) states[a.id] = a.state;
-  bus.send('manager', 'status', { show: me, projectId: project?.id, applied: inbox.revision, session: snapshot(), states, queue: stage.director.queue.map((q) => q.id), failed: [...failed], counts: c, cap: stage.director.cap, mode: stage.mode, fps: Math.round(stage.governor.fps * 10) / 10, inner: r.size, output: [canvas.width, canvas.height], shown: [Math.round(rect.width * devicePixelRatio), Math.round(rect.height * devicePixelRatio)], max: r.max, level: stage.governor.level, quality: stage.quality, log: stage.governor.log.slice(-20), gpu: r.gpu, full: !!document.fullscreenElement, hidden: document.hidden, sound: sound.state(), entered, splashes, lost: r.lost, memory: performance.memory?.usedJSHeapSize });
+  bus.send('manager', 'status', { show: me, projectId: project?.id, applied: inbox.revision, session: snapshot(), states, queue: stage.director.queue.map((q) => q.id), failed: [...failed], counts: c, cap: stage.director.cap, mode: stage.mode, fps: Math.round(stage.governor.fps * 10) / 10, inner: r.size, output: [canvas.width, canvas.height], shown: [Math.round(rect.width * devicePixelRatio), Math.round(rect.height * devicePixelRatio)], max: r.max, level: stage.governor.level, quality: stage.quality, log: stage.governor.log.slice(-20), gpu: r.gpu, full: !!document.fullscreenElement, hidden: document.hidden, sound: sound.state(), entered, splashes, lost: r.lost, building: !!r.building, memory: performance.memory?.usedJSHeapSize });
 }
 let trying = null;
 async function audition(m) {

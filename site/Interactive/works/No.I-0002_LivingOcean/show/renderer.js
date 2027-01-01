@@ -1,3 +1,4 @@
+import { placeBuilding } from '../core/building.js';
 // 上映画面の描画（WebGL2）。テーマから背景・変形・置物を受け取り、作品を奥から順に重ねる。
 const VERT = `#version 300 es
 in vec2 aP; out vec2 vUv; void main(){ vUv=aP; gl_Position=vec4(aP*2.0-1.0,0.0,1.0); }`;
@@ -54,13 +55,15 @@ const FINAL_F = `${HEAD} uniform sampler2D uTex; uniform vec2 uRes; uniform floa
   float n=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(0.06711056,0.00583715)))); o=vec4((c+(n-0.5)/255.0)*uFade,1.0); }`;
 const LOGO_F = `${HEAD} uniform sampler2D uTex; uniform vec4 uBox; uniform float uFade; void main(){ vec2 p=(vec2(vUv.x,1.0-vUv.y)-uBox.xy)/uBox.zw; if(any(lessThan(p,vec2(0.0)))||any(greaterThan(p,vec2(1.0)))) discard; o=texture(uTex,p)*uFade; }`;
 
+const MASK_F = `${HEAD} uniform sampler2D uTex; void main(){ o=vec4(texture(uTex,vec2(vUv.x,1.0-vUv.y)).rgb,1.0); }`;
+
 const GRID = [[14, 10], [24, 16], [36, 24], [52, 34]];     // 網目の細かさ（段階0〜3）
 
 export class Renderer {
   constructor(canvas, theme) {
     Object.assign(this, { canvas, theme, aspect: 16 / 9, effects: 1, particles: 1, mesh: 2, works: new Map(), lost: false, background: null, old: null, blend: 1, bubbles: [] });
     canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); this.lost = true; });
-    canvas.addEventListener('webglcontextrestored', () => { this.lost = false; this.works.clear(); this.init(); const b = this.background; this.background = null; if (b) this.setBackground(b, true); this.onRestore?.(); });
+    canvas.addEventListener('webglcontextrestored', () => { this.lost = false; this.works.clear(); this.init(); const b = this.background; this.background = null; if (b) this.setBackground(b, true); this.maskTex = this.building ? this.texture(this.building.mask) : null; this.onRestore?.(); });
     this.init();
   }
   init() {
@@ -71,7 +74,7 @@ export class Renderer {
     this.aniso = gl.getExtension('EXT_texture_filter_anisotropic');
     this.programs = {
       creature: this.program(CREATURE_V(this.theme.DEFORM), CREATURE_F), sprite: this.program(SPRITE_V, SPRITE_F), dust: this.program(DUST_V, DUST_F), bubble: this.program(BUBBLE_V, BUBBLE_F),
-      shadow: this.program(SHADOW_V, SHADOW_F), copy: this.program(VERT, COPY_F), final: this.program(VERT, FINAL_F), logo: this.program(VERT, LOGO_F), scene: {},
+      shadow: this.program(SHADOW_V, SHADOW_F), copy: this.program(VERT, COPY_F), final: this.program(VERT, FINAL_F), logo: this.program(VERT, LOGO_F), mask: this.program(VERT, MASK_F), scene: {},
     };
     const buffer = (data, type = gl.ARRAY_BUFFER, use = gl.STATIC_DRAW) => { const b = gl.createBuffer(); gl.bindBuffer(type, b); gl.bufferData(type, data, use); return b; };
     const array = (set) => { const v = gl.createVertexArray(); gl.bindVertexArray(v); const r = set(); gl.bindVertexArray(null); return Object.assign(v, r); };
@@ -118,6 +121,8 @@ export class Renderer {
   // 出力の大きさ（canvas）と、内部で描く大きさ。どちらも縦横比は同じ
   resize(w, h, inner) {
     if (this.canvas.width !== w || this.canvas.height !== h) { this.canvas.width = w; this.canvas.height = h; }
+    // 建物の形がある時は、壁を囲む四角だけに海を描く。海底は壁の下端、天井は壁の上端に合う
+    this.place = this.building ? placeBuilding(this.building, w, h) : null; const box = this.place ? this.place.box.map(Math.round) : [0, 0, w, h]; this.box = [box[0], h - box[1] - box[3], Math.max(2, box[2]), Math.max(2, box[3])]; [, , w, h] = this.box;
     // inner は16:9に直した時の縦の画素数。どの比率でも、描く画素の総数をそろえる
     const k = Math.min(1, Math.sqrt(inner * inner * 16 / 9 * 1.05 / (w * h)));
     this.size = [Math.max(2, Math.round(w * k)), Math.max(2, Math.round(h * k))];
@@ -134,6 +139,7 @@ export class Renderer {
     this.sprites[id] ||= { id, tex: this.theme.scenery.images(id).map((c) => this.texture(c)), list: this.theme.scenery.layout(id, this.aspect) };
   }
   forget(id) { for (const t of this.sprites[id].tex) this.gl.deleteTexture(t); delete this.sprites[id]; }
+  setBuilding(b) { const gl = this.gl; if (this.maskTex) gl.deleteTexture(this.maskTex); this.building = b; this.maskTex = b ? this.texture(b.mask) : null; }
   setWork(id, type, image) { this.dropWork(id); this.works.set(id, { type, t: this.texture(image) }); }
   dropWork(id) { const w = this.works.get(id); if (w) { this.gl.deleteTexture(w.t); this.works.delete(id); } }
   setLogo(image) { if (this.logo) this.gl.deleteTexture(this.logo.t); this.logo = image ? { t: this.texture(image), ratio: image.width / image.height } : null; }
@@ -177,8 +183,9 @@ export class Renderer {
     }
     for (const [id, alpha] of [[this.background, this.blend], [this.old, 1 - this.blend]]) if (id) { const d = B[id].dust; gl.bindVertexArray(this.dust); this.use(this.programs.dust, { uTime: time, uAspect: A, uPx: h, uDrift: d.drift, uColor: d.color, uAlpha: d.alpha * alpha, uGlow: d.glow || 0 }); gl.drawArrays(gl.POINTS, 0, Math.min(900, Math.round(d.count * this.particles * Math.max(0.5, A / 1.78)))); }
     if (count) { gl.bindVertexArray(this.bubbleArray); gl.bindBuffer(gl.ARRAY_BUFFER, this.bubbleArray.b); gl.bufferSubData(gl.ARRAY_BUFFER, 0, bubbles, 0, count * 4); this.use(this.programs.bubble, { uAspect: A, uPx: h }); gl.drawArrays(gl.POINTS, 0, count); }
-    this.bind(null); gl.disable(gl.BLEND); gl.bindVertexArray(this.quad); this.use(this.programs.final, { uTex: main.t, uRes: [this.canvas.width, this.canvas.height], uFade: fade, uAspect: A }); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    this.bind(null); if (this.place) { gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); } gl.viewport(...this.box); gl.disable(gl.BLEND); gl.bindVertexArray(this.quad); this.use(this.programs.final, { uTex: main.t, uRes: [this.canvas.width, this.canvas.height], uFade: fade, uAspect: A }); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     if (logo?.show && this.logo) { const lw = logo.size, lh = lw * A / this.logo.ratio, mx = 0.03 / A * Math.min(1, A), my = 0.03 * Math.min(1, A); const x = logo.x === 'left' ? mx : logo.x === 'right' ? 1 - lw - mx : (1 - lw) / 2, y = logo.y === 'top' ? my : logo.y === 'bottom' ? 1 - lh - my : (1 - lh) / 2; gl.enable(gl.BLEND); this.use(this.programs.logo, { uTex: this.logo.t, uBox: [x, y, lw, lh], uFade: fade }); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
+    if (this.place) { const [x, y, mw, mh] = this.place.image; gl.viewport(Math.round(x), Math.round(this.canvas.height - y - mh), Math.round(mw), Math.round(mh)); gl.enable(gl.BLEND); gl.blendFunc(gl.ZERO, gl.SRC_COLOR); this.use(this.programs.mask, { uTex: this.maskTex }); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); }
   }
   // 黒画面とテストパターンは、2Dで描いた1枚をそのまま出す
   black() { const gl = this.gl; if (this.lost) return; this.bind(null); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); }

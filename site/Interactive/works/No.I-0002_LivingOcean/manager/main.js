@@ -3,17 +3,19 @@ import { Store, newProject } from '../core/store.js';
 import { Bus } from '../core/bus.js';
 import { exportProject, importProject } from '../core/backup.js';
 import { PRESETS } from '../core/quality.js';
+import { readBuilding, placeBuilding } from '../core/building.js';
 import * as theme from '../themes/ocean/theme.js';
 import { Importer } from './importer.js';
 import { openEditor } from './editor.js';
 import { offlineZip } from './offline.js';
 import { h, $, ask, say, saveFile, pickFiles, size } from './dom.js';
 
-const TABS = [['works', '作品'], ['show', '上映'], ['look', '背景とロゴ'], ['sound', '音'], ['sheets', '台紙'], ['events', 'イベント']];
+const TABS = [['works', '作品'], ['show', '上映'], ['look', '見た目'], ['sound', '音'], ['sheets', '台紙'], ['events', 'イベント']];
 const STAGE = { queue: '登場待ち', falling: '入水中', swim: '遊泳中', seek: '海底へ移動中', settled: '海底に定着', leaving: '退場中', kept: '保管中' };
 export const ERRORS = {
   'no-marker': '台紙の目印が見つかりません。台紙全体が写っているか確かめてください', 'missing-corner': '四隅の目印が足りません。四隅の位置を確かめてください', 'bad-corners': '四隅の並びが正しくありません', 'unknown-type': '知らない種類の台紙です。種類を選んでください', 'unknown-version': '知らない版の台紙です。版を選んでください', mixed: '種類のちがう目印が混ざっています', 'two-sheets': '2枚以上の台紙が写っています。1枚ずつ撮ってください', bent: '紙が大きく曲がっています。平らにして撮り直すときれいになります',
   'pdf-broken': 'PDFが壊れていて開けません。書き出し直してください', 'pdf-password': 'パスワード付きのPDFは開けません。パスワードを外してください', 'page-broken': 'このページを読めませんでした', 'image-broken': '画像が壊れているか、このブラウザで開けない形式です。JPEGかPDFに変えてください', format: 'この形式は開けません。JPEGかPDFに変えてください', unknown: 'うまく変換できませんでした',
+  'building-image': 'この画像は開けません。PNGかJPEGにしてください', 'building-none': '映す壁が見つかりません。壁が白、映さない所が黒の画像にしてください', 'building-full': '映さない所が見つかりません。映さない所を黒くした画像にしてください',
   'zip-broken': 'ZIPが壊れています', 'zip-name': 'ZIPの中に使えない名前のファイルがあります', 'zip-big': 'ZIPの中身が大きすぎます', 'zip-many': 'ZIPの中のファイルが多すぎます', 'no-manifest': 'Living OceanのZIPではないか、中身が壊れています', newer: '新しい版で作られたZIPです。Living Oceanを最新にしてください', 'asset-missing': 'ZIPの中の画像か音が足りません', artwork: 'ZIPの中の作品の情報が正しくありません',
 };
 const bus = new Bus('manager', hear), store = new Store((kind, body) => bus.send('show', kind, body));
@@ -32,7 +34,7 @@ async function act(job, retry = true) {
 function paintSaved() { $('saved').textContent = S.dirty ? '未保存の変更があります' : saving ? '保存中…' : 'すべて保存済み'; $('saved').className = S.dirty ? 'warn' : ''; }
 async function refresh() {
   const d = await store.load(S.project.id); if (!d.project) return; Object.assign(S, d); $('event-name').textContent = S.project.name; document.title = `管理画面｜${S.project.name}`;
-  const used = new Set(S.artworks.flatMap((a) => [...Object.values(a.assets || {}), ...Object.values(a.draft?.assets || {})])); if (S.project.logo.asset) used.add(S.project.logo.asset);
+  const used = new Set(S.artworks.flatMap((a) => [...Object.values(a.assets || {}), ...Object.values(a.draft?.assets || {})])); if (S.project.logo.asset) used.add(S.project.logo.asset); wall();
   for (const [k, u] of urls) if (!used.has(k)) { URL.revokeObjectURL(u); urls.delete(k); } for (const id of S.picked) if (!S.artworks.some((a) => a.id === id)) S.picked.delete(id);
   paint();
 }
@@ -85,7 +87,8 @@ const PAGES = {
   works() {
     const wait = S.artworks.filter((a) => a.status !== 'approved' || a.draft), ready = wait.filter((a) => a.status === 'review' || a.draft), chosen = ready.filter((a) => S.picked.has(a.id)), done = S.artworks.filter((a) => a.status === 'approved');
     return [
-      h('section', {}, h('div', { class: 'drop' }, h('b', {}, '描いた作品を読み込む'), h('span', {}, '写真、スキャン、Goodnotesで書き出したPDFを、ここに置いてください（JPEG・PNG・PDF、まとめて可）'), h('button', { class: 'white', onclick: () => pickFiles('image/*,.pdf,application/pdf', true).then(take) }, 'ファイルを選ぶ'))),
+      h('section', {}, h('div', { class: 'drop' }, h('b', {}, '描いた作品を読み込む'), h('span', {}, '写真、スキャン、Goodnotesで書き出したPDFを、ここに置いてください（JPEG・PNG・PDF、まとめて可）'), h('button', { class: 'white', onclick: () => pickFiles('image/*,.pdf,application/pdf', true).then(take) }, 'ファイルを選ぶ')),
+        h('div', { class: 'row', style: 'margin-top:12px' }, h('label', { class: 'check' }, h('input', { type: 'checkbox', id: 'auto-approve', checked: !!S.project.autoApprove, onchange: (e) => set({ autoApprove: e.target.checked }) }), h('b', {}, '自動で承認する')), h('span', { class: 'soft' }, S.project.autoApprove ? '読み取れた作品は、確認なしでそのまま海に入ります。読み取りに問題がある作品は、ここに残ります' : 'オンにすると、これから読み込む作品が確認なしで海に入ります'))),
       wait.length ? h('section', {}, h('div', { class: 'head' }, h('h2', {}, '承認待ち'), h('span', { class: 'count' }, `${wait.length}点`), h('span', { class: 'grow' }),
         ready.length ? h('button', { onclick: () => { const all = chosen.length === ready.length; for (const a of ready) all ? S.picked.delete(a.id) : S.picked.add(a.id); paint(); } }, chosen.length === ready.length ? '選択をやめる' : '確認待ちをすべて選ぶ') : null,
         h('button', { class: 'white', disabled: !chosen.length, onclick: () => approve(chosen.map((a) => a.id)) }, `選んだ${chosen.length || ''}点を承認`)),
@@ -115,6 +118,7 @@ const PAGES = {
   look() {
     const p = S.project, l = p.logo, seg = (k, opts) => h('div', { class: 'seg' }, ...opts.map(([v, t]) => h('button', { 'aria-pressed': l[k] === v, onclick: () => set({ logo: { ...l, [k]: v } }) }, t)));
     return [h('section', {}, h('h2', {}, '背景'), h('p', { class: 'soft' }, '切り替えても、泳いでいる作品と待ち列はそのままです。'), h('div', { class: 'bgs' }, ...Object.entries(theme.BACKGROUNDS).map(([k, b]) => h('button', { 'aria-pressed': p.background === k, onclick: () => set({ background: k }) }, h('img', { src: `media/bg-${k}.webp`, alt: '' }), h('span', {}, b.ja, h('small', {}, b.en)))))),
+      building(),
       h('section', {}, h('h2', {}, 'ロゴ'), h('p', { class: 'soft' }, '主催者やイベントのロゴを、映像に重ねて出せます。背景が透明なPNGかSVGがきれいです。'), h('div', { class: 'cols' }, h('div', {},
         h('div', { class: 'field' }, h('span', {}, '画像'), h('div', { class: 'row' }, l.asset ? h('span', { style: 'display:grid;place-items:center;width:150px;height:64px;padding:6px;background:#07406e' }, Object.assign(picture(l.asset), { style: 'max-width:100%;max-height:52px' })) : null, h('button', { onclick: setLogo }, l.asset ? '差し替える' : '画像を選ぶ'), l.asset ? h('button', { onclick: async () => { await act(() => store.setFile(p.id, 'logo', null, null)); refresh(); } }, '外す') : null)),
         h('div', { class: 'field' }, h('span', {}, '表示'), h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: l.show, onchange: (e) => set({ logo: { ...l, show: e.target.checked } }) }), 'ロゴを出す')),
@@ -163,9 +167,28 @@ function paintMeter() {
 // ---------- 操作 ----------
 const approve = async (ids) => { const r = await act(() => store.approve(S.project.id, ids)); for (const id of ids) S.picked.delete(id); if (r) say(`${r.value.length}点を承認しました`); await refresh(); };
 async function remove(list) { if (!await ask({ title: `${number(list[0])} ${speciesName(list[0].type)}を削除しますか？`, text: '原稿と切り抜きも消えます。元には戻せません。上映中なら、画面からも消えます。', ok: '削除する' })) return; await act(() => store.remove(S.project.id, list.map((a) => a.id))); refresh(); }
-const importer = new Importer({ store, project: () => S.project, changed: refresh, guard: act, errors: ERRORS, say });
+const importer = new Importer({ store, project: () => S.project, changed: refresh, guard: act, errors: ERRORS, say, ready: async (id, work) => { if (S.project.id === id && S.project.autoApprove) await act(() => store.approve(id, [work])); } });
 async function take(files) { if (files.length) { S.tab = 'works'; await importer.add(files); } }
 function editor(a) { openEditor({ art: a, theme, store, errors: ERRORS, redo: (x) => importer.ask('redo', x), save: async (result, tone, yes) => { const r = await act(() => store.redone(S.project.id, a.id, result, tone)); if (r && yes) await approve([a.id]); else await refresh(); return !!r; } }); }
+// 建物の形：壁だけに映し、壁の上端を天井、下端を海底にする
+let walls = { key: '', b: null, error: '' };
+const wallKey = () => { const b = S.project.building; return b?.asset ? `${b.asset}${b.invert}` : ''; };
+async function wall() { const key = wallKey(); if (walls.key === key) return; walls = { key, b: null, error: '' }; if (!key) return; const mine = walls; try { mine.b = await readBuilding(await store.asset(S.project.building.asset), S.project.building); } catch (e) { mine.error = ERRORS[e.code] || ERRORS['building-image']; } if (walls === mine && S.tab === 'look') paint(); }
+function building() {
+  const p = S.project, b = p.building || { show: true, invert: false }, put = (x) => set({ building: { ...b, ...x } }).then(wall), o = p.output, view = h('canvas', { style: 'display:block;width:min(100%,560px);background:#000', role: 'img', 'aria-label': '建物の形に合わせた海の見本' });
+  if (b.asset && walls.b) { const w = view.width = 1120, hh = view.height = Math.round(1120 * o.h / o.w), at = placeBuilding(walls.b, w, hh), img = new Image(); img.src = `media/bg-${p.background}.webp`; img.decode().then(() => { const g = view.getContext('2d'), [x, y, bw, bh] = at.box, k = Math.max(bw / img.width, bh / img.height); g.fillStyle = '#000'; g.fillRect(0, 0, w, hh); g.save(); g.beginPath(); g.rect(x, y, bw, bh); g.clip(); g.drawImage(img, x + (bw - img.width * k) / 2, y + bh - img.height * k, img.width * k, img.height * k); g.restore(); g.globalCompositeOperation = 'multiply'; g.drawImage(walls.b.mask, ...at.image); g.globalCompositeOperation = 'source-over'; }).catch(() => {}); }
+  const off = walls.b && Math.abs(walls.b.aspect / (o.w / o.h) - 1) > 0.01;
+  return h('section', {}, h('h2', {}, '建物の形'), h('p', { class: 'soft' }, '体育館の壁などの形に合わせます。壁が白、映さない所が黒の画像を選ぶと、壁だけに海が映り、生き物は天井から落ちてきます。画像がなければ、画面いっぱいに映ります。'), h('div', { class: 'cols' }, h('div', {},
+    h('div', { class: 'field' }, h('span', {}, '画像'), h('div', { class: 'row' }, h('button', { onclick: setBuilding }, b.asset ? '差し替える' : '形の画像を選ぶ'), b.asset ? h('button', { onclick: async () => { await act(() => store.setFile(p.id, 'building', null, null)); refresh(); } }, '外す') : null, b.asset ? h('span', { class: 'soft' }, b.name) : null)),
+    b.asset ? h('div', { class: 'field' }, h('span', {}, '使う'), h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: b.show, onchange: (e) => put({ show: e.target.checked }) }), '建物の形に合わせる')) : null,
+    b.asset ? h('div', { class: 'field' }, h('span', {}, '白と黒'), h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: b.invert, onchange: (e) => put({ invert: e.target.checked }) }), '黒い所に映す（逆にする）')) : null,
+    walls.error && b.asset ? h('p', { class: 'warn', style: 'margin-top:12px' }, walls.error) : null, off ? h('p', { class: 'warn', style: 'margin-top:12px' }, '画像と出力の縦横比がちがうので、まわりに余白ができます。「上映」の比率を画像に合わせてください。') : null), b.asset && walls.b ? h('div', {}, view) : null));
+}
+async function setBuilding() {
+  const [f] = await pickFiles('image/png,image/jpeg,image/webp', false); if (!f) return; const invert = !!S.project.building?.invert;
+  try { await readBuilding(f, { invert }); } catch (e) { return void await ask({ title: 'この画像は使えません', text: `${ERRORS[e.code] || ERRORS['building-image']}。${S.project.building?.asset ? '今までの形はそのままです。' : ''}`, ok: '閉じる', only: true }); }
+  await act(() => store.setFile(S.project.id, 'building', null, f)); refresh();
+}
 async function setLogo() { const [f] = await pickFiles('image/png,image/jpeg,image/webp,image/svg+xml', false); if (!f) return; try { const u = URL.createObjectURL(f), i = new Image(); i.src = u; await i.decode(); URL.revokeObjectURL(u); } catch { return say('この画像は開けません。PNGかSVGにしてください'); } await act(() => store.setFile(S.project.id, 'logo', null, f)); refresh(); }
 const SOUND_TYPE = { mp3: 'audio/mpeg', wav: 'audio/wav', m4a: 'audio/mp4' };
 async function setSound(k, name) {

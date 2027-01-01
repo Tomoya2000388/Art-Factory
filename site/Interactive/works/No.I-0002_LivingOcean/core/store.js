@@ -4,7 +4,7 @@ import { uid } from './bus.js';
 
 export const SCHEMA = 1;
 export const newProject = (name) => ({
-  id: uid(), schemaVersion: SCHEMA, revision: 1, name, theme: 'ocean', background: 'reef', cap: 40, quality: 'standard', auto: true, mode: 'play', samples: false,
+  id: uid(), schemaVersion: SCHEMA, revision: 1, name, theme: 'ocean', background: 'reef', cap: 40, quality: 'standard', auto: true, mode: 'play', samples: false, autoApprove: false, building: { asset: null, show: true, invert: false, name: '' },
   output: { kind: '16:9', w: 1920, h: 1080 }, mute: false,
   sound: { bgm: { asset: null, volume: 0.6, mute: false }, ambient: { asset: null, volume: 0.6, mute: false }, splash: { asset: null, volume: 0.8, mute: false } },
   logo: { asset: null, show: true, x: 'right', y: 'bottom', size: 0.14 }, createdAt: Date.now(), updatedAt: Date.now(), nextNumber: 1,
@@ -106,7 +106,7 @@ export class Store {
   settings(projectId, patch) { return this.change(projectId, 'settings', [], ({ project }) => { Object.assign(project, patch); }); }
   setFile(projectId, where, key, blob) {
     return this.change(projectId, 'settings', [], async ({ t, project, asset }) => {
-      const slot = where === 'logo' ? project.logo : project.sound[key], old = slot.asset; slot.asset = blob ? await asset(where === 'logo' ? 'logo' : 'audio', blob) : null; slot.name = blob?.name || '';
+      const slot = where === 'logo' ? project.logo : where === 'building' ? (project.building ||= { show: true, invert: false }) : project.sound[key], old = slot.asset; slot.asset = blob ? await asset(where === 'sound' ? 'audio' : where, blob) : null; slot.name = blob?.name || '';
       if (old) await t.assets.delete(old);
     });
   }
