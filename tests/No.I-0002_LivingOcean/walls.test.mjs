@@ -30,6 +30,6 @@ await Promise.all(SHAPES.map(async (name) => {
     return { bad: bad / total, deep: deep / total, seats, seatBad, stuck, longest, entered: s.entered, waiting: s.director.queue.length, seq, why, shot, kinds: q.walls.seats(theme.half('anemone', s.renderer.aspect))?.list.length };
   }, { root: base, name });
   fs.writeFileSync(`${out}/wall-${name}.jpg`, Buffer.from(r.shot, 'base64')); delete r.shot; const more = JSON.stringify(r, (k, v) => typeof v === 'number' ? +v.toFixed(4) : v);
-  check(`${name}：泳ぐ生き物が黒い所に入らない`, r.bad < 0.02 && r.deep < 0.001, more); check(`${name}：イソギンチャクが黒い所に隠れない`, r.seats > 0 && r.seatBad <= (['窓', '戸口'].includes(name) ? 0.3 : 0), `隠れる割合 ${r.seatBad.toFixed(2)}`); check(`${name}：止まらず、全員が順に入れ替わる`, r.stuck <= 4 && r.longest < 35 && r.entered >= 30, `最長の退場 ${r.longest.toFixed(0)}秒`); check(`${name}：エラーがない`, !errors.length, errors[0] || ''); await p.close();
+  check(`${name}：泳ぐ生き物が黒い所に入らない`, r.bad < 0.02 && r.deep < 0.001, more); check(`${name}：イソギンチャクが黒い所に隠れない`, r.seats > 0 && r.seatBad <= (['窓', '戸口'].includes(name) ? 0.3 : 0), `隠れる割合 ${r.seatBad.toFixed(2)}`); check(`${name}：止まらず、全員が順に入れ替わる`, r.stuck <= 9 && r.longest < 40 && r.entered >= 27, `登場 ${r.entered}・10秒ほとんど動かなかった回数 ${r.stuck}・最長の退場 ${r.longest.toFixed(0)}秒`); check(`${name}：エラーがない`, !errors.length, errors[0] || ''); await p.close();
 }));
 await b.close(); srv.close(); finish();

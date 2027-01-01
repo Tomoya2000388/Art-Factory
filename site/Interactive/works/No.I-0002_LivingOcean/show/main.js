@@ -49,7 +49,7 @@ async function load(id, same) {
   stage.director.setQueue(d.session?.queue || []); document.title = `上映｜${project.name}`; report();
 }
 function apply() {
-  const p = project; stage.configure({ quality: p.quality, cap: p.cap, auto: p.auto }); fit();
+  const p = project; stage.configure({ quality: p.quality, cap: p.cap, auto: p.auto }); stage.setSize(p.size || 1); fit();
   stage.renderer.setBackground(p.background); stage.setMode(p.mode); if (p.samples !== stage.sampling) stage.samples(p.samples);
   stage.logo = p.logo; if (p.logo.asset !== logoAsset) { logoAsset = p.logo.asset; setLogo(); }
   const wall = p.building?.asset && p.building.show ? `${p.building.asset}${p.building.invert}` : ''; if (wall !== wallKey) { wallKey = wall; setWall(); }
@@ -110,3 +110,5 @@ async function main() {
   window.show = { stage, sound, inbox };
 }
 main();
+
+export { stage };

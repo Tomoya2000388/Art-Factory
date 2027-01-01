@@ -4,7 +4,7 @@ import { uid } from './bus.js';
 
 export const SCHEMA = 1;
 export const newProject = (name) => ({
-  id: uid(), schemaVersion: SCHEMA, revision: 1, name, theme: 'ocean', background: 'reef', cap: 40, quality: 'standard', auto: true, mode: 'play', samples: false, autoApprove: false, building: { asset: null, show: true, invert: false, name: '' }, remote: { on: false, room: null },
+  id: uid(), schemaVersion: SCHEMA, revision: 1, name, theme: 'ocean', background: 'reef', cap: 40, size: 1, quality: 'standard', auto: true, mode: 'play', samples: false, autoApprove: false, building: { asset: null, show: true, invert: false, name: '' }, remote: { on: false, room: null },
   output: { kind: '16:9', w: 1920, h: 1080 }, mute: false,
   sound: { bgm: { asset: null, volume: 0.6, mute: false }, ambient: { asset: null, volume: 0.6, mute: false }, splash: { asset: null, volume: 0.8, mute: false } },
   logo: { asset: null, show: true, x: 'right', y: 'bottom', size: 0.14 }, createdAt: Date.now(), updatedAt: Date.now(), nextNumber: 1,
@@ -41,7 +41,7 @@ export class Store {
     return out;
   }
   async activate(id) { const p = await write(async (t) => { const x = await t.projects.get(id); await t.meta.put({ key: 'active', value: id }); return x; }); this.tell('switch', { projectId: id }); return p; }
-  create(name, copy) { const p = newProject(name); if (copy) for (const k of ['background', 'cap', 'quality', 'auto', 'output']) p[k] = structuredClone(copy[k]); return write(async (t) => { await t.projects.put(p); await t.sessions.put(newSession(p.id)); return p; }); }
+  create(name, copy) { const p = newProject(name); if (copy) for (const k of ['background', 'cap', 'size', 'quality', 'auto', 'output']) p[k] = structuredClone(copy[k]); return write(async (t) => { await t.projects.put(p); await t.sessions.put(newSession(p.id)); return p; }); }
   // 読み込んだファイルを、ページごとの「待機」として登録する
   addInput(projectId, blob, pages, label) {
     return this.change(projectId, 'input', [], async ({ t, project, asset }) => {

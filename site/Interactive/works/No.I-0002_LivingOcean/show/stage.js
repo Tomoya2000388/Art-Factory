@@ -8,15 +8,15 @@ const MAX = 800;
 export class Stage {
   constructor(canvas, theme) {
     this.theme = theme; this.canvas = canvas; this.renderer = new Renderer(canvas, theme); this.governor = new Governor();
-    this.mode = 'play'; this.time = Math.random() * 500; this.quality = 'standard'; this.auto = true; this.operatorCap = 40; this.scale = 1; this.fadeIn = 0; this.bubbles = []; this.data = this.renderer.bubbleData; this.pending = new Map(); this.sampling = false; this.entered = 0; this.still = '';
-    const d = this.director = new Director({ aspect: 16 / 9, settles: theme.settles, half: (type) => theme.half(type, this.renderer.aspect) });
+    this.mode = 'play'; this.time = Math.random() * 500; this.quality = 'standard'; this.auto = true; this.operatorCap = 40; this.scale = 1; this.bodySize = this.bodyNow = 1; this.fadeIn = 0; this.bubbles = []; this.data = this.renderer.bubbleData; this.pending = new Map(); this.sampling = false; this.entered = 0; this.still = '';
+    const d = this.director = new Director({ aspect: 16 / 9, settles: theme.settles, half: (type) => theme.half(type, this.renderer.aspect) * this.bodySize });
     d.onEnter = (a) => { theme.place(a, this.world()); this.entered++; if (!a.sample) this.onEnter?.(a); };
     d.onLeave = (a) => this.onLeave?.(a);
     this.renderer.onRestore = () => { for (const a of d.live.values()) this.bring(a); this.onLogo?.(); };
     this.apply();
   }
   world() {
-    return this.w = Object.assign(this.w || {}, { aspect: this.renderer.aspect, unit: this.theme.unit(this.renderer.aspect), body: (t) => this.theme.BODY[t], actors: [...this.director.live.values()], wall: this.renderer.building?.walls, top: (x) => this.ceil(x, 'top'), low: (x) => this.ceil(x, 'low'), splash: (a) => this.splash(a), gone: (a) => this.out.push(a),
+    return this.w = Object.assign(this.w || {}, { aspect: this.renderer.aspect, unit: this.theme.unit(this.renderer.aspect) * this.bodyNow, body: (t) => this.theme.BODY[t], actors: [...this.director.live.values()], wall: this.renderer.building?.walls, top: (x) => this.ceil(x, 'top'), low: (x) => this.ceil(x, 'low'), splash: (a) => this.splash(a), gone: (a) => this.out.push(a),
       flow: (x, y) => [0.010 * Math.sin(y * 4 + this.time * 0.11) + 0.006 * Math.sin(x * 2.3 - this.time * 0.17), 0.005 * Math.sin(x * 3.1 + this.time * 0.13)] });
   }
   // 画質の設定を反映する。preset：軽量・標準・高品質、cap：運営者が決めた上限
@@ -28,6 +28,8 @@ export class Stage {
     r.effects = q.effects; r.particles = q.particles; r.mesh = q.mesh; if (this.output) r.resize(...this.output, q.height);
   }
   resize(w, h) { this.output = [w, h]; const before = this.renderer.aspect; this.renderer.resize(w, h, this.q.height); const a = this.renderer.aspect; if (Math.abs(a - before) > 1e-4 || this.director.floor.aspect !== a) { this.director.resize(a); for (const o of this.director.live.values()) { o.x *= a / before; if (o.tx) o.tx *= a / before; } } this.still = ''; }
+  // 生き物の大きさ（1＝標準）。泳いでいるものは、なめらかに大きさを変える
+  setSize(v) { if (v === this.bodySize) return; this.bodySize = v; if (!this.director.live.size) this.bodyNow = v; if (this.output) this.director.resize(this.renderer.aspect); }
   // 建物の形。null なら画面いっぱいの海
   setBuilding(b) {
     const d = this.director; this.renderer.setBuilding(b); d.floor.walls = b?.walls || null; this.resize(...this.output); d.resize(this.renderer.aspect);
@@ -56,7 +58,7 @@ export class Stage {
     if (this.mode === 'play') {
       this.time += step; d.tick(this.time); this.out = [];
       if (this.sampling && this.sampleQueue?.length && !d.queue.length && this.time - d.last > 1.1 && d.live.size < d.cap) { const s = this.sampleQueue.shift(); if (!d.live.has(s.id)) d.admit(s, this.time); }
-      const w = this.world(), want = Math.max(0.56, Math.min(1, Math.sqrt(17 * Math.max(0.6, w.aspect / 1.78) / Math.max(1, d.live.size)))); this.scale += (want - this.scale) * (1 - Math.exp(-0.5 * step));
+      this.bodyNow += (this.bodySize - this.bodyNow) * (1 - Math.exp(-3 * step)); const w = this.world(), want = Math.max(0.56, Math.min(1, Math.sqrt(17 * Math.max(0.6, w.aspect / 1.78) / Math.max(1, d.live.size)))); this.scale += (want - this.scale) * (1 - Math.exp(-0.5 * step));
       for (const a of w.actors) {
         const b = this.theme.BODY[a.type]; a.size = b.size * w.unit * (a.spot ? 1 : this.scale * (1.14 - 0.5 * a.depth));
         if (!this.renderer.works.has(a.id)) { if (!this.pending.has(a.id)) this.bring(a); if (a.state === 'falling' && a.clock === 0) continue; }   // 絵の準備ができるまで待つ

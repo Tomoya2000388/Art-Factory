@@ -25,7 +25,7 @@ function avoid(a, w, dt, leaving) {
 // 壁に当たらずに行ける目標を探す。今の目標で行けるなら、そのまま
 function reach(a, w, left, right, top, bottom) {
   if (!w.wall) return; const e = EXTENT[a.type], s = a.size || w.body(a.type).size * w.unit, l = e[0] * s, h = e[1] * s; let best = -9, to = null;
-  for (let i = 0; i < 24; i++) { const x = i ? rnd(left, Math.max(left, right)) : a.tx, y = i ? clamp(a.y + rnd(-0.4, 0.4), top, bottom) : a.ty, c = Math.min(0.015, w.wall.clear(a.x, a.y, x, y, l, h)) + Math.min(0.001, Math.abs(x - a.x) * 0.002); if (c > best) { best = c; to = [x, y]; } if (c >= 0.015) break; }
+  for (let i = 0; i < 24; i++) { const x = i ? rnd(left, Math.max(left, right)) : a.tx, y = i ? clamp(a.y + rnd(-0.4, 0.4), top, bottom) : a.ty, c = Math.min(0.015, w.wall.clear(a.x, a.y, x, y, l, h)) + Math.min(0.015, Math.hypot(x - a.x, y - a.y) * 0.05); if (c > best) { best = c; to = [x, y]; } if (c >= 0.0299) break; }
   [a.tx, a.ty] = to;
 }
 // 待ち列から出てきた直後（または再開した時）の位置と向き

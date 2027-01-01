@@ -36,7 +36,7 @@ export async function importProject(blob, theme) {
     works.set(a.id, w); list.push(w);
   }
   const p = newProject(await freeName(String(m.project.name || 'イベント').slice(0, 70))), s = m.project;
-  Object.assign(p, { id: projectId, background: theme.BACKGROUNDS[s.background] ? s.background : p.background, cap: Math.round(num(s.cap, 1, 80, 40)), quality: ['light', 'standard', 'high'].includes(s.quality) ? s.quality : 'standard', auto: s.auto !== false, samples: !!s.samples, autoApprove: !!s.autoApprove, mute: !!s.mute, nextNumber: Math.max(1, ...list.map((w) => w.number + 1)) });
+  Object.assign(p, { id: projectId, background: theme.BACKGROUNDS[s.background] ? s.background : p.background, cap: Math.round(num(s.cap, 1, 80, 40)), size: num(s.size, 0.3, 1.5, 1), quality: ['light', 'standard', 'high'].includes(s.quality) ? s.quality : 'standard', auto: s.auto !== false, samples: !!s.samples, autoApprove: !!s.autoApprove, mute: !!s.mute, nextNumber: Math.max(1, ...list.map((w) => w.number + 1)) });
   if (s.output) p.output = { kind: String(s.output.kind || 'free').slice(0, 8), w: Math.round(num(s.output.w, 64, 16384, 1920)), h: Math.round(num(s.output.h, 64, 16384, 1080)) };
   for (const k of Object.keys(p.sound)) { const o = s.sound?.[k]; if (o) p.sound[k] = { asset: ref(o.asset, 'audio'), name: String(o.name || '').slice(0, 120), volume: num(o.volume, 0, 1, 0.6), mute: !!o.mute }; }
   if (s.logo) p.logo = { asset: ref(s.logo.asset, 'logo'), name: String(s.logo.name || '').slice(0, 120), show: s.logo.show !== false, x: ['left', 'center', 'right'].includes(s.logo.x) ? s.logo.x : 'right', y: ['top', 'center', 'bottom'].includes(s.logo.y) ? s.logo.y : 'bottom', size: num(s.logo.size, 0.03, 0.6, 0.14) };
