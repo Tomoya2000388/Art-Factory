@@ -2,22 +2,22 @@
 import {h,fill,btn,icon,X_MARK,toast,dialog,whenReleased,typing,shortcuts,narrow,storage,fileName,deliver} from '../No.0000_Home/support/kit/ui.js?v=2';
 import {mansion} from '../No.0000_Home/studio/mansion.js?v=20261231-14';
 import * as E from './engine.js?v=2';
-import * as P from './pattern.js?v=1';
+import * as P from './pattern.js?v=2';
 import * as V from './video.js?v=1';
 import {open,pixels} from './picture.js?v=2';
 const $=id=>document.getElementById(id),touch=matchMedia('(pointer:coarse)');
 const phone=narrow(()=>{render();requestAnimationFrame(fit)}),mid=matchMedia('(max-width:1180px)');mid.addEventListener('change',()=>render());
 
 /* ---------- 状態 ---------- */
-const KEEP=['mode','kinds','tones','line','dir','laps','fps','sec']; // 次に開いた時も残す設定。「窓は黄色」のような色の決まりも残す。画像と、画像ごとの調整は残さない
-const FRESH={kind:'auto',th:64,fix:0,min:16,closed:{},edits:[],hide:[],ok:false,band:null,ball:null,range:'all'}; // 画像ごとの調整
-const fresh=()=>({img:null,...structuredClone(FRESH),mode:'kind',kinds:{},tones:{},line:'white',dir:'v',laps:2,fps:30,sec:10});
+const KEEP=['mode','kinds','tones','line','angle','flow','stripe','laps','fps','sec']; // 次に開いた時も残す設定。「窓は黄色」のような色の決まりも残す。画像と、画像ごとの調整は残さない
+const FRESH={kind:'auto',th:64,fix:0,min:16,closed:{},edits:[],hide:[],ok:false,band:null,ball:null}; // 画像ごとの調整
+const fresh=()=>({img:null,...structuredClone(FRESH),mode:'kind',kinds:{},tones:{},line:'white',angle:30,flow:1,stripe:[...P.COLORS],laps:2,fps:30,sec:10});
 let s=fresh(),tab='align',sel=0,undo=[],redo=[],last='',imgs=new Map,A=null,showOrig=false,job=null;
 const store=storage('artfactory:p0005:settings:v1');
 {const {text}=store.load();try{const d=JSON.parse(text||'{}');for(const k of KEEP)if(k in d)s[k]=d[k];tidy()}catch{s=fresh()}}
 function tidy(){const n=(v,a,b,d)=>v!==null&&Number.isFinite(+v)?Math.max(a,Math.min(b,Math.round(+v))):d,p=pic();
  if(!['kind','sym','each'].includes(s.mode))s.mode='kind';for(const [k,keys] of [['kinds',Object.keys(E.KIND)],['tones',['0','1','2','3']]])s[k]=Object.fromEntries(keys.filter(q=>/^#[0-9A-F]{6}$/.test(s[k]?.[q])).map(q=>[q,s[k][q]]));
- s.th=n(s.th,8,240,64);s.fix=n(s.fix,0,E.REPAIR,0);s.min=n(s.min,0,5000,16);s.laps=n(s.laps,1,5,2);s.sec=n(s.sec,5,30,10);if(![30,60].includes(s.fps))s.fps=30;if(!['white','black','none'].includes(s.line))s.line='white';if(!['v','h'].includes(s.dir))s.dir='v';
+ s.th=n(s.th,8,240,64);s.fix=n(s.fix,0,E.REPAIR,0);s.min=n(s.min,0,5000,16);s.laps=n(s.laps,1,5,2);s.sec=n(s.sec,5,30,10);if(![30,60].includes(s.fps))s.fps=30;if(!['white','black','none'].includes(s.line))s.line='white';s.angle=n(s.angle,-60,60,30);s.flow=n(s.flow,0,4,1);s.stripe=P.COLORS.map((c,i)=>/^#[0-9A-F]{6}$/.test(s.stripe?.[i])?s.stripe[i]:c);
  s.band=p?n(s.band,2,Math.max(p.w,p.h)>>1,null):null;s.ball=p?n(s.ball,4,Math.min(p.w,p.h),null):null}
 last=JSON.stringify(s);
 function pic(){return imgs.get(s.img)||null}
@@ -81,7 +81,7 @@ const ready=()=>!!A?.lab&&!busy,usable=()=>ready()?areas().filter(a=>!a.off).len
 
 /* ---------- 絵：型合わせ・歪み補正。書き出しも同じ canvas・同じ関数を使う ---------- */
 const canvas=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
-let alignKey='',warp=null,warpKey='';
+let alignKey='',cut=null,cutKey='';
 function paintAlign(){
  const c=$('align'),key=ready()?JSON.stringify([memoKey(),s.line]):'';if(!key||key===alignKey)return;alignKey=key;
  if(c.width!==A.w||c.height!==A.h){c.width=A.w;c.height=A.h}
@@ -89,24 +89,20 @@ function paintAlign(){
 }
 const memoKey=()=>{areas();return memo.key};
 const size=()=>{const p=pic();return {band:s.band??P.autoBand(p.w),d:s.ball??P.autoBall(p.w,p.h)}};
-function layers(){
- const p=pic();if(!p)return null;const cutOn=s.range==='areas'&&ready(),key=JSON.stringify([s.img,s.dir,size().band,cutOn&&memoKey()]);if(key===warpKey)return warp;warpKey=key;
- for(const c of [warp?.back,warp?.cut])if(c)c.width=0;const back=canvas(p.w,p.h);P.stripes(back.getContext('2d',{alpha:false}),p.w,p.h,{band:size().band,dir:s.dir});let cut=null;
- if(cutOn){cut=canvas(p.w,p.h);const g=cut.getContext('2d'),m=g.createImageData(p.w,p.h),on=new Uint8Array(A.list.length+1);areas().forEach((a,i)=>{on[i+1]=a.off?0:1});E.stencil(m.data,A,on);g.putImageData(m,0,0)}
- return warp={back,cut};
+// 建物の形のほかを黒くする型抜き
+function cutout(){
+ const p=pic(),on=p&&ready(),key=on?JSON.stringify([s.img,memoKey()]):'';if(key===cutKey)return cut;cutKey=key;if(cut)cut.width=0;if(!on)return cut=null;
+ cut=canvas(p.w,p.h);const g=cut.getContext('2d'),m=g.createImageData(p.w,p.h),use=new Uint8Array(A.list.length+1);areas().forEach((a,i)=>{use[i+1]=a.off?0:1});E.stencil(m.data,A,use);g.putImageData(m,0,0);return cut;
 }
-// 歪み補正の1コマ。見本は、球が動いた所だけを描き直す
-function warpFrame(c,k,N,old=null){
- const p=pic(),l=layers(),{d}=size(),y=P.ballAt(k,N,{H:p.h,d,laps:s.laps}),g=c.getContext('2d',{alpha:false});
- if(old===null){P.drawWarp(g,p.w,p.h,l,d,y);return y}
- g.save();g.beginPath();for(const q of [old,y])g.rect(Math.floor(p.w/2-d/2)-2,Math.floor(q-d/2)-2,Math.ceil(d)+4,Math.ceil(d)+4);g.clip();P.drawWarp(g,p.w,p.h,l,d,y);g.restore();return y;
-}
-let playing=true,clock=0,lastT=0,drawn='',ballY=null,raf=0;
+const look=()=>({band:size().band,angle:s.angle,flow:s.flow,colors:s.stripe});
+// 歪み補正の1コマ
+function warpFrame(c,k,N){const p=pic(),{d}=size();P.drawWarp(c.getContext('2d',{alpha:false}),p.w,p.h,look(),cutout(),d,P.ballAt(k,N,{H:p.h,d,laps:s.laps}),k,N,N/s.fps)}
+let playing=true,clock=0,lastT=0,drawn='',raf=0;
 const total=()=>P.frames(s.sec,s.fps);
 function tick(t){raf=0;if(tab!=='warp'||!pic()||job)return;const dt=Math.min(.1,(t-lastT)/1000||0);lastT=t;if(playing)clock=(clock+dt)%(total()/s.fps);frame();if(playing)raf=requestAnimationFrame(tick)}
 function frame(){
- const c=$('warp'),p=pic(),N=total(),k=Math.min(N-1,Math.floor(clock*s.fps+1e-6));layers();const key=[warpKey,size().d].join();if(c.width!==p.w||c.height!==p.h){c.width=p.w;c.height=p.h;drawn=''}
- ballY=warpFrame(c,k,N,drawn===key?ballY:null);drawn=key;const r=$('seek');if(r){r.max=N-1;if(document.activeElement!==r||playing)r.value=k;$('time').textContent=`${(k/s.fps).toFixed(1)} / ${s.sec}.0秒`}
+ const c=$('warp'),p=pic(),N=total(),k=Math.min(N-1,Math.floor(clock*s.fps+1e-6));if(c.width!==p.w||c.height!==p.h){c.width=p.w;c.height=p.h;drawn=''}
+ const key=JSON.stringify([s.img,k,N,look(),size().d,s.laps,cutout()&&cutKey]);if(key!==drawn){warpFrame(c,k,N);drawn=key}const r=$('seek');if(r){r.max=N-1;if(document.activeElement!==r||playing)r.value=k;$('time').textContent=`${(k/s.fps).toFixed(1)} / ${s.sec}.0秒`}
 }
 function show(){
  const p=pic(),w=tab==='warp';$('stage').hidden=!p;$('blank').hidden=!!p;if(!p){alignKey='';return}
@@ -195,7 +191,7 @@ function secImage(){
 }
 function notes(p){
  if(!ready())return null;const out=[],n=A.list.length;
- if(!n)out.push(['線で囲まれた場所が見つかりません。線の種類を変えるか、切れ目をつないでみてください。全面の歪み補正は、このまま使えます。']);
+ if(!n)out.push(['線で囲まれた場所が見つかりません。線の種類を変えるか、切れ目をつないでみてください。']);
  if(A.look.photo)out.push(['写真か、色の多い画像のようです。線だけの画像を使ってください。']);
  if(p.type==='JPEG')out.push(['JPEGは線のまわりがにじみます。できればPNGで入れてください。']);
  if(!s.fix&&A.mended>n)out.push([`線に小さな切れ目がありそうです。つなぐと ${n} → ${A.mended}か所になります。`,'つないでみる',()=>{s.fix=2;redoCheck();commit()}]);
@@ -227,11 +223,14 @@ function picked(a){
 }
 function px(id,label,now,auto,min,max,set){return h('div',{className:'num'},h('label',{htmlFor:id},label),h('div',{className:'row'},h('input',{id,type:'number',inputMode:'numeric',min,max,value:now??auto,onchange:e=>{set(e.target.value===''?null:Math.max(min,Math.min(max,+e.target.value)));commit()},onkeydown:e=>{if(e.key==='Enter')e.target.blur()}}),h('span',{},'px'),now!==null&&btn('標準',()=>{set(null);commit()})))}
 function secWarp(){
- const p=pic();if(!p)return [h('h2',{},'歪み補正'),h('p',{className:'soft'},'同じ幅の縞の上を、球が上から下へ動く映像です。縞の曲がりや球のつぶれで、歪みを見つけます。画像と同じ大きさで作ります。')];
+ const p=pic();if(!p)return [h('h2',{},'歪み補正'),h('p',{className:'soft'},'左から右へ流れる斜めの縞の上を、球が上から下へ動く映像です。建物の形の中だけに映ります。縞の曲がりや球のつぶれで、歪みを見つけます。画像と同じ大きさで作ります。')];
  const {band,d}=size(),n=usable();
  return [h('h2',{},'歪み補正'),
-  h('div',{className:'stack'},h('span',{},'映す範囲'),pressed([['all','全面'],['areas','建物の形だけ']],s.range,v=>{s.range=v})),s.range==='areas'&&ready()&&(!n?h('p',{className:'warn small'},'囲まれた場所がないので、全面を使ってください。'):!s.ok&&h('p',{className:'warn small'},'書き出す前に、「型合わせ」で塗り分けを確認してください。')),
-  h('div',{className:'stack'},h('span',{},'縞の向き'),pressed([['v','縦'],['h','横']],s.dir,v=>{s.dir=v})),
+  ready()&&(!n?h('p',{className:'warn small'},'映す場所がありません。「画像」で線の拾い方を変えるか、「型合わせ」で使う場所を戻してください。'):!s.ok&&h('p',{className:'warn small'},'書き出す前に、「型合わせ」で塗り分けを確認してください。')),
+  h('div',{className:'stack'},h('span',{},'縞の色の組み合わせ'),h('div',{className:'combos'},P.PAIRS.map(([name,a,b])=>{const e=h('button',{type:'button',title:name,'aria-label':name,'aria-pressed':String(s.stripe[0]===a&&s.stripe[1]===b),onclick:()=>{s.stripe=[a,b];commit()}});e.style.background=`repeating-linear-gradient(120deg,${a} 0 12px,${b} 12px 24px)`;return e}))),
+  h('div',{className:'two stripes'},s.stripe.map((c,i)=>h('label',{className:'pick'},'色'+(i+1),h('input',{id:'c-'+i,type:'color',value:c,onchange:e=>{s.stripe=s.stripe.map((q,j)=>j===i?e.target.value.toUpperCase():q);commit()}})))),
+  slide('angle','縞の傾き',s.angle,-60,60,5,v=>v+'度',v=>{s.angle=v}),
+  slide('flow','縞の速さ',s.flow,0,4,.5,v=>v?`毎秒${v}本`:'止める',v=>{s.flow=v}),h('p',{className:'soft small'},s.flow?`左から右へ、毎秒${Math.round(P.drift(look(),total()/s.fps))}px動きます。`:'縞は止まったままです。'),
   px('band','縞1本の幅',s.band,band,2,Math.max(p.w,p.h)>>1,v=>{s.band=v}),px('ball','球の直径',s.ball,d,4,Math.min(p.w,p.h),v=>{s.ball=v}),h('hr'),
   slide('laps','球が通る回数',s.laps,1,5,1,v=>v+'回',v=>{s.laps=v}),h('p',{className:'soft small'},`${s.sec}秒で${s.laps}回（毎秒${Math.round(P.speed({H:p.h,d,laps:s.laps},total()/s.fps))}px）。くり返し再生しても、つなぎ目で跳びません。`)];
 }
@@ -239,15 +238,15 @@ function secWarp(){
 /* ---------- 書き出し ---------- */
 const stem=()=>pic().name.replace(/\.[^.]*$/,'')||'building';
 let exportOpen=false,pad=false,probe=null;
-const gate=which=>{ // 書き出せない理由
- if(which==='warp'&&s.range==='all')return '';if(busy||!A)return '線を調べています';if(!usable())return '塗り分けた場所がありません';return s.ok?'':'先に、塗り分けを見て確認してください'};
+const gate=()=>{ // 書き出せない理由
+ if(busy||!A)return '線を調べています';if(!usable())return '塗り分けた場所がありません';return s.ok?'':'先に、塗り分けを見て確認してください'};
 function exporter(){
  const p=pic();if(!p||job)return;exportOpen=true;const odd=!!(p.w%2||p.h%2),W=p.w+(pad&&p.w%2),H=p.h+(pad&&p.h%2),key=[W,H,s.fps].join();
  if(probe?.key!==key){probe={key,list:null};const mine=probe;V.options(W,H,s.fps).then(l=>{mine.list=l;if(probe===mine&&exportOpen&&$('dlg').open&&!job)exporter()})}
- const list=probe.list,ext=list?.[0]?.ext,set=f=>{f();commit();exporter()},row=(which,name,sub,why,run)=>h('button',{type:'button',className:'out',disabled:!!why&&why!==gate('png'),onclick:()=>{if(why){$('dlg').close();go('align');$('ok')?.focus();toast(why);return}run()}},h('b',{},name),h('span',{},sub),why&&h('span',{className:'warn'},why));
- const vid=which=>gate(which)||(list===null?'このブラウザを調べています':!list.length?'このブラウザでは、この大きさの動画を作れません':'');
+ const list=probe.list,ext=list?.[0]?.ext,set=f=>{f();commit();exporter()},row=(which,name,sub,why,run)=>h('button',{type:'button',className:'out',disabled:!!why&&why!==gate(),onclick:()=>{if(why){$('dlg').close();go('align');$('ok')?.focus();toast(why);return}run()}},h('b',{},name),h('span',{},sub),why&&h('span',{className:'warn'},why));
+ const vid=which=>gate()||(list===null?'このブラウザを調べています':!list.length?'このブラウザでは、この大きさの動画を作れません':'');
  dialog('書き出す',h('p',{className:'soft'},`大きさは、入れた画像と同じ ${p.w}×${p.h}。音は入りません。`),
-  h('div',{className:'outs'},row('png','型合わせの画像','PNG',gate('png'),()=>run('png')),row('align','型合わせの映像',`${(ext||'mp4').toUpperCase()}　${s.sec}秒　${s.fps}fps　止まった絵`,vid('align'),()=>run('align')),row('warp','歪み補正の映像',`${(ext||'mp4').toUpperCase()}　${s.sec}秒　${s.fps}fps　${s.range==='all'?'全面':'建物の形だけ'}`,vid('warp'),()=>run('warp'))),
+  h('div',{className:'outs'},row('png','型合わせの画像','PNG',gate(),()=>run('png')),row('align','型合わせの映像',`${(ext||'mp4').toUpperCase()}　${s.sec}秒　${s.fps}fps　止まった絵`,vid('align'),()=>run('align')),row('warp','歪み補正の映像',`${(ext||'mp4').toUpperCase()}　${s.sec}秒　${s.fps}fps　建物の形だけ`,vid('warp'),()=>run('warp'))),
   h('div',{className:'two'},h('div',{className:'stack'},h('span',{},'なめらかさ'),h('div',{className:'seg even'},[30,60].map(v=>btn(v+'fps',()=>set(()=>{s.fps=v}),{'aria-pressed':String(s.fps===v)})))),h('label',{className:'stack'},h('span',{className:'head'},'長さ',h('b',{id:'x-sec'},s.sec+'秒')),h('input',{type:'range',min:5,max:30,step:1,value:s.sec,oninput:e=>{$('x-sec').textContent=e.target.value+'秒'},onchange:e=>set(()=>{s.sec=+e.target.value})}))),
   odd&&h('label',{className:'check'},h('input',{type:'checkbox',checked:pad,onchange:e=>{pad=e.target.checked;exporter()}}),h('span',{},'右や下に1pxの黒を足して、MP4にする',h('small',{className:'soft'},'画像の大きさが奇数なので、このままではMP4にできません。絵の位置はずれません。'))),
   ext==='webm'&&!(odd&&!pad)&&h('p',{className:'warn small'},'このブラウザではMP4を作れないため、WebMで保存します。MadMapperで読めるか、先に確かめてください。Chrome・Edge・Safariなら、MP4にできることが多いです。'));
@@ -259,9 +258,9 @@ async function run(which){
  try{
   let blob,ext='png';paintAlign();
   if(which==='png')blob=await new Promise(r=>$('align').toBlob(r,'image/png'));
-  else{const c=canvas(W,H),g=c.getContext('2d',{alpha:false});g.fillStyle='#000';g.fillRect(0,0,W,H);if(which==='align')g.drawImage($('align'),0,0);let y=null;
+  else{const c=canvas(W,H),g=c.getContext('2d',{alpha:false});g.fillStyle='#000';g.fillRect(0,0,W,H);if(which==='align')g.drawImage($('align'),0,0);
    mine.progress=(k,n)=>{bar.value=k;text.textContent=`${k} / ${n}コマ　${((performance.now()-t0)/1000).toFixed(0)}秒経過`};
-   ({blob,ext}=await V.makeVideo({canvas:c,N,fps,job:mine,list:probe.list,draw:k=>{if(which==='warp')y=warpFrame(c,k,N,k?y:null)}}));c.width=0}
+   ({blob,ext}=await V.makeVideo({canvas:c,N,fps,job:mine,list:probe.list,draw:k=>{if(which==='warp')warpFrame(c,k,N)}}));c.width=0}
   if(mine.stop)throw new V.Cancelled;if(!blob)throw Error('画像を作れませんでした');out={blob,name:name(ext)};
  }catch(e){job=null;show();render();if(e instanceof V.Cancelled||mine.stop){if($('dlg').open)exporter();toast('書き出しをやめました');return}console.error(e);dialog('書き出せませんでした',h('p',{},'大きさ・長さ・なめらかさを下げるか、Chromeの最新版で試してください。画像（PNG）は、そのまま保存できます。'),h('p',{className:'soft small'},String(e.message||e)),btn('もう一度',exporter,{className:'btn solid'}));return}
  job=null;show();render();const save=()=>deliver(out.blob,out.name),mb=out.blob.size/1048576;

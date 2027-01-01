@@ -16,6 +16,12 @@ test('薄い線と、広い黒',()=>{const p=art(box(60,40,[[10,8,30,20],[30,8,5
 test('建物の形だけ：中の線で途切れない',()=>{const p=art(box(40,30,[[5,5,18,20],[18,5,30,20]])),c=E.confidence(p.d,'alpha'),r=E.analyze(c,40,30),o=E.stencil(new Uint8ClampedArray(4800),{conf:c,...r},[0,1,1]),a=(x,y)=>o[(y*40+x)*4+3];assert.equal(a(18,10),0);assert.equal(a(0,0),255);const q=E.stencil(new Uint8ClampedArray(4800),{conf:c,...r},[0,1,0]);assert.equal(q[(10*40+25)*4+3],255)});
 test('同じ入力なら、同じ番号と色',()=>{const p=art(box(80,30,[[5,5,18,20],[18,5,30,20],[40,3,60,25]]));assert.deepEqual(run(p),run(p))});
 test('球の動き：コマ数・つなぎ目・等速',()=>{const o={H:1080,d:108,laps:2};assert.equal(P.frames(10,30),300);assert.equal(P.ballAt(0,300,o),-54);assert.ok(Math.abs(P.ballAt(150,300,o)+54)<1e-6);const step=P.ballAt(1,300,o)-P.ballAt(0,300,o);assert.ok(Math.abs(step-P.speed(o,10)/30)<1e-9);assert.ok(Math.abs(P.ballAt(299,300,o)+step-(1080+54))<1e-6);assert.equal(P.autoBand(1920),60)});
+test('縞：左から右へ進み、くり返しのつなぎ目で跳ばない',()=>{
+ // 塗った四角を、元の座標へ戻して、その点の色を調べる
+ const at=(o,k,N,T,x,y)=>{let m=[1,0],c='';const g={save(){},restore(){},beginPath(){},rect(){},clip(){},transform(a,b){m=[a,b]},set fillStyle(v){this.c=v},get fillStyle(){return this.c},fillRect(X,Y,W,H){const u=x*m[0]+y*m[1],v=-x*m[1]+y*m[0];if(u>=X&&u<X+W&&v>=Y&&v<Y+H)c=this.c}};P.stripes(g,1920,1080,o,k,N,T);return c};
+ const [R,B]=P.COLORS;for(const angle of [30,-30,0,60,-60]){const o={band:60,angle,flow:1,colors:P.COLORS},c=Math.cos(angle*Math.PI/180),px=P.drift(o,10)/30;assert.equal(P.pairs(1,10),5);assert.ok(px>0);
+  for(const [x,y] of [[700,300],[1700,1070],[3,1000],[1500,5]]){assert.equal(at(o,0,300,10,x,y),at(o,300,300,10,x,y));assert.notEqual(at(o,0,300,10,x,y),at(o,0,300,10,x+60/c,y));assert.equal(at(o,0,300,10,x,y),at(o,10,300,10,x+px*10,y))}}
+ assert.equal(P.pairs(0,10),0);assert.equal(at({band:60,angle:30,flow:0,colors:P.COLORS},7,300,10,1,0),R)});
 test('種類：窓・枠・壁に分かれ、左右・上下で対称の色になる',()=>{
  const R=[[2,2,197,117]];for(const x of [15,65,115,165])for(const y of [12,50,88])R.push([x,y,x+20,y+18]);const a=run(art(box(200,120,R)),{min:4}),k=q=>a.list.filter(o=>o.kind===q);assert.equal(k('wall').length,1);assert.equal(k('window').length,12);
  const at=(x,y)=>a.list[a.lab[y*200+x]-1].tone,g=[25,75,125,175].map(x=>[20,58,96].map(y=>at(x,y)));assert.deepEqual(g[0],g[3]);assert.deepEqual(g[1],g[2]);for(const c of g)assert.equal(c[0],c[2]);assert.notEqual(g[0][0],g[1][0]);
