@@ -122,7 +122,7 @@ const PAGES = {
       h('div', { class: 'field' }, h('span', {}, '自動承認'), h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: !!p.autoApprove, onchange: (e) => set({ autoApprove: e.target.checked }) }), '自動で承認する')),
       p.autoApprove ? h('p', { class: 'warn', style: 'margin-top:12px' }, 'QRコードを知っている人の絵は、確認なしで映ります。台紙の目印がない写真は断りますが、描かれた内容までは確かめられません。') : null,
       h('p', { class: 'soft', style: 'margin-top:12px' }, '目印を読めない写真は保存せず、送った人に撮り直しをお願いします。')),
-      url ? h('div', {}, Object.assign(qr(url, 280), { id: 'qr' }), h('div', { class: 'row', style: 'margin-top:14px' }, h('button', { onclick: () => bigQr(url) }, '大きく表示'), h('button', { onclick: () => qr(url, 1480).toBlob((b) => saveFile(b, 'LivingOcean_QR.png')) }, '画像を保存'), h('button', { onclick: async () => { if (await ask({ title: 'QRコードを作り直しますか？', text: '今のQRコードは使えなくなります。印刷して貼っている時は、貼り替えてください。', ok: '作り直す' })) phone({ on: !!r.on, room: newRoom() }); } }, '作り直す'))) : null)), connect];
+      url ? h('div', {}, darkQr(Object.assign(qr(url, 280), { id: 'qr' })), h('div', { class: 'row', style: 'margin-top:14px' }, h('button', { onclick: () => bigQr(url) }, '大きく表示'), h('button', { onclick: () => qr(url, 1480).toBlob((b) => saveFile(b, 'LivingOcean_QR.png')) }, '画像を保存'), h('button', { onclick: async () => { if (await ask({ title: 'QRコードを作り直しますか？', text: '今のQRコードは使えなくなります。印刷して貼っている時は、貼り替えてください。', ok: '作り直す' })) phone({ on: !!r.on, room: newRoom() }); } }, '作り直す'))) : null)), connect];
   },
   tablet: () => deskPanel(),
   show() {
@@ -209,7 +209,12 @@ const syncRemote = () => { const r = S.project?.remote; if (!r?.on || !r.room ||
 async function phone(x) { await set({ remote: { on: false, room: null, ...S.project.remote, ...x } }); syncRemote(); paint(); }
 async function setCode() { const v = await ask({ title: '中継所の接続コード', text: '「https://」から始まる接続コードを、そのまま貼り付けてください。', input: '', max: 300, label: '接続コード', ok: '保存する' }); if (!v) return; if (!parseCode(v)) return void await ask({ title: '接続コードが正しくありません', text: '途中で切れていないか確かめて、もう一度貼り付けてください。', ok: '閉じる', only: true }); await act(() => store.note('relay', v)); S.code = v; syncRemote(); syncDesk(); paint(); }
 function qr(text, size) { const q = qrcode(0, 'M'); q.addData(text); q.make(); const n = q.getModuleCount() + 8, k = Math.max(1, Math.floor(size / n)), c = h('canvas', { role: 'img', 'aria-label': 'スマホで読むQRコード', style: 'display:block;max-width:100%' }); c.width = c.height = n * k; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.fillStyle = '#000'; for (let y = 0; y < n - 8; y++) for (let x = 0; x < n - 8; x++) if (q.isDark(y, x)) g.fillRect((x + 4) * k, (y + 4) * k, k, k); return c; }
-function bigQr(url) { const d = h('dialog', { style: 'width:100vw;height:100dvh;background:#fff;color:#111;border:0', onclick: () => d.close(), onclose: () => d.remove() }, h('div', { style: 'height:100%;display:grid;place-items:center;align-content:center;gap:2vh;text-align:center' }, h('b', { style: 'font-size:clamp(24px,4vw,60px);line-height:1.3' }, 'スマホで絵を海へ送ろう'), Object.assign(qr(url, 1000), { style: 'width:min(66vh,86vw);height:auto' }), h('span', {}, '押すと閉じます'))); document.body.append(d); d.showModal(); }
+// 画面では黒地に白で見せる（絵は白地のまま作り、見た目だけを逆にする。保存する画像は、印刷に向く白地）
+const darkQr = (c, style = '') => h('div', { class: 'qr', style }, c), flip = (box) => h('button', { onclick: (e) => { e.stopPropagation(); e.target.textContent = box.classList.toggle('light') ? '黒地に戻す' : '読めない時は、白地にする'; } }, '読めない時は、白地にする');
+function bigQr(url) {
+  const box = darkQr(qr(url, 1000)), d = h('dialog', { id: 'big-qr', 'aria-label': 'QRコードを大きく表示', onclick: () => d.close(), onclose: () => d.remove() }, h('b', {}, 'スマホで絵を海へ送ろう'), box, h('div', { class: 'row' }, flip(box), h('button', { onclick: () => d.close() }, '閉じる')));
+  document.body.append(d); d.showModal();
+}
 // タブレット用管理画面：許可した端末から、権限に合う操作だけを受け付ける。接続コードと、イベントの保存・切り替え・消去、出力の大きさは渡さない
 const LEVEL = { wait: '許可待ち', no: '却下', staff: '管理用', high: '高度権限' }, KIND = { ipad: 'iPad', iphone: 'iPhone', tablet: 'Androidタブレット', android: 'Androidスマホ', windows: 'Windows', mac: 'Mac' };
 const levelOf = (dev) => dev && S.desk?.devices?.[dev]?.level || 'wait', deviceName = (dev) => S.desk?.devices?.[dev]?.name || KIND[desk.conns.find((c) => c.dev === dev)?.kind] || '端末';
@@ -253,17 +258,17 @@ const desk = new Desk({
   meter: () => meterRows(),
   snapshot: (level) => {
     const p = S.project; if (!p) return null;
-    const base = { event: p.name, auto: !!p.autoApprove, mode: p.mode, show: !!connected(),
+    const base = { event: p.name, phone: { on: !!p.remote?.on, room: p.remote?.room || null, state: remote.state }, auto: !!p.autoApprove, mode: p.mode, show: !!connected(),
       works: S.artworks.map((a) => { const d = a.draft, x = d || a, ok = a.status === 'review' || !!d, live = a.status === 'approved' && !d, s = live ? stateOf(a) : ''; return { id: a.id, n: number(a), name: speciesName(x.type), ok, live, s: live ? STAGE[s] : d ? '差し替えの確認待ち' : { waiting: '読み取り中', converting: '読み取り中', fix: '要修正', failed: '読めません', review: '確認待ち' }[a.status], out: live && s === 'kept', gone: s === 'leaving', busy: a.status === 'waiting' || a.status === 'converting', img: x.assets?.thumb || x.assets?.source || null, big: x.assets?.texture || x.assets?.source || null }; }) };
-    if (level !== 'high') return base; const l = p.logo, b = p.building, r = p.remote || {};
+    if (level !== 'high') return base; const l = p.logo, b = p.building;
     return { ...base, devices: devices(), set: { mute: !!p.mute, quality: p.quality, qualities: Object.entries(PRESETS).map(([k, q]) => [k, q.ja]), cap: p.cap, size: p.size || 1, auto: !!p.auto, samples: !!p.samples, background: p.background, backgrounds: Object.entries(theme.BACKGROUNDS).map(([k, x]) => [k, x.ja]),
-      logo: { asset: l.asset, name: l.name, show: !!l.show, x: l.x, y: l.y, size: l.size }, building: { asset: b?.asset || null, name: b?.name, show: !!b?.show, invert: !!b?.invert, error: b?.asset ? walls.error : '' }, sound: Object.fromEntries(SOUNDS.map((k) => { const s = p.sound[k]; return [k, { asset: !!s.asset, name: s.name, volume: s.volume, mute: !!s.mute }]; })), ears: !!connected() && !!S.status.sound.allowed, phone: { on: !!r.on, room: r.room || null, state: remote.state } } };
+      logo: { asset: l.asset, name: l.name, show: !!l.show, x: l.x, y: l.y, size: l.size }, building: { asset: b?.asset || null, name: b?.name, show: !!b?.show, invert: !!b?.invert, error: b?.asset ? walls.error : '' }, sound: Object.fromEntries(SOUNDS.map((k) => { const s = p.sound[k]; return [k, { asset: !!s.asset, name: s.name, volume: s.volume, mute: !!s.mute }]; })), ears: !!connected() && !!S.status.sound.allowed } };
   },
   image: async (id, big, level) => {
     let b = null; const p = S.project, [kind, key] = id.split(':');
     if (S.artworks.some((a) => [a, a.draft].some((x) => x?.assets && Object.values(x.assets).includes(id)))) b = await store.asset(id);
+    else if (kind === 'qr' && p.remote?.room === key && S.code) b = await new Promise((r) => qr(phoneUrl(S.code, key), 1000).toBlob(r));
     else if (level !== 'high') return null;
-    else if (kind === 'qr' && p.remote?.room === key && S.code) b = await new Promise((r) => qr(phoneUrl(S.code, key), 720).toBlob(r));
     else if (kind === 'bg' && Object.hasOwn(theme.BACKGROUNDS, key)) b = await (await fetch(`media/bg-${key}.webp`)).blob();
     else if (id && [p.logo.asset, p.building?.asset].includes(id)) b = await store.asset(id);
     if (!b) return null; const i = new Image(), u = URL.createObjectURL(b); i.src = u; try { await i.decode(); } finally { URL.revokeObjectURL(u); }
@@ -293,11 +298,11 @@ function deskPanel() {
   const rename = async (x) => { const n = await ask({ title: '端末の名前を変える', input: x.name, max: 30, label: '端末の名前', ok: '変える' }); if (n) setDevice(x.dev, x.level, n); };
   return [main, h('section', {}, h('div', { class: 'head' }, h('h2', {}, '端末'), h('span', { class: 'count' }, `${list.length}台`)), list.length ? h('ul', { class: 'events devices' }, ...list.map((x) => h('li', { 'data-dev': x.dev }, h('b', {}, x.name, h('i', {}, `番号 ${x.no}`)), h('span', { class: `tag${x.level === 'wait' ? ' warn' : ''}` }, LEVEL[x.level]), h('span', { class: 'soft' }, x.level === 'no' ? '使えません' : x.on ? '接続中' : '切断中'), h('span', { class: 'grow' }),
     ...(x.level === 'wait' ? [b('許可する', () => setDevice(x.dev, 'staff'), true), b('却下する', () => setDevice(x.dev, 'no'))] : x.level === 'no' ? [b('許可する', () => setDevice(x.dev, 'staff')), b('一覧から消す', () => setDevice(x.dev, null))] : [x.level === 'high' ? b('高度権限を外す', () => setDevice(x.dev, 'staff')) : b('高度権限を付与', () => grant(x)), b('名前', () => rename(x)), b('使用を止める', () => setDevice(x.dev, 'no'))])))) : h('p', { class: 'soft' }, 'まだ1台もつながっていません。QRコードを読んだ端末が、ここに並びます。')),
-    h('section', {}, h('h2', {}, 'できること'), h('div', { class: 'cols' }, h('div', {}, h('h3', {}, '管理用'), h('p', { class: 'soft' }, '作品の承認・退場・再登場・削除、台紙の撮影、今の様子の確認。')), h('div', {}, h('h3', {}, '高度権限'), h('p', { class: 'soft' }, '管理用の全部と、上映の停止・再開・終了、画質と数、見た目、音、スマホ受付、ほかの端末の許可・却下・高度権限。出力の大きさとイベントの保存は、このパソコンだけでできます。'))))];
+    h('section', {}, h('h2', {}, 'できること'), h('div', { class: 'cols' }, h('div', {}, h('h3', {}, '管理用'), h('p', { class: 'soft' }, '作品の承認・退場・再登場・削除、台紙の撮影、参加者用QRコードの表示、今の様子の確認。')), h('div', {}, h('h3', {}, '高度権限'), h('p', { class: 'soft' }, '管理用の全部と、上映の停止・再開・終了、画質と数、見た目、音、スマホ受付、ほかの端末の許可・却下・高度権限。出力の大きさとイベントの保存は、このパソコンだけでできます。'))))];
 }
 function staffQr(url) {
-  const d = h('dialog', { id: 'staff-qr', onclose: () => d.remove() }, h('h3', {}, 'スタッフのタブレットで読んでください'), Object.assign(qr(url, 360), { id: 'desk-code' }), h('p', { class: 'warn', style: 'margin-top:14px' }, 'お客さんには見せないでください。読んだ端末は、パソコンで許可すると使えます。'),
-    h('div', { class: 'row end' }, h('button', { onclick: async () => { try { await navigator.clipboard.writeText(url); say('リンクをコピーしました'); d.close(); } catch { say('コピーできませんでした'); } } }, 'リンクをコピー'), h('button', { class: 'white', onclick: () => d.close() }, '閉じる'))); document.body.append(d); d.showModal();
+  const box = darkQr(Object.assign(qr(url, 360), { id: 'desk-code' }), 'margin:18px auto 0'), d = h('dialog', { id: 'staff-qr', onclose: () => d.remove() }, h('h3', {}, 'スタッフのタブレットで読んでください'), box, h('p', { class: 'warn', style: 'margin-top:14px' }, 'お客さんには見せないでください。読んだ端末は、パソコンで許可すると使えます。'),
+    h('div', { class: 'row end' }, flip(box), h('button', { onclick: async () => { try { await navigator.clipboard.writeText(url); say('リンクをコピーしました'); d.close(); } catch { say('コピーできませんでした'); } } }, 'リンクをコピー'), h('button', { class: 'white', onclick: () => d.close() }, '閉じる'))); document.body.append(d); d.showModal();
 }
 // 建物の形：壁だけに映し、壁の上端を天井、下端を海底にする
 let walls = { key: '', b: null, error: '' };
