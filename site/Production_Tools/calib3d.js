@@ -23,7 +23,7 @@ vec2 warp(vec2 s){vec2 c=s-vec2(0.,1.9);float a=mis*.075;c=mat2(cos(a),-sin(a),s
 vec2 uvOf(vec2 q){return vec2(.5+q.x/${(FW*2).toFixed(3)},q.y/${FH.toFixed(4)});}
 vec3 pic(float k,vec2 u){vec2 e=fwidth(u);float in_=smoothstep(0.,e.x+.0001,u.x)*smoothstep(0.,e.x+.0001,1.-u.x)*smoothstep(0.,e.y+.0001,1.-u.y);vec3 c;
  if(k<.5||(k>1.5&&k<2.5)){c=texture2D(map,clamp(u,.001,.999)).rgb;c=pow(c,vec3(2.2));if(k>1.)c=c.brg;}
- else{float x=k<1.5?u.x*14.:u.y*4.,f=abs(fract(x)-.5)*2.,w=fwidth(x)*2.;c=vec3(.80,.86,.90)*smoothstep(.5-w,.5+w,f);}
+ else{vec2 q=(u-vec2(.5,0.))*vec2(14.04,${FH.toFixed(4)});float a=k<1.5?.5:-.5,x=(q.x*.8660-q.y*a)/1.9-T*5.,f=abs(fract(x)-.5)*2.,w=fwidth(x)*2.;c=mix(vec3(.025,.20,1.),vec3(1.,.035,.035),smoothstep(.5-w,.5+w,f));}
  return c*in_;}`;
 const wall=part=>new THREE.ShaderMaterial({side:THREE.DoubleSide,uniforms:U,vertexShader:`varying vec3 p,n;varying float m;void main(){n=normal;p=(modelMatrix*vec4(position,1.)).xyz;m=step(p.y,0.);gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
 fragmentShader:`precision highp float;varying vec3 p,n;varying float m;${IMG}uniform vec3 ba[${BALLS}];void main(){vec3 N=normalize(n)*(gl_FrontFacing?1.:-1.);float front=smoothstep(.2,.9,N.z);vec2 s=vec2(p.x,abs(p.y));float k=base,edge=0.;
@@ -46,10 +46,10 @@ const ADD={transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,sid
  const gg=new THREE.PlaneGeometry(2.6,2.6),gm=new THREE.ShaderMaterial({...ADD,depthTest:false,vertexShader:'varying vec2 v;void main(){v=uv-.5;vec4 c=viewMatrix*modelMatrix*vec4(0.,0.,0.,1.);gl_Position=projectionMatrix*(c+vec4(position.xy,0.,0.));}',fragmentShader:'precision highp float;varying vec2 v;uniform float pulse;void main(){float d=length(v);gl_FragColor=vec4(vec3(.75,.88,1.)*(exp(-d*d*900.)*1.6+exp(-d*13.)*.14*smoothstep(.5,.2,d))*(1.+pulse*.6),1.);}'}),go2=new THREE.Mesh(gg,gm);go2.position.copy(lens);go2.renderOrder=7;S.add(go2);own.push(gg,gm)}
 // ---------- 球：縞の前を、上から下へ。床では水に入るように消える ----------
 const balls=[];{const g=new THREE.SphereGeometry(R,48,32);own.push(g);for(let i=0;i<BALLS;i++)for(const mir of [1,-1]){const m=new THREE.ShaderMaterial({transparent:true,uniforms:{a:{value:0}},vertexShader:'varying vec3 n,w;void main(){n=normal;w=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}',
- fragmentShader:`precision highp float;varying vec3 n,w;uniform float a;void main(){if(w.y*${mir}.<0.)discard;vec3 N=normalize(n),V=normalize(cameraPosition-w);N.y*=${mir}.;V.y*=${mir}.;float f=1.-max(dot(N,V),0.),d=max(dot(N,normalize(vec3(-.45,.55,.8))),0.),h=pow(max(dot(reflect(-V,N),normalize(vec3(-.45,.6,.75))),0.),60.);vec3 q=reflect(-V,N);float st=smoothstep(.42,.58,abs(fract(q.x*3.5)-.5)*2.)*smoothstep(.1,-.5,q.z);vec3 c=mix(vec3(.00,.10,.13),vec3(.02,.62,.70),d)+vec3(.25,.85,.95)*pow(f,3.)*.8+vec3(.55,.75,.8)*st*.25+vec3(1.2)*h;gl_FragColor=vec4(c*${mir>0?'1.':'.22*exp(w.y*.5)'},a);}`}),o=new THREE.Mesh(g,m);o.scale.y=mir;o.renderOrder=mir>0?4:.5;S.add(o);own.push(m);(balls[i]??=[]).push(o)}}
+ fragmentShader:`precision highp float;varying vec3 n,w;uniform float a;void main(){if(w.y*${mir}.<0.)discard;vec3 N=normalize(n),V=normalize(cameraPosition-w);N.y*=${mir}.;V.y*=${mir}.;float f=1.-max(dot(N,V),0.),d=max(dot(N,normalize(vec3(-.45,.55,.8))),0.),h=pow(max(dot(reflect(-V,N),normalize(vec3(-.45,.6,.75))),0.),60.);vec3 c=mix(vec3(.10,.11,.14),vec3(.86,.88,.92),d)+vec3(.7,.8,.95)*pow(f,3.)*.5+vec3(1.2)*h;gl_FragColor=vec4(c*${mir>0?'1.':'.22*exp(w.y*.5)'},a);}`}),o=new THREE.Mesh(g,m);o.scale.y=mir;o.renderOrder=mir>0?4:.5;S.add(o);own.push(m);(balls[i]??=[]).push(o)}}
 // ---------- 床：細い升目と、建物からこぼれる光、球が入った時の輪 ----------
 {const g=new THREE.PlaneGeometry(44,34),m=new THREE.ShaderMaterial({...ADD,vertexShader:VS,fragmentShader:`precision highp float;varying vec3 p;uniform vec3 ba[${BALLS}];float g(float v,float w){float f=abs(fract(v)-.5);return smoothstep(w,0.,.5-f);}void main(){vec2 w=fwidth(p.xz)*1.2;float l=max(g(p.x,w.x),g(p.z,w.y)),fade=exp(-dot(p.xz-vec2(0.,1.),p.xz-vec2(0.,1.))*.009);vec3 c=vec3(.22,.28,.36)*l*.06*fade;
- for(int i=0;i<${BALLS};i++){float y=ba[i].y,t=(${R.toFixed(2)}-y)/${(R*2).toFixed(2)};if(t>0.&&t<5.){float d=length(p.xz-vec2(ba[i].x,${(BACK+1.25).toFixed(2)}));for(int j=0;j<2;j++){float e=(d-max(0.,t-float(j)*.55)*.75)*16.;c+=vec3(.25,.9,1.)*exp(-e*e)*exp(-t*.9)*.5*step(0.,t-float(j)*.55);}}}
+ for(int i=0;i<${BALLS};i++){float y=ba[i].y,t=(${R.toFixed(2)}-y)/${(R*2).toFixed(2)};if(t>0.&&t<5.){float d=length(p.xz-vec2(ba[i].x,${(BACK+1.25).toFixed(2)}));for(int j=0;j<2;j++){float e=(d-max(0.,t-float(j)*.55)*.75)*16.;c+=vec3(.7,.85,1.)*exp(-e*e)*exp(-t*.9)*.5*step(0.,t-float(j)*.55);}}}
  gl_FragColor=vec4(c,1.);}`}),f=new THREE.Mesh(g,m);f.rotation.x=-Math.PI/2;f.position.z=3;f.renderOrder=1;S.add(f);own.push(g,m)}
 // ---------- 宙に浮く小さな粒 ----------
 {const p=[],d=[];for(let i=0;i<130;i++){p.push((rnd()-.5)*26,.3+rnd()**1.5*6.5,-10+rnd()*28);d.push(2+rnd()*4,rnd(),.1+rnd()*.3)}const g=new THREE.BufferGeometry;g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('d',new THREE.Float32BufferAttribute(d,3));
@@ -63,7 +63,7 @@ void main(){vec3 s=texture2D(a,v).rgb+texture2D(b,v).rgb*.22;s*=1.-.55*smoothste
 
 // ---------- 動き ----------
 let w=0,h=0,scale=1,t=0,last=0,raf=0,seen=true,slow=16,count=0,clock=(from/LOOP)%1,sway=[0,0],next=1,idle=0;const ptr={x:.5,y:.5,on:false},ray=new THREE.Vector3,rings=[],drops=[],TOP=FH+R*1.6;
-const LIGHT=[[47,107,255],[255,67,192],[255,212,0]];
+const LIGHT=[[47,107,255],[255,59,48],[255,212,0]];
 function resize(){const b=box.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2),fit=Math.min(d,Math.sqrt(1.8e6/Math.max(1,b.width*b.height)))*scale;view(Math.max(2,Math.round(b.width*fit)),Math.max(2,Math.round(b.height*fit)));if(canvas.isConnected)draw()}
 function view(W,H){if(W===w&&H===h)return;w=W;h=H;r.setSize(w,h,false);main.setSize(w,h);for(const x of [b1,b2])x.setSize(Math.ceil(w/3),Math.ceil(h/3));
  // 紹介の映像（object-fit:cover）と同じ切り取り方
