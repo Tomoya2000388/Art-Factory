@@ -25,6 +25,11 @@ dl{display:grid;grid-template-columns:11em 1fr;gap:0 16px;margin:0}dt,dd{margin:
 #off{flex:1;display:grid;place-content:center;gap:10px;padding:40px var(--pad);text-align:center}#off h1{margin:0;font-size:24px;font-weight:600;line-height:1.5}#off p{max-width:30em;margin:auto}
 dialog{width:min(900px,100vw);max-width:none;max-height:100dvh;padding:var(--pad);border:1px solid var(--line);background:#000;color:#fff}dialog::backdrop{background:rgba(0,0,0,.8)}dialog .pic{aspect-ratio:auto;height:min(58dvh,560px)}dialog .name{margin:14px 0}dialog b{font-size:19px}#photo-text{margin:0 0 16px}#photo-album{width:100%;margin-top:8px}#sure p{margin:8px 0 20px}#sure{width:min(440px,92vw)}
 #toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9;padding:12px 20px;background:#fff;color:#000;font-weight:600;max-width:90vw}
+/* つながっている印：青い丸から、輪が2つ広がる */
+#link.on{position:relative;padding-left:26px;overflow:visible}#link.on::before,#link.on::after{content:"";position:absolute;left:8px;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50%}
+#link.on::before{background:#35b6ff;box-shadow:0 0 8px #35b6ff;animation:core 2.4s ease-out infinite}#link.on::after{border:1px solid #35b6ff;animation:wave 2.4s .5s ease-out infinite backwards}
+@keyframes core{0%{box-shadow:0 0 8px #35b6ff,0 0 0 0 rgba(53,182,255,.75)}70%,100%{box-shadow:0 0 8px #35b6ff,0 0 0 9px rgba(53,182,255,0)}}@keyframes wave{0%{transform:scale(1);opacity:.9}75%,100%{transform:scale(3.4);opacity:0}}
+@media(prefers-reduced-motion:reduce){#link.on::before,#link.on::after{animation:none}#link.on::after{opacity:0}}
 </style>
 </head>
 <body>
@@ -60,7 +65,7 @@ function connect() {
   s.onopen = () => { if (mine !== turn) return; alive = Date.now(); send({ t: 'hi' }); clearInterval(beat); beat = setInterval(() => { if (Date.now() - alive > 35000) return s.close(); if (s.readyState === 1) s.send('ping'); }, 15000); };
   s.onmessage = ({ data }) => {
     if (mine !== turn) return; alive = Date.now(); if (data === 'pong') return; const m = JSON.parse(data);
-    if (m.t === 'state') { fails = 0; if (first) { first = false; for (const [k, p] of pics) if (!p.url) pics.delete(k); } state = { phone: m.set?.phone || { on: false, room: null, state: 'off' }, ...m }; $('link').textContent = m.show ? '接続中' : '接続中（上映は開いていません）'; $('link').className = ''; $('off').hidden = true; $('main').hidden = $('foot').hidden = $('tabs').hidden = $('asks').hidden = false; paint(); }
+    if (m.t === 'state') { fails = 0; if (first) { first = false; for (const [k, p] of pics) if (!p.url) pics.delete(k); } state = { phone: m.set?.phone || { on: false, room: null, state: 'off' }, ...m }; $('link').textContent = m.show ? '接続中' : '接続中（上映は開いていません）'; $('link').className = 'on'; $('off').hidden = true; $('main').hidden = $('foot').hidden = $('tabs').hidden = $('asks').hidden = false; paint(); }
     else if (m.t === 'wait') { fails = 0; state = null; $('link').textContent = ''; off(`許可を待っています（番号 ${m.no}）`, '会場のパソコンで「許可する」を押すと、自動で始まります。高度権限の端末からも許可できます。'); }
     else if (m.t === 'meter') { rows = m.rows; paintMeter(); }
     else if (m.t === 'img') { const k = m.id + (m.big ? '+' : ''), p = pics.get(k); if (!p) return; if (m.none) { pics.delete(k); return; } p.url = `data:${m.type};base64,${m.data}`; for (const i of p.wait) i.src = p.url; p.wait.length = 0; if (pics.size > 400) { const old = pics.keys().next().value; pics.delete(old); } }

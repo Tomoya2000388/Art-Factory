@@ -26,8 +26,8 @@ header{padding:max(12px,env(safe-area-inset-top)) var(--pad) 24px;background:lin
 h1{margin:0;font-size:clamp(38px,5.2vw,96px);line-height:1.05;font-weight:700;letter-spacing:-.03em}h1 span{display:inline-block;margin-left:.7em;font-size:.36em;font-weight:400;letter-spacing:0}
 .lead p{margin:clamp(8px,1.6vh,18px) 0 0;max-width:46em}
 .doors{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--panel);padding-bottom:env(safe-area-inset-bottom)}
-.doors>*{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 16px;padding:clamp(14px,2.6vh,28px) var(--pad);transition:background-color .35s}.doors>*+*{border-left:1px solid var(--line)}
-.doors b{font-size:clamp(19px,1.45vw,27px);line-height:1.4}.doors .use{grid-column:1;font-size:14px;color:var(--soft)}.doors .line{grid-column:2;grid-row:1/3}.doors .need{grid-column:1/-1;margin-top:6px;color:#ffd27a}
+.doors>*{display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:start;align-items:center;gap:0 16px;padding:clamp(14px,2.6vh,28px) var(--pad);transition:background-color .35s}.doors>*+*{border-left:1px solid var(--line)}
+.doors b{font-size:clamp(19px,1.45vw,27px);line-height:1.4}.doors .use{grid-column:1;font-size:14px;color:var(--soft)}.doors .line{grid-column:2;grid-row:1/3;align-self:start;justify-content:center;width:122px}.doors .need{grid-column:1/-1;margin-top:6px;color:#ffd27a}
 #sheets{width:min(1180px,94vw);max-height:90dvh;padding:0;border:1px solid var(--edge);background:#08090b;color:var(--ink);overflow:auto;overscroll-behavior:contain}#sheets::backdrop{background:rgba(0,0,0,.72)}
 #sheets .top{position:sticky;top:0;z-index:1;display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;padding:16px clamp(16px,2.4vw,32px);background:#08090b;border-bottom:1px solid var(--line)}#sheets h2{flex:1;margin:0;font-size:24px;line-height:1.3;white-space:nowrap}
 #sheets .all{background:var(--ink);border-color:var(--ink);color:#111}#sheets>p{margin:16px clamp(16px,2.4vw,32px) 0;font-size:14px;color:var(--soft)}
@@ -53,7 +53,7 @@ h1{margin:0;font-size:clamp(38px,5.2vw,96px);line-height:1.05;font-weight:700;le
     <div class="doors">
       <a href="manager.html"><b>運営をはじめる</b><span class="use">作品の読み込みと上映</span><span class="use need">スマホ送信システムは専用コードが必要です</span><span class="line">管理画面へ</span></a>
       <button id="watch" type="button"><b>見本の海を見る</b><span class="use">見本の生き物が泳ぎます</span><span class="line">はじめる</span></button>
-      <button id="get" type="button"><b>台紙をもらう</b><span class="use">A4のPDF・1種類ずつでも、まとめてでも</span><span class="line">えらぶ</span></button>
+      <button id="get" type="button"><b>台紙をもらう</b><span class="use">A4のPDFを選べます</span><span class="line">えらぶ</span></button>
     </div>
   </main>
   <section id="bar" aria-label="操作" hidden>
