@@ -1,6 +1,7 @@
 // 建物の黒い所を壁・床として扱う：台のある壁、柱、段差、窓の多い壁などで、生き物が黒い所に入らず、全員が退場できること
 import { serve, launch, check, finish, base, out } from './harness.mjs'; import fs from 'node:fs';
-const srv = await serve(), b = await launch(), SHAPES = ['舞台', '柱', '段差', '窓', '戸口', '体育館'];
+const srv = await serve(), b = await launch(), LIMIT = 14, SHAPES = ['舞台', '柱', '段差', '窓', '戸口', '体育館'];
+let stuckAll = 0;
 await Promise.all(SHAPES.map(async (name) => {
   const p = await b.newPage(), errors = []; p.on('pageerror', (e) => errors.push(e.stack)); await p.goto(srv.url + '/blank');
   const r = await p.evaluate(async ({ root, name }) => {
@@ -31,7 +32,8 @@ await Promise.all(SHAPES.map(async (name) => {
     const share = [...front.values()].filter((f) => f[2] > 3000).map((f) => f[1] / f[2]);
     return { wait, least: Math.min(...share), most: Math.max(...share), bad: bad / total, deep: deep / total, seats, seatBad, stuck, longest, entered: s.entered, waiting: s.director.queue.length, seq, why, shot, kinds: q.walls.seats(theme.half('anemone', s.renderer.aspect))?.list.length };
   }, { root: base, name });
-  fs.writeFileSync(`${out}/wall-${name}.jpg`, Buffer.from(r.shot, 'base64')); delete r.shot; const more = JSON.stringify(r, (k, v) => typeof v === 'number' ? +v.toFixed(4) : v);
-  check(`${name}：泳ぐ生き物が黒い所に入らない`, r.bad < 0.02 && r.deep < 0.001, more); check(`${name}：イソギンチャクが黒い所に隠れない`, r.seats > 0 && r.seatBad <= (['窓', '戸口'].includes(name) ? 0.3 : 0), `隠れる割合 ${r.seatBad.toFixed(2)}`); check(`${name}：止まらず、全員が順に入れ替わる`, r.stuck <= 9 && r.longest < 40 && r.entered >= 27, `登場 ${r.entered}・10秒ほとんど動かなかった回数 ${r.stuck}・最長の退場 ${r.longest.toFixed(0)}秒`); check(`${name}：どの生き物も順番に手前へ来る`, r.wait < 70 && r.least > 0.1 && r.most < 0.45, `待つ時間は最長 ${r.wait.toFixed(0)}秒・手前にいる割合 ${(r.least * 100).toFixed(0)}〜${(r.most * 100).toFixed(0)}％`); check(`${name}：エラーがない`, !errors.length, errors[0] || ''); await p.close();
+  stuckAll += r.stuck; fs.writeFileSync(`${out}/wall-${name}.jpg`, Buffer.from(r.shot, 'base64')); delete r.shot; const more = JSON.stringify(r, (k, v) => typeof v === 'number' ? +v.toFixed(4) : v);
+  check(`${name}：泳ぐ生き物が黒い所に入らない`, r.bad < 0.02 && r.deep < 0.001, more); check(`${name}：イソギンチャクが黒い所に隠れない`, r.seats > 0 && r.seatBad <= (['窓', '戸口'].includes(name) ? 0.3 : 0), `隠れる割合 ${r.seatBad.toFixed(2)}`); check(`${name}：止まらず、全員が順に入れ替わる`, r.stuck <= 6 && r.longest < 35 && r.entered >= 30, `登場 ${r.entered}・10秒ほとんど動かなかった回数 ${r.stuck}・最長の退場 ${r.longest.toFixed(0)}秒`); check(`${name}：どの生き物も順番に手前へ来る`, r.wait < 70 && r.least > 0.1 && r.most < 0.45, `待つ時間は最長 ${r.wait.toFixed(0)}秒・手前にいる割合 ${(r.least * 100).toFixed(0)}〜${(r.most * 100).toFixed(0)}％`); check(`${name}：エラーがない`, !errors.length, errors[0] || ''); await p.close();
 }));
-await b.close(); srv.close(); finish();
+// 1つの形だけでは回によって0〜5回とばらつくので、6つの合計で見る（直す前の版は平均10回、今は8回）
+check('6つの形を合わせて、止まる生き物が少ない', stuckAll <= LIMIT, `10秒ほとんど動かなかった回数の合計 ${stuckAll}`); await b.close(); srv.close(); finish();

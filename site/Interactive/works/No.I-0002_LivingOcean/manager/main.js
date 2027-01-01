@@ -67,8 +67,15 @@ function openShow() {
   if (!win) return banner('上映ウィンドウを開けませんでした。アドレスバーの右端にある「ポップアップがブロックされました」から、このページを許可して、もう一度押してください。', [['閉じる', () => banner()]]);
   try { if (!/show\.html/.test(win.location.href)) win.location.href = new URL('show.html', location.href).href; } catch { win.location.href = new URL('show.html', location.href).href; } win.focus(); banner();
 }
+// 上映ウィンドウを閉じる。続きは保存され、次に開いた時はそこから始まる
+async function endShow() {
+  if (!await ask({ title: '上映を終了しますか？', text: '上映ウィンドウを閉じます。作品は残り、次に開くと続きから始まります。', ok: '上映を終了' })) return;
+  bus.send('show', 'close', {}); const until = Date.now() + 2500; while (S.status && Date.now() < until) await new Promise((r) => setTimeout(r, 100));
+  if (S.status) { try { win?.close(); } catch { /* 下で案内する */ } await new Promise((r) => setTimeout(r, 1200)); }
+  if (connected()) banner('上映ウィンドウを閉じられませんでした。上映ウィンドウを選んで、Windowsは Ctrl+W、Macは Command+W で閉じてください。', [['閉じる', () => banner()]]); else { win = null; say('上映を終了しました'); }
+}
 function paintNow() {
-  const on = connected(), s = S.status, p = S.project; if (!p) return; const box = $('now').parentElement; $('open-show').textContent = on ? '上映ウィンドウを前に出す' : '上映ウィンドウを開く';
+  const on = connected(), s = S.status, p = S.project; if (!p) return; const box = $('now').parentElement; $('open-show').textContent = on ? '上映ウィンドウを前に出す' : '上映ウィンドウを開く'; $('end-show').hidden = !on;
   box.classList.toggle('alert', !on && !!s || on && (s.hidden || s.lost));
   if (!on) { $('now').textContent = s ? '上映ウィンドウから応答がありません' : '上映ウィンドウは開いていません'; $('now-more').textContent = s ? '隠れているか、閉じています。開き直すと続きから始まります' : `登録 ${count('approved')}点・登場待ち ${S.session?.queue.length || 0}点`; } else {
     $('now').textContent = s.lost ? '映像を準備し直しています' : s.hidden ? '上映ウィンドウが隠れています' : { play: '上映中', pause: '一時停止中', test: 'テストパターン表示中', black: '黒画面' }[s.mode] + (s.sound.allowed ? '' : '（音はまだ出ません）');
@@ -243,7 +250,7 @@ async function offline(b) { b.disabled = true; try { saveFile(await offlineZip((
 const today = () => `${new Date().toLocaleDateString('ja-JP', { year: 'numeric', month: 'long', day: 'numeric' })}のイベント`;
 
 // ---------- はじめに ----------
-$('open-show').onclick = openShow; $('event').onclick = () => { S.tab = 'events'; loadEvents(); paint(); };
+$('open-show').onclick = openShow; $('end-show').onclick = endShow; $('event').onclick = () => { S.tab = 'events'; loadEvents(); paint(); };
 for (const [k, t] of [['play', '通常上映'], ['pause', '一時停止'], ['test', 'テスト'], ['black', '黒画面']]) $('modes').append(h('button', { type: 'button', 'data-mode': k, ...(k === 'black' ? { 'data-black': '' } : {}), onclick: () => mode({ mode: k }) }, t));
 $('modes').append(h('button', { type: 'button', 'data-mute': '', onclick: () => mode({ mute: !S.project.mute }) }, '消音'));
 for (const e of ['dragenter', 'dragover']) addEventListener(e, (ev) => { if ([...ev.dataTransfer.types].includes('Files')) { ev.preventDefault(); document.body.classList.add('over'); } });

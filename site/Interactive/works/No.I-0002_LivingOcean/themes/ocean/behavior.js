@@ -87,12 +87,14 @@ function aim(a, w) {
   a.ty = clamp(a.y + rnd(-0.28, 0.28), 0.13 + w.low(a.tx), a.type === 'ray' ? 0.8 : 0.74);
   reach(a, w, left, right, 0.1, a.type === 'ray' ? 0.8 : 0.78); a.goal = rnd(6, 15);
 }
+// 退場は、時間がたつほど少しずつ速くする。横に長い画面でも待たせない
+const hurry = (a, w) => (1 + clamp((a.clock - 2) / 8, 0, 1.5)) * clamp(w.aspect / 1.78, 1, 2);
 function swim(a, dt, w, out) {
   const s = SWIM[a.type], b = w.body(a.type);
   a.goal -= dt;
   if (!out && (a.goal <= 0 || Math.hypot(a.tx - a.x, a.ty - a.y) < 0.07)) aim(a, w);
   // 速さ：魚は短い加速と惰性、イカは噴射と滑走、ほかはゆったり
-  a.wait -= dt; let want = s.speed * a.pace * (out ? 1.7 : 1);
+  a.wait -= dt; let want = s.speed * a.pace * (out ? hurry(a, w) * 1.7 : 1);
   if (a.type === 'fish') { if (a.wait <= 0) { a.burst = 1; a.wait = rnd(1.1, 3.6); } a.burst = near(a.burst, 0, 1.9, dt); want *= 0.75 + 2.1 * a.burst; a.amp = near(a.amp, 0.28 + 1.0 * a.burst + (out ? 0.3 : 0), 7, dt); }
   else if (a.type === 'squid') { if (a.wait <= 0) { a.burst = 1; a.wait = rnd(2, 3.8); } a.burst = near(a.burst, 0, 1.5, dt); a.pulse = near(a.pulse, a.burst > 0.55 ? 1 : 0, 9, dt); want *= 0.5 + 5.2 * a.burst * a.burst; a.amp = near(a.amp, 1 - 0.6 * a.burst, 4, dt); }
   else if (a.type === 'turtle') { a.pulse = Math.sin(a.phase); want *= 0.8 + 0.5 * Math.max(0, Math.cos(a.phase)); a.amp = near(a.amp, 0.9, 2, dt); }
@@ -135,7 +137,7 @@ function float(a, dt, w, out) {
   if (a.goal <= 0) { a.ty = Math.max(rnd(0.2, 0.66), 0.16 + w.low(a.x)); a.tx = clamp(a.x + rnd(-0.4, 0.4), 0.12 * w.unit, w.aspect - 0.12 * w.unit); reach(a, w, 0.12 * w.unit, w.aspect - 0.12 * w.unit, 0.16, 0.7); a.goal = rnd(8, 18); }
   const up = out ? 1 : clamp((a.y - a.ty) * 5 + 0.45, 0.06, 1);
   a.vy += (-a.push * 0.3 * up + 0.018) * dt; a.vy *= Math.exp(-1.15 * dt);
-  a.vx = near(a.vx, clamp((a.tx - a.x) * 0.12, -0.022, 0.022) * (out ? 3 : 1), 0.8, dt);
+  a.vx = near(a.vx, clamp((a.tx - a.x) * 0.12, -0.022, 0.022) * (out ? 3 * hurry(a, w) : 1), 0.8, dt);
   for (const o of w.actors) if (o !== a && o.type === 'jellyfish') { const ox = a.x - o.x, d = Math.hypot(ox, a.y - o.y); if (d < 0.2 * w.unit) a.vx += Math.sign(ox || 1) * 0.02 * dt; }
   if (!out) drift(a, dt); const [fx, fy] = w.flow(a.x, a.y); a.x += (a.vx + fx * 1.4) * dt; a.y += (a.vy + fy) * dt;
   a.yaw = 0.42 * Math.sin(a.clock * 0.23 + a.seed * 9); a.roll = near(a.roll, clamp((a.vx + fx) * 6, -0.3, 0.3) + 0.08 * Math.sin(a.clock * 0.5 + a.seed * 5), 1, dt); a.amp = 1;
@@ -153,7 +155,7 @@ function sit(a, dt, w) { a.x = near(a.x, a.spot.x, 2, dt); a.y = near(a.y, bedY(
 function leave(a, dt, w) {
   const m = w.body(a.type).size * w.unit * 0.62;
   if (!a.exit) { a.exit = a.type === 'jellyfish' || a.type === 'anemone' ? (a.x > w.aspect / 2 ? 1 : -1) : (Math.cos(a.yaw) < 0 ? 1 : -1); a.clock = 0; a.way = null; if (w.wall) { const e = w.wall.exit(a.x, a.y, ...extent(a, w), a.exit); a.exit = e.dir; a.way = e.y; } }
-  if (a.type === 'anemone') { a.vx = near(a.vx, a.exit * 0.1 * clamp(a.clock / 3, 0, 1), 1, dt); a.vy = near(a.vy, a.y > (a.way ?? 0.55) ? -0.07 : 0.01, 0.9, dt); a.x += a.vx * dt; a.y += a.vy * dt + Math.sin(a.clock * 1.4) * 0.008 * dt; a.roll = near(a.roll, a.exit * 0.28, 0.8, dt); a.amp = near(a.amp, 1.6, 1, dt); avoid(a, w, dt, true); }
+  if (a.type === 'anemone') { a.vx = near(a.vx, a.exit * 0.1 * hurry(a, w) * clamp(a.clock / 3, 0, 1), 1, dt); a.vy = near(a.vy, a.y > (a.way ?? 0.55) ? -0.07 : 0.01, 0.9, dt); a.x += a.vx * dt; a.y += a.vy * dt + Math.sin(a.clock * 1.4) * 0.008 * dt; a.roll = near(a.roll, a.exit * 0.28, 0.8, dt); a.amp = near(a.amp, 1.6, 1, dt); avoid(a, w, dt, true); }
   else if (a.type === 'jellyfish') { a.goal = 9; a.tx = a.x + a.exit; if (a.way != null) a.ty = a.way; float(a, dt, w, true); }
   else { a.tx = a.exit > 0 ? w.aspect + 2 : -2; a.ty = a.way ?? clamp(a.y, 0.15, 0.75); swim(a, dt, w, true); }
   if (a.x < -m || a.x > w.aspect + m || a.y < -m * 2 * HALF_H - 0.12) w.gone(a);
