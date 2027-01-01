@@ -80,8 +80,9 @@ function snapshot() {
   for (const a of stage.director.live.values()) if (!a.sample && a.state !== 'leaving') live.push({ id: a.id, type: a.type, state: a.state === 'falling' ? (a.spot ? 'seek' : 'swim') : a.state, x: a.x / A, y: a.y, depth: a.depth, yaw: a.yaw, at: a.since, spot: a.spot ? a.spot.x / A : null });
   return { cursor: stage.director.cursor, live, applied: inbox.revision };
 }
+let gone = false;                              // 閉じた後に「上映中」と送らない
 function report() {
-  if (!stage) return; const r = stage.renderer, c = stage.director.counts(), rect = canvas.getBoundingClientRect(), states = {}; for (const a of stage.director.live.values()) if (!a.sample) states[a.id] = a.state;
+  if (!stage || gone) return; const r = stage.renderer, c = stage.director.counts(), rect = canvas.getBoundingClientRect(), states = {}; for (const a of stage.director.live.values()) if (!a.sample) states[a.id] = a.state;
   bus.send('manager', 'status', { show: me, projectId: project?.id, applied: inbox.revision, session: snapshot(), states, queue: stage.director.queue.map((q) => q.id), failed: [...failed], counts: c, cap: stage.director.cap, mode: stage.mode, fps: Math.round(stage.governor.fps * 10) / 10, inner: r.size, output: [canvas.width, canvas.height], shown: [Math.round(rect.width * devicePixelRatio), Math.round(rect.height * devicePixelRatio)], max: r.max, level: stage.governor.level, quality: stage.quality, log: stage.governor.log.slice(-20), gpu: r.gpu, full: !!document.fullscreenElement, hidden: document.hidden, sound: sound.state(), entered, splashes, lost: r.lost, building: !!r.building, memory: performance.memory?.usedJSHeapSize });
 }
 let trying = null;
@@ -93,7 +94,7 @@ const allow = () => { if (!sound.allowed) sound.unlock().then(report); };
 addEventListener('pointerdown', allow); addEventListener('keydown', (e) => { allow(); if (e.key === 'f' || e.key === 'F') toggle(); });
 addEventListener('dblclick', () => toggle()); const toggle = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {});
 addEventListener('resize', () => { if (stage) { fit(); report(); } }); document.addEventListener('fullscreenchange', report); document.addEventListener('visibilitychange', report); addEventListener('contextmenu', (e) => e.preventDefault());
-addEventListener('pagehide', () => bus.send('manager', 'bye', { show: me, projectId: project?.id, session: stage && snapshot() }));
+addEventListener('pagehide', () => { gone = true; bus.send('manager', 'bye', { show: me, projectId: project?.id, session: stage && snapshot() }); }); addEventListener('pageshow', () => { gone = false; });
 sound.onState = () => report();
 navigator.wakeLock && document.addEventListener('visibilitychange', () => !document.hidden && navigator.wakeLock.request('screen').catch(() => {}));
 

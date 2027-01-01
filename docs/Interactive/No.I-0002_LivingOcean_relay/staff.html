@@ -10,13 +10,18 @@
 :root{--ink:#fff;--soft:#a9a9a9;--line:rgba(255,255,255,.26);--warn:#ffd27a;--pad:clamp(16px,3vw,32px);color-scheme:dark}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
 html{background:#000}body{margin:0;min-height:100dvh;display:flex;flex-direction:column;background:#000;color:var(--ink);font:400 15px/1.7 -apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;-webkit-font-smoothing:antialiased}
-header{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:8px 20px;padding:max(12px,env(safe-area-inset-top)) var(--pad) 12px;background:#000;border-bottom:1px solid var(--line)}header svg{display:block;height:20px;width:auto;flex:none}#event{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}#link{font-size:13px;color:var(--soft);white-space:nowrap}#link.warn,.warn{color:var(--warn)}
-main{flex:1;padding:20px var(--pad) 120px}h2{margin:0 0 14px;font-size:21px;font-weight:600;line-height:1.4}h2 span{margin-left:10px;font-size:14px;font-weight:400;color:var(--soft)}section+section{margin-top:40px}p{margin:0}.soft{color:var(--soft);font-size:13px}
+header{display:flex;align-items:center;gap:8px 20px;padding:max(12px,env(safe-area-inset-top)) var(--pad) 12px;background:#000;border-bottom:1px solid var(--line)}header svg{display:block;height:20px;width:auto;flex:none}#event{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}#link{font-size:13px;color:var(--soft);white-space:nowrap}#link.warn,.warn{color:var(--warn)}
+main{flex:1;padding:20px var(--pad) 120px}h2{margin:0 0 14px;font-size:21px;font-weight:600;line-height:1.4}h2 span{margin-left:10px;font-size:14px;font-weight:400;color:var(--soft)}section+section,p+section{margin-top:40px}p{margin:0}.soft{color:var(--soft);font-size:13px}
 button{min-height:48px;padding:8px 14px;border:1px solid var(--line);border-radius:0;background:#000;color:#fff;font-family:inherit;font-weight:600;font-size:15px;line-height:1.3;cursor:pointer;touch-action:manipulation}button:active{opacity:.6}button:disabled{opacity:.35}.white{background:#fff;color:#000;border-color:#fff}:focus-visible{outline:2px solid #fff;outline-offset:3px}
 .cards{display:grid;gap:22px 16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr))}#done{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
 .pic{display:block;width:100%;min-height:0;padding:0;border:0;aspect-ratio:1.5;background:linear-gradient(#0a5a92,#03204a)}.pic img{display:block;width:100%;height:100%;object-fit:contain}
 .name{display:flex;justify-content:space-between;gap:10px;margin:8px 0}.name b{font-weight:600}.name span{color:var(--soft);font-size:13px;text-align:right}.name .warn{color:var(--warn)}.row{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}
-footer{position:fixed;inset:auto 0 0;z-index:2;display:grid;grid-template-columns:1fr 1fr 1fr;background:#000;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}footer button{min-height:64px;border:0}footer button{padding:8px}#shoot{background:#fff;color:#000}footer button+button{border-left:1px solid var(--line)}footer [aria-pressed=true]{background:var(--warn);color:#000}footer small{display:block;font-size:12px;font-weight:400}
+footer{position:fixed;inset:auto 0 0;z-index:2;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:#000;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}footer button{min-height:64px;border:0}footer button{padding:8px}#shoot{background:#fff;color:#000}footer button+button{border-left:1px solid var(--line)}footer [aria-pressed=true]{background:var(--warn);color:#000}footer small{display:block;font-size:12px;font-weight:400}
+nav{position:sticky;top:0;z-index:2;display:flex;gap:clamp(18px,3vw,34px);padding:0 var(--pad);background:#000;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}nav button{flex:none;border:0;border-bottom:3px solid transparent;padding:0;color:var(--soft);font-weight:400}nav button[aria-selected=true]{color:#fff;border-color:#fff;font-weight:600}nav i{font-style:normal;display:inline-block;min-width:22px;margin-left:7px;padding:0 6px;background:var(--warn);color:#000;font-size:13px;line-height:22px;text-align:center}
+#asks div{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px var(--pad);background:var(--warn);color:#000;font-weight:600}#asks div+div{border-top:1px solid #000}#asks span{flex:1;min-width:14em}#asks button{min-height:42px;border-color:#000}
+.field{display:grid;grid-template-columns:9em 1fr;align-items:center;gap:8px 16px;padding:10px 0;border-top:1px solid var(--line)}.field>:first-child{color:var(--soft)}.line{display:flex;flex-wrap:wrap;align-items:center;gap:10px}.seg{display:flex;flex-wrap:wrap}.seg button+button{margin-left:-1px}[aria-pressed=true]{background:#fff;color:#000;border-color:#fff}input[type=range]{width:min(340px,60vw);height:44px;accent-color:#fff}
+.bgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}.bgs button{padding:0 0 8px}.bgs .pic{margin-bottom:8px;aspect-ratio:1.78}.bgs .pic img{object-fit:cover}.shape{width:150px;height:84px;background:#07406e}.shape img{width:100%;height:100%;object-fit:contain;display:block}
+dl{display:grid;grid-template-columns:11em 1fr;gap:0 16px;margin:0}dt,dd{margin:0;padding:8px 0;border-top:1px solid var(--line)}dt{color:var(--soft)}.dev{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:12px 0;border-top:1px solid var(--line)}.dev b{flex:1;min-width:12em;font-weight:600}#qr img{display:block;width:min(360px,80vw);height:auto;background:#fff;margin-top:18px}@media(max-width:600px){.field{grid-template-columns:1fr}}
 #off{flex:1;display:grid;place-content:center;gap:10px;padding:40px var(--pad);text-align:center}#off h1{margin:0;font-size:24px;font-weight:600;line-height:1.5}#off p{max-width:30em;margin:auto}
 dialog{width:min(900px,100vw);max-width:none;max-height:100dvh;padding:var(--pad);border:1px solid var(--line);background:#000;color:#fff}dialog::backdrop{background:rgba(0,0,0,.8)}dialog .pic{aspect-ratio:auto;height:min(58dvh,560px)}dialog .name{margin:14px 0}dialog b{font-size:19px}#photo-text{margin:0 0 16px}#photo-album{width:100%;margin-top:8px}#sure p{margin:8px 0 20px}#sure{width:min(440px,92vw)}
 #toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9;padding:12px 20px;background:#fff;color:#000;font-weight:600;max-width:90vw}
@@ -24,38 +29,47 @@ dialog{width:min(900px,100vw);max-width:none;max-height:100dvh;padding:var(--pad
 </head>
 <body>
 <header><div role="img" aria-label="Art Factory">{{logo}}</div><div id="event"></div><div id="link" role="status"></div></header>
-<div id="off"><h1 id="off-title">つないでいます…</h1><p id="off-text" class="soft"></p></div>
-<main id="main" hidden>
+<nav id="tabs" role="tablist" aria-label="管理の項目" hidden></nav><div id="asks" role="status"></div>
+<div id="off"><h1 id="off-title">つないでいます…</h1><p id="off-text" class="soft"></p><div><button id="off-retry" type="button" hidden>もう一度つなぐ</button></div></div>
+<main id="main" hidden><div id="works">
   <section><h2>承認待ち<span id="wait-n"></span></h2><div class="cards" id="wait"></div><p class="soft" id="wait-none">確認が必要な作品はありません。</p></section>
   <section><h2>登録した作品<span id="done-n"></span></h2><div class="cards" id="done"></div><p class="soft" id="done-none">承認した作品が、新しい順に並びます。</p></section>
-</main>
-<footer id="foot" hidden><button id="shoot" type="button">台紙を撮る<small>海へ送る</small></button><button id="auto" type="button"></button><button id="black" type="button"></button></footer>
+</div><div id="pane" hidden></div></main>
+<footer id="foot" hidden><button id="shoot" type="button">台紙を撮る<small>海へ送る</small></button><button id="pause" type="button"></button><button id="black" type="button"></button></footer>
 <dialog id="big" aria-label="大きく見る"><div class="pic" id="big-pic"></div><div class="name"><b id="big-name"></b><span id="big-s"></span></div><div class="row" id="big-row"></div></dialog>
 <dialog id="photo" aria-labelledby="photo-title"><div class="pic" id="photo-pic"></div><div class="name"><b id="photo-title" role="status"></b></div><p class="soft" id="photo-text"></p>
   <div class="row" id="photo-row"><button id="photo-close" type="button">閉じる</button><button id="photo-again" type="button"></button><button id="photo-send" class="white" type="button">送る</button></div><button id="photo-album" type="button">撮った写真から選ぶ</button></dialog>
-<input id="camera" type="file" accept="image/*" capture="environment" hidden><input id="album" type="file" accept="image/*" hidden>
-<dialog id="sure" aria-labelledby="sure-title"><b id="sure-title"></b><p>原稿も消え、元には戻せません。海に出ていれば、すぐに消えます。</p><div class="row"><button id="no" type="button">やめる</button><button id="yes" class="white" type="button">削除する</button></div></dialog>
+<input id="camera" type="file" accept="image/*" capture="environment" hidden><input id="album" type="file" accept="image/*" hidden><input id="file" type="file" hidden>
+<dialog id="sure" aria-labelledby="sure-title"><b id="sure-title"></b><p id="sure-text"></p><div class="row"><button id="no" type="button">やめる</button><button id="yes" class="white" type="button">削除する</button></div></dialog>
 <div id="toast" role="status" hidden></div>
 <script nonce="{{nonce}}">
 const $ = (id) => document.getElementById(id), room = location.pathname.split('/').pop(), token = location.hash.slice(1);
+// この端末の鍵。ここで作ってこの端末だけに残し、パソコンは「許可した端末か」をこれで見分ける
+const KEY = (() => { const make = () => btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(16)))).replaceAll('+', '-').replaceAll('/', '_').replaceAll('=', ''); try { let k = localStorage.getItem('living-ocean-device'); if (!/^[A-Za-z0-9_-]{22}$/.test(k || '')) { k = make(); localStorage.setItem('living-ocean-device', k); } return k; } catch { return make(); } })();
+const KIND = (() => { const u = navigator.userAgent; return /iPad/.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints > 1) ? 'ipad' : /iPhone/.test(u) ? 'iphone' : /Android/.test(u) ? (/Mobile/.test(u) ? 'android' : 'tablet') : /Windows/.test(u) ? 'windows' : /Mac/.test(u) ? 'mac' : 'other'; })();
 let ws = null, turn = 0, fails = 0, timer = 0, beat = 0, state = null, open = null, n = 0; const pics = new Map(), jobs = new Map(), busy = new Set();
-const el = (tag, o = {}, ...c) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(o)) k in e ? e[k] = v : e.setAttribute(k, v); e.append(...c.filter((x) => x != null)); return e; };
+const el = (tag, o = {}, ...c) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(o)) k in e ? e[k] = v : e.setAttribute(k, v); e.append(...c.filter((x) => x != null && x !== false)); return e; };
+let view = 'works', drag = false, paneKey = '', meter = 0, rows = null;
 let toastTimer = 0; function toast(t) { $('toast').textContent = t; $('toast').hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => { $('toast').hidden = true; }, 3000); }
-function off(title, text) { $('off').hidden = false; $('main').hidden = $('foot').hidden = true; $('off-title').textContent = title; $('off-text').textContent = text; for (const d of ['big', 'sure']) if ($(d).open) $(d).close(); }
+function off(title, text, retry) { $('off').hidden = false; $('off-retry').hidden = !retry; $('main').hidden = $('foot').hidden = $('tabs').hidden = $('asks').hidden = true; $('off-title').textContent = title; $('off-text').textContent = text; for (const d of ['big', 'sure']) if ($(d).open) $(d).close(); }
 const send = (m) => { if (ws?.readyState === 1) { ws.send(JSON.stringify(m)); return true; } return false; };
 function connect() {
   clearTimeout(timer); const mine = ++turn; if (!token) return off('QRコードを読み直してください', '会場のパソコンの「タブレット用管理画面」に出るQRコードから開いてください。');
-  const s = ws = new WebSocket(`${location.origin.replace('http', 'ws')}/ctl/${room}`, ['living-ocean', token]); let alive = Date.now(), first = true;
+  const s = ws = new WebSocket(`${location.origin.replace('http', 'ws')}/ctl/${room}`, ['living-ocean', token, KEY, KIND]); let alive = Date.now(), first = true;
   s.onopen = () => { if (mine !== turn) return; alive = Date.now(); send({ t: 'hi' }); clearInterval(beat); beat = setInterval(() => { if (Date.now() - alive > 35000) return s.close(); if (s.readyState === 1) s.send('ping'); }, 15000); };
   s.onmessage = ({ data }) => {
     if (mine !== turn) return; alive = Date.now(); if (data === 'pong') return; const m = JSON.parse(data);
-    if (m.t === 'state') { fails = 0; if (first) { first = false; for (const [k, p] of pics) if (!p.url) pics.delete(k); } state = m; $('link').textContent = m.show ? '接続中' : '接続中（上映は開いていません）'; $('link').className = ''; $('off').hidden = true; $('main').hidden = $('foot').hidden = false; paint(); }
+    if (m.t === 'state') { fails = 0; if (first) { first = false; for (const [k, p] of pics) if (!p.url) pics.delete(k); } state = m; $('link').textContent = m.show ? '接続中' : '接続中（上映は開いていません）'; $('link').className = ''; $('off').hidden = true; $('main').hidden = $('foot').hidden = $('tabs').hidden = $('asks').hidden = false; paint(); }
+    else if (m.t === 'wait') { fails = 0; state = null; $('link').textContent = ''; off(`許可を待っています（番号 ${m.no}）`, '会場のパソコンで「許可する」を押すと、自動で始まります。高度権限の端末からも許可できます。'); }
+    else if (m.t === 'meter') { rows = m.rows; paintMeter(); }
     else if (m.t === 'img') { const k = m.id + (m.big ? '+' : ''), p = pics.get(k); if (!p) return; if (m.none) { pics.delete(k); return; } p.url = `data:${m.type};base64,${m.data}`; for (const i of p.wait) i.src = p.url; p.wait.length = 0; if (pics.size > 400) { const old = pics.keys().next().value; pics.delete(old); } }
     else if (m.t === 'done') jobs.get(m.n)?.(m.ok);
   };
   s.onclose = (e) => {
     if (mine !== turn) return; clearInterval(beat); for (const f of [...jobs.values()]) f(false);
     if (e.code === 4003) { turn++; return off('このQRコードは使えません', 'QRコードが作り直されました。管理画面から、新しいQRコードを読んでください。'); }
+    if (e.code === 4005) { turn++; state = null; $('link').textContent = ''; return off('この端末は使えません', '使用が許可されていないか、止められました。パソコンで許可してもらった後、下を押してください。', true); }
+    if (e.code === 4001) { turn++; state = null; $('link').textContent = ''; return off('別の画面で開いています', 'この端末では、後から開いた画面だけが使えます。', true); }
     if (e.code === 4004) off('会場のパソコンを待っています', '管理画面が開いていて、「タブレット用管理画面」が「使う」になっているか確かめてください。つながると、自動で始まります。');
     else if (e.code === 4008) off('つなげる台数を超えています', '使っていない端末のページを閉じてください。');
     else if (!state) off('つながりません', '通信を確かめてください。自動でつなぎ直します。'); else { $('link').textContent = 'つなぎ直しています…'; $('link').className = 'warn'; }
@@ -66,12 +80,13 @@ function picture(id, big, alt) { const i = el('img', { alt: alt || '', decoding:
 // 見えている作品の画像だけを取りに行く
 const eye = new IntersectionObserver((list) => { for (const e of list) if (e.isIntersecting && !e.target.firstChild) { eye.unobserve(e.target); e.target.append(picture(e.target.dataset.img, false, e.target.dataset.alt)); } }, { rootMargin: '300px' });
 async function run(cmd, o = {}) {
-  const key = o.id || cmd; if (busy.has(key)) return false; busy.add(key); paint(); const me = ++n;
+  const key = o.id || cmd + (o.key || ''); if (busy.has(key)) return false; busy.add(key); paint(); const me = ++n;
   const ok = await new Promise((done) => { const t = setTimeout(() => done(false), 12000); jobs.set(me, (v) => { clearTimeout(t); done(v); }); if (!send({ t: 'do', n: me, cmd, ...o })) { clearTimeout(t); done(false); } });
-  jobs.delete(me); busy.delete(key); paint(); toast(ok ? { approve: '承認しました', exit: '退場します', again: '待ち列に並べました', remove: '削除しました', auto: '切り替えました', black: '切り替えました' }[cmd] : '届いたか確かめられませんでした。表示を見て、もう一度押してください'); return ok;
+  jobs.delete(me); busy.delete(key); paint(); toast(ok ? { approve: '承認しました', exit: '退場します', again: '待ち列に並べました', remove: '削除しました', set: '変えました', phone: '変えました', clear: '外しました', end: '上映を終了しました', device: '変えました', listen: o.value === 'stop' ? '止めました' : '会場で鳴らしています' }[cmd] : '届いたか確かめられませんでした。表示を見て、もう一度押してください'); return ok;
 }
-let target = null; function sure(w) { target = w; $('sure-title').textContent = `${w.n} ${w.name}を削除しますか？`; $('sure').showModal(); }
-$('no').onclick = () => $('sure').close(); $('yes').onclick = async () => { const w = target; $('sure').close(); if ($('big').open) $('big').close(); await run('remove', { id: w.id }); };
+let target = null; function confirmBox(title, text, yes, f) { target = f; $('sure-title').textContent = title; $('sure-text').textContent = text; $('yes').textContent = yes; $('sure').showModal(); }
+const sure = (w) => confirmBox(`${w.n} ${w.name}を削除しますか？`, '原稿も消え、元には戻せません。海に出ていれば、すぐに消えます。', '削除する', () => { if ($('big').open) $('big').close(); return run('remove', { id: w.id }); });
+$('no').onclick = () => $('sure').close(); $('yes').onclick = () => { const f = target; $('sure').close(); f?.(); };
 function buttons(w) {
   const b = (text, f, white, dis) => el('button', { type: 'button', className: white ? 'white' : '', disabled: busy.has(w.id) || !!dis, onclick: f }, text), out = [];
   if (w.ok) out.push(b('承認', () => run('approve', { id: w.id }), true)); if (w.live) out.push(w.out ? b('再登場', () => run('again', { id: w.id })) : b('退場', () => run('exit', { id: w.id }), false, w.gone)); out.push(b('削除', () => sure(w), false, w.busy)); return out;
@@ -97,12 +112,49 @@ $('big').onclose = () => { open = null; }; for (const d of ['big', 'sure']) $(d)
 function paint() {
   if (!state) return; $('event').textContent = state.event; const wait = state.works.filter((w) => !w.live), done = state.works.filter((w) => w.live).reverse();
   grid($('wait'), wait); grid($('done'), done); $('wait-n').textContent = wait.length ? `${wait.length}点` : ''; $('done-n').textContent = done.length ? `${done.length}点` : ''; $('wait-none').hidden = !!wait.length; $('done-none').hidden = !!done.length;
-  const a = $('auto'), b = $('black'), dark = state.mode === 'black'; a.setAttribute('aria-pressed', state.auto); a.replaceChildren(state.auto ? '自動承認はオン' : '自動承認はオフ', el('small', {}, state.auto ? '確認なしで入ります' : '承認した作品だけ')); a.disabled = busy.has('auto');
-  b.setAttribute('aria-pressed', dark); b.replaceChildren(dark ? '黒画面を出しています' : '黒画面にする', el('small', {}, dark ? '押すと、海に戻します' : '急いで隠す時')); b.disabled = busy.has('black'); if (open) paintBig();
+  const high = state.level === 'high', pause = $('pause'), black = $('black'), dark = state.mode === 'black', still = state.mode === 'pause'; pause.hidden = black.hidden = !high;
+  pause.setAttribute('aria-pressed', still); pause.replaceChildren(still ? '一時停止中です' : '一時停止', el('small', {}, still ? '押すと、再開します' : '映像を止めます')); black.setAttribute('aria-pressed', dark); black.replaceChildren(dark ? '黒画面を出しています' : '黒画面にする', el('small', {}, dark ? '押すと、海に戻します' : '急いで隠す時')); pause.disabled = black.disabled = busy.has('setmode');
+  const views = high ? [['works', '作品'], ['show', '上映'], ['phone', 'スマホ受付'], ['look', '見た目'], ['sound', '音'], ['devices', '端末']] : [['works', '作品'], ['show', '今の様子']], asking = high ? state.devices.filter((d) => d.level === 'wait') : []; if (!views.some(([k]) => k === view)) view = 'works';
+  $('tabs').replaceChildren(...views.map(([k, t]) => { const c = k === 'works' ? wait.length : k === 'devices' ? asking.length : 0; return el('button', { type: 'button', role: 'tab', 'aria-selected': String(view === k), onclick: () => { view = k; scrollTo(0, 0); paint(); } }, t, c ? el('i', {}, String(c)) : null); }));
+  $('asks').replaceChildren(...asking.map((d) => el('div', {}, el('span', {}, `${d.name}（番号 ${d.no}）が、使用の許可を待っています`), button('許可する', () => run('device', { key: d.dev, value: 'staff' })), button('却下する', () => run('device', { key: d.dev, value: 'no' })))));
+  $('works').hidden = view !== 'works'; $('pane').hidden = view === 'works'; paintPane(); if (open) paintBig();
 }
-$('auto').onclick = () => run('auto', { value: !state.auto }); $('black').onclick = () => run('black', { value: state.mode !== 'black' });
+// 設定の画面。中身が変わった時だけ作り直し、つまみを動かしている間は触らない
+const button = (text, f, o = {}) => el('button', { type: 'button', onclick: f, ...o }, text), field = (name, ...c) => el('div', { className: 'field' }, el('span', {}, name), el('div', { className: 'line' }, ...c));
+const put = (key, value) => run('set', { key, value }), seg = (now, list, f) => el('div', { className: 'seg' }, ...list.map(([v, t]) => button(t, () => v !== now && f(v), { 'aria-pressed': String(v === now) })));
+const onOff = (now, f, a = 'オフ', b = 'オン') => seg(now, [[false, a], [true, b]], f);
+function range(value, min, max, by, label, f) { const out = el('span', {}, `${value}％`), i = el('input', { type: 'range', min, max, step: by, value, 'aria-label': label }); i.value = value; i.oninput = () => { drag = true; out.textContent = `${i.value}％`; }; i.onchange = () => { drag = false; f(i.value / 100); }; i.onpointerup = i.onpointercancel = () => setTimeout(() => { drag = false; }, 50); return [i, out]; }
+const pickFile = (kind, accept) => { const i = $('file'); i.accept = accept; i.value = ''; i.onchange = () => { const f = i.files[0]; if (f) upload(kind, f); }; i.click(); };
+const clear = (key, name) => confirmBox(`${name}を外しますか？`, 'パソコンに保存した元のファイルも消えます。', '外す', () => run('clear', { key })), shape = (id) => id ? el('div', { className: 'shape' }, picture(id, false, '')) : null;
+const PANES = {
+  show: (s) => [s && el('section', {}, el('h2', {}, '上映'), field('映すもの', seg(state.mode, [['play', '通常上映'], ['pause', '一時停止'], ['test', 'テスト'], ['black', '黒画面']], (v) => put('mode', v))), field('音', onOff(s.mute, (v) => put('mute', v), '出す', '消音')), field('終了', button('上映を終了', () => confirmBox('上映を終了しますか？', '上映ウィンドウを閉じます。もう一度開くには、会場のパソコンでの操作が必要です。', '上映を終了', () => run('end')), { disabled: !state.show }))),
+    s && el('section', {}, el('h2', {}, '画質と数'), field('画質', seg(s.quality, s.qualities, (v) => put('quality', v))), field('同時に出る数', button('−', () => put('cap', s.cap - 1), { disabled: s.cap <= 1, 'aria-label': '減らす' }), el('span', {}, `${s.cap}体まで`), button('＋', () => put('cap', s.cap + 1), { disabled: s.cap >= 80, 'aria-label': '増やす' }), button('−10', () => put('cap', Math.max(1, s.cap - 10))), button('＋10', () => put('cap', Math.min(80, s.cap + 10)))), field('生き物の大きさ', ...range(Math.round(s.size * 100), 30, 150, 5, '生き物の大きさ', (v) => put('size', v))), field('負荷の自動調整', onOff(s.auto, (v) => put('auto', v))), field('見本の生き物', onOff(s.samples, (v) => put('samples', v)))), s && el('p', { className: 'soft' }, '出力の大きさは、会場のパソコンだけで変えられます。'), el('section', {}, el('h2', {}, '今の様子'), el('dl', { id: 'meter' }))],
+  phone: (s) => [el('section', {}, el('h2', {}, 'スマホ受付', el('span', {}, { off: '受け付けていません', connecting: 'つないでいます…', on: '受付中', lost: 'つなぎ直しています…', replaced: '別の管理画面が受け付けています' }[s.phone.state])), field('受付', onOff(s.phone.on, (v) => run('phone', { value: v ? 'on' : 'off' }), '止める', '受け付ける')), field('自動承認', onOff(state.auto, (v) => put('autoApprove', v)), el('span', { className: 'soft' }, state.auto ? '確認なしで海に入ります' : '承認した作品だけ入ります')),
+    s.phone.room && el('div', { id: 'qr' }, picture(`qr:${s.phone.room}`, true, '参加者が読むQRコード'), el('p', { className: 'soft' }, '参加者のスマホで、このまま読めます。')), s.phone.room && el('p', {}, button('QRコードを作り直す', () => confirmBox('QRコードを作り直しますか？', '今のQRコードは使えなくなります。印刷して貼っている時は、貼り替えてください。', '作り直す', () => run('phone', { value: 'remake' })))))],
+  look: (s) => { const l = s.logo, b = s.building; return [el('section', {}, el('h2', {}, '背景'), el('div', { className: 'bgs' }, ...s.backgrounds.map(([k, t]) => button(el('span', {}, el('span', { className: 'pic' }, picture(`bg:${k}`, false, '')), t), () => put('background', k), { 'aria-pressed': String(k === s.background) })))),
+    el('section', {}, el('h2', {}, '建物の形'), el('p', { className: 'soft' }, '壁が白、映さない所が黒の画像を選ぶと、壁だけに海が映ります。'), field('画像', shape(b.asset), button(b.asset ? '差し替える' : '形の画像を選ぶ', () => pickFile('building', 'image/png,image/jpeg,image/webp')), b.asset && button('外す', () => clear('building', '建物の形'))), b.asset && field('使う', onOff(b.show, (v) => put('building', { show: v }))), b.asset && field('黒い所に映す', onOff(b.invert, (v) => put('building', { invert: v }))), b.error && el('p', { className: 'warn' }, b.error)),
+    el('section', {}, el('h2', {}, 'ロゴ'), field('画像', shape(l.asset), button(l.asset ? '差し替える' : '画像を選ぶ', () => pickFile('logo', 'image/png,image/jpeg,image/webp,image/svg+xml')), l.asset && button('外す', () => clear('logo', 'ロゴ'))), field('ロゴを出す', onOff(l.show, (v) => put('logo', { show: v }))), field('位置', seg(l.x, [['left', '左'], ['center', '中央'], ['right', '右']], (v) => put('logo', { x: v })), seg(l.y, [['top', '上'], ['center', '中央'], ['bottom', '下']], (v) => put('logo', { y: v }))), field('大きさ', ...range(Math.round(l.size * 100), 3, 60, 1, 'ロゴの大きさ', (v) => put('logo', { size: v }))))]; },
+  sound: (s) => [el('p', { className: 'soft' }, s.ears ? '試聴の音は、会場のスピーカーから出ます。お客さんがいる時は気をつけてください。' : '試聴するには、パソコンで上映ウィンドウを開き、1回クリックしてください。'), ...[['bgm', 'BGM'], ['ambient', '環境音'], ['splash', '登場の音']].map(([k, name]) => { const x = s.sound[k]; return el('section', {}, el('h2', {}, name), field('音源', el('span', {}, x.asset ? x.name || '登録済み' : 'なし'), button(x.asset ? '差し替える' : '音源を選ぶ', () => pickFile(k, '.mp3,.wav,.m4a,audio/*')), x.asset && button('外す', () => clear(k, name))), field('音量', ...range(Math.round(x.volume * 100), 0, 100, 1, `${name}の音量`, (v) => put(k, { volume: v }))), field('この音だけ消す', onOff(x.mute, (v) => put(k, { mute: v }))), x.asset && field('試聴', button('鳴らす', () => run('listen', { key: k }), { disabled: !s.ears }), button('止める', () => run('listen', { key: k, value: 'stop' })))); })],
+  devices: () => [el('section', {}, el('h2', {}, '端末', el('span', {}, `${state.devices.length}台`)), ...state.devices.map((d) => { const me = d.dev === state.me, to = (value) => run('device', { key: d.dev, value }); return el('div', { className: 'dev' }, el('b', {}, `${d.name}（番号 ${d.no}）${me ? '＝この端末' : ''}`), el('span', { className: d.level === 'wait' ? 'warn' : 'soft' }, `${{ wait: '許可待ち', no: '却下', staff: '管理用', high: '高度権限' }[d.level]}${d.level === 'no' ? '' : d.on ? '・接続中' : '・切断中'}`),
+    ...(me ? [] : d.level === 'wait' ? [button('許可する', () => to('staff'), { className: 'white' }), button('却下する', () => to('no'))] : d.level === 'no' ? [button('許可する', () => to('staff'))] : [d.level === 'high' ? button('高度権限を外す', () => to('staff')) : button('高度権限を付与', () => confirmBox(`${d.name}（${d.no}）に高度権限を付与しますか？`, '上映の停止や設定の変更、ほかの端末の許可と却下ができるようになります。', '高度権限を付与', () => to('high'))), button('使用を止める', () => to('no'))])); }))],
+};
+function paintPane() {
+  clearInterval(meter); if (view === 'works') return; const key = JSON.stringify([view, state.level, state.set, state.devices, state.mode, state.auto, state.show]); if (key !== paneKey && !drag) { paneKey = key; $('pane').replaceChildren(...PANES[view](state.set).filter(Boolean)); }
+  if (view === 'show') { paintMeter(); if (!rows) send({ t: 'meter' }); meter = setInterval(() => send({ t: 'meter' }), 3000); }
+}
+function paintMeter() { $('meter')?.replaceChildren(...(rows || []).flatMap(([a, b]) => [el('dt', {}, a), el('dd', {}, b)])); }
+$('pause').onclick = () => put('mode', state.mode === 'pause' ? 'play' : 'pause'); $('black').onclick = () => put('mode', state.mode === 'black' ? 'play' : 'black');
+$('off-retry').onclick = () => { off('つないでいます…', ''); fails = 0; connect(); };
+// ロゴ・建物の形・音を送る
+function upload(kind, f) {
+  if (f.size > 30 * 1024 * 1024) return toast('30MBまでのファイルを選んでください'); const go = async () => {
+    toast('送っています…'); clearTimeout(toastTimer); let o; try { o = await (await fetch(`/c/${room}/send`, { method: 'POST', headers: { 'content-type': f.type || 'application/octet-stream', 'x-photo': [...crypto.getRandomValues(new Uint8Array(12))].map((v) => v.toString(16).padStart(2, '0')).join(''), 'x-token': token, 'x-device': KEY, 'x-kind': kind, 'x-name': encodeURIComponent(f.name.slice(-60)) }, body: f })).json(); } catch { o = {}; }
+    toast({ ok: '登録しました', saved: '届きました。登録が終わると表示が変わります', busy: '別のファイルを送っています。少し待ってください', big: 'ファイルが大きすぎます', denied: 'この端末では変えられません', closed: '会場のパソコンにつながっていません', sound: 'この音は使えません。MP3・WAV・M4Aを選んでください', image: 'この画像は使えません。PNGかSVGを選んでください', 'building-image': 'この画像は使えません。PNGかJPEGを選んでください', 'building-none': '映す壁が見つかりません。壁を白くした画像を選んでください', 'building-full': '映さない所が見つかりません。映さない所を黒くした画像を選んでください' }[o.code] || '送れませんでした。もう一度試してください');
+  };
+  if (['bgm', 'ambient', 'splash'].includes(kind)) confirmBox('この音を登録しますか？', `「${f.name}」。会場で流すために必要な権利を確かめましたか？`, '確かめたので登録する', go); else go();
+}
 // 台紙を撮って送る。送った後は、そのまま次の1枚を撮れる
-const SAID = { approved: ['海へ入ります', '承認済みです。順番が来ると、上から入ります。'], review: ['届きました', '承認待ちに並びました。'], saved: ['届きました', '順番に読み取っています。'], sheet: ['しるしが見つかりません', '四隅のしるしが全部入るように、明るい所で、真上から撮り直してください。'], bent: ['紙が曲がっています', '紙を平らにして、撮り直してください。'], two: ['台紙が2枚以上写っています', '1枚だけ写るように撮り直してください。'], format: ['この写真は読めません', '撮り直してください。'], big: ['写真が大きすぎます', '撮り直してください。'], closed: ['会場のパソコンにつながっていません', '管理画面が開いているか確かめて、もう一度送ってください。', 1], busy: ['混み合っています', '少し待ってから、もう一度送ってください。', 1], key: ['このQRコードは使えません', '新しいQRコードを読んでください。'], error: ['送れませんでした', '通信を確かめて、もう一度送ってください。', 1] };
+const SAID = { denied: ['この端末からは送れません', 'パソコンで、この端末の使用を許可してもらってください。'], approved: ['海へ入ります', '承認済みです。順番が来ると、上から入ります。'], review: ['届きました', '承認待ちに並びました。'], saved: ['届きました', '順番に読み取っています。'], sheet: ['しるしが見つかりません', '四隅のしるしが全部入るように、明るい所で、真上から撮り直してください。'], bent: ['紙が曲がっています', '紙を平らにして、撮り直してください。'], two: ['台紙が2枚以上写っています', '1枚だけ写るように撮り直してください。'], format: ['この写真は読めません', '撮り直してください。'], big: ['写真が大きすぎます', '撮り直してください。'], closed: ['会場のパソコンにつながっていません', '管理画面が開いているか確かめて、もう一度送ってください。', 1], busy: ['混み合っています', '少し待ってから、もう一度送ってください。', 1], key: ['このQRコードは使えません', '新しいQRコードを読んでください。'], error: ['送れませんでした', '通信を確かめて、もう一度送ってください。', 1] };
 let shot = null, shotId = '', shotUrl = '';
 function step(title, text, { send: can = false, again = '', wait = false } = {}) { $('photo-title').textContent = title; $('photo-text').textContent = text; $('photo-send').hidden = !can; $('photo-again').hidden = !again; $('photo-again').textContent = again; $('photo-again').className = can ? '' : 'white'; for (const i of ['photo-close', 'photo-album']) $(i).disabled = wait; if (!$('photo').open) $('photo').showModal(); }
 async function choose(file) {
@@ -117,13 +169,13 @@ async function choose(file) {
 }
 async function sendShot() {
   if (!shot) return; step('送っています…', 'このまま待ってください。', { wait: true }); const stop = new AbortController(), t = setTimeout(() => stop.abort(), 70000); let o;
-  try { o = await (await fetch(`/c/${room}/send`, { method: 'POST', headers: { 'content-type': 'image/jpeg', 'x-photo': shotId, 'x-token': token }, body: shot, signal: stop.signal })).json(); } catch { o = { code: 'error' }; } clearTimeout(t);
+  try { o = await (await fetch(`/c/${room}/send`, { method: 'POST', headers: { 'content-type': 'image/jpeg', 'x-photo': shotId, 'x-token': token, 'x-device': KEY }, body: shot, signal: stop.signal })).json(); } catch { o = { code: 'error' }; } clearTimeout(t);
   const s = SAID[o.code] || SAID.error, ok = ['approved', 'review', 'saved'].includes(o.code); if (!s[2]) shot = null; step(ok && o.number ? `${String(o.number).padStart(3, '0')}番：${s[0]}` : s[0], s[1], { send: !!s[2], again: ok ? 'もう1枚撮る' : '撮り直す' });
 }
 for (const i of ['camera', 'album']) $(i).addEventListener('change', (e) => { const f = e.target.files[0]; e.target.value = ''; choose(f); });
 $('shoot').onclick = $('photo-again').onclick = () => $('camera').click(); $('photo-album').onclick = () => $('album').click(); $('photo-send').onclick = sendShot; $('photo-close').onclick = () => $('photo').close(); $('photo').oncancel = (e) => { if ($('photo-close').disabled) e.preventDefault(); };
 // 画面を閉じている間は切り、戻ったらすぐつなぎ直す
-document.addEventListener('visibilitychange', () => { if (document.hidden) { turn++; clearTimeout(timer); clearInterval(beat); ws?.close(); for (const f of [...jobs.values()]) f(false); } else { fails = 0; if (state) { $('link').textContent = 'つなぎ直しています…'; $('link').className = 'warn'; } connect(); } });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { turn++; clearTimeout(timer); clearInterval(beat); clearInterval(meter); ws?.close(); for (const f of [...jobs.values()]) f(false); } else { fails = 0; if (state) { $('link').textContent = 'つなぎ直しています…'; $('link').className = 'warn'; } connect(); } });
 addEventListener('hashchange', () => location.reload()); connect();
 </script>
 </body>

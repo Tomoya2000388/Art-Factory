@@ -6,7 +6,7 @@ import { PRESETS } from '../core/quality.js';
 import { readBuilding, placeBuilding } from '../core/building.js';
 import * as theme from '../themes/ocean/theme.js';
 import { Remote, parseCode, newRoom, phoneUrl } from '../core/remote.js';
-import { Desk, newDesk, deskUrl } from '../core/desk.js';
+import { Desk, newDesk, deskUrl, deviceNo } from '../core/desk.js';
 import qrcode from '../vendor/qrcode/qrcode.mjs';
 import { Importer } from './importer.js';
 import { openEditor } from './editor.js';
@@ -70,7 +70,9 @@ function openShow() {
 }
 // 上映ウィンドウを閉じる。続きは保存され、次に開いた時はそこから始まる
 async function endShow() {
-  if (!await ask({ title: '上映を終了しますか？', text: '上映ウィンドウを閉じます。作品は残り、次に開くと続きから始まります。', ok: '上映を終了' })) return;
+  if (!await ask({ title: '上映を終了しますか？', text: '上映ウィンドウを閉じます。作品は残り、次に開くと続きから始まります。', ok: '上映を終了' })) return; await closeShow();
+}
+async function closeShow() {
   bus.send('show', 'close', {}); const until = Date.now() + 2500; while (S.status && Date.now() < until) await new Promise((r) => setTimeout(r, 100));
   if (S.status) { try { win?.close(); } catch { /* 下で案内する */ } await new Promise((r) => setTimeout(r, 1200)); }
   if (connected()) banner('上映ウィンドウを閉じられませんでした。上映ウィンドウを選んで、Windowsは Ctrl+W、Macは Command+W で閉じてください。', [['閉じる', () => banner()]]); else { win = null; say('上映を終了しました'); }
@@ -89,7 +91,7 @@ const stateOf = (a) => connected() && S.status.projectId === S.project.id && S.s
 
 // ---------- 画面 ----------
 function banner(text, buttons = []) { const b = $('banner'); b.hidden = !text; b.replaceChildren(...(text ? [h('span', {}, text), ...buttons.filter(Boolean).map(([t, f]) => h('button', { onclick: f }, t))] : [])); }
-function tabs() { const wait = S.artworks.filter((a) => a.status === 'review' || a.status === 'fix' || a.status === 'failed' || a.draft).length; $('tabs').replaceChildren(...TABS.map(([k, t]) => h('button', { type: 'button', role: 'tab', 'aria-selected': S.tab === k, onclick: () => { S.tab = k; $('main').scrollTop = 0; if (k === 'events') loadEvents(); paint(); } }, t, k === 'works' && wait ? h('i', { title: '確認が必要な作品' }, String(wait)) : null))); }
+function tabs() { const wait = S.artworks.filter((a) => a.status === 'review' || a.status === 'fix' || a.status === 'failed' || a.draft).length; $('tabs').replaceChildren(...TABS.map(([k, t]) => h('button', { type: 'button', role: 'tab', 'aria-selected': S.tab === k, onclick: () => { S.tab = k; $('main').scrollTop = 0; if (k === 'events') loadEvents(); paint(); } }, t, k === 'works' && wait ? h('i', { title: '確認が必要な作品' }, String(wait)) : null, k === 'tablet' && waiting().length ? h('i', { title: '許可を待っている端末' }, String(waiting().length)) : null))); }
 function paint() { if (!S.project) return; tabs(); const top = $('main').scrollTop, active = document.activeElement?.dataset?.keep; $('main').replaceChildren(...PAGES[S.tab]().filter(Boolean)); $('main').scrollTop = top; if (active) $('main').querySelector(`[data-keep="${active}"]`)?.focus(); paintNow(); }
 const speciesName = (t) => t ? theme.SPECIES[t].ja : '種類不明', number = (a) => String(a.number).padStart(3, '0');
 
@@ -122,7 +124,7 @@ const PAGES = {
       h('p', { class: 'soft', style: 'margin-top:12px' }, '目印を読めない写真は保存せず、送った人に撮り直しをお願いします。')),
       url ? h('div', {}, Object.assign(qr(url, 280), { id: 'qr' }), h('div', { class: 'row', style: 'margin-top:14px' }, h('button', { onclick: () => bigQr(url) }, '大きく表示'), h('button', { onclick: () => qr(url, 1480).toBlob((b) => saveFile(b, 'LivingOcean_QR.png')) }, '画像を保存'), h('button', { onclick: async () => { if (await ask({ title: 'QRコードを作り直しますか？', text: '今のQRコードは使えなくなります。印刷して貼っている時は、貼り替えてください。', ok: '作り直す' })) phone({ on: !!r.on, room: newRoom() }); } }, '作り直す'))) : null)), connect];
   },
-  tablet: () => [deskPanel()],
+  tablet: () => deskPanel(),
   show() {
     const p = S.project, o = p.output, max = S.status?.max || 16384;
     const field = (name, ...c) => h('div', { class: 'field' }, h('span', {}, name), h('div', { class: 'row' }, ...c));
@@ -184,9 +186,10 @@ function item(a) { return h('div', { class: 'item', 'data-id': a.id }, h('button
 // 状態の文字だけを書き換える（1秒ごとに全部は作り直さない）
 function paintStates() { const box = $('list'); if (S.state && box) { const now = S.artworks.filter((a) => a.status === 'approved' && passes(a)).map((a) => a.id).join(); if (now !== [...box.children].map((e) => e.dataset.id).join()) return paint(); } const by = new Map(S.artworks.map((a) => [a.id, a])); let n = 0; for (const el of box?.children || []) { const s = stateOf(by.get(el.dataset.id)), t = el.querySelector('.s'); t.textContent = S.status?.failed?.includes(el.dataset.id) ? '画像を読めず表示できません' : STAGE[s]; t.classList.toggle('live', !['queue', 'kept'].includes(s)); const go = el.querySelector('[data-again]'), name = s === 'kept' ? '再登場' : '退場'; if (go.textContent !== name) go.textContent = name; go.disabled = s === 'leaving'; n++; } const c = $('shown-count'); if (c) c.textContent = `${n}点`; }
 { const old = PAGES.works; PAGES.works = () => { queueMicrotask(paintStates); return old(); }; const show = PAGES.show; PAGES.show = () => { queueMicrotask(paintMeter); return show(); }; }
-function paintMeter() {
-  const d = $('meter'); if (!d) return; const s = S.status, on = connected(), rows = on ? [['なめらかさ', `${s.fps || '–'} fps（目標 30）`], ['登場中', `${s.counts.works}点${s.counts.samples ? `＋見本 ${s.counts.samples}` : ''}（上限 ${s.cap}）`], ['登場待ち', `${s.queue.length}点`], ['内部で描く大きさ', s.inner?.join(' × ')], ['出力の大きさ', s.output.join(' × ')], ['画面に出ている大きさ', `${s.shown.join(' × ')}${s.shown[0] < s.output[0] - 2 ? '（縮小表示）' : ''}`], ['画質の段階', `${PRESETS[s.quality].ja}${s.level ? `から${s.level}段下げています` : '（そのまま）'}`], ['音', s.sound.allowed ? '出せます' : 'まだ出せません（上映ウィンドウをクリック）'], ['全画面', s.full ? 'はい' : 'いいえ'], ['描画装置', s.gpu]] : [['上映ウィンドウ', s ? '応答がありません' : '開いていません']];
-  const log = on && s.log?.length ? [['画質を変えた記録', s.log.slice(-4).map((l) => `${new Date(l.at).toLocaleTimeString('ja-JP')} ${l.fps}fps→${l.level}段`).join('、')]] : []; d.replaceChildren(...[...rows, ...log].flatMap(([a, b]) => [h('dt', {}, a), h('dd', {}, String(b ?? '–'))]));
+function paintMeter() { $('meter')?.replaceChildren(...meterRows().flatMap(([a, b]) => [h('dt', {}, a), h('dd', {}, b)])); }
+function meterRows() {
+  const s = S.status, on = connected(), rows = on ? [['なめらかさ', `${s.fps || '–'} fps（目標 30）`], ['登場中', `${s.counts.works}点${s.counts.samples ? `＋見本 ${s.counts.samples}` : ''}（上限 ${s.cap}）`], ['登場待ち', `${s.queue.length}点`], ['内部で描く大きさ', s.inner?.join(' × ')], ['出力の大きさ', s.output.join(' × ')], ['画面に出ている大きさ', `${s.shown.join(' × ')}${s.shown[0] < s.output[0] - 2 ? '（縮小表示）' : ''}`], ['画質の段階', `${PRESETS[s.quality].ja}${s.level ? `から${s.level}段下げています` : '（そのまま）'}`], ['音', s.sound.allowed ? '出せます' : 'まだ出せません（上映ウィンドウをクリック）'], ['全画面', s.full ? 'はい' : 'いいえ'], ['描画装置', s.gpu]] : [['上映ウィンドウ', s ? '応答がありません' : '開いていません']];
+  const log = on && s.log?.length ? [['画質を変えた記録', s.log.slice(-4).map((l) => `${new Date(l.at).toLocaleTimeString('ja-JP')} ${l.fps}fps→${l.level}段`).join('、')]] : []; return [...rows, ...log].map(([a, b]) => [a, String(b ?? '–')]);
 }
 
 // ---------- 操作 ----------
@@ -196,7 +199,7 @@ const importer = new Importer({ store, project: () => S.project, changed: refres
 async function take(files) { if (files.length) { S.tab = 'works'; await importer.add(files); } }
 function editor(a) { openEditor({ art: a, theme, store, errors: ERRORS, redo: (x) => importer.ask('redo', x), save: async (result, tone, yes) => { const r = await act(() => store.redone(S.project.id, a.id, result, tone)); if (r && yes) await approve([a.id]); else await refresh(); return !!r; } }); }
 // スマホ受付
-const remote = new Remote({ changed: () => { if (S.tab === 'phone') paint(); paintNow(); }, receive: (blob) => receive(blob, 'スマホから') });
+const remote = new Remote({ changed: () => { if (S.tab === 'phone') paint(); paintNow(); desk.push(true); }, receive: (blob) => receive(blob, 'スマホから') });
 async function receive(blob, from) {
   const { id, work } = await importer.one(blob, from); if (!work) return { code: 'saved' }; if (work.status === 'approved' || work.status === 'review') return { code: work.status, number: work.number };
   // 読めない写真は残さない。送った人に撮り直してもらう
@@ -207,25 +210,71 @@ async function phone(x) { await set({ remote: { on: false, room: null, ...S.proj
 async function setCode() { const v = await ask({ title: '中継所の接続コード', text: '「https://」から始まる接続コードを、そのまま貼り付けてください。', input: '', max: 300, label: '接続コード', ok: '保存する' }); if (!v) return; if (!parseCode(v)) return void await ask({ title: '接続コードが正しくありません', text: '途中で切れていないか確かめて、もう一度貼り付けてください。', ok: '閉じる', only: true }); await act(() => store.note('relay', v)); S.code = v; syncRemote(); syncDesk(); paint(); }
 function qr(text, size) { const q = qrcode(0, 'M'); q.addData(text); q.make(); const n = q.getModuleCount() + 8, k = Math.max(1, Math.floor(size / n)), c = h('canvas', { role: 'img', 'aria-label': 'スマホで読むQRコード', style: 'display:block;max-width:100%' }); c.width = c.height = n * k; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.fillStyle = '#000'; for (let y = 0; y < n - 8; y++) for (let x = 0; x < n - 8; x++) if (q.isDark(y, x)) g.fillRect((x + 4) * k, (y + 4) * k, k, k); return c; }
 function bigQr(url) { const d = h('dialog', { style: 'width:100vw;height:100dvh;background:#fff;color:#111;border:0', onclick: () => d.close(), onclose: () => d.remove() }, h('div', { style: 'height:100%;display:grid;place-items:center;align-content:center;gap:2vh;text-align:center' }, h('b', { style: 'font-size:clamp(24px,4vw,60px);line-height:1.3' }, 'スマホで絵を海へ送ろう'), Object.assign(qr(url, 1000), { style: 'width:min(66vh,86vw);height:auto' }), h('span', {}, '押すと閉じます'))); document.body.append(d); d.showModal(); }
-// タブレット用管理画面：スタッフのiPadやAndroidから、承認・退場・削除・黒画面と、撮った写真だけを受け付ける
+// タブレット用管理画面：許可した端末から、権限に合う操作だけを受け付ける。接続コードと、イベントの保存・切り替え・消去、出力の大きさは渡さない
+const LEVEL = { wait: '許可待ち', no: '却下', staff: '管理用', high: '高度権限' }, KIND = { ipad: 'iPad', iphone: 'iPhone', tablet: 'Androidタブレット', android: 'Androidスマホ', windows: 'Windows', mac: 'Mac' };
+const levelOf = (dev) => dev && S.desk?.devices?.[dev]?.level || 'wait', deviceName = (dev) => S.desk?.devices?.[dev]?.name || KIND[desk.conns.find((c) => c.dev === dev)?.kind] || '端末';
+const waiting = () => desk.conns.filter((c) => c.dev && levelOf(c.dev) === 'wait');
+// 一覧：許可待ち → 接続中 → 切断中
+const devices = () => [...waiting().map((c) => c.dev), ...Object.keys(S.desk?.devices || {}).sort((a, b) => desk.online(b) - desk.online(a))].map((dev) => ({ dev, no: deviceNo(dev), name: deviceName(dev), level: levelOf(dev), on: desk.online(dev) }));
+async function setDevice(dev, level, name) {
+  if (!S.desk || !/^[0-9a-f]{64}$/.test(dev) || !(level === null || LEVEL[level] && level !== 'wait')) return false; const all = { ...S.desk.devices }; if (level === null) delete all[dev]; else all[dev] = { name: name || deviceName(dev), level };
+  S.desk = { ...S.desk, devices: all }; desk.relevel(dev); paint(); paintAsks(); return !!await act(() => store.note('desk', S.desk).then(() => ({})));
+}
+function paintAsks() { const b = $('asks'), list = S.project ? waiting() : []; b.hidden = !list.length; b.replaceChildren(...list.map((c) => h('div', {}, h('span', {}, `${deviceName(c.dev)}（番号 ${deviceNo(c.dev)}）が、管理画面の使用許可を待っています`), h('button', { onclick: () => setDevice(c.dev, 'staff') }, '許可する'), h('button', { onclick: () => setDevice(c.dev, 'no') }, '却下する')))); }
+const isBool = (v) => typeof v === 'boolean', within = (v, a, b) => Number.isFinite(v) && v >= a && v <= b, pickKeys = (v, rules) => v && typeof v === 'object' && Object.keys(v).length && Object.entries(v).every(([k, x]) => Object.hasOwn(rules, k) && rules[k](x));
+const FILES = ['building', 'logo', 'bgm', 'ambient', 'splash'], SOUNDS = ['bgm', 'ambient', 'splash'];
+// 高度権限の端末が変えられる設定。値を確かめ、保存する形に直す。だめなら null
+const SETTINGS = {
+  autoApprove: (v) => isBool(v) ? { autoApprove: v } : null, auto: (v) => isBool(v) ? { auto: v } : null, samples: (v) => isBool(v) ? { samples: v } : null, mute: (v) => isBool(v) ? { mute: v } : null,
+  quality: (v) => Object.hasOwn(PRESETS, v) ? { quality: v, cap: PRESETS[v].cap } : null, cap: (v) => Number.isInteger(v) && within(v, 1, 80) ? { cap: v } : null, size: (v) => within(v, 0.3, 1.5) ? { size: v } : null,
+  mode: (v) => ['play', 'pause', 'test', 'black'].includes(v) ? { mode: v } : null, background: (v) => Object.hasOwn(theme.BACKGROUNDS, v) ? { background: v } : null,
+  logo: (v) => pickKeys(v, { show: isBool, x: (x) => ['left', 'center', 'right'].includes(x), y: (x) => ['top', 'center', 'bottom'].includes(x), size: (x) => within(x, 0.03, 0.6) }) ? { logo: { ...S.project.logo, ...v } } : null,
+  building: (v) => S.project.building?.asset && pickKeys(v, { show: isBool, invert: isBool }) ? { building: { ...S.project.building, ...v } } : null,
+  ...Object.fromEntries(SOUNDS.map((k) => [k, (v) => pickKeys(v, { volume: (x) => within(x, 0, 1), mute: isBool }) ? { sound: { ...S.project.sound, [k]: { ...S.project.sound[k], ...v } } } : null])),
+};
+const HIGH = {
+  set: async ({ key, value }) => { const patch = typeof key === 'string' && Object.hasOwn(SETTINGS, key) ? SETTINGS[key](value) : null; if (!patch) return false; await (key === 'mode' || key === 'mute' ? mode(patch) : set(patch)); if (key === 'building') wall(); return !S.dirty; },
+  end: async () => { if (!connected()) return false; await closeShow(); return !connected(); },
+  phone: async ({ value }) => { const r = S.project.remote || {}; if (!S.code || !['on', 'off', 'remake'].includes(value)) return false; await phone(value === 'remake' ? { on: !!r.on, room: newRoom() } : { on: value === 'on', room: r.room || newRoom() }); return !S.dirty; },
+  clear: async ({ key }) => { if (!FILES.includes(key)) return false; const r = await act(() => store.setFile(S.project.id, SOUNDS.includes(key) ? 'sound' : key, SOUNDS.includes(key) ? key : null, null)); await refresh(); return !!r; },
+  listen: async ({ key, value }) => { if (value === 'stop') { await audition(null); return true; } const s = SOUNDS.includes(key) && S.project.sound[key]; if (!s?.asset || !connected() || !S.status.sound.allowed) return false; await audition(s, value === 'seam'); return true; },
+  // 自分の権限は変えられない（まちがえて締め出されないように）
+  device: async ({ key, value }, me) => key !== me && ['no', 'staff', 'high'].includes(value) && devices().some((d) => d.dev === key) ? setDevice(key, value) : false,
+};
 const desk = new Desk({
-  receive: (blob) => receive(blob, 'タブレットから'),
-  changed: () => { const e = $('desk-state'); if (e) { e.textContent = deskState(); e.classList.toggle('warn', desk.state === 'lost' || desk.state === 'replaced'); } },
-  snapshot: () => S.project && {
-    event: S.project.name, auto: !!S.project.autoApprove, mode: S.project.mode, show: !!connected(),
-    works: S.artworks.map((a) => { const d = a.draft, x = d || a, ok = a.status === 'review' || !!d, live = a.status === 'approved' && !d, s = live ? stateOf(a) : ''; return { id: a.id, n: number(a), name: speciesName(x.type), ok, live, s: live ? STAGE[s] : d ? '差し替えの確認待ち' : { waiting: '読み取り中', converting: '読み取り中', fix: '要修正', failed: '読めません', review: '確認待ち' }[a.status], out: live && s === 'kept', gone: s === 'leaving', busy: a.status === 'waiting' || a.status === 'converting', img: x.assets?.thumb || x.assets?.source || null, big: x.assets?.texture || x.assets?.source || null }; }),
+  level: levelOf,
+  receive: async (blob, { kind, name }) => {
+    if (!kind) return receive(blob, 'タブレットから'); if (!FILES.includes(kind)) return { code: 'denied' }; let n = ''; try { n = decodeURIComponent(name).replace(/[\\/]/g, '_').slice(0, 120); } catch { /* 名前なしで続ける */ } const f = new File([blob], n || kind, { type: blob.type });
+    if (kind === 'logo') return { code: /^image\/(png|jpeg|webp|svg\+xml)$/.test(f.type) && await putLogo(f) ? 'ok' : 'image' };
+    if (kind === 'building') { const code = await putBuilding(f); return { code: code || 'ok' }; }
+    try { await new OfflineAudioContext(2, 48000, 48000).decodeAudioData(await f.arrayBuffer()); } catch { return { code: 'sound' }; } return { code: await putSound(kind, f) ? 'ok' : 'error' };
   },
-  image: async (id, big) => {
-    if (!S.artworks.some((a) => [a, a.draft].some((x) => x?.assets && Object.values(x.assets).includes(id)))) return null; const b = await store.asset(id); if (!b) return null;
-    const img = await createImageBitmap(b), k = Math.min(1, (big ? 1400 : 360) / Math.max(img.width, img.height)), c = new OffscreenCanvas(Math.max(1, Math.round(img.width * k)), Math.max(1, Math.round(img.height * k))), g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(img, 0, 0, c.width, c.height); img.close();
-    const u = new Uint8Array(await (await c.convertToBlob({ type: 'image/webp', quality: 0.8 })).arrayBuffer()); let s = ''; for (let i = 0; i < u.length; i += 8192) s += String.fromCharCode(...u.subarray(i, i + 8192)); return { type: 'image/webp', data: btoa(s) };
+  changed: () => { if (!S.project) return; paintAsks(); tabs(); if (S.tab === 'tablet') paint(); desk.push(true); },
+  meter: () => meterRows(),
+  snapshot: (level) => {
+    const p = S.project; if (!p) return null;
+    const base = { event: p.name, auto: !!p.autoApprove, mode: p.mode, show: !!connected(),
+      works: S.artworks.map((a) => { const d = a.draft, x = d || a, ok = a.status === 'review' || !!d, live = a.status === 'approved' && !d, s = live ? stateOf(a) : ''; return { id: a.id, n: number(a), name: speciesName(x.type), ok, live, s: live ? STAGE[s] : d ? '差し替えの確認待ち' : { waiting: '読み取り中', converting: '読み取り中', fix: '要修正', failed: '読めません', review: '確認待ち' }[a.status], out: live && s === 'kept', gone: s === 'leaving', busy: a.status === 'waiting' || a.status === 'converting', img: x.assets?.thumb || x.assets?.source || null, big: x.assets?.texture || x.assets?.source || null }; }) };
+    if (level !== 'high') return base; const l = p.logo, b = p.building, r = p.remote || {};
+    return { ...base, devices: devices(), set: { mute: !!p.mute, quality: p.quality, qualities: Object.entries(PRESETS).map(([k, q]) => [k, q.ja]), cap: p.cap, size: p.size || 1, auto: !!p.auto, samples: !!p.samples, background: p.background, backgrounds: Object.entries(theme.BACKGROUNDS).map(([k, x]) => [k, x.ja]),
+      logo: { asset: l.asset, name: l.name, show: !!l.show, x: l.x, y: l.y, size: l.size }, building: { asset: b?.asset || null, name: b?.name, show: !!b?.show, invert: !!b?.invert, error: b?.asset ? walls.error : '' }, sound: Object.fromEntries(SOUNDS.map((k) => { const s = p.sound[k]; return [k, { asset: !!s.asset, name: s.name, volume: s.volume, mute: !!s.mute }]; })), ears: !!connected() && !!S.status.sound.allowed, phone: { on: !!r.on, room: r.room || null, state: remote.state } } };
   },
-  command: async ({ cmd, id, value }) => {
-    if (!S.project) return { ok: false };
-    if (cmd === 'auto') { await set({ autoApprove: !!value }); return { ok: !S.dirty }; }
-    if (cmd === 'black') { await mode({ mode: value ? 'black' : 'play' }); return { ok: !S.dirty }; }
+  image: async (id, big, level) => {
+    let b = null; const p = S.project, [kind, key] = id.split(':');
+    if (S.artworks.some((a) => [a, a.draft].some((x) => x?.assets && Object.values(x.assets).includes(id)))) b = await store.asset(id);
+    else if (level !== 'high') return null;
+    else if (kind === 'qr' && p.remote?.room === key && S.code) b = await new Promise((r) => qr(phoneUrl(S.code, key), 720).toBlob(r));
+    else if (kind === 'bg' && Object.hasOwn(theme.BACKGROUNDS, key)) b = await (await fetch(`media/bg-${key}.webp`)).blob();
+    else if (id && [p.logo.asset, p.building?.asset].includes(id)) b = await store.asset(id);
+    if (!b) return null; const i = new Image(), u = URL.createObjectURL(b); i.src = u; try { await i.decode(); } finally { URL.revokeObjectURL(u); }
+    const iw = i.naturalWidth || 600, ih = i.naturalHeight || 400, k = Math.min(1, (big ? 1400 : 360) / Math.max(iw, ih)), c = new OffscreenCanvas(Math.max(1, Math.round(iw * k)), Math.max(1, Math.round(ih * k))), g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(i, 0, 0, c.width, c.height);
+    const v = new Uint8Array(await (await c.convertToBlob(kind === 'qr' ? { type: 'image/png' } : { type: 'image/webp', quality: 0.8 })).arrayBuffer()); let s = ''; for (let n = 0; n < v.length; n += 8192) s += String.fromCharCode(...v.subarray(n, n + 8192)); return { type: kind === 'qr' ? 'image/png' : 'image/webp', data: btoa(s) };
+  },
+  command: async (m, level, dev) => {
+    const { cmd, id } = m; if (!S.project) return { ok: false };
+    if (Object.hasOwn(HIGH, cmd)) return { ok: level === 'high' && !!await HIGH[cmd](m, dev) };
     const a = S.artworks.find((x) => x.id === id), job = { approve: () => store.approve(S.project.id, [id]), exit: () => store.exit(S.project.id, [id]), again: () => store.again(S.project.id, [id]), remove: () => store.remove(S.project.id, [id]) }[cmd];
-    if (!a || !Object.hasOwn(DONE, cmd) || (cmd === 'remove' && ['waiting', 'converting'].includes(a.status))) return { ok: false }; const r = await act(job); await refresh(); if (r) say(`タブレットから、${number(a)}を${DONE[cmd]}`); return { ok: !!r };
+    if (!a || !Object.hasOwn(DONE, cmd) || (cmd === 'remove' && ['waiting', 'converting'].includes(a.status))) return { ok: false }; const r = await act(job); await refresh(); if (r) say(`${deviceName(dev)}（${deviceNo(dev)}）が、${number(a)}を${DONE[cmd]}`); return { ok: !!r };
   },
 });
 const DONE = { approve: '承認しました', exit: '退場させました', again: '再登場させました', remove: '削除しました' };
@@ -233,15 +282,21 @@ const deskState = () => ({ off: '使っていません', connecting: 'つない�
 const syncDesk = () => { const d = S.desk; if (!d?.on || !S.code) { if (desk.state !== 'off') desk.stop(); return; } if (desk.to?.room !== d.room || desk.code !== S.code || desk.state === 'off') { desk.code = S.code; desk.start(S.code, d); } };
 async function setDesk(d) { const r = await act(() => store.note('desk', d).then(() => ({}))); if (!r) return; S.desk = d; syncDesk(); paint(); }
 function deskPanel() {
-  const d = S.desk, code = S.code && parseCode(S.code), head = h('div', { class: 'head' }, h('h2', {}, 'タブレット用管理画面'), code ? h('span', { class: 'tag', id: 'desk-state' }, deskState()) : null);
-  const text = h('p', {}, 'iPadやAndroidのタブレットから、作品の承認・退場・削除、黒画面への切り替え、台紙の撮影ができます。スマホでも使えます。'); if (!code) return h('section', {}, head, text, h('p', {}, '初めに、中継所の接続コードを入れてください。スマホ受付と同じものです。'), h('button', { class: 'white', onclick: setCode }, '接続コードを入れる'));
-  return h('section', {}, head, text, h('p', { class: 'soft' }, 'このパソコンの管理画面は、開いたままにしてください。閉じたりスリープしたりすると、タブレットから操作できません。'),
+  const d = S.desk, code = S.code && parseCode(S.code), head = h('div', { class: 'head' }, h('h2', {}, 'タブレット用管理画面'), code ? h('span', { class: `tag${desk.state === 'lost' || desk.state === 'replaced' ? ' warn' : ''}`, id: 'desk-state' }, deskState()) : null);
+  const text = h('p', {}, 'iPadやAndroidのタブレットを、管理画面として使えます。スマホでも使えます。'); if (!code) return [h('section', {}, head, text, h('p', {}, '初めに、中継所の接続コードを入れてください。スマホ受付と同じものです。'), h('button', { class: 'white', onclick: setCode }, '接続コードを入れる'))];
+  const main = h('section', {}, head, text, h('p', { class: 'soft' }, 'このパソコンの管理画面は、開いたままにしてください。閉じたりスリープしたりすると、タブレットから操作できません。'),
     h('div', { class: 'field' }, h('span', {}, 'タブレット'), h('div', { class: 'seg' }, h('button', { 'aria-pressed': !d?.on, onclick: () => d?.on && setDesk({ ...d, on: false }) }, '使わない'), h('button', { id: 'desk-on', 'aria-pressed': !!d?.on, onclick: () => !d?.on && setDesk(d ? { ...d, on: true } : newDesk()) }, '使う'))),
-    d?.on ? h('div', { class: 'row', style: 'margin-top:18px' }, h('button', { class: 'white', id: 'desk-qr', onclick: () => staffQr(deskUrl(S.code, d)) }, 'つなぐQRコードを出す'), h('button', { onclick: async () => { if (await ask({ title: 'タブレットのQRコードを作り直しますか？', text: '今つながっているタブレットは切れ、前のQRコードは使えなくなります。', ok: '作り直す' })) setDesk(newDesk()); } }, '作り直す')) : null,
-    d?.on ? h('p', { class: 'warn', style: 'margin-top:12px' }, 'このQRコードを読んだ人は、作品を消せます。スタッフだけに見せてください。参加者用のQRコードは「スマホ受付」にあります。') : null);
+    d?.on ? h('div', { class: 'row', style: 'margin-top:18px' }, h('button', { class: 'white', id: 'desk-qr', onclick: () => staffQr(deskUrl(S.code, d)) }, 'つなぐQRコードを出す'), h('button', { onclick: async () => { if (await ask({ title: 'タブレットのQRコードを作り直しますか？', text: '今つながっているタブレットは切れ、前のQRコードは使えなくなります。端末の許可も、全部やり直しになります。', ok: '作り直す' })) setDesk(newDesk()); } }, '作り直す')) : null,
+    d?.on ? h('p', { class: 'soft', style: 'margin-top:12px' }, 'QRコードを読んだ端末は、ここで許可するまで何も見られません。参加者用のQRコードは「スマホ受付」にあります。') : null);
+  if (!d?.on) return [main]; const list = devices(), b = (t, f, white) => h('button', { class: `small${white ? ' white' : ''}`, onclick: f }, t);
+  const grant = async (x) => { if (await ask({ title: `${x.name}（${x.no}）に高度権限を付与しますか？`, text: '上映の停止と再開、見た目・音・スマホ受付の変更、ほかの端末の許可と却下ができるようになります。現場の責任者の端末だけに付けてください。', ok: '高度権限を付与' })) setDevice(x.dev, 'high'); };
+  const rename = async (x) => { const n = await ask({ title: '端末の名前を変える', input: x.name, max: 30, label: '端末の名前', ok: '変える' }); if (n) setDevice(x.dev, x.level, n); };
+  return [main, h('section', {}, h('div', { class: 'head' }, h('h2', {}, '端末'), h('span', { class: 'count' }, `${list.length}台`)), list.length ? h('ul', { class: 'events devices' }, ...list.map((x) => h('li', { 'data-dev': x.dev }, h('b', {}, x.name, h('i', {}, `番号 ${x.no}`)), h('span', { class: `tag${x.level === 'wait' ? ' warn' : ''}` }, LEVEL[x.level]), h('span', { class: 'soft' }, x.level === 'no' ? '使えません' : x.on ? '接続中' : '切断中'), h('span', { class: 'grow' }),
+    ...(x.level === 'wait' ? [b('許可する', () => setDevice(x.dev, 'staff'), true), b('却下する', () => setDevice(x.dev, 'no'))] : x.level === 'no' ? [b('許可する', () => setDevice(x.dev, 'staff')), b('一覧から消す', () => setDevice(x.dev, null))] : [x.level === 'high' ? b('高度権限を外す', () => setDevice(x.dev, 'staff')) : b('高度権限を付与', () => grant(x)), b('名前', () => rename(x)), b('使用を止める', () => setDevice(x.dev, 'no'))])))) : h('p', { class: 'soft' }, 'まだ1台もつながっていません。QRコードを読んだ端末が、ここに並びます。')),
+    h('section', {}, h('h2', {}, 'できること'), h('div', { class: 'cols' }, h('div', {}, h('h3', {}, '管理用'), h('p', { class: 'soft' }, '作品の承認・退場・再登場・削除、台紙の撮影、今の様子の確認。')), h('div', {}, h('h3', {}, '高度権限'), h('p', { class: 'soft' }, '管理用の全部と、上映の停止・再開・終了、画質と数、見た目、音、スマホ受付、ほかの端末の許可・却下・高度権限。出力の大きさとイベントの保存は、このパソコンだけでできます。'))))];
 }
 function staffQr(url) {
-  const d = h('dialog', { id: 'staff-qr', onclose: () => d.remove() }, h('h3', {}, 'スタッフのタブレットで読んでください'), Object.assign(qr(url, 360), { id: 'desk-code' }), h('p', { class: 'warn', style: 'margin-top:14px' }, 'お客さんには見せないでください。読み終わったら閉じてください。'),
+  const d = h('dialog', { id: 'staff-qr', onclose: () => d.remove() }, h('h3', {}, 'スタッフのタブレットで読んでください'), Object.assign(qr(url, 360), { id: 'desk-code' }), h('p', { class: 'warn', style: 'margin-top:14px' }, 'お客さんには見せないでください。読んだ端末は、パソコンで許可すると使えます。'),
     h('div', { class: 'row end' }, h('button', { onclick: async () => { try { await navigator.clipboard.writeText(url); say('リンクをコピーしました'); d.close(); } catch { say('コピーできませんでした'); } } }, 'リンクをコピー'), h('button', { class: 'white', onclick: () => d.close() }, '閉じる'))); document.body.append(d); d.showModal();
 }
 // 建物の形：壁だけに映し、壁の上端を天井、下端を海底にする
@@ -259,19 +314,21 @@ function building() {
     walls.error && b.asset ? h('p', { class: 'warn', style: 'margin-top:12px' }, walls.error) : null, off ? h('p', { class: 'warn', style: 'margin-top:12px' }, '画像と出力の縦横比がちがうので、まわりに余白ができます。「上映」の比率を画像に合わせてください。') : null), b.asset && walls.b ? h('div', {}, view) : null));
 }
 async function setBuilding() {
-  const [f] = await pickFiles('image/png,image/jpeg,image/webp', false); if (!f) return; const invert = !!S.project.building?.invert;
-  try { await readBuilding(f, { invert }); } catch (e) { return void await ask({ title: 'この画像は使えません', text: `${ERRORS[e.code] || ERRORS['building-image']}。${S.project.building?.asset ? '今までの形はそのままです。' : ''}`, ok: '閉じる', only: true }); }
-  await act(() => store.setFile(S.project.id, 'building', null, f)); refresh();
+  const [f] = await pickFiles('image/png,image/jpeg,image/webp', false), bad = f && await putBuilding(f); if (bad) await ask({ title: 'この画像は使えません', text: `${ERRORS[bad] || ERRORS['building-image']}。${S.project.building?.asset ? '今までの形はそのままです。' : ''}`, ok: '閉じる', only: true });
 }
-async function setLogo() { const [f] = await pickFiles('image/png,image/jpeg,image/webp,image/svg+xml', false); if (!f) return; try { const u = URL.createObjectURL(f), i = new Image(); i.src = u; await i.decode(); URL.revokeObjectURL(u); } catch { return say('この画像は開けません。PNGかSVGにしてください'); } await act(() => store.setFile(S.project.id, 'logo', null, f)); refresh(); }
+// 使えない画像なら、理由の印を返す
+async function putBuilding(f) { try { await readBuilding(f, { invert: !!S.project.building?.invert }); } catch (e) { return ERRORS[e.code] ? e.code : 'building-image'; } const r = await act(() => store.setFile(S.project.id, 'building', null, f)); await refresh(); return r ? '' : 'error'; }
+async function setLogo() { const [f] = await pickFiles('image/png,image/jpeg,image/webp,image/svg+xml', false); if (f && !await putLogo(f)) say('この画像は開けません。PNGかSVGにしてください'); }
+async function putLogo(f) { try { const u = URL.createObjectURL(f), i = new Image(); i.src = u; await i.decode(); URL.revokeObjectURL(u); } catch { return false; } const r = await act(() => store.setFile(S.project.id, 'logo', null, f)); await refresh(); return !!r; }
 const SOUND_TYPE = { mp3: 'audio/mpeg', wav: 'audio/wav', m4a: 'audio/mp4' };
 async function setSound(k, name) {
   const [f] = await pickFiles('.mp3,.wav,.m4a,audio/mpeg,audio/wav,audio/mp4', false); if (!f) return;
   // 先に読めるか試す。だめなら、今の音はそのまま
   let b; try { b = await new OfflineAudioContext(2, 48000, 48000).decodeAudioData(await f.arrayBuffer()); } catch { await ask({ title: 'この音は使えません', text: 'このブラウザで読めない形式か、壊れています。MP3・WAV・M4Aのどれかで書き出し直して、もう一度選んでください。今までの音はそのままです。', ok: '閉じる', only: true }); return; }
   if (!await ask({ title: `${name}に登録しますか？`, text: `「${f.name}」（${Math.floor(b.duration / 60)}分${Math.round(b.duration % 60)}秒）。この音を会場で流すために必要な権利を確かめましたか？${b.duration > 900 ? ' 15分を超える音は、動作が重くなることがあります。' : ''}`, ok: '確かめたので登録する' })) return;
-  const file = new File([f], f.name, { type: /^audio\//.test(f.type) ? f.type : SOUND_TYPE[f.name.split('.').pop().toLowerCase()] || 'audio/mpeg' }); await act(() => store.setFile(S.project.id, 'sound', k, file)); refresh();
+  await putSound(k, f);
 }
+async function putSound(k, f) { const file = new File([f], f.name, { type: /^audio\//.test(f.type) ? f.type : SOUND_TYPE[f.name.split('.').pop().toLowerCase()] || 'audio/mpeg' }), r = await act(() => store.setFile(S.project.id, 'sound', k, file)); await refresh(); return !!r; }
 let local = null;
 async function audition(s, seam) {
   if (local) { try { local.src.stop(); } catch { /* もう止まっている */ } local.ctx.close(); local = null; } if (connected() && S.status.sound.allowed) return bus.send('show', 'audition', s ? { blob: await store.asset(s.asset), seam, volume: s.volume } : { stop: true }); if (!s) return;

@@ -11,8 +11,8 @@ export function photos(receive, seen = new Map()) {
     head: (h) => { head = h; got = 0; parts = []; },
     part: (ws, data) => {
       if (!head) return; parts.push(data); got += data.byteLength; if (got < head.size) return;
-      const h = head, blob = new Blob(parts, { type: 'image/jpeg' }); head = null; parts = []; if (got !== h.size) return ws.send(JSON.stringify({ id: h.id, code: 'error' }));
-      let job = seen.get(h.photo); if (!job) { job = Promise.resolve(receive(blob)).catch((e) => { console.error(e); return { code: 'error' }; }); seen.set(h.photo, job); job.then((r) => { if (['error', 'busy'].includes(r.code)) seen.delete(h.photo); }); if (seen.size > 500) seen.delete(seen.keys().next().value); }
+      const h = head, blob = new Blob(parts, { type: h.kind ? h.type : 'image/jpeg' }); head = null; parts = []; if (got !== h.size) return ws.send(JSON.stringify({ id: h.id, code: 'error' }));
+      let job = seen.get(h.photo); if (!job) { job = Promise.resolve(receive(blob, h)).catch((e) => { console.error(e); return { code: 'error' }; }); seen.set(h.photo, job); job.then((r) => { if (['error', 'busy'].includes(r.code)) seen.delete(h.photo); }); if (seen.size > 500) seen.delete(seen.keys().next().value); }
       job.then((r) => { if (ws.readyState === 1) ws.send(JSON.stringify({ id: h.id, ...r })); });
     },
   };
