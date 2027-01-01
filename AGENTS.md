@@ -48,6 +48,9 @@ ChatGPT、Claude、Geminiなどの開発担当は、変更前にこのファイ�
 - 見本の建物「洋館」は全作品で同じ形にする。`site/Shared/studio/mansion.js`・`mansion-model.js` から読み込み、作品ごとに描き直さない。
 - 原則として共通UIを改変せず、カスタム設定のみを追加する。共通モジュールの仕様を変更する場合は既存作品も動作確認する。
 
+## 色選び（全種類で共通）
+- 色を選ぶ欄は `<input type="color">` で書き、ページの `<head>` の最初のスクリプトとして `site/Shared/color-picker/color-picker.js` を必ず読み込む（[説明](docs/color-picker.md)）。ブラウザやOSの標準のカラーパネルは使わない。MacのSafariで固まったため（2027-01-01に決めた）。作品ごとに別の色選びを作らない。
+
 ## 新作登録
 1. 次の番号のフォルダを作り、その中で作品を完成させる。
 2. その種類の `catalog.js`（制作ツールは `site/Tools/catalog.js`）に1行追加する。説明を `docs/種類/フォルダ名.md` に書き、`docs/種類/README.md` の表に1行足す。一番上の `README.md` は作品数だけ直す。作品名は英語名（`name`）と日本語名（`ja`）の両方を必ず書き、表も「Lotus 蓮」のように並べる。良い和訳がない、または和訳すると野暮ったい作品はカタカナにする（例：Phyllotaxis＝フィロタキシス）。`category`（既存の10カテゴリーから主分類1つ）、`tags`（実装機能に基づくタグ）、必要に応じて `pm`（建物画像入力の種類）を書く。`site/Tools/media/` に、静止画 `thumbs/T-番号.webp` と `stills/T-番号.webp`、見本の動画 `clips/T-番号.mp4` も用意する（[docs/Home.md](docs/Home.md)）。Black・Line・Nothing等の専用建物画像入力がある作品には必ず `PM特化` を付ける（共通の建物マスク機能を含み、汎用画像入力や位置合わせ用下絵のみは除く）。タグは [docs/categories.md](docs/categories.md)に従い、共通モジュールの機能も確認する。既存作品の仕様変更時もタグを更新する。

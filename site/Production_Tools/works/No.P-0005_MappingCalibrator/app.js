@@ -67,14 +67,14 @@ function members(k=sel){
  const L=areas(),o=A.list[k-1],w=q=>q.x1-q.x0+1,h=q=>q.y1-q.y0+1,near=(a,b)=>Math.abs(a-b)<=Math.max(3,b*.06),all=L.map((q,i)=>i+1);
  return scope==='one'?[k]:scope==='shape'?all.filter(i=>{const q=A.list[i-1];return i===k||near(w(q),w(o))&&near(h(q),h(o))&&near(q.area,o.area)}):all.filter(i=>s.mode==='each'?L[i-1].kind===L[k-1].kind:L[i-1].g===L[k-1].g);
 }
-function edit(v){ // v は {c:色}・{off:使わない}・{k:種類} のどれか
+function edit(v,live=false){ // v は {c:色}・{off:使わない}・{k:種類} のどれか
  const g=areas()[sel-1].g,group=scope==='group'&&s.mode!=='each',ids=new Set(members());
  const change=(q)=>{const e={...q,...v};if('k' in v)delete e.c;if(group){for(const n in v)delete e[n]}return e},old=new Map;
  for(const q of s.edits){const k=A.lab[q.y*A.w+q.x];if(ids.has(k))old.set(k,{...old.get(k),...q})}
  s.edits=s.edits.filter(q=>!ids.has(A.lab[q.y*A.w+q.x]));
  for(const k of ids){const [x,y]=A.list[k-1].at,e={...change(old.get(k)??{}),x,y};if('c' in e||'off' in e||'k' in e)s.edits.push(e)}
  if(group&&v.c)paintGroup(g,v.c);if(group&&'off' in v)s.hide=v.off?[...new Set([...s.hide,g])]:s.hide.filter(q=>q!==g);
- if('off' in v)redoCheck();commit();
+ if(live){show();return}if('off' in v)redoCheck();commit();
 }
 const paintGroup=(g,c)=>{if(/\d$/.test(g))s.tones={...s.tones,[g.at(-1)]:c};else s.kinds={...s.kinds,[g]:c}};
 const ready=()=>!!A?.lab&&!busy,usable=()=>ready()?areas().filter(a=>!a.off).length:0;
@@ -206,7 +206,7 @@ function secAlign(){
  const first=!!a&&phone();// スマホでは、選んだ場所の設定を一番上に出す
  return [h('h2',{},'型合わせ'),first&&[...picked(a),h('hr')],
   h('div',{className:'stack'},h('span',{},'塗り方'),pressed(MODES,s.mode,v=>{s.mode=v}),h('p',{className:'soft small'},SAY[s.mode])),
-  s.mode!=='each'&&h('div',{className:'kinds'},order.map(g=>h('label',{className:s.hide.includes(g)?'off':''},h('input',{id:'k-'+g,type:'color',value:colorOf(g),'aria-label':groupName(g)+'の色',onchange:e=>{paintGroup(g,e.target.value.toUpperCase());commit()}}),h('b',{},groupName(g)),h('span',{className:'soft'},s.hide.includes(g)?'使わない':rows.get(g)+'か所')))),
+  s.mode!=='each'&&h('div',{className:'kinds'},order.map(g=>h('label',{className:s.hide.includes(g)?'off':''},h('input',{id:'k-'+g,type:'color',value:colorOf(g),'aria-label':groupName(g)+'の色',oninput:e=>{paintGroup(g,e.target.value.toUpperCase());show()},onchange:commit}),h('b',{},groupName(g)),h('span',{className:'soft'},s.hide.includes(g)?'使わない':rows.get(g)+'か所')))),
   h('div',{className:'stack'},h('span',{},'線'),pressed([['white','白'],['black','黒'],['none','なし']],s.line,v=>{s.line=v})),h('hr'),
   a?!first&&picked(a):h('p',{className:'soft'},ready()&&!L.length?'塗り分ける場所がありません。':(phone()?'上の絵の':'絵の中の')+'場所を押すと、色や種類を直したり、使わない場所（黒）にしたりできます。'),
   off>0&&btn(`使わない${off}か所を、全部戻す`,()=>{s.hide=[];s.edits=s.edits.map(({off,...e})=>e).filter(e=>e.c||e.k);redoCheck();commit()},{className:'text left'}),
@@ -217,7 +217,7 @@ function picked(a){
  return [h('div',{className:'head'},h('h3',{},`選んだ場所：${s.mode==='each'?E.KIND[a.kind][0]:groupName(a.g)}${a.off?'（使わない）':''}`)),
   h('div',{className:'seg even scope'},[['one','ここだけ'],['shape','同じ形'],['group','同じ種類']].map(([v,t])=>btn([t,h('small',{},n(v)+'か所')],()=>set(v),{'aria-pressed':String(scope===v)}))),
   !a.off&&h('div',{className:'swatches'},E.PALETTE.map((c,i)=>{const b=h('button',{type:'button','aria-label':`色${i+1}`,title:c,'aria-pressed':String(a.c===c),onclick:()=>edit({c})});b.style.background=c;return b})),
-  !a.off&&h('label',{className:'pick'},'ほかの色',h('input',{type:'color',value:a.c,onchange:e=>edit({c:e.target.value.toUpperCase()})})),
+  !a.off&&h('label',{className:'pick'},'ほかの色',h('input',{id:'k-pick',type:'color',value:a.c,'aria-label':'選んだ場所の色',oninput:e=>edit({c:e.target.value.toUpperCase()},true),onchange:e=>edit({c:e.target.value.toUpperCase()})})),
   !a.off&&scope!=='group'&&s.mode!=='each'&&h('div',{className:'stack'},h('span',{},'種類が違う時は'),h('div',{className:'grid3'},Object.entries(E.KIND).map(([k,[t]])=>btn(t,()=>edit({k}),{'aria-pressed':String(a.kind===k)})))),
   btn(a.off?'使う':'使わない'+(touch.matches?'':'（Delete）'),()=>edit({off:!a.off}),{className:'btn wide'})];
 }
@@ -228,7 +228,7 @@ function secWarp(){
  return [h('h2',{},'歪み補正'),
   ready()&&(!n?h('p',{className:'warn small'},'映す場所がありません。「画像」で線の拾い方を変えるか、「型合わせ」で使う場所を戻してください。'):!s.ok&&h('p',{className:'warn small'},'書き出す前に、「型合わせ」で塗り分けを確認してください。')),
   h('div',{className:'stack'},h('span',{},'縞の色の組み合わせ'),h('div',{className:'combos'},P.PAIRS.map(([name,a,b])=>{const e=h('button',{type:'button',title:name,'aria-label':name,'aria-pressed':String(s.stripe[0]===a&&s.stripe[1]===b),onclick:()=>{s.stripe=[a,b];commit()}});e.style.background=`repeating-linear-gradient(120deg,${a} 0 12px,${b} 12px 24px)`;return e}))),
-  h('div',{className:'two stripes'},s.stripe.map((c,i)=>h('label',{className:'pick'},'色'+(i+1),h('input',{id:'c-'+i,type:'color',value:c,onchange:e=>{s.stripe=s.stripe.map((q,j)=>j===i?e.target.value.toUpperCase():q);commit()}})))),
+  h('div',{className:'two stripes'},s.stripe.map((c,i)=>h('label',{className:'pick'},'色'+(i+1),h('input',{id:'c-'+i,type:'color',value:c,'aria-label':'縞の色'+(i+1),oninput:e=>{s.stripe=s.stripe.map((q,j)=>j===i?e.target.value.toUpperCase():q);show()},onchange:commit})))),
   slide('angle','縞の傾き',s.angle,-60,60,5,v=>v+'度',v=>{s.angle=v}),
   slide('flow','縞の速さ',s.flow,0,4,.5,v=>v?`毎秒${v}本`:'止める',v=>{s.flow=v}),h('p',{className:'soft small'},s.flow?`左から右へ、毎秒${Math.round(P.drift(look(),total()/s.fps))}px動きます。`:'縞は止まったままです。'),
   px('band','縞1本の幅',s.band,band,2,Math.max(p.w,p.h)>>1,v=>{s.band=v}),px('ball','球の直径',s.ball,d,4,Math.min(p.w,p.h),v=>{s.ball=v}),h('hr'),
