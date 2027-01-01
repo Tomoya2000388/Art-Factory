@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; font-src 'self'; connect-src 'none'; form-action 'none'; object-src 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Storyboard Creator｜Art Factory</title>
+<link rel="icon" href="../../../Shared/logo/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../../Shared/logo/favicon-48.png" sizes="48x48" type="image/png">
+<link rel="apple-touch-icon" href="../../../Shared/logo/touch-icon.png">
+<link rel="stylesheet" href="../../../Shared/support-kit/ui.css?v=2">
+<link rel="stylesheet" href="styles.css?v=2">
+</head>
+<body>
+<header id="bar">
+ <a class="home" href="../../#P-0004"><img src="../../../Shared/logo/horizontal.svg" alt="Art Factory" width="153" height="26"><img class="mark" src="../../../Shared/logo/mark.svg" alt="Art Factory"></a>
+ <h1>Storyboard Creator</h1>
+ <span id="state" role="status"></span>
+ <button id="b-undo" class="btn icon" aria-label="元に戻す" title="元に戻す（Ctrl+Z）"><svg viewBox="0 0 24 24"><path d="M8 5 4 9l4 4M4 9h10a5 5 0 0 1 0 10H8"/></svg></button>
+ <button id="b-redo" class="btn icon" aria-label="やり直す" title="やり直す（Ctrl+Shift+Z）"><svg viewBox="0 0 24 24"><path d="m16 5 4 4-4 4M20 9H10a5 5 0 0 0 0 10h6"/></svg></button>
+ <button id="b-export" class="btn solid">PDFを保存</button>
+</header>
+<div id="banner" role="alert" hidden></div>
+<div id="app">
+ <aside id="list" aria-label="建物の型と台紙の形"></aside>
+ <main>
+  <section id="view" aria-label="台紙の見本"></section>
+  <section id="info"></section>
+  <section id="strip" aria-label="全部のページ"></section>
+  <nav id="tabs" role="tablist" aria-label="設定の切り替え"></nav>
+ </main>
+ <aside id="edit" aria-label="台紙の設定"></aside>
+</div>
+<div id="print" aria-hidden="true"></div>
+<dialog id="dlg"></dialog>
+<div id="toast" role="status"></div>
+<noscript>このツールにはJavaScriptが必要です。</noscript>
+<script type="module" src="app.js?v=3"></script>
+</body>
+</html>

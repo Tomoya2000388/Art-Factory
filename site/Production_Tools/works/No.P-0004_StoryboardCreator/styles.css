@@ -1,0 +1,51 @@
+/* No.P-0004 だけの見た目。共通の形は Shared/support-kit/ui.css */
+#bar h1{margin:0;align-self:center;font-size:18px;font-weight:700;white-space:nowrap}
+#b-export.off{background:none;color:var(--soft);font-weight:500;border-left:1px solid var(--line)}
+.small{font-size:13px}.wide{width:100%}#list>*,#edit>*,.sec>*{flex:none}
+body.over main{outline:3px solid var(--ink);outline-offset:-3px}
+/* 紙：黒の中に、白い紙だけが浮かぶ */
+#view{padding:20px;display:grid;place-items:center;overflow:hidden;container-type:size}#view.zoom{overflow:auto;place-items:start}
+.sheet{--w:min(100cqw,100cqh*var(--r));display:block;flex:none;padding:0;border:0;background:#fff;width:var(--w);aspect-ratio:var(--r);cursor:zoom-in}.sheet.zoom{--w:max(180cqw,1100px);cursor:zoom-out;margin:auto}
+.sheet svg,#strip svg{display:block;width:100%;height:100%;stroke:none}
+svg text{stroke:none}
+#info{min-height:57px}.pages{gap:4px}.pages span{min-width:64px;text-align:center}.pages b{font-size:18px}.pages .btn{border:0}
+.why{color:var(--warn);font-weight:700}
+#strip{flex:none;display:flex;gap:10px;overflow-x:auto;padding:12px var(--gap) 14px;border-top:1px solid var(--line)}
+#strip button{flex:none;height:84px;aspect-ratio:var(--r);padding:0;border:0;background:#fff;opacity:.42;transition:opacity .2s}#strip button[aria-current=true]{opacity:1;outline:2px solid var(--ink);outline-offset:3px}
+@media(hover:hover){#strip button:hover{opacity:.8}}
+/* 設定 */
+.pic{background:#fff;color:#555;display:grid;place-items:center;min-height:64px;padding:8px}.pic img{display:block;max-width:100%;max-height:150px}
+.file{min-width:0;flex:1}.file b,.file small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.file small{color:var(--soft);font-size:12px}.item{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}.item .file{flex:1 1 180px}.item .seg{flex:1 1 150px}.item .seg .btn:first-child{flex:1}
+.shapes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.shape{display:grid;justify-items:center;align-content:end;gap:0;padding:12px 4px 8px;min-height:112px}.shape svg{stroke-width:.5;margin-bottom:8px;width:50px;height:70px}.shape .m{opacity:.4;fill:currentColor;stroke:none}.shape b{font-size:13px}.shape small{font-size:12px;opacity:.75}
+.num{display:flex;align-items:center;justify-content:space-between;gap:12px}.num input{width:72px!important;text-align:center;border-color:var(--edge)!important;font-weight:700}.num .seg .btn:first-child{border-right:0}.num .seg .btn:last-child{border-left:0}
+.sum{display:flex;align-items:baseline;gap:10px}.sum b{font-size:26px;line-height:1.2}
+.levels{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.levels .btn{padding:0}.levels .btn{font-size:13px}
+.ask{border:1px solid var(--line);padding:6px 12px 10px}.ask.todo{border-color:var(--warn)}
+.field{display:grid;gap:4px}.field label{font-size:13px}.field p:empty{display:none}.field p span{display:inline-block;margin-right:12px}.fix{display:grid;gap:4px;border-left:2px solid var(--warn);padding-left:10px}.fix .row{flex-wrap:nowrap}.fix input{flex:1}
+.sec{display:flex;flex-direction:column;gap:14px}
+i.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--warn);margin-left:5px;vertical-align:middle}
+.blank .sheet{opacity:.55}
+@media(max-height:720px){#strip button{height:60px}}
+/* タブレットを横に持った時：左に紙、右に切り替え付きの設定。大きく押せる */
+.one #app{grid-template-columns:minmax(0,1fr) 372px}.one #list{display:none}
+.side{position:sticky;top:-16px;z-index:1;margin:-16px -16px 2px;display:grid;grid-template-columns:repeat(4,1fr);background:var(--bg);border-bottom:1px solid var(--line)}.side button{min-height:56px;padding:0;background:none;border:0;border-bottom:2px solid transparent;color:var(--soft);font-size:15px}.side [aria-selected=true]{color:var(--ink);font-weight:700;border-color:var(--ink)}
+.one .levels .btn{min-height:52px;font-size:14px}.one .shape{min-height:128px}.one .shape b{font-size:14px}.one .pic img{max-height:180px}.one h1{padding-left:0}
+/* スマホと、縦に持ったタブレット：上に紙、下に設定、一番下に切り替え */
+.phone{
+ & #bar h1{flex:1;font-size:16px;min-width:0;overflow:hidden;text-overflow:ellipsis}& #b-redo{display:none}& #state:not(:empty){display:block;position:fixed;left:50%;top:calc(60px + env(safe-area-inset-top));transform:translateX(-50%);background:var(--ink);color:#111;padding:4px 12px;font-weight:700;z-index:3;margin:0}
+ & #app{display:flex}& #view{order:1;flex:none;height:46dvh;padding:12px;border-top:1px solid var(--line)}& #view.zoom{height:62dvh}
+ & .sheet.zoom{--w:max(230cqw,900px)}
+ & #info{order:2;padding:0;gap:0;flex-wrap:nowrap;min-height:52px;border-bottom:1px solid var(--line)}& #info .icon{height:52px;width:48px}& .pages span{min-width:48px}& #info>.btn{height:52px;border-width:0 1px;border-color:var(--line);order:0}& .why,& .ok{flex:1;min-width:0;padding:0 12px;font-size:13px;text-align:left;line-height:1.4}
+ & #edit{order:3;display:flex;flex:1;min-height:0;padding:16px 14px 20px}
+ & .shapes{gap:0}& .shape{min-height:112px;padding:10px 0 8px;margin-right:-1px;white-space:normal}& .shape b{font-size:12px}& .shape small{font-size:11px}& .shape svg{width:40px;height:56px}
+ & .num .seg .btn{width:52px;min-height:48px}& .num input{height:48px}& .levels .btn{min-height:50px}& .pic{display:none}& .check{min-height:48px}
+}
+@media(min-width:601px){.phone{& #view{height:46dvh;padding:20px}& #edit{padding:20px 28px}& .pic{display:grid}& .sec{gap:18px}& .shape{min-height:136px}& .shape b{font-size:15px}& .shape small{font-size:13px}& .shape svg{width:56px;height:78px}& .levels{grid-template-columns:repeat(8,1fr)}& .why,& .ok{font-size:15px}& #info,& #info .icon,& #info>.btn{height:60px}& .field{grid-template-columns:150px 1fr;align-items:center}& .field>p,& .fix{grid-column:2}}}
+@media(max-height:500px){.phone #view{height:44dvh}}
+/* 印刷：余白は台紙の中に入っているので、紙いっぱいに置く（ブラウザの日付やURLも入らない） */
+#print{display:none}
+@page{size:A4 portrait;margin:0}
+@media print{
+ html,body{height:auto;background:#fff;overflow:visible;display:block;color:#000}body>:not(#print){display:none!important}#print{display:block}#print p{padding:20mm;font-size:16px}
+ .leaf{width:210mm;height:296.8mm;overflow:hidden;break-after:page;break-inside:avoid}.leaf:last-child{break-after:auto}.leaf svg{display:block;width:210mm;height:297mm;stroke:none}
+}

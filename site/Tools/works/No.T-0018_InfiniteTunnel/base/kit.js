@@ -1,0 +1,10 @@
+// 制作画面の土台。画面・再生・書き出し・キーフレームは共通の studio/scene.js、描画と建物の読み取りはこの作品のものを使う。
+import * as THREE from '../vendor/three.r170.module.min.js';
+import {createPipeline,makeEnvironment} from './render.js?v=20261231-14';
+import {analyze,inkRatio} from './building.js';
+import {WALLS,paintWall,traceShapes} from './wall.js';
+import {sampleBuilding} from './samples.js?v=20261231-14';
+import {createRunWork} from '../../../../Shared/studio/scene.js?v=20261231-14';
+export * from '../../../../Shared/studio/scene.js?v=20261231-14';
+export {THREE};
+export const runWork=createRunWork({THREE,createPipeline,makeEnvironment,WALLS,paintWall,traceShapes,base:{analyze,inkRatio,sampleBuilding}});

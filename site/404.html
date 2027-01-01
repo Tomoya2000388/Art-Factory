@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Art Factory</title>
+<style>body{margin:0;min-height:100vh;display:grid;place-content:center;text-align:center;background:#050608;color:#f5f4f0;font:16px/1.8 system-ui,"Hiragino Sans","Yu Gothic UI",sans-serif}a{color:inherit}</style>
+<script>
+// 以前のURLを、今の場所へ送る。フォルダ名が「No.」で始まる古いURLだけを扱い、works/ の中（今のURL）は送り直さない。
+//  2026-12-30：作品番号の振り直し（No.0003_… → No.T-0002_… など）
+//  2027-01-01：フォルダの整理（No.T-0001_…/ → Tools/works/No.T-0001_…/、No.0000_Home/… → Home/・Tools/ など）
+(()=>{
+ const m=/^(.*?\/)No\.([^/]+)(\/.*)?$/.exec(location.pathname);if(!m||/\/works\/$/.test(m[1]))return;
+ let [,base,name,rest='/']=m;const go=to=>location.replace(base+to+location.search+location.hash);
+ if(name==='0000_Home'){
+  const table=[[/^\/(?:next\/)?(phone|tablet|desktop)\//,'Tools/$1/'],[/^\/next\/touch\//,'Home/'],[/^\/interactive\//,'Interactive/'],[/^\/support-trial\//,'Production_Tools/'],[/^\/support\/(?:next\/)?/,'Production_Tools/'],[/^\/benchmark\//,'Home/benchmark/'],[/^\/studio\//,'Shared/studio/']];
+  for(const [from,to] of table)if(from.test(rest))return go(rest.replace(from,to));
+  return go('Home/');
+ }
+ // 振り直した直後の短い間だけ使ったURL
+ if(/^I-000(2_GazeSwirl|1_ParticleTrail)$/.test(name))name='I-0001_GazeSwirl';
+ const old=/^(\d{4})(_.+)$/.exec(name);
+ if(old){const n=Number(old[1]);if(n<1||n>67)return;name=(n===1?'T-0001':n===2?'I-0001':'T-'+String(n-1).padStart(4,'0'))+old[2];if(n===2)rest='/'} // I-0001の録画版（studio.html）はなくした
+ const dir={T:'Tools',I:'Interactive',P:'Production_Tools'}[/^([TIP])-\d{4}_/.exec(name)?.[1]];
+ if(dir)go(dir+'/works/No.'+name+rest);
+})();
+</script></head>
+<body><main><p>ページが見つかりません。</p><p><a id="home" href="/">Art Factory の入口へ</a></p></main>
+<script>
+// GitHub Pagesでは /Art-Factory/ の下、独自ドメインやCloudflareでは一番上が入口になる
+if(location.hostname.endsWith('.github.io'))document.getElementById('home').href='/'+location.pathname.split('/')[1]+'/';
+</script></body></html>

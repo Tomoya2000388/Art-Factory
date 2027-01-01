@@ -1,0 +1,92 @@
+/* 制作支援ツール（P-）の標準UI。もとは No.P-0001 Color Palette Manager の画面。使い方は docs/support-kit.md。
+   黒地に白、細い線、角ばったボタン、選ぶと反転（作品のタッチ版 studio/touch-skin.css と同じ見た目）。色が付くのは扱う中身だけ。
+   横長の画面は3列：左＝一覧（#list）／中央＝作業（main）／右＝編集（#edit）。上に帯（#bar）。
+   幅900px以下（body.phone、ui.js の narrow が付ける）は縦1列で、切り替え（#tabs）が一番下に来る */
+@font-face{font-family:Archivo;src:url(../fonts/archivo.woff2) format('woff2');font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+:root{--bg:#000;--panel:#000;--ink:#f5f4f0;--soft:#b4b7b6;--line:rgba(245,244,240,.17);--edge:rgba(245,244,240,.38);--warn:#ffd27a;--accent:#00dcef;--gap:16px;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{display:flex;flex-direction:column;height:100dvh;background:var(--bg);color:var(--ink);font:400 14px/1.6 Archivo,"Hiragino Sans","Yu Gothic UI","Noto Sans JP",sans-serif;font-variant-numeric:tabular-nums;overflow:hidden}
+[hidden]{display:none!important}
+button,input,select{font:inherit;color:inherit;border-radius:0}
+button{cursor:pointer}
+h2,h3,p{margin:0}h2{font-size:18px;font-weight:700;line-height:1.4}h3{font-size:14px;font-weight:700}
+hr{width:100%;border:0;border-top:1px solid var(--line);margin:0}
+.soft{color:var(--soft)}.warn{color:var(--warn);font-weight:700}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+
+/* 部品 */
+.btn{min-height:40px;padding:0 14px;background:none;border:1px solid var(--edge);font-weight:500;white-space:nowrap;transition:background-color .2s,color .2s}
+.btn:active,.btn[aria-pressed=true],.solid{background:var(--ink);border-color:var(--ink);color:#111;font-weight:700}
+.btn:disabled{opacity:.35;cursor:default;background:none;color:inherit}
+.icon{width:40px;padding:0;display:inline-grid;place-items:center;flex:none}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:square}
+.text{background:none;border:0;padding:0;min-height:36px;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--edge)}
+input:not([type=range],[type=checkbox],[type=file]),select{width:100%;min-width:0;height:40px;padding:0 10px;background:#000;border:1px solid var(--line);font-size:15px}
+input[type=number]{appearance:textfield;-moz-appearance:textfield}input::-webkit-inner-spin-button{appearance:none;-webkit-appearance:none;margin:0}
+textarea{width:100%;padding:8px 10px;background:#000;border:1px solid var(--line);border-radius:0;color:inherit;font:inherit;font-size:15px;line-height:1.6;resize:vertical;min-height:88px}
+input[aria-invalid=true]{border-color:var(--warn)}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--ink);flex:none;margin:0}
+/* つまみは、細い線と白い点 */
+input[type=range]{appearance:none;-webkit-appearance:none;width:100%;height:28px;margin:0;background:linear-gradient(var(--edge),var(--edge)) center/100% 1px no-repeat}
+input[type=range]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 4px var(--bg)}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border:0;border-radius:50%;background:var(--ink);box-shadow:0 0 0 4px var(--bg)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.stack{display:grid;gap:4px;font-size:13px}
+.check{display:flex;align-items:center;gap:10px;min-height:40px}
+.seg{display:flex}.seg .btn+.btn{border-left:0}
+@media(hover:hover){.btn:not(:disabled):hover{background:var(--ink);color:#111}}
+
+/* 上の帯 */
+#bar{display:flex;align-items:stretch;flex:none;height:calc(56px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 0 0 max(20px,env(safe-area-inset-left));border-bottom:1px solid var(--line)}
+.home{display:grid;place-items:center;margin-right:20px;flex:none}.home img{display:block}.home .mark,#b-title{display:none}
+#name{flex:1;max-width:520px;height:auto!important;background:none;border-color:transparent;font-size:18px;font-weight:700}#name:focus{outline-offset:-6px}@media(hover:hover){#name:hover{background:rgba(245,244,240,.07)}}
+#bar .btn{height:100%;border-width:0}#bar .icon{width:52px}#b-export{padding:0 28px;min-width:120px}#b-list{border-left:1px solid var(--line)!important;border-right:1px solid var(--line)!important;padding:0 20px}
+#state{align-self:center;margin-left:auto;padding:0 12px;color:var(--soft);font-size:13px;white-space:nowrap}
+#banner{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:8px 16px;background:var(--warn);color:#111;font-weight:700}
+#banner .btn{border-color:#111}#banner .btn:hover{background:#111;color:#fff}
+
+/* 3列 */
+#app{flex:1;min-height:0;display:grid;grid-template-columns:232px minmax(0,1fr) 332px}
+#list,#edit{overflow:auto;padding:var(--gap);background:var(--panel);display:flex;flex-direction:column}
+#list{border-right:1px solid var(--line);gap:10px}#edit{border-left:1px solid var(--line);gap:14px}
+main{min-width:0;min-height:0;display:flex;flex-direction:column}
+@media(min-width:1181px){#b-list{display:none}}
+.foot{margin-top:auto;padding-top:12px;display:flex;flex-wrap:wrap;gap:0 16px}
+#info{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:8px var(--gap);border-top:1px solid var(--line)}
+#info .right{margin-left:auto}
+#tabs{flex:none;display:flex;gap:28px;padding:0 var(--gap);overflow-x:auto;border-bottom:1px solid var(--line)}
+#tabs button{background:none;border:0;border-bottom:2px solid transparent;min-height:48px;padding:0;color:var(--soft);white-space:nowrap}
+#tabs [aria-selected=true]{color:var(--ink);font-weight:700;border-color:var(--ink)}
+#view{flex:1;min-height:0;overflow:auto;padding:12px var(--gap);display:flex;flex-direction:column;gap:12px}
+
+/* 小窓・お知らせ */
+dialog{width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 32px);padding:20px;background:var(--panel);color:inherit;border:1px solid var(--edge);overflow:auto}
+dialog::backdrop,#shade{background:rgba(0,0,0,.65)}#shade{position:fixed;inset:0;z-index:5}
+dialog[open]{display:grid;gap:16px}
+#toast{position:fixed;left:50%;bottom:max(24px,env(safe-area-inset-bottom));transform:translate(-50%,20px);max-width:calc(100vw - 24px);padding:10px 18px;background:var(--ink);color:#111;font-weight:700;opacity:0;pointer-events:none;transition:.2s;z-index:20;overflow-wrap:anywhere}#toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* タブレット横：一覧は引き出し */
+@media(max-width:1180px){
+ #app{grid-template-columns:minmax(0,1fr) 324px}
+ #list{position:fixed;z-index:6;inset:0 auto 0 0;width:min(320px,86vw);padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));transform:translateX(-100%);visibility:hidden;transition:transform .25s,visibility .25s}#list.open{transform:none;visibility:visible}
+}
+@media(pointer:coarse){.btn,.text,input:not([type=range],[type=checkbox]),select,.check{min-height:44px}.icon{width:44px}input:not([type=range],[type=checkbox]),select,textarea{font-size:16px}input[type=range]{height:44px}}
+/* スマホと、縦に持ったタブレット：縦1列。上の帯はマーク・名前（押すと一覧）・元に戻す・書き出し、一番下に切り替え */
+.phone{
+ --gap:12px;
+ & #bar{height:auto;padding:env(safe-area-inset-top) 0 0;border:0}
+ & .home{width:52px;height:52px;margin:0}& .home img{display:none}& .home .mark{display:block;height:26px;width:auto}
+ & #b-list,& #name,& #state{display:none}& #state.warn{display:block;margin:0}
+ & #b-title{display:flex;align-items:center;gap:4px;flex:1;min-width:0;min-height:52px;padding:0 4px;font-size:17px;font-weight:700;background:none;color:inherit}& #b-title span{overflow:hidden;text-overflow:ellipsis}& #b-title svg{flex:none;width:18px}
+ & #b-undo,& #b-redo{width:44px;height:52px}& #b-export{height:52px;min-width:0;padding:0 14px;margin-left:4px}
+ & #app{display:flex;flex-direction:column}& main{display:contents}
+ & #edit{border:0;padding:12px;gap:12px;overscroll-behavior:contain}& #view{overscroll-behavior:contain}
+ & #tabs{order:9;gap:0;padding:0 0 env(safe-area-inset-bottom);border:0;border-top:1px solid var(--line);background:var(--bg);overflow:visible}
+ & #tabs button{flex:1;min-width:0;min-height:54px;font-size:13px;border:0;border-top:2px solid transparent}& #tabs [aria-selected=true]{border-color:var(--ink)}
+ & #toast{bottom:calc(66px + env(safe-area-inset-bottom))}
+ & dialog{width:100%;max-width:none;margin:auto 0 0;max-height:calc(100dvh - 40px);border-width:1px 0 0;padding:16px 16px max(16px,env(safe-area-inset-bottom))}
+}
+@media(min-width:601px){.phone{--gap:20px;& #edit{padding:16px 20px}& #tabs button{font-size:15px;min-height:60px}& dialog{width:min(620px,100%);margin:auto;border-width:1px}}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
