@@ -32,7 +32,7 @@ function reach(a, w, left, right, top, bottom) {
 export function place(a, w, resume) {
   const b = w.body(a.type), m = b.size * w.unit * 0.55;
   Object.assign(a, {
-    depth: b.settles ? rnd(0.1, 0.5) : rnd(0, 0.9), yaw: Math.random() < 0.5 ? 0 : Math.PI, spin: 0, bend: 0, roll: 0, phase: rnd(0, TAU), amp: 1, pulse: 0, pace: rnd(0.85, 1.15), seed: Math.random(),
+    depth: b.settles ? rnd(0.1, 0.5) : 0.03, yaw: Math.random() < 0.5 ? 0 : Math.PI, spin: 0, bend: 0, roll: 0, phase: rnd(0, TAU), amp: 1, pulse: 0, pace: rnd(0.85, 1.15), seed: Math.random(),
     vx: 0, vy: 0, clock: 0, goal: 0, tx: 0, ty: 0, burst: 0, wait: rnd(0.5, 2), fade: 1, splashed: !!resume, grow: 1,
     x: a.spot ? a.spot.x : rnd(Math.min(m, w.aspect / 2), Math.max(w.aspect - m, w.aspect / 2)), y: -b.size * w.unit * 0.55,
   });
@@ -45,7 +45,11 @@ export function place(a, w, resume) {
     if (Number.isFinite(resume.x)) { a.x = clamp(resume.x, 0, 1) * w.aspect; a.y = resume.y; a.depth = resume.depth ?? a.depth; a.yaw = resume.yaw ?? a.yaw; }
     if (a.state === 'settled') { a.x = a.spot.x; a.y = bedY(a, w); }
   } else { a.vy = 0.82; }
+  a.turn = a.depth / 1.9;
 }
+// 手前と奥を、だれもが同じ割合で行き来する。入った時はいちばん手前にいて、約50秒ごとにまた手前へ来る
+const ROUND = 50;
+function drift(a, dt) { a.turn += dt * a.pace / ROUND; const t = a.turn % 1; a.depth = near(a.depth, 0.95 * (t < 0.5 ? 2 * t : 2 - 2 * t), 0.6, dt); }
 // 根元が着く高さと、その時の絵の中心
 export const groundY = (a) => a.spot?.y ?? FLOOR + 0.045 * (1 - a.depth * 2);
 const bedY = (a, w) => groundY(a) - FOOT * w.body(a.type).size * w.unit;
@@ -81,7 +85,7 @@ function aim(a, w) {
   a.tx = right > left ? clamp(a.x + go * rnd(0.35, 1.3), left, right) : w.aspect / 2;
   if (Math.abs(a.tx - a.x) < 0.12 && right > left) a.tx = a.x - w.aspect / 2 > 0 ? rnd(left, w.aspect * 0.5) : rnd(w.aspect * 0.5, right);
   a.ty = clamp(a.y + rnd(-0.28, 0.28), 0.13 + w.low(a.tx), a.type === 'ray' ? 0.8 : 0.74);
-  reach(a, w, left, right, 0.1, a.type === 'ray' ? 0.8 : 0.78); a.tz = clamp(a.depth + rnd(-0.35, 0.35), 0, 0.95); a.goal = rnd(6, 15);
+  reach(a, w, left, right, 0.1, a.type === 'ray' ? 0.8 : 0.78); a.goal = rnd(6, 15);
 }
 function swim(a, dt, w, out) {
   const s = SWIM[a.type], b = w.body(a.type);
@@ -116,7 +120,7 @@ function swim(a, dt, w, out) {
   const [fx, fy] = w.flow(a.x, a.y);
   a.x += (ahead + fx) * dt; a.y += (a.vy + fy) * dt;
   // 向きを変える間は奥行きにも動くので、弧を描いて見える
-  a.depth = clamp(near(a.depth, a.tz ?? a.depth, 0.12, dt) + Math.sin(a.yaw) * a.v * 0.9 * dt, 0, 1);
+  if (!out) drift(a, dt); a.depth = clamp(a.depth + Math.sin(a.yaw) * a.v * 0.9 * dt, 0, 1);
   a.roll = near(a.roll, clamp(-a.vy / (a.v + 0.03) * s.tilt, -0.5, 0.5) * Math.cos(a.yaw), 2.4, dt);
   avoid(a, w, dt, out);
   if (!out) { a.y = under(a, w, 0.08, 0.84, dt); const m = b.size * w.unit * 0.2; if (w.aspect > 2 * m) a.x = clamp(a.x, m, w.aspect - m); }
@@ -133,7 +137,7 @@ function float(a, dt, w, out) {
   a.vy += (-a.push * 0.3 * up + 0.018) * dt; a.vy *= Math.exp(-1.15 * dt);
   a.vx = near(a.vx, clamp((a.tx - a.x) * 0.12, -0.022, 0.022) * (out ? 3 : 1), 0.8, dt);
   for (const o of w.actors) if (o !== a && o.type === 'jellyfish') { const ox = a.x - o.x, d = Math.hypot(ox, a.y - o.y); if (d < 0.2 * w.unit) a.vx += Math.sign(ox || 1) * 0.02 * dt; }
-  const [fx, fy] = w.flow(a.x, a.y); a.x += (a.vx + fx * 1.4) * dt; a.y += (a.vy + fy) * dt;
+  if (!out) drift(a, dt); const [fx, fy] = w.flow(a.x, a.y); a.x += (a.vx + fx * 1.4) * dt; a.y += (a.vy + fy) * dt;
   a.yaw = 0.42 * Math.sin(a.clock * 0.23 + a.seed * 9); a.roll = near(a.roll, clamp((a.vx + fx) * 6, -0.3, 0.3) + 0.08 * Math.sin(a.clock * 0.5 + a.seed * 5), 1, dt); a.amp = 1;
   avoid(a, w, dt, out); if (!out) a.y = under(a, w, 0.1, 0.8, dt);
 }
