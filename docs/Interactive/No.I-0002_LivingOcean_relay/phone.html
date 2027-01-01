@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>絵を海へ送る｜Living Ocean</title>
+<style>
+:root{--ink:#fff;--soft:#a3a3a3;--line:rgba(255,255,255,.28);color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
+html{background:#000}body{margin:0;min-height:100dvh;display:flex;flex-direction:column;padding:max(20px,env(safe-area-inset-top)) 24px max(24px,env(safe-area-inset-bottom));max-width:520px;margin-inline:auto;background:#000;color:var(--ink);font:400 15px/1.85 -apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;-webkit-font-smoothing:antialiased}
+header svg{display:block;height:22px;width:auto}main{flex:1;display:flex;flex-direction:column}
+section{flex:1;display:flex;flex-direction:column;animation:in .6s ease both}@keyframes in{from{opacity:0}}
+h1{margin:0;font-size:28px;font-weight:600;line-height:1.4;letter-spacing:.02em}p{margin:0}small{display:block;color:var(--soft);font-size:12px;font-weight:400;line-height:1.5;letter-spacing:.02em}h1 small{margin-top:4px;font-size:13px}.soft{color:var(--soft);font-size:12px;line-height:1.8}
+.art{flex:1;display:grid;place-items:center;min-height:200px;padding:24px 0}.art svg{width:100%;max-width:320px;max-height:42dvh;fill:none;stroke:#fff;stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+.text{margin-top:14px}.acts{margin-top:28px}.acts+.soft{margin-top:20px}
+button,label.b{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;min-height:64px;padding:10px 20px;border:1px solid var(--line);border-radius:0;background:#000;color:#fff;font-family:inherit;font-weight:600;font-size:17px;line-height:1.4;text-align:left;cursor:pointer}
+.acts>*+*{margin-top:12px}.main{background:#fff!important;color:#000!important;border-color:#fff!important}.main small{color:#595959}button:active,label.b:active{opacity:.65}
+input{position:absolute;opacity:0;width:1px;height:1px}input:focus-visible+*,:focus-visible{outline:2px solid #fff;outline-offset:4px}
+#shot{display:block;width:100%;max-height:52dvh;object-fit:contain}
+.swim{animation:swim 5s ease-in-out infinite alternate}@keyframes swim{from{transform:translate(-9px,3px)}to{transform:translate(9px,-3px)}}
+.ring{transform-box:fill-box;transform-origin:center;animation:ring 4.5s linear infinite}.ring:nth-child(2){animation-delay:-1.5s}.ring:nth-child(3){animation-delay:-3s}@keyframes ring{from{transform:scale(.12);opacity:1}to{transform:scale(1);opacity:0}}
+@media(prefers-reduced-motion:reduce){section,.swim{animation:none}.ring{animation:none;opacity:.35}.ring:nth-child(2){transform:scale(.66)}.ring:nth-child(3){transform:scale(.33)}}
+</style>
+</head>
+<body>
+<header role="img" aria-label="Art Factory">{{logo}}</header>
+<main id="main" aria-live="polite">
+  <section id="pick">
+    <div class="art"><svg viewBox="0 0 300 200" aria-hidden="true"><path d="M14 10h272v180H14z"/><g fill="#fff" stroke="none"><path d="M26 22h18v18H26zM256 22h18v18h-18zM26 160h18v18H26zM256 160h18v18h-18z"/></g><g class="swim"><path d="M78 101c20-38 78-46 112-10 12-5 23-15 34-27-4 14-5 25-3 37-2 12-1 23 3 37-11-12-22-22-34-27-34 36-92 28-112-10z"/><path d="M118 74c7 17 7 37 0 54M134 70c14-15 32-15 44 11M140 133c10 10 20 10 30 3M150 92c9 5 9 13 0 18M166 92c9 5 9 13 0 18"/><circle cx="102" cy="95" r="2.4" fill="#fff"/></g></svg></div>
+    <h1>絵を海へ送ろう<small>Send your drawing to the ocean</small></h1>
+    <p class="text">紙を平らに置き、<b>四隅のしるしが全部入るように</b>、真上から撮ってください。</p>
+    <div class="acts"><div><input id="camera" type="file" accept="image/*" capture="environment"><label class="b main" for="camera">写真を撮る<small>Take a photo</small></label></div>
+    <div><input id="album" type="file" accept="image/*"><label class="b" for="album">撮った写真から選ぶ<small>Choose from photos</small></label></div></div>
+    <p class="soft">写真はインターネットを通って会場の海に繋がります。台紙以外のものや、人の顔は写さないでください。</p>
+  </section>
+  <section id="check" hidden>
+    <div class="art"><img id="shot" alt="撮った写真"></div><h1>この絵を送りますか？<small>Send this drawing?</small></h1><p class="text">四隅のしるしは全部写っていますか？</p>
+    <div class="acts"><button id="send" class="main" type="button">海へ送る<small>Send</small></button><button id="redo" type="button">やり直す<small>Retake</small></button></div>
+  </section>
+  <section id="wait" hidden><div class="art"><svg viewBox="0 0 300 200" aria-hidden="true"><ellipse class="ring" cx="150" cy="100" rx="145" ry="72"/><ellipse class="ring" cx="150" cy="100" rx="145" ry="72"/><ellipse class="ring" cx="150" cy="100" rx="145" ry="72"/></svg></div><h1>海へ送っています<small>Sending to the ocean</small></h1><p class="text">このまま待ってください。</p></section>
+  <section id="done" hidden><div class="art"><div id="ok" style="width:100%;display:grid;place-items:center"><svg viewBox="0 0 300 200" aria-hidden="true"><ellipse class="ring" cx="150" cy="100" rx="145" ry="72"/><ellipse class="ring" cx="150" cy="100" rx="145" ry="72"/><ellipse class="ring" cx="150" cy="100" rx="145" ry="72"/></svg></div><div id="ng" style="width:100%;display:grid;place-items:center"><svg viewBox="0 0 300 200" aria-hidden="true"><path d="M14 10h272v180H14z" stroke-dasharray="3 7"/><path d="M26 40V22h18M256 22h18v18M274 160v18h-18M44 178H26v-18"/></svg></div></div><h1 id="title"></h1><p id="text" class="text"></p><div class="acts"><button id="retry" class="main" type="button">もう一度送る<small>Send again</small></button><button id="next" type="button"></button></div></section>
+</main>
+<script nonce="{{nonce}}">
+const $ = (id) => document.getElementById(id), base = location.pathname; let photo = null, id = '', url = '';
+const show = (name) => { for (const s of ['pick', 'check', 'wait', 'done']) $(s).hidden = s !== name; scrollTo(0, 0); };
+const RESULT = {
+  approved: ['海へ入ります！', (n) => `${n ? `${String(n).padStart(3, '0')}番の絵です。` : ''}上映を見てください。順番が来ると、上から入ってきます。`],
+  review: ['届きました！', () => '係の人が確かめてから、海へ入ります。'], saved: ['届きました！', () => '順番に読み取っています。少し待ってください。'],
+  sheet: ['しるしが見つかりません', () => '四隅のしるしが全部入るように、明るい所で、真上から撮り直してください。', 'again'], bent: ['紙が曲がっています', () => '紙を平らにして、撮り直してください。', 'again'], two: ['台紙が2枚以上写っています', () => '1枚だけ写るように撮り直してください。', 'again'],
+  format: ['この写真は読めません', () => '「写真を撮る」から撮り直してください。', 'again'], big: ['写真が大きすぎます', () => '「写真を撮る」から撮り直してください。', 'again'],
+  closed: ['今は受け付けていません', () => '係の人に声をかけてください。', 'retry'], busy: ['混み合っています', () => '少し待ってから、もう一度送ってください。', 'retry'], error: ['送れませんでした', () => '通信を確かめて、もう一度送ってください。', 'retry'],
+};
+function result(code, n) { const r = RESULT[code] || RESULT.error; $('title').textContent = r[0]; $('text').textContent = r[1](n); $('retry').hidden = r[2] !== 'retry' || !photo; $('ok').hidden = !!r[2]; $('ng').hidden = !r[2]; $('next').className = $('retry').hidden ? 'main' : ''; $('next').innerHTML = r[2] ? '撮り直す<small>Retake</small>' : 'もう1枚送る<small>Send another</small>'; show('done'); }
+async function choose(file) {
+  if (!file) return; show('wait');
+  try {
+    // 向きを直して小さくし、JPEGに描き直す（撮影場所などの情報はここで消える）
+    const img = new Image(), from = URL.createObjectURL(file); img.src = from; await img.decode(); const k = Math.min(1, 3000 / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas'); c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+    const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.imageSmoothingQuality = 'high'; g.drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(from);
+    photo = await new Promise((r) => c.toBlob(r, 'image/jpeg', 0.88)); c.width = c.height = 0; if (!photo) throw 0;
+    id = [...crypto.getRandomValues(new Uint8Array(12))].map((v) => v.toString(16).padStart(2, '0')).join(''); if (url) URL.revokeObjectURL(url); url = URL.createObjectURL(photo); $('shot').src = url; show('check');
+  } catch { photo = null; result('format'); }
+}
+async function send() {
+  show('wait'); const stop = new AbortController(), t = setTimeout(() => stop.abort(), 70000);
+  try { const r = await fetch(`${base}/send`, { method: 'POST', headers: { 'content-type': 'image/jpeg', 'x-photo': id }, body: photo, signal: stop.signal }), o = await r.json(); if (!RESULT[o.code]?.[2]) photo = null; result(o.code, o.number); } catch { result('error'); }
+  clearTimeout(t);
+}
+for (const i of ['camera', 'album']) $(i).addEventListener('change', (e) => { const f = e.target.files[0]; e.target.value = ''; choose(f); });
+$('send').onclick = $('retry').onclick = send; $('redo').onclick = $('next').onclick = () => { photo = null; show('pick'); };
+show('pick'); fetch(`${base}/state`).then((r) => r.json()).then((o) => { if (!o.open) result('closed'); }).catch(() => {});
+</script>
+</body>
+</html>

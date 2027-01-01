@@ -4,7 +4,7 @@
 // 投影する絵（stills/）はその洋館に合わせて作った3840×1080の素材で、1画素ずつ壁や窓の位置に重なる。
 import {context,program,texture,release} from '../gl.js';
 import {works as tools} from '../../../Tools/catalog.js?v=10';
-import {works as plays} from '../../../Interactive/catalog.js?v=1';
+import {works as plays} from '../../../Interactive/catalog.js?v=2';
 import {MANSION as M} from '../../studio/mansion.js?v=20261231-14';
 const works=[...tools.map(w=>({id:w.id,still:new URL(`../../../Tools/media/stills/${w.id}.webp?v=3`,import.meta.url).href})),...plays.map(w=>({id:w.id,still:new URL(`../../../Interactive/media/stills/${w.id}.webp?v=3`,import.meta.url).href}))];
 const EACH=4,SWAP=1.2; // 1作品の秒数と、そのうち切り替わりにかける秒数

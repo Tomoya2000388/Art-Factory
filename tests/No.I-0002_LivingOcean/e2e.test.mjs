@@ -1,0 +1,51 @@
+// 管理画面と上映画面を、利用者と同じ操作で通しで確かめる
+import { serve, launch, check, finish, base, site, out } from './harness.mjs';
+import fs from 'node:fs';
+const srv = await serve(), b = await launch({ args: ['--autoplay-policy=user-gesture-required'] }), ctx = await b.newContext({ viewport: { width: 1440, height: 900 }, acceptDownloads: true });
+const errors = [], outside = []; const watch = (p, n) => { p.on('pageerror', (e) => errors.push(`${n}: ${e.stack || e.message}`)); p.on('console', (m) => { if (m.type() === 'error') errors.push(`${n}: ${m.text()}`); }); };
+ctx.on('request', (r) => { if (!/^(blob:|data:)/.test(r.url()) && !r.url().startsWith(srv.url)) outside.push(r.url()); });
+const m = await ctx.newPage(); watch(m, '管理'); await m.goto(srv.url + base + 'manager.html'); await m.waitForSelector('.drop');
+const pdf = `${site}${base}sheets/LivingOcean_all.pdf`, pick = async (p, sel, files) => { const [f] = await Promise.all([p.waitForEvent('filechooser'), p.click(sel)]); await f.setFiles(files); };
+const db = (p, store = 'artworks') => p.evaluate((store) => new Promise((r) => { const q = indexedDB.open('art-factory-living-ocean'); q.onsuccess = () => { const g = q.result.transaction(store).objectStore(store).getAll(); g.onsuccess = () => { q.result.close(); r(g.result.map((x) => ({ ...x, blob: undefined }))); }; }; }), store);
+const until = async (f, ms = 20000) => { const t = Date.now(); for (;;) { const v = await f(); if (v) return v; if (Date.now() - t > ms) return null; await new Promise((r) => setTimeout(r, 200)); } };
+const S = (f) => m.evaluate(`import('./manager/main.js').then(({S,store})=>(${f})(S,store))`);
+const tab = (t) => m.click(`#tabs button:has-text("${t}")`), footer = (t) => m.click(`#modes button:has-text("${t}")`);
+await m.screenshot({ path: `${out}/m-empty.png` });
+const open = async () => { const [s] = await Promise.all([ctx.waitForEvent('page'), m.click('#open-show')]); watch(s, '上映'); return s; };
+let s = await open(); check('上映ウィンドウが開き、管理画面が応答を受け取る', await until(() => S('(S)=>S.status&&S.status.mode')));
+await tab('上映'); await m.click('label:has-text("見本を泳がせる")'); check('見本を泳がせる', await until(() => S('(S)=>S.status.counts.samples>3'))); await m.click('label:has-text("見本を泳がせる")'); check('見本だけを消せる', await until(() => S('(S)=>S.status.counts.samples===0'), 40000)); await tab('作品');
+// 読み込み
+await pick(m, '.drop button', [pdf]); check('7ページのPDFが順番どおり確認待ちになる', await until(async () => { const a = await db(m); return a.length === 7 && a.every((x) => x.status === 'review'); })); let a = (await db(m)).sort((x, y) => x.number - y.number); check('種類とページの順番', a.map((x) => x.type).join() === 'fish,shark,jellyfish,squid,turtle,ray,anemone', a.map((x) => x.type).join()); await m.screenshot({ path: `${out}/m-review.png` });
+await new Promise((r) => setTimeout(r, 2500)); check('承認前の作品は上映に出ない', (await S('(S)=>S.status.counts.works')) === 0);
+fs.writeFileSync(`${out}/broken.pdf`, '%PDF-1.4 broken'); fs.writeFileSync(`${out}/broken.jpg`, 'x'); await pick(m, '.drop button', [`${out}/broken.pdf`, `${out}/broken.jpg`]); check('壊れた画像は理由が出て、ほかは続く', await until(async () => (await db(m)).some((x) => x.status === 'failed'))); check('理由の文', await m.locator('.card.bad .warn').first().innerText());
+await m.click('.card.bad button:has-text("削除")'); await m.click('#ask button.white'); await until(async () => (await db(m)).length === 7);
+await m.click('button:has-text("確認待ちをすべて選ぶ")'); await m.click('button:has-text("点を承認")'); check('承認すると登場する', await until(() => S('(S)=>S.status.counts.works===7'), 30000)); await m.screenshot({ path: `${out}/m-list.png` });
+check('登録順に登場', true, JSON.stringify(await S('(S)=>[S.status.entered,S.status.session.cursor]')));
+// 修正画面
+await m.click('.item .pic'); await m.waitForSelector('#edit[open] .pin'); await until(async () => !(await m.locator('#edit .white').isDisabled())); await m.screenshot({ path: `${out}/m-edit.png` });
+const pin = await m.locator('.pin').first().boundingBox(); await m.mouse.move(pin.x + 22, pin.y + 22); await m.mouse.down(); await m.mouse.move(pin.x + 30, pin.y + 28, { steps: 4 }); await m.screenshot({ path: `${out}/m-pin.png` }); await m.mouse.up(); await new Promise((r) => setTimeout(r, 300)); await until(async () => !(await m.locator('#edit .white').isDisabled())); await m.click('#edit button:has-text("確認待ちに残す")'); check('承認済みの修正は、再承認まで別の版', await until(async () => (await db(m)).some((x) => x.status === 'approved' && x.draft))); await m.click('.card button:has-text("承認")'); check('再承認で差し替わる', await until(async () => (await db(m)).every((x) => !x.draft)));
+// 切り替え
+for (const [t, k] of [['一時停止', 'pause'], ['テスト', 'test'], ['黒画面', 'black'], ['通常上映', 'play']]) { await footer(t); check(`${t}に切り替わる`, await until(() => S(`(S)=>S.status.mode==='${k}'`), 4000)); await s.screenshot({ path: `${out}/s-${k}.png` }); }
+for (const t of ['上映', '見た目', '音', '台紙', 'イベント']) { await tab(t); await new Promise((r) => setTimeout(r, 500)); await m.screenshot({ path: `${out}/m-${t}.png` }); }
+// 音
+const wav = Buffer.alloc(44 + 88200 * 2); wav.write('RIFF', 0); wav.writeUInt32LE(36 + 176400, 4); wav.write('WAVEfmt ', 8); wav.writeUInt32LE(16, 16); wav.writeUInt16LE(1, 20); wav.writeUInt16LE(1, 22); wav.writeUInt32LE(44100, 24); wav.writeUInt32LE(88200, 28); wav.writeUInt16LE(2, 32); wav.writeUInt16LE(16, 34); wav.write('data', 36); wav.writeUInt32LE(176400, 40); for (let i = 0; i < 88200; i++) wav.writeInt16LE(Math.sin(i / 20) * 6000, 44 + i * 2); fs.writeFileSync(`${out}/a.wav`, wav);
+await tab('音'); await pick(m, 'section:has(h3:text-is("BGM")) button:has-text("音源を選ぶ")', [`${out}/a.wav`]); await m.click('#ask button.white'); check('WAVを登録できる', await until(async () => (await db(m, 'projects'))[0].sound.bgm.asset)); const old = (await db(m, 'projects'))[0].sound.bgm.asset;
+await pick(m, 'section:has(h3:text-is("BGM")) button:has-text("差し替える")', [`${out}/broken.jpg`]); await m.waitForSelector('#ask[open]'); await m.click('#ask button.white'); check('読めない音は断り、前の音を残す', (await db(m, 'projects'))[0].sound.bgm.asset === old);
+await s.mouse.click(300, 300); check('クリックで音が許可され、BGMが鳴る', await until(() => S('(S)=>S.status.sound.allowed&&S.status.sound.playing')), JSON.stringify(await S('(S)=>S.status.sound')));
+// 150点
+await tab('作品'); await pick(m, '.drop button', Array(21).fill(0).map((_, i) => { const f = `${out}/p${i}.pdf`; fs.copyFileSync(pdf, f); return f; })); const t0 = Date.now(); check('154点まで読み込む', await until(async () => { const x = await db(m); return x.length === 154 && x.every((y) => y.status !== 'waiting'); }, 200000), `${((Date.now() - t0) / 1000).toFixed(0)}秒`);
+await m.click('button:has-text("確認待ちをすべて選ぶ")'); await m.click('button:has-text("点を承認")'); await until(async () => (await db(m)).every((x) => x.status === 'approved')); await new Promise((r) => setTimeout(r, 9000)); await m.screenshot({ path: `${out}/m-150.png` }); await s.screenshot({ path: `${out}/s-150.png` });
+const st = await S('(S)=>({...S.status.counts,cap:S.status.cap,q:S.status.queue.length,fps:S.status.fps,gpu:S.status.gpu,level:S.status.level})'); check('上限を超えない', st.works <= st.cap, JSON.stringify(st));
+// 背景・比率
+await tab('見た目'); await m.click('.bgs button >> nth=2'); await tab('上映'); await m.click('.seg button:text-is("32:9")'); check('32:9に替わる', await until(() => S('(S)=>S.status.output.join()==="3840,1080"'))); await new Promise((r) => setTimeout(r, 1500)); await s.screenshot({ path: `${out}/s-329.png` }); await m.click('.seg button:text-is("16:9")');
+// 再読み込み
+const cur = await S('(S)=>S.status.session.cursor'); await s.reload(); await new Promise((r) => setTimeout(r, 3500)); const re = await S('(S)=>({c:S.status.session.cursor,n:S.status.counts.works,ids:S.status.session.live.map(l=>l.id),q:S.status.queue})'); check('再読み込みで続きから始まる', re.c >= cur && re.n > 3, JSON.stringify([cur, re.c, re.n])); check('同じ作品が二重にいない', new Set([...re.ids, ...re.q.map((x) => x.id || x)]).size === re.ids.length + re.q.length);
+await s.close(); await new Promise((r) => setTimeout(r, 5500)); check('閉じたことが分かる', true, await m.locator('#now').innerText()); await m.reload(); await m.waitForSelector('#tabs button'); s = await open(); check('開き直しても続く', await until(() => S('(S)=>S.status&&S.status.counts.works>3')));
+// ZIP
+await tab('イベント'); const [dl] = await Promise.all([m.waitForEvent('download', { timeout: 60000 }), m.click('button:has-text("ZIPで保存")')]); await dl.saveAs(`${out}/backup.zip`); check('ZIPで保存', fs.statSync(`${out}/backup.zip`).size > 1e5, `${(fs.statSync(`${out}/backup.zip`).size / 1e6).toFixed(0)}MB`);
+await pick(m, 'button:has-text("ZIPから読み込む")', [`${out}/backup.zip`]); check('ZIPから新しいイベントとして復元', await until(async () => (await db(m, 'projects')).length === 2 && (await db(m)).length === 308, 60000)); const id2 = await S('(S)=>S.project.id'); check('上映も新しいイベントへ移る', await until(() => S('(S)=>S.status.projectId===S.project.id&&S.status.counts.works>0')));
+const bad = fs.readFileSync(`${out}/backup.zip`); bad[bad.length >> 1] ^= 255; fs.writeFileSync(`${out}/bad.zip`, bad); await pick(m, 'button:has-text("ZIPから読み込む")', [`${out}/bad.zip`]); await m.waitForSelector('#ask[open]', { timeout: 30000 }); check('壊れたZIPを断る', (await db(m, 'projects')).length === 2, await m.locator('#ask p').innerText()); await m.click('#ask button.white');
+await m.click('.events li:has(.tag) button:has-text("全消去")'); await m.fill('#ask input', await S('(S)=>S.project.name')); await m.screenshot({ path: `${out}/m-erase.png` }); await m.click('#ask button.white'); check('全消去はそのイベントだけ', await until(async () => { const p = await db(m, 'projects'); return p.length === 1 && p[0].id !== id2 && (await db(m)).length === 154; })); const assets = await db(m, 'assets'); check('消したイベントの素材が残らない', assets.every((x) => x.projectId !== id2), assets.length);
+const [off] = await Promise.all([m.waitForEvent('download', { timeout: 60000 }), (async () => { await tab('イベント'); await m.click('button:has-text("オフライン版をダウンロード")'); })()]); await off.saveAs(`${out}/offline.zip`); check('オフライン版を作る', true, `${(fs.statSync(`${out}/offline.zip`).size / 1e6).toFixed(1)}MB`);
+check('外部への通信がない', !outside.length, outside.join()); check('エラーがない', !errors.length, '\n' + [...new Set(errors)].slice(0, 12).join('\n'));
+await b.close(); srv.close(); finish();

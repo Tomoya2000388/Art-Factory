@@ -3,7 +3,7 @@ import * as devices from '../../Tools/devices.js?v=10';
 import {flow} from './flow.js?v=6';
 import {readResults,level,LEVEL} from '../../Home/benchmark/store.js?v=1';
 // body の data-kind="interactive" は、インタラクティブ作品（No.I-）だけの一覧。それ以外は制作ツール（No.T-）の一覧
-const playing=document.body.dataset.kind==='interactive',{works}=await import(playing?'../../Interactive/catalog.js?v=1':'../../Tools/catalog.js?v=10');
+const playing=document.body.dataset.kind==='interactive',{works}=await import(playing?'../../Interactive/catalog.js?v=2':'../../Tools/catalog.js?v=10');
 const $=id=>document.getElementById(id),q=new URLSearchParams(location.search),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const device=document.body.dataset.device,short=device==='phone'?'スマホ':'タブレット';
 const h=(tag,props={},...kids)=>{const e=document.createElement(tag);for(const [k,v] of Object.entries(props))k in e?e[k]=v:e.setAttribute(k,v);e.append(...kids.filter(x=>x!=null&&x!==false));return e};
