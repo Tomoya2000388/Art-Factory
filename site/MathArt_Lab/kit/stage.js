@@ -1,10 +1,11 @@
 // 1つの作品を1つの箱の中で動かす。ギャラリーの大きな絵・見本の小さな絵・作品の画面・書き出しは、すべてこれを使う。
-import * as base from './base.js?v=7';
-import {tex} from './tex.js?v=7';
-import {ready} from '../ready.js?v=7';
+import {folder} from '../catalog.js?v=8';
+import * as base from './base.js?v=8';
+import {tex} from './tex.js?v=8';
+import {ready} from '../ready.js?v=8';
 const {clamp,rgb,blend,css,random,PALETTES}=base;
 let three;const loaded=new Map;
-export function load(id,dim){if(!loaded.has(id))loaded.set(id,(async()=>{const m=await import(`../works/${id}/work.js?v=${ready[id]||Date.now()}`),K={...base};if(dim==='3D'){three||=import('./space.js?v=7');Object.assign(K,await three)}return prepare(m.default(K))})());return loaded.get(id)}
+export function load(id,dim){if(!loaded.has(id))loaded.set(id,(async()=>{const m=await import(`../works/${folder(id)}/work.js?v=${ready[id]||Date.now()}`),K={...base};if(dim==='3D'){three||=import('./space.js?v=8');Object.assign(K,await three)}return prepare(m.default(K))})());return loaded.get(id)}
 // 作品の定義の足りない所を補う
 export function prepare(W){W.colors||=PALETTES[0].slice(1);W.glow??=.6;W.speed??=1;W.still??=6;W.presets||=[];W.learn||={};for(const p of W.params){p.type||='range';p.step??=1}return W}
 export const defaults=W=>({p:Object.fromEntries(W.params.filter(p=>p.type!=='action').map(p=>[p.k,structuredClone(p.v)])),colors:[...W.colors],glow:W.glow,speed:W.speed,seed:1});

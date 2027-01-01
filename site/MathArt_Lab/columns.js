@@ -3,7 +3,7 @@
 // そのあとに、濃い数学を何行でも足せる（1作品に2〜4行）：「見出し｜文｜数式（なくてもよい）」。見出しは 定義・定理・公式・証明・例・発展 など。
 // 小学校は「きまり」「なぜ？」と、学年をこえる話の「おとなの数学」（ここだけは、ふりがながなくてよい）。
 // {漢字|かんじ} はふりがな、$...$ はLaTeX。小学校の作品は、その学年で習っていない漢字に必ずふりがなを付ける（tools/check.mjs が調べる）。
-import {university} from './columns-university.js?v=7';
+import {university} from './columns-university.js?v=8';
 const text=String.raw`
 #001 どうして 10で まとめるの？
 かずを かぞえる、10の まとまり
@@ -806,4 +806,4 @@ A=\begin{pmatrix}0&1&1\\1&0&0\\1&0&0\end{pmatrix}
 定理｜重みなしの隣接行列を $k$ 回かけると、$(i,j)$ 成分は $i$ から $j$ へちょうど $k$ 歩で行く道の数になる。｜(A^k)_{ij}=\#\{\,i\to j\ \text{の長さ }k\text{ の道}\,\}
 定理｜つながったグラフが一筆書きできるのは、次数が奇数の頂点が0個か2個の時だけ（オイラー、ケーニヒスベルクの橋）。
 `;
-export const columns=Object.fromEntries((text.trim()+'\n'+university.trim()).trim().split(/\n(?=#\d{3} )/).map(s=>{const [a,use,math,look,...rest]=s.split('\n').filter(Boolean),tex=rest[0]&&!rest[0].includes('｜')?rest.shift():undefined,deep=rest.map(l=>{const [label,t,x]=l.split('｜');return{label,text:t,tex:x}});return['MA-'+a.slice(1,4),{title:a.slice(5),use:use.split('、'),math,look,tex,deep}]}));
+export const columns=Object.fromEntries((text.trim()+'\n'+university.trim()).trim().split(/\n(?=#\d{3} )/).map(s=>{const [a,use,math,look,...rest]=s.split('\n').filter(Boolean),tex=rest[0]&&!rest[0].includes('｜')?rest.shift():undefined,deep=rest.map(l=>{const [label,t,x]=l.split('｜');return{label,text:t,tex:x}});return['MA-0'+a.slice(1,4),{title:a.slice(5),use:use.split('、'),math,look,tex,deep}]}));

@@ -11,7 +11,7 @@ ChatGPT、Claude、Geminiなどの開発担当は、変更前にこのファイ�
 
 ## 作品の番号と名前
 - 作品番号は3系統（2026-12-30に決めた）。制作ツール（映像を作るもの）は `site/Tools/works/No.T-0001_作品名/`、インタラクティブ作品は `site/Interactive/works/No.I-0001_作品名/`、制作支援ツール（Production Tools。プロジェクションマッピングの制作・現地調査・品質管理に使うもの）は `site/Production_Tools/works/No.P-0001_作品名/` 形式（4桁ゼロ埋め）で、それぞれの最大番号の次を割り当てる。既存番号は変更・再利用しない。
-- `T-`・`I-`・`P-` は管理用。フォルダ名、`catalog.js` の `id`、`createSuite` の `no`、説明書では付け、作品一覧や作品の画面には `No.0001` のように先頭の文字なしで出す。制作支援ツール（`P-`）は、画面に番号を出さない（2026-12-31に決めた）。
+- `T-`・`I-`・`P-`・`MA-` は管理用。フォルダ名、`catalog.js` の `id`、`createSuite` の `no`、説明書では付け、作品一覧や作品の画面には `No.0001` のように先頭の文字なしで出す。制作支援ツール（`P-`）は、画面に番号を出さない（2026-12-31に決めた）。
 - 振り直す前の番号との対応：旧0001＝T-0001、旧0002＝I-0001、旧0003〜0067＝1つ前に詰めてT-0002〜T-0066。以前のURLは`site/404.html` が新しい番号へ送る。以前の番号で保存された設定は `site/Shared/studio/keyframes.js` の `formerNo` で読む。
 - 作品名は可能な限り英数字・ハイフン・アンダースコアの分かりやすいものにする。
 - Web作品の入口は各フォルダの `index.html` とする。
@@ -19,7 +19,7 @@ ChatGPT、Claude、Geminiなどの開発担当は、変更前にこのファイ�
 - 制作支援ツール（`P-`）は入口の「制作支援ツール」（`site/Production_Tools/`）に並べる。ツールを足す時は `site/Production_Tools/tools.js` に1行足し、短い映像 `site/Production_Tools/media/P-番号.mp4` と、その最初の1コマの画像 `site/Production_Tools/media/P-番号.webp`（1600×678。違うコマだと、開いた時に絵が飛んで見える）、低電力モードのSafari用の動く画像 `site/Production_Tools/media/P-番号-anim.webp`（作り方は `tools.js`）を置く。
 
 ## MathArt Lab（数学のアート作品）
-- `site/MathArt_Lab/` に、番号 `MA-001`〜`MA-120` の作品を置く（番号と内容は `site/MathArt_Lab/` の `catalog.js`・`university.js` で決まっている）。作り方・点検・公開の手順は [docs/MathArt_Lab.md](docs/MathArt_Lab.md)。1作品＝`works/番号/` の1フォルダで完結させ、共通の `kit/` は変えない。数式は必ずLaTeX（同梱のKaTeX）で出す。
+- `site/MathArt_Lab/` に、番号 `MA-0001`〜`MA-0120` の作品を置く（フォルダは `works/No.MA-0001_作品名/`。画面には `No.0001` のように `MA-` なしで出す。番号と内容は `site/MathArt_Lab/` の `catalog.js`・`university.js` で決まっている）。作り方・点検・公開の手順は [docs/MathArt_Lab.md](docs/MathArt_Lab.md)。1作品＝`works/` の中の1フォルダで完結させ、共通の `kit/` は変えない。数式は必ずLaTeX（同梱のKaTeX）で出す。
 
 ## 独立性
 - 原則として作品ごとにソース・アセット・状態を完結させる。他作品のファイルを直接参照しない。制作ツール型に限り、`site/Shared/` の共通UIと録画モジュールは明示的な共通依存として利用する。

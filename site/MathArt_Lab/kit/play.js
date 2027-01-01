@@ -1,18 +1,18 @@
-// 作品の画面。作品の定義（works/番号/work.js）を読み、操作を組み立てる。作品ごとの画面は作らない。
-import {works} from '../catalog.js?v=7';
-import {ready} from '../ready.js?v=7';
-import {stage,still,load,defaults,tidy} from './stage.js?v=7';
-import {tex,rich,loadTex} from './tex.js?v=7';
-import {PALETTES} from './base.js?v=7';
+// 作品の画面。作品の定義（works/No.MA-番号_名前/work.js）を読み、操作を組み立てる。作品ごとの画面は作らない。
+import {works,asId} from '../catalog.js?v=8';
+import {ready} from '../ready.js?v=8';
+import {stage,still,load,defaults,tidy} from './stage.js?v=8';
+import {tex,rich,loadTex} from './tex.js?v=8';
+import {PALETTES} from './base.js?v=8';
 const $=id=>document.getElementById(id),q=new URLSearchParams(location.search),still_=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const h=(t,p={},...kids)=>{const e=document.createElement(t);for(const [k,v] of Object.entries(p)){if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else if(k==='style')Object.assign(e.style,v);else if(k in e)e[k]=v;else if(v!==false&&v!=null)e.setAttribute(k,v)}e.append(...kids.flat().filter(x=>x!=null&&x!==false));return e};
 const icon=(d,label,onclick,p={})=>{const b=h('button',{type:'button',className:'btn icon','aria-label':label,title:label,onclick,...p});draw(b,d);return b};
 const draw=(b,d)=>{b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path/></svg>';b.querySelector('path').setAttribute('d',d)};
 const D={play:'M7 5v14l12-7z',pause:'M8 5v14M16 5v14',undo:'M9 7 4 12l5 5M4 12h11a5 5 0 0 1 0 10h-2',redo:'m15 7 5 5-5 5M20 12H9a5 5 0 0 0 0 10h2',full:'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5',save:'M12 4v11M7 11l5 5 5-5M4 20h16',dice:'M4 7h3l10 10h3M4 17h3L17 7h3M17 4l3 3-3 3M17 14l3 3-3 3',reset:'M5 5v5h5M5.5 10a7.5 7.5 0 1 1-1 4'};
 let timer;const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(timer);timer=setTimeout(()=>e.classList.remove('on'),2600)};
-const w=works.find(x=>x.id===q.get('w')&&ready[x.id]!==undefined&&(ready[x.id]||q.has('test')));
+const w=works.find(x=>x.id===asId(q.get('w'))&&ready[x.id]!==undefined&&(ready[x.id]||q.has('test')));
 if(!w){$('busy').textContent='この作品はまだありません。';$('bar').append(h('a',{className:'home',href:'./'},'MathArt Lab へ戻る'));throw Error('no work')}
-document.title=`${w.en} ${w.ja}｜MathArt Lab`;
+document.title=`${w.no} ${w.en} ${w.ja}｜MathArt Lab`;
 
 // ───── 状態：値・色・速さ・光・乱数の種。元に戻す、URLでの共有
 const enc=s=>btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(s)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
@@ -34,7 +34,7 @@ let wait=0;const later=()=>{wait||=requestAnimationFrame(()=>{wait=0;sync()})};
 const bPlay=icon(D.pause,'一時停止',()=>pause()),bUndo=icon(D.undo,'元に戻す',undo),bRedo=icon(D.redo,'やり直す',redo,{id:'redo'});
 const pause=(v=!S.paused)=>{S.paused=v;if(second)second.paused=v;draw(bPlay,v?D.play:D.pause);bPlay.title=v?'再生':'一時停止';bPlay.setAttribute('aria-label',bPlay.title)};
 $('bar').append(h('a',{className:'home',href:'./','aria-label':'MathArt Lab の作品一覧へ戻る'},h('picture',{},h('source',{media:'(max-width:900px)',srcset:'../Shared/logo/mark.svg',width:164,height:164}),h('img',{src:'../Shared/logo/horizontal.svg',width:965,height:164,alt:'Art Factory'}))),
- h('div',{className:'name'},h('h1',{},w.en),h('span',{className:'ja'},w.ja)),bUndo,bRedo,bPlay,icon(D.full,'作品だけを表示',()=>bare(true)),icon(D.save,'保存',()=>saveDialog()));
+ h('div',{className:'name'},h('h1',{},w.en),h('span',{className:'ja'},`${w.no}　${w.ja}`)),bUndo,bRedo,bPlay,icon(D.full,'作品だけを表示',()=>bare(true)),icon(D.save,'保存',()=>saveDialog()));
 const marks=()=>{bUndo.disabled=!past.length&&JSON.stringify(S.state)===saved;bRedo.disabled=!future.length};
 
 // ───── 部品
@@ -101,14 +101,14 @@ async function deliver(blob,name){const f=new File([blob],name,{type:blob.type})
 const download=(blob,name)=>{const a=h('a',{href:URL.createObjectURL(blob),download:name});a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)};
 const choice=(title,opts,v,on)=>{const bs=opts.map(([k,t])=>h('button',{type:'button',className:'btn',role:'radio','aria-checked':String(k===v),onclick:()=>{on(k);bs.forEach((b,i)=>b.setAttribute('aria-checked',String(opts[i][0]===k)))}},t));return h('div',{role:'radiogroup','aria-label':title},h('h3',{},title),h('div',{className:'row'},bs))};
 const want={size:'1920x1080',back:'black',sec:10};
-async function saveDialog(){const X=await import('./export.js?v=7'),d=$('dlg');let stop=null;const bar=h('progress',{max:1,value:0,hidden:true}),note=h('p',{className:'soft'},X.canVideo()?'動画は1コマずつ作るので、少し時間がかかります。背景は黒です。':'このブラウザでは動画を作れません。画像は保存できます。');
+async function saveDialog(){const X=await import('./export.js?v=8'),d=$('dlg');let stop=null;const bar=h('progress',{max:1,value:0,hidden:true}),note=h('p',{className:'soft'},X.canVideo()?'動画は1コマずつ作るので、少し時間がかかります。背景は黒です。':'このブラウザでは動画を作れません。画像は保存できます。');
  const run=async f=>{if(exporting)return;exporting=true;bs.forEach(b=>b.disabled=true);bar.hidden=false;try{const [W2,H2]=want.size.split('x').map(Number);await f(W2,H2)}catch(e){if(e.name!=='AbortError'){note.textContent=e.message||'書き出せませんでした。小さいサイズで試してください。';console.error(e)}}finally{exporting=false;bar.hidden=true;bs.forEach(b=>b.disabled=false);stop=null}};
- const name=e=>`${w.id}_${w.en.replace(/[^A-Za-z0-9]+/g,'')}.${e}`,bs=[h('button',{type:'button',className:'btn',onclick:()=>run(async(W2,H2)=>deliver(await X.image(S,{w:W2,h:H2,clear:want.back==='clear'}),name('png')))},'画像を保存'),h('button',{type:'button',className:'btn',disabled:!X.canVideo(),onclick:()=>run(async(W2,H2)=>{stop=new AbortController;await deliver(await X.video(S,{w:W2,h:H2,seconds:want.sec,signal:stop.signal,progress:v=>{bar.value=v}}),name('mp4'))})},'動画を保存')];
+ const name=e=>`MathArt_${w.no}_${w.en.replace(/[^A-Za-z0-9]+/g,'')}.${e}`,bs=[h('button',{type:'button',className:'btn',onclick:()=>run(async(W2,H2)=>deliver(await X.image(S,{w:W2,h:H2,clear:want.back==='clear'}),name('png')))},'画像を保存'),h('button',{type:'button',className:'btn',disabled:!X.canVideo(),onclick:()=>run(async(W2,H2)=>{stop=new AbortController;await deliver(await X.video(S,{w:W2,h:H2,seconds:want.sec,signal:stop.signal,progress:v=>{bar.value=v}}),name('mp4'))})},'動画を保存')];
  d.replaceChildren(h('h2',{},'保存'),choice('大きさ',[['1920x1080','1920×1080'],['3840x2160','3840×2160'],['3840x1080','3840×1080'],['1080x1920','縦 1080×1920'],['2048x2048','正方形']],want.size,v=>want.size=v),choice('画像の背景',[['black','黒'],['clear','透明']],want.back,v=>want.back=v),choice('動画の長さ',[[5,'5秒'],[10,'10秒'],[20,'20秒']],want.sec,v=>want.sec=v),note,bar,h('div',{className:'row'},bs,h('button',{type:'button',className:'btn',onclick:()=>{if(stop)stop.abort();else d.close()}},'やめる')));
  d.oncancel=()=>stop?.abort();if(!d.open)d.showModal()}
 
 // ───── 数学のコラム。開いている間は、作品に補助線を重ねる
-$('bang').hidden=false;$('bang').onclick=async()=>{const m=await import('./column.js?v=7'),d=$('column'),box=h('div',{className:'mathcol'}),use=h('p',{className:'use'},m.tags(w.id));m.column(box,w.id);
+$('bang').hidden=false;$('bang').onclick=async()=>{const m=await import('./column.js?v=8'),d=$('column'),box=h('div',{className:'mathcol'}),use=h('p',{className:'use'},m.tags(w.id));m.column(box,w.id);
  d.replaceChildren(h('div',{className:'top'},h('h2',{},'使っている数学'),h('button',{type:'button',className:'btn',onclick:()=>d.close()},'閉じる')),use,box,h('div',{className:'row'},h('button',{type:'button',className:'btn',onclick:()=>{d.close();tab='learn';build()}},'「まなび」で式と表を見る')));
  $('hint').classList.add('done');S.a.guide=true;d.onclose=()=>{S.a.guide=tab==='learn'};d.onclick=e=>{if(e.target!==d)return;const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()};if(!d.open)d.showModal();d.scrollTop=0;m.fits(box)};
 

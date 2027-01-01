@@ -9,9 +9,9 @@ ChatGPT・Claude・Geminiで制作する、ジェネラティブアートと映�
 | 制作ツール | T-0001〜 | 67 | [docs/Tools](docs/Tools/README.md) | [site/Tools](site/Tools/) |
 | インタラクティブ作品 | I-0001〜 | 1 | [docs/Interactive](docs/Interactive/README.md) | [site/Interactive](site/Interactive/) |
 | 制作支援ツール | P-0001〜 | 5 | [docs/Production_Tools](docs/Production_Tools/README.md) | [site/Production_Tools](site/Production_Tools/) |
-| MathArt Lab（数学のアート） | MA-001〜 | 120 | [docs/MathArt_Lab.md](docs/MathArt_Lab.md) | [site/MathArt_Lab](site/MathArt_Lab/) |
+| MathArt Lab（数学のアート） | MA-0001〜 | 120 | [docs/MathArt_Lab.md](docs/MathArt_Lab.md) | [site/MathArt_Lab](site/MathArt_Lab/) |
 
-`T-`・`I-`・`P-` は管理用の文字で、作品の画面には `No.0001` のように出します。
+`T-`・`I-`・`P-`・`MA-` は管理用の文字で、作品の画面には `No.0001` のように出します。
 
 ## フォルダ構成
 

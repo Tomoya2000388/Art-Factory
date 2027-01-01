@@ -1,16 +1,17 @@
 // 作品をブラウザで開いて確かめ、一覧の絵 thumb.webp を作る。
-//   node tests/MathArt_Lab/shot.mjs MA-084 [出力フォルダ（既定 /tmp/mathart）] [--fast（絵だけ）]
+//   node tests/MathArt_Lab/shot.mjs MA-0084 [出力フォルダ（既定 /tmp/mathart）] [--fast（絵だけ）]
 // 出力：PC・タブレット・スマホの画面、まなびの画面、見本の一覧（1枚）。エラーがあれば表示する。
 import {createRequire} from 'module';import http from 'http';import {readFile,mkdir,writeFile} from 'fs/promises';import {extname} from 'path';import {fileURLToPath} from 'url';import {execSync} from 'child_process';
 const pw=createRequire(execSync('npm root -g').toString().trim()+'/')('playwright'),repo=fileURLToPath(new URL('../../site/',import.meta.url));
-const ids=process.argv.slice(2).filter(x=>/^MA-\d{3}$/.test(x)),out=process.argv.slice(2).find(x=>x.includes('/'))||'/tmp/mathart',fast=process.argv.includes('--fast');await mkdir(out,{recursive:true});
+const {folder}=await import('../../site/MathArt_Lab/catalog.js');
+const ids=process.argv.slice(2).filter(x=>/^MA-\d{4}$/.test(x)),out=process.argv.slice(2).find(x=>x.includes('/'))||'/tmp/mathart',fast=process.argv.includes('--fast');await mkdir(out,{recursive:true});
 const T={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.webp':'image/webp','.png':'image/png','.woff2':'font/woff2'};
 const srv=http.createServer(async(q,r)=>{try{const p=decodeURIComponent(new URL(q.url,'http://x').pathname),b=await readFile(repo+(p.endsWith('/')?p+'index.html':p));r.writeHead(200,{'content-type':T[extname(p.endsWith('/')?'.html':p)]||'application/octet-stream'});r.end(b)}catch{r.writeHead(404);r.end()}});await new Promise(r=>srv.listen(0,r));const at=`http://localhost:${srv.address().port}/MathArt_Lab/`;
 const b=await pw.chromium.launch({executablePath:process.env.CHROME||'/usr/bin/google-chrome',args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--no-sandbox']});let bad=0;
 const open=async(id,o,s='')=>{const p=await b.newPage(o),er=[];p.on('pageerror',e=>er.push(e.message));p.on('console',m=>m.type()==='error'&&er.push(m.text()));p.on('response',r=>r.status()>399&&er.push(r.status()+' '+r.url()));await p.goto(at+`play.html?w=${id}&test`+s);await p.waitForFunction(()=>window.__play,undefined,{timeout:40000});p.er=er;return p};
 const go=(p,t)=>p.evaluate(t=>{const {S}=__play;S.stop();S.to(t);S.draw();S.overlay()},t);
 for(const id of ids){const er=[];
- {const p=await open(id,{viewport:{width:1440,height:810}});const u=await p.evaluate(async()=>{const {still,W,presetState}=__play,c=still(W,presetState(-1),1280,720),d=document.createElement('canvas');d.width=640;d.height=360;const g=d.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(c,0,0,640,360);return d.toDataURL('image/webp',.82)});await writeFile(repo+`MathArt_Lab/works/${id}/thumb.webp`,Buffer.from(u.split(',')[1],'base64'));
+ {const p=await open(id,{viewport:{width:1440,height:810}});const u=await p.evaluate(async()=>{const {still,W,presetState}=__play,c=still(W,presetState(-1),1280,720),d=document.createElement('canvas');d.width=640;d.height=360;const g=d.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(c,0,0,640,360);return d.toDataURL('image/webp',.82)});await writeFile(repo+`MathArt_Lab/works/${folder(id)}/thumb.webp`,Buffer.from(u.split(',')[1],'base64'));
   const sheet=await p.evaluate(()=>{const {still,W,presetState}=__play,n=W.presets.length+1,c=document.createElement('canvas');c.width=1440;c.height=Math.ceil(n/2)*405;const g=c.getContext('2d');for(let i=0;i<n;i++)g.drawImage(still(W,presetState(i-1),720,405),(i%2)*720,Math.floor(i/2)*405);return c.toDataURL('image/jpeg',.85)});await writeFile(`${out}/${id}-looks.jpg`,Buffer.from(sheet.split(',')[1],'base64'));
   if(!fast){await go(p,6);await p.waitForTimeout(3500);await p.screenshot({path:`${out}/${id}-pc.png`});await p.evaluate(()=>__play.tab('learn'));await go(p,.1);await p.waitForTimeout(1200);await p.screenshot({path:`${out}/${id}-learn.png`});await p.evaluate(()=>__play.tab('lab'));
    // 端の値でも止まらないか
