@@ -16,7 +16,7 @@ export class Stage {
     this.apply();
   }
   world() {
-    return this.w = Object.assign(this.w || {}, { aspect: this.renderer.aspect, unit: this.theme.unit(this.renderer.aspect), body: (t) => this.theme.BODY[t], actors: [...this.director.live.values()], top: (x) => this.ceil(x, 'top'), low: (x) => this.ceil(x, 'low'), splash: (a) => this.splash(a), gone: (a) => this.out.push(a),
+    return this.w = Object.assign(this.w || {}, { aspect: this.renderer.aspect, unit: this.theme.unit(this.renderer.aspect), body: (t) => this.theme.BODY[t], actors: [...this.director.live.values()], wall: this.renderer.building?.walls, top: (x) => this.ceil(x, 'top'), low: (x) => this.ceil(x, 'low'), splash: (a) => this.splash(a), gone: (a) => this.out.push(a),
       flow: (x, y) => [0.010 * Math.sin(y * 4 + this.time * 0.11) + 0.006 * Math.sin(x * 2.3 - this.time * 0.17), 0.005 * Math.sin(x * 3.1 + this.time * 0.13)] });
   }
   // 画質の設定を反映する。preset：軽量・標準・高品質、cap：運営者が決めた上限
@@ -29,7 +29,10 @@ export class Stage {
   }
   resize(w, h) { this.output = [w, h]; const before = this.renderer.aspect; this.renderer.resize(w, h, this.q.height); const a = this.renderer.aspect; if (Math.abs(a - before) > 1e-4 || this.director.floor.aspect !== a) { this.director.resize(a); for (const o of this.director.live.values()) { o.x *= a / before; if (o.tx) o.tx *= a / before; } } this.still = ''; }
   // 建物の形。null なら画面いっぱいの海
-  setBuilding(b) { this.renderer.setBuilding(b); this.resize(...this.output); }
+  setBuilding(b) {
+    const d = this.director; this.renderer.setBuilding(b); d.floor.walls = b?.walls || null; this.resize(...this.output); d.resize(this.renderer.aspect);
+    for (const a of d.live.values()) if (a.spot && a.size && a.state !== 'leaving' && Math.abs(a.x - a.spot.x) > a.spot.half * 0.5) { a.state = 'falling'; this.theme.place(a, this.world()); }   // 場所が変わったら、上から入り直す
+  }
   ceil(x, key) { const b = this.renderer.building; if (!b) return 0; const l = b[key], i = x / this.renderer.aspect * l.length - 0.5, k = Math.max(0, Math.min(l.length - 1, Math.floor(i))), f = Math.max(0, Math.min(1, i - k)); return l[k] + (l[Math.min(l.length - 1, k + 1)] - l[k]) * f; }
   // 作品の画像を読み込んでから登場させる。load(actor) は画像（ImageBitmapなど）を返す
   async bring(a) {

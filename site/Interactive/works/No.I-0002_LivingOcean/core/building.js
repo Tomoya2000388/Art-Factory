@@ -1,3 +1,4 @@
+import { Walls } from './walls.js';
 // 建物の形の画像を読む。映す壁・映さない所（黒）・天井の高さを調べる。
 // 白い壁に黒い余白の画像が基本。壁が透明な画像や、細い線で窓や柱を描いた画像も使える（細い線は無視する）。
 const N = 256;                                   // 天井の高さを調べる列の数
@@ -25,10 +26,11 @@ export async function readBuilding(blob, { invert = false } = {}) {
   // 壁のいちばん上を、列ごとに調べる（0＝建物の最も高い所、1＝床）
   const top = new Float32Array(N), low = new Float32Array(N); for (let i = 0; i < N; i++) { const x = Math.min(x1 - 1, x0 + Math.floor((i + 0.5) / N * (x1 - x0))); let y = y0; while (y < y1 && !a[y * w + x]) y++; top[i] = (y - y0) / (y1 - y0); }
   const r = Math.round(N * 0.03); for (let i = 0; i < N; i++) for (let j = Math.max(0, i - r); j <= Math.min(N - 1, i + r); j++) if (top[j] < 0.7) low[i] = Math.max(low[i], top[j]);
+  const walls = new Walls((u, v) => a[Math.min(y1 - 1, y0 + Math.floor(v * (y1 - y0))) * w + Math.min(x1 - 1, x0 + Math.floor(u * (x1 - x0)))], (x1 - x0) / (y1 - y0));
   // 出力に重ねる絵。縁は元の画像のなめらかさを残し、線をうめた所だけ白くする
   const core = spread(a, w, h, 1, false), near = spread(a, w, h, 2, true);
   for (let y = 0, j = 0; y < H; y++) { const v = Math.min(h - 1, Math.floor(y * s)) * w; for (let x = 0; x < W; x++, j++) { const q = v + Math.min(w - 1, Math.floor(x * s)), l = core[q] ? 255 : near[q] ? lum[j] : 0; d[j * 4] = d[j * 4 + 1] = d[j * 4 + 2] = l; d[j * 4 + 3] = 255; } }
-  g.putImageData(im, 0, 0); return { mask: c, aspect: W / H, box: [x0 / w, y0 / h, (x1 - x0) / w, (y1 - y0) / h], top, low };
+  g.putImageData(im, 0, 0); return { mask: c, aspect: W / H, box: [x0 / w, y0 / h, (x1 - x0) / w, (y1 - y0) / h], top, low, walls };
 }
 // 出力の中で、画像全体と建物が入る場所（画素）。画像は縦横比を保って、はみ出さないように置く
 export function placeBuilding(b, w, h) { const k = Math.min(w / b.aspect, h), iw = k * b.aspect, x = (w - iw) / 2, y = (h - k) / 2; return { image: [x, y, iw, k], box: [x + b.box[0] * iw, y + b.box[1] * k, b.box[2] * iw, b.box[3] * k] }; }

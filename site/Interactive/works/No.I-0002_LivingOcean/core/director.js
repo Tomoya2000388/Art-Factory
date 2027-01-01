@@ -3,30 +3,34 @@
 export const FLOOR_GAP = 0.02;
 
 export class Floor {
-  constructor(aspect) { this.aspect = aspect; this.spots = new Map(); }        // id → {x, half}
+  constructor(aspect) { this.aspect = aspect; this.spots = new Map(); this.walls = null; }        // id → {x, half, y}。walls：建物の形（core/walls.js）
   get edge() { return 0.09 * Math.min(1, this.aspect / 1.25); }              // 両端は手前のサンゴに隠れるので使わない
   get gap() { return FLOOR_GAP * Math.min(1, this.aspect); }
+  seats(half) { return this.walls?.seats(half)?.list; }
+  seat(x, half) { const s = this.walls?.seats(half); return { x, half, y: s ? this.walls.seat(x, s.half, s.strict)?.y : undefined }; }
   free(x, half, except) {
+    const seats = this.seats(half); if (seats && !seats.some((r) => x >= r[0] - 1e-9 && x <= r[1] + 1e-9)) return false;
     if (x - half < this.edge - 1e-9 || x + half > this.aspect - this.edge + 1e-9) return false;
     for (const [id, s] of this.spots) if (id !== except && Math.abs(s.x - x) < s.half + half + this.gap - 1e-9) return false;
     return true;
   }
   // 空いている場所を1つ選んで予約する。なければ null
   reserve(id, half, random = Math.random) {
-    const taken = [...this.spots.values()].sort((a, b) => a.x - b.x), rooms = [];
+    const taken = [...this.spots.values()].sort((a, b) => a.x - b.x), seats = this.seats(half); let rooms = [];
     let left = this.edge + half;
     for (const s of [...taken, null]) {
       const right = s ? s.x - s.half - this.gap - half : this.aspect - this.edge - half;
       if (right >= left - 1e-9) rooms.push([left, Math.max(left, right)]);
       if (s) left = Math.max(left, s.x + s.half + this.gap + half);
     }
+    if (seats) rooms = rooms.flatMap((r) => seats.map((s) => [Math.max(r[0], s[0]), Math.min(r[1], s[1])]).filter((q) => q[1] >= q[0]));
     if (!rooms.length) return null;
     // 広い所ほど選ばれやすい。端に寄せて置けば、後から来る分の場所も残る
     const total = rooms.reduce((n, r) => n + r[1] - r[0] + 0.02, 0); let pick = random() * total, room = rooms[0];
     for (const r of rooms) { pick -= r[1] - r[0] + 0.02; room = r; if (pick <= 0) break; }
     const need = 2 * half + this.gap, len = room[1] - room[0], n = Math.floor(len / need + 1e-9), slack = len - n * need;
     const x = room[0] + Math.floor(random() * (n + 1)) * need + random() * slack * (n ? 0.5 : 1);
-    const spot = { x: Math.min(room[1], x), half };
+    const spot = this.seat(Math.min(room[1], x), half);
     this.spots.set(id, spot);
     return spot;
   }
@@ -42,7 +46,9 @@ export class Floor {
     }
     let edge = this.edge; for (const s of list) { s.x = Math.max(s.x, edge + s.half); edge = s.x + s.half + this.gap; }
     edge = aspect - this.edge; for (const s of list.slice().reverse()) { s.x = Math.min(s.x, edge - s.half); edge = s.x - s.half - this.gap; }
-    this.spots = new Map(list.map((s) => [s.id, { x: s.x, half: s.half }]));
+    this.spots = new Map(list.map((s) => [s.id, this.seat(s.x, s.half)]));
+    // 建物の形で座れなくなったものは、空いている所へ移す。なければ譲る
+    for (const s of list) if (!this.free(s.x, s.half, s.id)) { this.spots.delete(s.id); if (!this.reserve(s.id, s.half)) out.push(s.id); }
     return out;
   }
 }
@@ -74,7 +80,7 @@ export class Director {
   restore(item, state, spot) {
     const a = { ...item, state: 'swim', order: ++this.order };
     if (this.settles(a.type)) {
-      if (spot && this.floor.free(spot.x, this.half(a.type))) { a.spot = { x: spot.x, half: this.half(a.type) }; this.floor.spots.set(a.id, a.spot); } else a.spot = this.floor.reserve(a.id, this.half(a.type), this.random);
+      if (spot && this.floor.free(spot.x, this.half(a.type))) { a.spot = this.floor.seat(spot.x, this.half(a.type)); this.floor.spots.set(a.id, a.spot); } else a.spot = this.floor.reserve(a.id, this.half(a.type), this.random);
       if (!a.spot) return null;
       a.state = state === 'settled' ? 'settled' : 'seek';
     }
@@ -98,6 +104,6 @@ export class Director {
     if (this.live.size >= this.cap) { if (!c.leaving) this.makeRoom(); return; }
     if (this.admit(head, now)) { this.queue.shift(); this.cursor = Math.max(this.cursor, head.seq); }
   }
-  room(half) { const f = new Floor(this.floor.aspect); f.spots = new Map(this.floor.spots); return !!f.reserve('?', half, () => 0); }
+  room(half) { const f = new Floor(this.floor.aspect); f.walls = this.floor.walls; f.spots = new Map(this.floor.spots); return !!f.reserve('?', half, () => 0); }
   resize(aspect) { for (const id of this.floor.resize(aspect, (id) => this.half(this.live.get(id).type), (id) => this.live.get(id).order)) this.leave(this.live.get(id)); for (const [id, s] of this.floor.spots) this.live.get(id).spot = s; }
 }

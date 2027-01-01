@@ -13,6 +13,21 @@ const SWIM = {
   turtle: { speed: 0.05, turn: 0.75, beat: 1.9, wave: 0.05, tilt: 0.5 },
   ray: { speed: 0.07, turn: 0.8, beat: 2.5, wave: 0.1, tilt: 0.42 },
 };
+// 絵の中で体が占める大きさ（横・縦の半分。絵の横幅＝1）。建物の壁に当たる所を決める
+const EXTENT = { fish: [0.42, 0.29], shark: [0.475, 0.295], jellyfish: [0.277, 0.293], squid: [0.465, 0.225], turtle: [0.462, 0.312], ray: [0.45, 0.298], anemone: [0.362, 0.305] };
+const extent = (a, w) => { const s = a.size || w.body(a.type).size * w.unit, e = EXTENT[a.type]; return [e[0] * s * Math.max(0.35, Math.abs(Math.cos(a.yaw || 0))), e[1] * s]; };
+// 壁に入らないよう、やわらかく押し戻す。押され続けたら行き先を変える
+function avoid(a, w, dt, leaving) {
+  if (!w.wall || (leaving && a.clock > 14)) return; const [l, h] = extent(a, w), p = w.wall.push(a.x, a.y, l, h, leaving); if (!p) return;
+  const k = 1 - Math.exp(-9 * dt); a.x += p[0] * k; a.y += p[1] * k; if (p[1] * a.vy < 0) a.vy *= Math.exp(-4 * dt);
+  a.press = Math.hypot(p[0], p[1]) > 0.006 ? (a.press || 0) + dt : 0; if (!leaving && a.press > 1) { a.press = 0; a.goal = 0; }
+}
+// 壁に当たらずに行ける目標を探す。今の目標で行けるなら、そのまま
+function reach(a, w, left, right, top, bottom) {
+  if (!w.wall) return; const e = EXTENT[a.type], s = a.size || w.body(a.type).size * w.unit, l = e[0] * s, h = e[1] * s; let best = -9, to = null;
+  for (let i = 0; i < 24; i++) { const x = i ? rnd(left, Math.max(left, right)) : a.tx, y = i ? clamp(a.y + rnd(-0.4, 0.4), top, bottom) : a.ty, c = Math.min(0.015, w.wall.clear(a.x, a.y, x, y, l, h)) + Math.min(0.001, Math.abs(x - a.x) * 0.002); if (c > best) { best = c; to = [x, y]; } if (c >= 0.015) break; }
+  [a.tx, a.ty] = to;
+}
 // 待ち列から出てきた直後（または再開した時）の位置と向き
 export function place(a, w, resume) {
   const b = w.body(a.type), m = b.size * w.unit * 0.55;
@@ -23,7 +38,7 @@ export function place(a, w, resume) {
   });
   if (a.type === 'jellyfish' || a.type === 'anemone') a.yaw = 0;
   // 建物の形がある時は、その場所の天井から落ちてくる。壁のない列は避ける
-  if (!a.spot) for (let i = 0; i < 12 && w.top(a.x) > 0.6; i++) a.x = rnd(Math.min(m, w.aspect / 2), Math.max(w.aspect - m, w.aspect / 2));
+  if (!a.spot) if (w.wall) { const s = b.size * w.unit, e = EXTENT[a.type]; a.x = w.wall.entry(e[0] * s, e[1] * s); }
   a.from = Math.min(0.6, w.top(a.x)); a.y += a.from;
   if (resume) {
     a.y = rnd(0.2, 0.7);
@@ -32,7 +47,7 @@ export function place(a, w, resume) {
   } else { a.vy = 0.82; }
 }
 // 根元が着く高さと、その時の絵の中心
-export const groundY = (a) => FLOOR + 0.045 * (1 - a.depth * 2);
+export const groundY = (a) => a.spot?.y ?? FLOOR + 0.045 * (1 - a.depth * 2);
 const bedY = (a, w) => groundY(a) - FOOT * w.body(a.type).size * w.unit;
 
 // 1歩進める。出来事（入水・退場完了）は w.splash / w.gone で知らせる
@@ -48,7 +63,7 @@ export function update(a, dt, w) {
   swim(a, dt, w);
 }
 // 天井より上へ行かせない。傾いた天井では、なめらかに押し下げる
-function under(a, w, top, bottom, dt) { const low = Math.min(bottom - 0.05, top + w.low(a.x)); return Math.min(bottom, a.y < low ? Math.max(top, near(a.y, low, 3, dt)) : a.y); }
+function under(a, w, top, bottom, dt) { if (w.wall) return clamp(a.y, Math.min(a.y, top), Math.max(bottom, near(a.y, bottom, 3, dt))); const low = Math.min(bottom - 0.05, top + w.low(a.x)); return Math.min(bottom, a.y < low ? Math.max(top, near(a.y, low, 3, dt)) : a.y); }
 function fall(a, dt, w) {
   const drop = 0.55 + 0.25 * a.seed;
   if (!a.splashed && a.y > (a.from || 0) + 0.03) { a.splashed = true; w.splash(a); }
@@ -56,7 +71,8 @@ function fall(a, dt, w) {
   a.vy = near(a.vy, 0.06, a.splashed ? 2.3 - drop : 0.2, dt);
   a.y += a.vy * dt; a.x += Math.sin(a.clock * 3 + a.seed * 9) * 0.012 * dt * (a.spot ? 0.3 : 1);
   a.amp = near(a.amp, 0.6 + a.vy, 4, dt); a.roll = near(a.roll, Math.sin(a.clock * 5 + a.seed * 6) * 0.16 * clamp(a.vy * 2, 0, 1), 4, dt);
-  if (a.clock > FALL) { a.state = a.spot ? 'seek' : 'swim'; a.goal = 0; a.clock = 0; }
+  let landed = false; if (a.spot) a.y = Math.min(a.y, bedY(a, w)); else if (w.wall) { const [l, h] = extent(a, w), y = w.wall.under(a.x, l) - h - 0.012; if (a.y > y && a.y > a.from + h) { a.y = near(a.y, y, 6, dt); landed = true; } }
+  if (a.clock > FALL || landed) { a.state = a.spot ? 'seek' : 'swim'; a.goal = 0; a.clock = 0; }
 }
 function aim(a, w) {
   const s = w.body(a.type).size * w.unit * 0.42, left = s, right = w.aspect - s;
@@ -65,7 +81,7 @@ function aim(a, w) {
   a.tx = right > left ? clamp(a.x + go * rnd(0.35, 1.3), left, right) : w.aspect / 2;
   if (Math.abs(a.tx - a.x) < 0.12 && right > left) a.tx = a.x - w.aspect / 2 > 0 ? rnd(left, w.aspect * 0.5) : rnd(w.aspect * 0.5, right);
   a.ty = clamp(a.y + rnd(-0.28, 0.28), 0.13 + w.low(a.tx), a.type === 'ray' ? 0.8 : 0.74);
-  a.tz = clamp(a.depth + rnd(-0.35, 0.35), 0, 0.95); a.goal = rnd(6, 15);
+  reach(a, w, left, right, 0.1, a.type === 'ray' ? 0.8 : 0.78); a.tz = clamp(a.depth + rnd(-0.35, 0.35), 0, 0.95); a.goal = rnd(6, 15);
 }
 function swim(a, dt, w, out) {
   const s = SWIM[a.type], b = w.body(a.type);
@@ -102,6 +118,7 @@ function swim(a, dt, w, out) {
   // 向きを変える間は奥行きにも動くので、弧を描いて見える
   a.depth = clamp(near(a.depth, a.tz ?? a.depth, 0.12, dt) + Math.sin(a.yaw) * a.v * 0.9 * dt, 0, 1);
   a.roll = near(a.roll, clamp(-a.vy / (a.v + 0.03) * s.tilt, -0.5, 0.5) * Math.cos(a.yaw), 2.4, dt);
+  avoid(a, w, dt, out);
   if (!out) { a.y = under(a, w, 0.08, 0.84, dt); const m = b.size * w.unit * 0.2; if (w.aspect > 2 * m) a.x = clamp(a.x, m, w.aspect - m); }
 }
 // クラゲ：すばやく縮み、ゆっくり広がる
@@ -111,14 +128,14 @@ function pulse(a, dt, rate) {
 }
 function float(a, dt, w, out) {
   a.goal -= dt;
-  if (a.goal <= 0) { a.ty = Math.max(rnd(0.2, 0.66), 0.16 + w.low(a.x)); a.tx = clamp(a.x + rnd(-0.4, 0.4), 0.12 * w.unit, w.aspect - 0.12 * w.unit); a.goal = rnd(8, 18); }
+  if (a.goal <= 0) { a.ty = Math.max(rnd(0.2, 0.66), 0.16 + w.low(a.x)); a.tx = clamp(a.x + rnd(-0.4, 0.4), 0.12 * w.unit, w.aspect - 0.12 * w.unit); reach(a, w, 0.12 * w.unit, w.aspect - 0.12 * w.unit, 0.16, 0.7); a.goal = rnd(8, 18); }
   const up = out ? 1 : clamp((a.y - a.ty) * 5 + 0.45, 0.06, 1);
   a.vy += (-a.push * 0.3 * up + 0.018) * dt; a.vy *= Math.exp(-1.15 * dt);
   a.vx = near(a.vx, clamp((a.tx - a.x) * 0.12, -0.022, 0.022) * (out ? 3 : 1), 0.8, dt);
   for (const o of w.actors) if (o !== a && o.type === 'jellyfish') { const ox = a.x - o.x, d = Math.hypot(ox, a.y - o.y); if (d < 0.2 * w.unit) a.vx += Math.sign(ox || 1) * 0.02 * dt; }
   const [fx, fy] = w.flow(a.x, a.y); a.x += (a.vx + fx * 1.4) * dt; a.y += (a.vy + fy) * dt;
   a.yaw = 0.42 * Math.sin(a.clock * 0.23 + a.seed * 9); a.roll = near(a.roll, clamp((a.vx + fx) * 6, -0.3, 0.3) + 0.08 * Math.sin(a.clock * 0.5 + a.seed * 5), 1, dt); a.amp = 1;
-  if (!out) a.y = under(a, w, 0.1, 0.8, dt);
+  avoid(a, w, dt, out); if (!out) a.y = under(a, w, 0.1, 0.8, dt);
 }
 // イソギンチャク：予約した場所へ漂いながら降りて、根元を着ける
 function seek(a, dt, w) {
@@ -131,9 +148,9 @@ function seek(a, dt, w) {
 function sit(a, dt, w) { a.x = near(a.x, a.spot.x, 2, dt); a.y = near(a.y, bedY(a, w), 2, dt); a.roll = near(a.roll, 0, 2, dt); a.amp = near(a.amp, 1, 1, dt); a.vx = a.vy = 0; }
 function leave(a, dt, w) {
   const m = w.body(a.type).size * w.unit * 0.62;
-  if (!a.exit) { a.exit = a.type === 'jellyfish' || a.type === 'anemone' ? (a.x > w.aspect / 2 ? 1 : -1) : (Math.cos(a.yaw) < 0 ? 1 : -1); a.clock = 0; }
-  if (a.type === 'anemone') { a.vx = near(a.vx, a.exit * 0.1 * clamp(a.clock / 3, 0, 1), 1, dt); a.vy = near(a.vy, a.y > 0.55 ? -0.07 : 0.01, 0.9, dt); a.x += a.vx * dt; a.y += a.vy * dt + Math.sin(a.clock * 1.4) * 0.008 * dt; a.roll = near(a.roll, a.exit * 0.28, 0.8, dt); a.amp = near(a.amp, 1.6, 1, dt); }
-  else if (a.type === 'jellyfish') { a.goal = 9; a.tx = a.x + a.exit; float(a, dt, w, true); }
-  else { a.tx = a.exit > 0 ? w.aspect + 2 : -2; a.ty = clamp(a.y, 0.15, 0.75); swim(a, dt, w, true); }
+  if (!a.exit) { a.exit = a.type === 'jellyfish' || a.type === 'anemone' ? (a.x > w.aspect / 2 ? 1 : -1) : (Math.cos(a.yaw) < 0 ? 1 : -1); a.clock = 0; a.way = null; if (w.wall) { const e = w.wall.exit(a.x, a.y, ...extent(a, w), a.exit); a.exit = e.dir; a.way = e.y; } }
+  if (a.type === 'anemone') { a.vx = near(a.vx, a.exit * 0.1 * clamp(a.clock / 3, 0, 1), 1, dt); a.vy = near(a.vy, a.y > (a.way ?? 0.55) ? -0.07 : 0.01, 0.9, dt); a.x += a.vx * dt; a.y += a.vy * dt + Math.sin(a.clock * 1.4) * 0.008 * dt; a.roll = near(a.roll, a.exit * 0.28, 0.8, dt); a.amp = near(a.amp, 1.6, 1, dt); avoid(a, w, dt, true); }
+  else if (a.type === 'jellyfish') { a.goal = 9; a.tx = a.x + a.exit; if (a.way != null) a.ty = a.way; float(a, dt, w, true); }
+  else { a.tx = a.exit > 0 ? w.aspect + 2 : -2; a.ty = a.way ?? clamp(a.y, 0.15, 0.75); swim(a, dt, w, true); }
   if (a.x < -m || a.x > w.aspect + m || a.y < -m * 2 * HALF_H - 0.12) w.gone(a);
 }
