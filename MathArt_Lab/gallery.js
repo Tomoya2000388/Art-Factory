@@ -1,11 +1,12 @@
 // 作品一覧。できあがった作品（ready.js が1以上）だけを並べる。絵が動くのは、上の大きな1つと、カーソルを合わせた1つだけ。
-import {works as all} from './catalog.js?v=4';
-import {ready} from './ready.js?v=4';
-import {stage,load,defaults} from './kit/stage.js?v=4';
+import {works as all} from './catalog.js?v=5';
+import {ready} from './ready.js?v=5';
+import {stage,load,defaults} from './kit/stage.js?v=5';
 const $=id=>document.getElementById(id),q=new URLSearchParams(location.search),works=all.filter(w=>ready[w.id]),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const h=(t,p={},...kids)=>{const e=document.createElement(t);for(const [k,v] of Object.entries(p))k in e?e[k]=v:e.setAttribute(k,v);e.append(...kids.filter(Boolean));return e};
-const STAGE=[['','すべて'],['e','小学校'],['j','中学校'],['h','高校']],THEME=[['','すべて'],['number','数と式'],['shape','図形'],['change','変化と関数'],['data','データと確率']];
-const GRADE={e:[1,2,3,4,5,6].map(n=>['e'+n,n+'年']),j:[1,2,3].map(n=>['j'+n,n+'年']),h:['I','A','II','B','III','C'].map(n=>['h'+n,'数学'+n])};
+const STAGE=[['','すべて'],['e','小学校'],['j','中学校'],['h','高校'],['u','大学数学']],THEME=[['','すべて'],['number','数と式'],['shape','図形'],['change','変化と関数'],['data','データと確率']];
+const GRADE={e:[1,2,3,4,5,6].map(n=>['e'+n,n+'年']),j:[1,2,3].map(n=>['j'+n,n+'年']),h:['I','A','II','B','III','C'].map(n=>['h'+n,'数学'+n]),
+ u:[['uLin','線形代数'],['uCal','微分積分学'],['uAlg','代数学'],['uAna','解析学'],['uGeo','幾何学'],['uDif','微分幾何学'],['uTop','位相幾何学'],['uPro','確率論'],['uMea','測度論']].filter(([k])=>works.some(w=>w.key===k))};
 const S={stage:q.get('stage')||'',grade:q.get('grade')||'',theme:q.get('theme')||'',dim:q.get('dim')||'',q:q.get('q')||''};if(!GRADE[S.stage])S.stage='';
 const norm=s=>s.normalize('NFKC').toLowerCase(),text=new Map(works.map(w=>[w,norm([w.id,w.en,w.ja,w.grade,w.domain,w.topic,w.see,w.play,w.dim].join(' '))]));
 const url=w=>`./play.html?w=${w.id}`,about=w=>`?about=${w.id}`;
@@ -32,7 +33,7 @@ function show(first){
  $('grades').replaceChildren(...(GRADE[S.stage]||[]).map(([k,t])=>h('button',{type:'button','aria-pressed':String(k===S.grade),onclick:()=>{S.grade=S.grade===k?'':k;show()}},t)));$('theme').value=S.theme;$('dim').value=S.dim;
  if(!first){if(!still)list.slice(0,24).forEach((w,i)=>cards.get(w).animate([{opacity:0,transform:'translateY(16px)'},{opacity:1,transform:'none'}],{duration:500,delay:i*25,easing:'ease-out',fill:'backwards'}));const u=new URLSearchParams;for(const k in S)if(S[k])u.set(k,S[k]);history.replaceState(null,'',u.size?'?'+u:location.pathname);
   if(scrollY>$('hero').offsetHeight)scrollTo(0,$('hero').offsetHeight)}}
-for(const [k,t] of STAGE)$('stages').append(h('button',{type:'button','data-k':k,onclick:()=>{S.stage=k;S.grade='';show()}},t));
+for(const [k,t] of STAGE)if(!k||works.some(w=>w.stage===k))$('stages').append(h('button',{type:'button','data-k':k,onclick:()=>{S.stage=k;S.grade='';show()}},t));
 $('theme').append(...THEME.map(([k,t])=>h('option',{value:k},k?t:'分野：すべて')));$('dim').append(...['','2D','3D'].map(k=>h('option',{value:k},k||'2D・3D')));
 $('theme').onchange=e=>{S.theme=e.target.value;show()};$('dim').onchange=e=>{S.dim=e.target.value;show()};$('search').value=S.q;$('search').oninput=e=>{S.q=e.target.value;show()};
 show(true);feature();
@@ -42,7 +43,7 @@ let shown=null;
 function fill(w){shown=w;const view=h('div',{className:'pic'},h('img',{src:`./works/${w.id}/thumb.webp?v=${ready[w.id]}`,alt:`${w.ja}の絵`})),how=h('p',{className:'how'}),go=h('a',{href:url(w)},'作品を開く'),col=h('div',{className:'mathcol',id:'col',hidden:true}),use=h('p',{className:'use'}),
   more=h('button',{type:'button',className:'bang','aria-expanded':'false','aria-controls':'col',onclick:()=>{col.hidden=!col.hidden;more.setAttribute('aria-expanded',String(!col.hidden));if(!col.hidden)col.scrollIntoView({block:'nearest',behavior:still?'auto':'smooth'})}},h('i',{'aria-hidden':'true'}),'数学のコラム');
  dlg.replaceChildren(view,h('div',{className:'info'},h('small',{},`${w.grade}　${w.domain}`),h('h2',{id:'about-name'},w.en,h('span',{},w.ja)),h('p',{},w.see),how,h('div',{className:'go'},go,h('button',{type:'button',onclick:leave},'戻る')),h('div',{className:'maths'},h('h3',{},'使っている数学'),use,more,col)));dlg.scrollTop=0;
- import('./kit/column.js?v=4').then(m=>{if(shown===w){use.append(...m.tags(w.id));m.column(col,w.id)}});
+ import('./kit/column.js?v=5').then(m=>{if(shown===w){use.append(...m.tags(w.id));m.column(col,w.id)}});
  load(w.id,w.dim).then(W=>{if(shown!==w||!dlg.open)return;how.textContent=W.hint;pic?.destroy();const s=defaults(W);if(still)s.speed=.35;const live=h('div',{className:'live'});view.append(live);pic=stage(live,W,{state:s,max:1.8e6});run();requestAnimationFrame(()=>live.classList.add('on'))}).catch(e=>console.warn(e));return go}
 const empty=()=>{shown=null;pic?.destroy();pic=null;dlg.close();dlg.replaceChildren();document.documentElement.classList.remove('locked');run()};
 // 一覧の絵が、そのまま大きな絵になる

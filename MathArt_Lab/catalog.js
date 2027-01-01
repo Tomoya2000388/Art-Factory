@@ -1,6 +1,7 @@
 // 全100作品の一覧（企画集 PDF のとおり）。ここは書き換えない。作品ができたら ready.js の自分の行だけを変える。
 // en 英語名／ja 日本語名／grade 学年・科目／domain 領域・分野／topic 内容／theme 一覧の分類／dim 2D・3D／see 見え方／play 遊び方／find 発見
-export const works=[
+import {university} from './university.js?v=5';
+const school=[
 {"id":"MA-001","en":"Firefly Numbers","grade":"小学校 1年生","ja":"ほたるの森","domain":"A 数と計算","topic":"数の構成・大小・十のまとまり","see":"タッチのたび光るホタルが現れ、10匹で一つの光の群れになる。","play":"タップで追加、スワイプで集める・分ける。","find":"ばらの数と10の束を切替表示し、同じ数を別のまとめ方で表す。","theme":"number","dim":"2D","stage":"e","key":"e1"},
 {"id":"MA-002","en":"Bloom & Fade","grade":"小学校 1年生","ja":"花びらの足し引き","domain":"A 数と計算","topic":"加法・減法","see":"花が開くたび花びらが増え、風を送ると舞い落ちる。","play":"2色の花びらを足す、指定数を取り去る。","find":"前後の枚数と色別の個数を表示し、同じ合計を異なる組合せで作る。","theme":"number","dim":"2D","stage":"e","key":"e1"},
 {"id":"MA-003","en":"Shape Safari","grade":"小学校 1年生","ja":"かたちの動物園","domain":"B 図形","topic":"形の特徴・構成と分解","see":"丸・三角・四角の色紙が動物や不思議な生き物に変身。","play":"図形をつかみ、回す、重ねる、離す。","find":"作品を図形単位に分解して、使った形と位置を言葉にする。","theme":"shape","dim":"2D","stage":"e","key":"e1"},
@@ -102,3 +103,4 @@ export const works=[
 {"id":"MA-099","en":"Complex Kaleidoscope","grade":"数学C","ja":"複素数の万華鏡","domain":"(2) 平面上の曲線と複素数平面","topic":"平面上の曲線と複素数平面：複素数平面・ド・モアブルの定理","see":"複素数の乗算で描画点が拡大・回転し、n乗根が対称な紋様を作る。","play":"絶対値・偏角・乗数・整数乗を変更し、根を表示。","find":"乗算での絶対値の積・偏角の和、n乗根の位置を確かめる。","theme":"shape","dim":"2D","stage":"h","key":"hC"},
 {"id":"MA-100","en":"Network Tapestry","grade":"数学C","ja":"ネットワークの織物","domain":"(3) 数学的な表現の工夫","topic":"数学的な表現の工夫：離散グラフ・行列・図表","see":"ノードや接続を編集すると、光の網目が有機的なタペストリーに変化。","play":"ノード追加、辺の編集、隣接行列・配置・重みを切替。","find":"同じ構造を図と隣接行列で比較し、表現による読み取りの違いを考える。","theme":"data","dim":"2D","stage":"h","key":"hC"},
 ];
+export const works=[...school,...university];

@@ -5,3 +5,5 @@
 .use{display:flex;flex-wrap:wrap;gap:6px}.use span{border:1px solid rgba(245,244,240,.4);padding:3px 10px;font-size:14px;line-height:1.7}.use rt,.mathcol rt{font-size:.55em}
 .mathcol h3{margin:0;font-size:20px;line-height:1.5;font-weight:700;color:var(--ink)}.mathcol h4{margin:20px 0 0;padding-left:10px;border-left:3px solid;font-size:14px;line-height:1.4}
 .mathcol p{margin:8px 0 0;font-size:15px;line-height:2;-webkit-user-select:text;user-select:text}.mathcol .tex{margin-top:12px;padding:6px 0;overflow-x:auto;overflow-y:hidden;font-size:17px;scrollbar-width:none}.mathcol .katex-display{margin:0;text-align:left}.mathcol .katex-display>.katex{text-align:left}
+/* 定義・定理・証明など、濃い数学 */
+.mathcol .deep{display:block;margin:0;padding:18px 0 0;border:0}.mathcol .deep h4{display:inline-block;margin:0;padding:1px 10px;border:1px solid;font-size:13px;font-weight:400;line-height:1.6}

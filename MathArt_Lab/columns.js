@@ -1,6 +1,9 @@
 // 100作品のコラム（作品の丸い「！」と、一覧の作品紹介に出る）。
 // 1作品＝「#番号 見出し」「使っている数学（、で区切る）」「数学の話」「画面のどこを見るか」「数式（なくてもよい）」を1行ずつ。
+// そのあとに、濃い数学を何行でも足せる（1作品に2〜4行）：「見出し｜文｜数式（なくてもよい）」。見出しは 定義・定理・公式・証明・例・発展 など。
+// 小学校は「きまり」「なぜ？」と、学年をこえる話の「おとなの数学」（ここだけは、ふりがながなくてよい）。
 // {漢字|かんじ} はふりがな、$...$ はLaTeX。小学校の作品は、その学年で習っていない漢字に必ずふりがなを付ける（tools/check.mjs が調べる）。
+import {university} from './columns-university.js?v=5';
 const text=String.raw`
 #001 どうして 10で まとめるの？
 かずを かぞえる、10の まとまり
@@ -489,4 +492,4 @@ $n$ 乗すると1になる点は、円周の上に等間隔で $n$ 個並びま�
 図と行列は、同じつながりの2つの見せ方です。点を動かすと絵は変わりますが、つながりが同じなら行列は変わりません。
 A=\begin{pmatrix}0&1&1\\1&0&0\\1&0&0\end{pmatrix}
 `;
-export const columns=Object.fromEntries(text.trim().split(/\n(?=#\d{3} )/).map(s=>{const [a,use,math,look,tex]=s.split('\n');return['MA-'+a.slice(1,4),{title:a.slice(5),use:use.split('、'),math,look,tex}]}));
+export const columns=Object.fromEntries((text.trim()+'\n'+university.trim()).trim().split(/\n(?=#\d{3} )/).map(s=>{const [a,use,math,look,...rest]=s.split('\n').filter(Boolean),tex=rest[0]&&!rest[0].includes('｜')?rest.shift():undefined,deep=rest.map(l=>{const [label,t,x]=l.split('｜');return{label,text:t,tex:x}});return['MA-'+a.slice(1,4),{title:a.slice(5),use:use.split('、'),math,look,tex,deep}]}));
