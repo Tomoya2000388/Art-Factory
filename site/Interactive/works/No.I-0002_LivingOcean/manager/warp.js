@@ -43,13 +43,13 @@ export class WarpPage {
   build() {
     const box = h('div', { class: 'pad', id: 'pad', role: 'application', 'aria-label': '網目。点をドラッグして動かします' }); this.side = h('div', { class: 'warp-side' });
     this.el = h('section', { class: 'warp' }, h('div', {}, h('div', { class: 'row', id: 'warp-tools' }), box, h('p', { class: 'soft', id: 'warp-tip' })), this.side); this.tools = this.el.querySelector('#warp-tools'); this.tip = this.el.querySelector('#warp-tip');
-    this.pad = new MeshPad(box, { preview: true, state: () => this.controls(), change: (end) => this.changed(end) }); this.pad.refuse = (r) => say(WHY[r]); window.addEventListener('resize', () => this.height());
+    this.pad = new MeshPad(box, { preview: true, state: () => this.controls(), change: (end) => this.changed(end) }); this.pad.refuse = (r) => say(WHY[r]); new ResizeObserver(() => requestAnimationFrame(() => this.height())).observe(box); window.addEventListener('resize', () => this.height());
   }
   changed(end) {
     if (!this.queued) { this.queued = true; requestAnimationFrame(() => { this.queued = false; this.send(this.pad.mesh, true); }); }
     if (end) { const mesh = clean(this.pad.mesh); if (mesh) this.put({ on: true, mesh }); }
   }
-  height() { const [w, hh] = this.out(), b = this.pad.box; b.style.height = `${Math.round(Math.max(260, Math.min(innerHeight * 0.66, b.clientWidth * hh / w + 20)))}px`; }
+  height() { const [w, hh] = this.out(), b = this.pad.box; if (!b.clientWidth) return; b.style.height = `${Math.round(Math.max(260, Math.min(innerHeight * 0.66, b.clientWidth * hh / w + 20)))}px`; }
   // 保存された内容に合わせて描き直す
   update() {
     if (!this.el || this.id !== this.project()?.id) return; this.pad.locked = !!this.warp.lock; if (!this.saving && !this.pad.nudge) this.pad.load(this.warp.mesh, this.out()); this.height(); this.picture(); this.controls(); if (!this.places) this.loadPlaces();
