@@ -1,0 +1,48 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><title>整理券システム 説明書</title>
+<!-- 説明書PDFの元。build.mjs で manual.pdf にする。コードの場所・接続コード・個人の連絡先は書かない -->
+<link rel="stylesheet" href="FONT"><style>
+@font-face{font-family:Archivo;src:url(../../../site/Shared/fonts/archivo.woff2);font-weight:100 900}
+@page{size:210mm 297mm;margin:0}*{box-sizing:border-box;margin:0;padding:0}
+body{font:400 11.8pt/1.75 Archivo,"Noto Sans JP Variable",sans-serif;color:#111;-webkit-print-color-adjust:exact}
+section{width:210mm;height:297mm;padding:20mm 18mm 18mm;position:relative;break-after:page;overflow:hidden;display:flex;flex-direction:column;gap:6mm}section:last-child{break-after:auto}
+h2{font-size:26pt;font-weight:700;line-height:1.3;letter-spacing:-.01em}h3{font-size:14pt;font-weight:700;line-height:1.5}.lead{font-size:12.6pt}b{font-weight:700}
+.no{position:absolute;right:18mm;bottom:10mm;font-size:9pt;color:#777}.ft{position:absolute;left:18mm;bottom:10mm;font-size:9pt;color:#777}
+i{font-style:normal}img{display:block;width:100%}.cover{background:#000;color:#fff;padding:0}.cover .art{position:absolute;inset:0 0 auto;height:178mm;background:linear-gradient(transparent 70%,#000),url(img/flower.jpg) 50% 0/cover}.cover .t{position:absolute;left:18mm;right:18mm;bottom:22mm}.cover h1{font-size:45pt;line-height:1.2;font-weight:700;letter-spacing:-.02em}.cover p{font-size:13pt}.cover .logo{width:46mm;margin-bottom:12mm}
+.g{display:grid;gap:5mm}.g4{grid-template-columns:repeat(4,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g2{grid-template-columns:1fr 1fr;gap:8mm}.cap h3{margin:2.5mm 0 .5mm}.cap p{font-size:10.6pt;line-height:1.65}
+table{border-collapse:collapse;width:100%}td,th{text-align:left;vertical-align:top;padding:2.9mm 3mm 2.9mm 0;border-top:.3mm solid #ccc;font-size:11.2pt;line-height:1.6}th{font-weight:700;width:46mm}tr:last-child>*{border-bottom:.3mm solid #ccc}
+ol{list-style:none;counter-reset:n;display:grid;gap:3.2mm}li{counter-increment:n;position:relative;padding-left:10mm}ol li:before{content:counter(n);position:absolute;left:0;top:.4mm;width:6.6mm;height:6.6mm;background:#111;color:#fff;font-weight:700;font-size:9.5pt;line-height:6.6mm;text-align:center}
+.note{background:#f1f0ec;padding:4.5mm 5.5mm}.note.w{background:#ffd27a}svg{width:100%;display:block}.dl{display:grid;grid-template-columns:66mm 1fr;gap:8mm;align-items:start}
+</style>
+<section class="cover"><div class="art"></div><div class="t"><img class="logo" src="../../../site/Shared/logo/horizontal.svg"><h1>整理券システム<br>説明書</h1><p style="margin-top:5mm">展示や模擬店の入場を、混み方に合わせて切り替える</p><p style="color:#aaa;font-size:10pt;margin-top:2mm">Exhibition Queue Manager　2027年1月版</p></div></section>
+
+<section><h2>混み方に合わせて、案内を切り替える</h2><p class="lead">来場者は、入口のQRコードをスマホで読むだけで使えます。アプリも会員登録もいりません。名前や電話番号も集めません。</p>
+<div class="g g4 cap"><div><img src="img/g-wait.jpg"><h3>待ち時間</h3><p>列ができたら、待ち時間を出します。すいている時は「5分待ち」と出ます。</p></div><div><img src="img/guest.jpg"><h3>整理券</h3><p>入場できる時間を決めて配ります。列に並ばずに待てます。</p></div><div><img src="img/g-won.jpg"><h3>抽選券</h3><p>整理券がなくなったら、抽選に切り替えます。結果は自動で届きます。</p></div><div><img src="img/g-express.jpg"><h3>エクスプレスパス</h3><p>特別なゲストなどに、時間指定なしで入れる券を渡せます。</p></div></div>
+<div class="note"><h3>券ごとに、ちがう花が咲きます</h3><p>花は人数の分だけ咲きます。同じ券は、いつも同じ花です。QRコードの色は、読み取りやすいように白と黒のままです。</p></div><i class="ft">整理券システム 説明書</i><i class="no">2</i></section>
+
+<section><h2>用意するものと、つながり方</h2><p class="lead">すべての端末は、インターネット上の「中継所」を通してつながります。端末どうしを線でつなぐ必要はありません。</p>
+<svg viewBox="0 0 720 300" font-family='Archivo,"Noto Sans JP Variable"' font-size="15" text-anchor="middle"><g stroke="#111" stroke-width="1.5" fill="none"><path d="M180 60H290M180 240H290M430 60H540M430 240H540" stroke="none"/><path d="M190 60L290 125M190 240L290 175M430 125L530 60M430 175L530 240"/></g><rect x="290" y="95" width="140" height="110" fill="#111"/><text x="360" y="146" fill="#fff" font-weight="700" font-size="19">中継所</text><text x="360" y="172" fill="#bbb" font-size="12.5">券と設定を保存</text><g fill="#f1f0ec"><rect x="10" y="20" width="180" height="80"/><rect x="10" y="200" width="180" height="80"/><rect x="530" y="20" width="180" height="80"/><rect x="530" y="200" width="180" height="80"/></g><g font-weight="700"><text x="100" y="56">来場者のスマホ</text><text x="100" y="236">入口のタブレット</text><text x="620" y="56">管理用のPC</text><text x="620" y="236">スタッフの端末</text></g><g font-size="12.5" fill="#555"><text x="100" y="79">券を受け取る</text><text x="100" y="259">待ち時間とQRコードを出す</text><text x="620" y="79">イベントを作る・全体を管理</text><text x="620" y="259">券を読み取る・運用する</text></g></svg>
+<table><tr><th>PC</th><td>1台。ChromeかSafariで管理画面を開きます。</td></tr><tr><th>着券の端末</th><td>スマホかタブレット。カメラで来場者の券を読み取ります。</td></tr><tr><th>高度権限の端末</th><td>現場の責任者用のタブレット。切り替えや停止もできます。</td></tr><tr><th>入口の画面</th><td>あると便利です。置いたタブレットに、待ち時間やQRコードを大きく出します。</td></tr><tr><th>インターネット</th><td>すべての端末に必要です。通信がないと、発券も着券もできません。</td></tr><tr><th>紙の整理券</th><td>通信が止まった時の予備として、少し用意しておくと安心です。</td></tr></table>
+<i class="ft">整理券システム 説明書</i><i class="no">3</i></section>
+
+<section><h2>準備 1　イベントを作る</h2><div class="g2 g"><div style="display:grid;gap:5mm;align-content:start"><h3>管理画面に入る</h3><ol><li>整理券システムのページで、上の<b>「本番で使う」</b>を押します。</li><li><b>接続コード</b>を貼り、「イベントの画面へ進む」を押します。入れるのは、ブラウザごとに最初の1回だけです。</li></ol><img src="img/code.jpg"></div><div style="display:grid;gap:5mm;align-content:start"><h3>新しいイベントを作る</h3><ol><li>「新しいイベントを作る」を押し、名前と開催日を入れます。</li><li><b>1日につき1つ</b>作ります。続く日は、前の日の設定を写せます。</li></ol><img src="img/new.jpg"></div></div>
+<div class="note w"><h3>接続コードは、鍵と同じです</h3><p>知っている人は、すべてのイベントを変えたり消したりできます。一緒に管理する人にだけ渡し、会場やWEBには載せないでください。</p></div>
+<div class="note"><h3>「イベント」のページで決めること</h3><p>運営時間、1グループの上限、花の色、見出しの画像、ロゴ、抽選を使うか。<b>入口のQRコード</b>もここから保存して印刷します。QRコードはイベントごとに違います。</p></div><i class="ft">整理券システム 説明書</i><i class="no">4</i></section>
+
+<section><h2>準備 2　人数と端末</h2><div class="dl" style="grid-template-columns:1fr 62mm"><img src="img/slots.jpg"><div style="display:grid;gap:3mm"><h3>整理券の枠</h3><p>10分ごとに、配る人数を入れます。一括登録で、全部の枠に同じ人数を入れられます。</p><p><b>最初は0名です。</b>入れないと整理券は出ません。</p><p>入場できるのは、券に出た時間の1時間です。</p></div></div>
+<div class="dl" style="grid-template-columns:1fr 62mm"><img src="img/dev.jpg"><div style="display:grid;gap:3mm"><h3>スタッフの端末</h3><ol><li>「端末」で登録用のQRコードを出します。</li><li>スタッフの端末で読み取ると、4桁の番号が出ます。</li><li>PCで同じ番号を確かめ、「着券」か「高度権限」を許可します。</li></ol></div></div>
+<div class="note"><h3>入口に置くタブレット</h3><p>「端末」の「入口の画面のQRコードを出す」を読み、「全画面にする」を押します。登録はいりません。充電しながら使ってください。</p></div><i class="ft">整理券システム 説明書</i><i class="no">5</i></section>
+
+<section><h2>当日 1　運用する</h2><img src="img/ops.jpg" style="width:166mm"><p class="lead">始める時に、「運用」の<b>「運営中」</b>を押します。押すまで、発券も着券もできません。</p>
+<table><tr><th>すいている</th><td>ダイレクトイン。そのまま入ってもらいます。</td></tr><tr><th>列ができた</th><td>ウェイト表記。待ち時間は5分から、5分ずつ変えられます。</td></tr><tr><th>列が長い</th><td>整理券配布。並んでいる人はそのまま案内し、これから来る人に整理券を配ります。</td></tr><tr><th>整理券がなくなった</th><td>自動で抽選へ移ります。残っていても「残りを配らず、抽選へ移る」で移れます。<b>抽選からは戻せません。</b></td></tr><tr><th>止めたい</th><td>「入場」「発券」を別々に止められます。危ない時は「緊急停止」。もう一度押すと再開します。</td></tr><tr><th>今日は終わり</th><td>「本日の発券を終了する」。出した券は使えます。すべて終わったら「運営終了」を押します。</td></tr></table><i class="ft">整理券システム 説明書</i><i class="no">6</i></section>
+
+<section><h2>当日 2　券を読み取る</h2><div class="g g2"><div class="cap"><img src="img/scan-ok.jpg"><h3>白い画面：入場できます</h3><p>人数を確かめて、案内します。券はすぐ使用済みになります。</p></div><div class="cap"><img src="img/scan.jpg"><h3>黄色い画面：確かめてください</h3><p>時間より前の券です。案内する時は「使用済みにする」を押します。</p></div></div>
+<p>同じ券を2台で同時に読んでも、通るのは1台だけです。カメラで読めない時は、「番号で入れる」で券の12桁の番号を入れます。</p>
+<h3>来場者のスマホの変わり方</h3><div class="g g4 cap"><div><img src="img/g-before.jpg"><p style="margin-top:2mm"><b>運営前</b>　日時を案内</p></div><div><img src="img/g-ask.jpg"><p style="margin-top:2mm"><b>受け取る</b>　人数を選ぶ</p></div><div><img src="img/g-in.jpg"><p style="margin-top:2mm"><b>入場した</b>　自動で変わる</p></div><div><img src="img/g-lost.jpg"><p style="margin-top:2mm"><b>落選</b>　結果を知らせる</p></div></div><i class="ft">整理券システム 説明書</i><i class="no">7</i></section>
+
+<section><h2>抽選と、特別な券</h2><div class="dl" style="grid-template-columns:1fr 62mm"><img src="img/lot.jpg"><div style="display:grid;gap:3mm"><h3>抽選</h3><p>30分ごとの回に分けて申し込みを受けます。</p><p>入場の<b>70分前までに当選人数を入れてください。</b>入れないと全員落選になります。</p><p>結果は60分前に届きます。</p></div></div>
+<div class="dl" style="grid-template-columns:1fr 62mm"><img src="img/invite.jpg"><div style="display:grid;gap:3mm"><h3>特別なゲスト</h3><p>「個別発券」の「特別なゲストへ先に渡す」で、受取用のURLとQRコードを作れます。</p><p>1つにつき1組、1回だけです。イベントの終了時刻まで受け取れます。</p></div></div>
+<table><tr><th>スマホがない人</th><td>「個別発券」で、時間を決めた券や、時間指定なしの券を出せます。</td></tr><tr><th>体験中に退出をお願いした人</th><td>「ダウン発行」のQRコードで、エクスプレスパスを渡せます。理由は来場者に見えません。</td></tr><tr><th>WEBで先に案内</th><td>「WEB案内用のURLを写す」。日時や待ち時間だけが見え、ここから整理券は取れません。</td></tr></table><i class="ft">整理券システム 説明書</i><i class="no">8</i></section>
+
+<section><h2>練習と、困った時</h2><div class="dl"><img src="img/s-wait.jpg"><div><h3>本番の前に、必ず練習してください</h3><p>1人で試すなら、整理券システムのページを開くだけで使えます。本物の端末で試す時は、イベントを作る時に「練習用にする」を選びます。時刻を進めたり、来場者を増やしたりできます。</p></div></div>
+<table><tr><th>整理券が出ない</th><td>「運営中」になっているか、「整理券の枠」に人数が入っているかを見ます。</td></tr><tr><th>カメラが動かない</th><td>ブラウザの設定で、カメラの使用を許可します。急ぐ時は「番号で入れる」。</td></tr><tr><th>通信が切れた</th><td>つながると自動で戻ります。その間は、券の時間と人数を目で確かめ、番号を控えます。</td></tr><tr><th>休止と時間が重なった</th><td>入場を止めている間に時間がすぎた券は、再開した後も使えます。</td></tr><tr><th>イベントを残したい</th><td>「ファイルに保存」。券の情報が入るので、ほかの人に渡さないでください。</td></tr></table>
+<div class="note w"><h3>中継所がまだない団体の方へ</h3><p>本番で使うには、団体ごとの中継所と接続コードが必要です。このシステムを紹介した担当者へご相談ください。中継所は団体ごとに分かれるので、イベントや券がほかの団体と混ざることはありません。練習モードは、中継所がなくても使えます。</p></div><i class="ft">整理券システム 説明書</i><i class="no">9</i></section></html>

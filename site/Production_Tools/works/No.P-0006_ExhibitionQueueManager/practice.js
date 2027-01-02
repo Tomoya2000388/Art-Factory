@@ -48,7 +48,7 @@ const SAVE='afq-relay',saved=()=>{try{return localStorage.getItem(SAVE)||''}catc
 const setCode=()=>{
  const code=h('input',{type:'text',autocomplete:'off',spellcheck:false,maxLength:400,'aria-label':'接続コード'}),msg=h('p',{className:'warn'}),go=()=>{const u=relayUrl(code.value);if(!u){msg.textContent='接続コードが正しくありません。途中で切れていないか確かめてください。';return}if(isOcean(u)){msg.textContent='これはLiving Oceanの接続コードです。整理券システムの接続コードを貼り付けてください。';return}keep(relayText(u.origin,u.key));enter(u)};code.addEventListener('keydown',e=>{if(e.key==='Enter')go()});// onkeydown に書くと、false を返した時に文字が打てなくなる
  dialog('中継所の接続コード',h('p',{},'「https://」から始まる接続コードを、そのまま貼り付けてください。Living Oceanとは別の、整理券システム独自のコードです。'),h('label',{className:'stack'},h('span',{className:'soft'},'接続コード'),code),msg,h('p',{className:'soft'},'入れるのは初めの1回だけで、あとから消せます。コードは、整理券システムの管理画面の「接続コードを写す」で取れます。ほかの人に見せないでください。'),
-  h('div',{className:'row end'},h('a',{className:'text',href:'https://github.com/Tomoya2000388/Art-Factory/blob/main/docs/Production_Tools/No.P-0006_worker/README.md',target:'_blank',rel:'noopener'},'中継所がまだない団体の方へ'),btn('イベントの画面へ進む',go,{className:'btn solid'})));code.focus();
+  h('div',{className:'row end'},h('a',{className:'text',href:'./manual.pdf',download:'整理券システム_説明書.pdf'},'説明書をダウンロード（PDF）'),btn('イベントの画面へ進む',go,{className:'btn solid'})));code.focus();
 };
 $('real').onclick=()=>{const u=relayUrl(saved());if(!u||isOcean(u)){keep('');return setCode()}dialog('本番のイベント',h('p',{},'来場者のスマホとスタッフの端末を、中継所を通してつなぎます。本物の端末を使う練習も、ここから始めます。'),h('p',{className:'soft'},`中継所：${new URL(u.origin).host}`),h('div',{className:'row end'},btn('接続コードを消す',()=>{keep('');$('dlg').close();toast('接続コードを消しました')}),btn('変える',setCode),btn('イベントの画面へ進む',()=>enter(u),{className:'btn solid'})))};
 // ---------- 見る画面 ----------
