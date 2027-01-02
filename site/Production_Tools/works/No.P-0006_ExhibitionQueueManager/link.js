@@ -38,6 +38,9 @@ export function connect(as,{id=eventId,client}={}){
  link.close=()=>{closed=true;clearInterval(ping);clearTimeout(timer);ws?.close()};
  return link;
 }
+// 中継点のURL：https://（中継点）#（鍵）。Living Oceanの接続コードと同じ形
+export function relayUrl(text){try{const u=new URL(String(text).trim());if(u.protocol!=='https:'&&!/^(localhost|127\.0\.0\.1)$/.test(u.hostname)||u.username)return null;const key=decodeURIComponent(u.hash.slice(1));return key?{origin:u.origin,key}:null}catch{return null}}
+export const relayText=(origin,key)=>`${origin}#${encodeURIComponent(key)}`;
 // 12桁の番号は 4-4-4 で見せる
 export const four=s=>s.replace(/(\d{4})(?=\d)/g,'$1 ');
 export const clock=(t,tz)=>t==null?'':new Intl.DateTimeFormat('ja-JP',{timeZone:tz,hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(t);

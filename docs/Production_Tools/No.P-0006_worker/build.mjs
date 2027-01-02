@@ -5,7 +5,7 @@ rmSync(to,{recursive:true,force:true});mkdirSync(to);
 for(const f of ['guest.html','staff.html','admin.html','sign.html','sign.css','sign.js','guest.css','desk.css','guest.js','words.js','flower.js','desk.js','admin.js','camera.js','scan-worker.js','link.js','engine.js','qrcode.mjs','jsqr.js','jsqr-LICENSE.txt'])cpSync(join(from,f),join(to,f));
 for(const f of ['color-picker/color-picker.js','fonts/archivo.woff2','fonts/Archivo-OFL.txt','logo/horizontal.svg','logo/mark.svg','logo/favicon.svg','logo/favicon-48.png','logo/touch-icon.png','support-kit/ui.css','support-kit/ui.js']){if(!existsSync(join(site,'Shared',f)))throw Error('ない：'+f);cpSync(join(site,'Shared',f),join(to,'Shared',f))}
 for(const f of ['guest.html','staff.html','admin.html','sign.html','sign.css','guest.css','desk.css','desk.js','admin.js','guest.js']){const p=join(to,f);writeFileSync(p,readFileSync(p,'utf8').replaceAll('../../../Shared/','./Shared/'))}
-writeFileSync(join(to,'index.html'),'<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=/admin"><title>Art Factory</title>');
+cpSync(join(to,'admin.html'),join(to,'index.html'));// 中継点のURL（https://…#鍵）をそのまま開いても、管理画面になる
 writeFileSync(join(to,'robots.txt'),'User-agent: *\nDisallow: /\n');
 writeFileSync(join(to,'_headers'),`/*
   Content-Security-Policy: default-src 'none'; script-src 'self'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' blob: data:; connect-src 'self'; media-src 'self' blob:; frame-ancestors 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'

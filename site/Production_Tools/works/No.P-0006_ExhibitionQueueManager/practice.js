@@ -2,7 +2,8 @@
 import {Engine,wall,dayOf,firstGuess} from './engine.js';
 import {Hub} from './hub.js';
 import {memory} from './memory.js';
-import {clock} from './link.js';
+import {clock,relayUrl,relayText} from './link.js';
+import {h,btn,dialog} from '../../../Shared/support-kit/ui.js?v=2';
 const $=id=>document.getElementById(id),TZ='Asia/Tokyo',MIN=60000,make=(t,p={})=>Object.assign(document.createElement(t),p);
 let shift=0,links=[],engine=null,hub=null,images=new Map,n=0;
 const now=()=>Date.now()+shift,admin={role:'admin',name:'PC'},PC={role:'admin',id:'admin'},hash=a=>{const {secret,again,...x}=a||{};if(secret)x.hash='practice:'+secret;if(again)x.again='practice:'+again;return x};
@@ -42,6 +43,14 @@ setInterval(()=>{hub.tick();$('now').textContent=clock(now(),TZ)},500);
 const tell=()=>{$('now').textContent=clock(now(),TZ)};
 const skip=m=>{shift+=m*MIN;hub.tick();for(const l of links)hub.hello(l);tell()};
 $('t10').onclick=()=>skip(10);$('t60').onclick=()=>skip(60);$('crowd').onclick=()=>{crowd(10);engine.effects.desk=true;hub.push();for(const l of links)hub.hello(l)};
+// ---------- 本番：中継点のURLを貼って、その中継点の管理画面へ移る。URLはこのブラウザにだけ覚える ----------
+const SAVE='afq-relay',saved=()=>{try{return localStorage.getItem(SAVE)||''}catch{return''}},keep=v=>{try{v?localStorage.setItem(SAVE,v):localStorage.removeItem(SAVE)}catch{}};
+$('real').onclick=()=>{
+ const old=relayUrl(saved()),url=h('input',{type:'password',autocomplete:'off',placeholder:'https://…#…',value:old?saved():'','aria-label':'中継点のURL'}),hold=h('input',{type:'checkbox',checked:true}),msg=h('p',{className:'warn'});
+ const go=()=>{const u=relayUrl(url.value);if(!u){msg.textContent='「https://」から「#」の後ろまで、すべて貼ってください。';return}keep(hold.checked?relayText(u.origin,u.key):'');location.href=u.origin+'/admin#'+encodeURIComponent(u.key)};url.onkeydown=e=>e.key==='Enter'&&go();
+ dialog('本番のイベントを開く',h('p',{},'来場者のスマホとスタッフの端末は、中継点を通してつながります。中継点のURLを貼ると、イベントを作る画面へ進みます。'),h('label',{className:'stack'},h('span',{className:'soft'},'中継点のURL'+(old?`（${new URL(old.origin).host} を覚えています）`:'')),url),h('label',{className:'check'},hold,'このブラウザに覚えておく'),h('p',{className:'soft'},'Living Oceanの接続コードと同じ形ですが、整理券システム専用のURLです。知っている人は管理できるので、ほかの人に見せないでください。'),msg,
+  h('div',{className:'row end'},h('a',{className:'text',href:'https://github.com/Tomoya2000388/Art-Factory/blob/main/docs/Production_Tools/No.P-0006_worker/README.md',target:'_blank',rel:'noopener'},'中継点の作り方'),btn('イベントの画面へ進む',go,{className:'btn solid'})));url.focus();
+};
 // ---------- 見る画面 ----------
 const frames={};let phone='g1',desks='s1';
 const frame=(id,src,box)=>{if(!frames[id]){frames[id]=make('iframe',{src,title:id,allow:'camera'});box.append(frames[id])}return frames[id]};

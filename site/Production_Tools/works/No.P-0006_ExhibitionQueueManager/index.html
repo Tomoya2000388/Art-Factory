@@ -9,12 +9,12 @@
 <link rel="icon" href="../../../Shared/logo/favicon-48.png" sizes="48x48" type="image/png">
 <link rel="apple-touch-icon" href="../../../Shared/logo/touch-icon.png">
 <link rel="stylesheet" href="../../../Shared/support-kit/ui.css?v=2">
-<link rel="stylesheet" href="./practice.css?v=3">
+<link rel="stylesheet" href="./practice.css?v=4">
 </head>
 <body>
 <header id="head">
   <a class="home" href="../../#P-0006" aria-label="制作支援ツールの一覧へ戻る"><img src="../../../Shared/logo/horizontal.svg" width="965" height="164" alt="Art Factory"></a>
-  <div class="ttl"><b>Exhibition Queue Manager</b><span>練習モード</span></div>
+  <div class="ttl"><b>Exhibition Queue Manager</b><span>練習モード</span></div><button class="btn" type="button" id="real">本番で使う</button>
   <div id="time"><b id="now"></b><button class="btn" type="button" id="t10">10分進める</button><button class="btn" type="button" id="t60">1時間進める</button><button class="btn" type="button" id="crowd">来場者を増やす</button></div>
 </header>
 <div id="scenes" role="group" aria-label="場面を選ぶ"></div>
@@ -24,6 +24,8 @@
   <section id="phones" aria-label="来場者のスマホ"><nav id="ptabs"></nav><div id="pbox"></div></section>
   <section id="desks" aria-label="スタッフの画面"><nav id="dtabs"></nav><div id="dbox"></div></section>
 </div>
-<script type="module" src="./practice.js?v=3"></script>
+<dialog id="dlg"></dialog>
+<p id="toast" role="status"></p>
+<script type="module" src="./practice.js?v=4"></script>
 </body>
 </html>

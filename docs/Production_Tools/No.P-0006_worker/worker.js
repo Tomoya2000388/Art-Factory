@@ -1,6 +1,7 @@
 // 整理券システムのサーバー（Cloudflare Workers）。画面のファイルは静的に配り、ここには /api/ だけが来る。
 // 券・枠・抽選・履歴の正本は、イベントごとに1つの EventRoom。判定は site/ の engine.js（練習モードと同じもの）。
-//   POST /api/login                PCの管理画面に入る（合言葉 ADMIN_KEY）
+//   POST /api/login                PCの管理画面に入る（鍵 ADMIN_KEY。中継点のURLの「#」から後ろ）
+//   POST /api/relay                入っているPCに、鍵をもう一度渡す（中継点のURLを写すため）
 //   GET・POST・DELETE /api/events  イベントの一覧・作成・削除（PCだけ）。GET ?backup=番号 はファイルに保存する中身、POST {restore} はそれを読み込む
 //   POST /api/e/番号/操作           操作。どの権限で来たかは Cookie で決まる（x-as は、どの Cookie を使うかだけ）
 //   GET  /api/e/番号/live           変化の知らせ（WebSocket）
@@ -32,6 +33,7 @@ export default{
     if(!await book.allow())return json({ok:false,code:'slow'},429);if(typeof key!=='string'||!await same(key,env.ADMIN_KEY)){await book.failed();return json({ok:false,code:'key'},403)}
     const until=Date.now()+30*DAY*1000;return json({ok:true},200,{'set-cookie':bake(req,'afq_admin',`${until}.${await mac(env.ADMIN_KEY,'admin.'+until)}`,'/api',30*DAY)});
    }
+   if(p[0]==='relay'&&req.method==='POST')return await isAdmin(req,env)?json({ok:true,key:env.ADMIN_KEY}):json({ok:false,code:'role'},403);
    if(p[0]==='logout')return json({ok:true},200,{'set-cookie':bake(req,'afq_admin','','/api',0)});
    if(p[0]==='events'){
     if(!await isAdmin(req,env))return json({ok:false,code:'role'},403);const book=env.BOOK.getByName('book');
@@ -53,7 +55,7 @@ export default{
  }
 };
 
-// イベントの一覧と、合言葉の試しすぎ止め
+// イベントの一覧と、鍵の試しすぎ止め
 export class Book extends DurableObject{
  constructor(ctx,env){super(ctx,env);this.fails=[];ctx.storage.sql.exec('CREATE TABLE IF NOT EXISTS events(id TEXT PRIMARY KEY, at INTEGER)')}
  allow(){const t=Date.now();this.fails=this.fails.filter(x=>t-x<60000);return this.fails.length<10}
