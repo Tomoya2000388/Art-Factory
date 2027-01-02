@@ -18,32 +18,37 @@ const digits=no=>h('span',{className:'no'},four(no).split(' ').map(x=>h('span',{
 function enlarge(){const t=ticket;document.body.classList.add('big');const o=h('button',{type:'button',className:'full',onclick:()=>{document.body.classList.remove('big');o.remove()}},qr(qrText(pub.id,t.qr)),h('span',{className:'no'},four(t.no)));o.setAttribute('aria-label',w('back'));document.body.append(o);o.focus()}
 const slab=(t,note)=>[h('button',{type:'button',className:'slab',onclick:enlarge},qr(qrText(pub.id,t.qr)),h('span',{},digits(t.no),h('small',{},note))),h('div',{className:'under'})];
 
+// 人数を選ぶ部品
+function counter(){
+ const max=pub.maxGroup,out=h('output',{},String(size)),less=h('button',{type:'button','aria-label':'−1',onclick:()=>set(-1)},icon('M4 12h16')),more=h('button',{type:'button','aria-label':'+1',onclick:()=>set(1)},icon('M4 12h16M12 4v16'));
+  const ok=()=>{less.disabled=size<=1;more.disabled=size>=max},set=d=>{size=Math.max(1,Math.min(max,size+d));out.textContent=size;ok();scene()};ok();
+ return h('div',{className:'count'},less,out,more);
+}
+const tickets=()=>pub.mode==='timed'||pub.mode==='lottery';
 // ---------- 画面 ----------
 const SCREENS={
  missing:()=>[h('h1',{},w('noEvent')),P(w('noEventNote'),'soft gap')],
  load:()=>[],
- direct:()=>[h('h1',{},w('direct')),P(w('directNote'),'soft gap')],
+ halt:()=>[h('h1',{},w('halt')),P(w('haltNote'),'soft gap')],
  wait:()=>[h('p',{className:'huge'},String(pub.wait),h('span',{},w('waitUnit'))),P(w('waitNote'),'soft gap2')],
- none:()=>[h('h1',{},w(pub.closed?'closed':'none')),!pub.closed&&P(w('noneNote'),'soft gap')],
+ none:()=>[h('h1',{},w(tickets()?'none':'closed')),tickets()&&!pub.ended&&P(w('noneNote'),'soft gap')],
  paused:()=>[h('h1',{},w('paused')),P(w('pausedNote'),'soft gap')],
- count:()=>{
-  const max=pub.maxGroup,out=h('output',{},String(size)),less=h('button',{type:'button','aria-label':'−1',onclick:()=>set(-1)},icon('M4 12h16')),more=h('button',{type:'button','aria-label':'+1',onclick:()=>set(1)},icon('M4 12h16M12 4v16'));
-  const ok=()=>{less.disabled=size<=1;more.disabled=size>=max},set=d=>{size=Math.max(1,Math.min(max,size+d));out.textContent=size;ok();scene()};ok();
-  return[P(w(pub.can==='lottery'?'lottery':'timed'),'lab'),h('h1',{},w('howMany')),h('div',{className:'count'},less,out,more),P(w('howNote')),warn&&P(w(warn),'note'),go(w('next'),quote)]},
+ count:()=>[pub.admissionPaused&&P(w('haltIssue'),'note top'),P(w(pub.can==='lottery'?'lottery':'timed'),'lab'),h('h1',{},w('howMany')),counter(),P(w('howNote')),warn&&P(w(warn),'note'),go(w('next'),quote)],
  nofit:()=>[h('h1',{},w('nofit')),P(w('nofitNote'),'soft gap'),go(w('back'),()=>{step=null;show()})],
  offer:()=>{const L=kind==='lottery';return[warn&&P(w(warn),'note'),P(w(L?'lotAt':'timedAt'),'lab'),time(offer.start,offer.end),pair([w(L?'lottery':'timed'),people(size)],L&&[w('lotResult'),T(offer.result)]),P(w(L?'lotNote':'timedNote'),'soft gap'),P(w('warnOnce')),back(w('back'),()=>{step=null;warn='';show()}),go(w(L?'apply':'get'),take)]},
  claim:()=>{const c=claim.claim;if(claim.busy&&c?.state==='open')return[h('h1',{},w('hold')),P(w('holdNote'),'soft gap'),go(w('seeTicket'),leave)];
   if(!c||c.state!=='open')return[h('h1',{},w(c?.state==='done'?'claimUsed':c?.state==='expired'?'claimOld':'claimBad')),P(w('claimAsk'),'soft gap'),go(w('home'),leave)];
+  if(c.size==null)return[P(w(c.kind),'lab'),h('h1',{},w('howMany')),counter(),P(w('expressHow')),warn&&P(w(warn),'note'),go(w('redeem'),redeem)];
   return[P(w(c.kind),'lab'),c.start?time(c.start,c.end):h('h1',{},w('passTime')),pair([w('ppl'),people(c.size)]),P(w('claimNote'),'soft gap'),P(w('all')),warn&&P(w(warn),'note'),go(w('redeem'),redeem)]},
  // ---------- 券 ----------
- valid:()=>{const t=ticket,won=t.status==='won',on=t.start==null||now()>=t.start;return[P(w(t.kind),'lab'),won&&h('h1',{},w('won')),t.start==null?[h('h1',{},w('passTime')),P(w('passNote'))]:time(t.start,t.end),h('div',{className:'pair',style:'align-items:baseline;gap:22px;margin-top:10px'},h('b',{},people(t.size)),pub.admissionPaused?state('stop',w('stopped')):state(on?'ok':'clock',on?w('open'):w('before',T(t.start)))),pub.showIssued&&P(w('issued',T(t.issued))),...slab(t,w('show'))]},
- waiting:()=>{const t=ticket,late=now()>=t.result;return[P(w('lottery'),'lab'),h('h1',{},w(late?'checking':'waiting')),P(w('lotResult'),'soft gap'),h('p',{className:'time'},T(t.result)),pair([w('ifWon'),T(t.start)+' – '+T(t.end)],[w('ppl'),people(t.size)]),P(w('waitingNote'),'soft gap'),...slab(t,w('ask'))]},
+ valid:()=>{const t=ticket,won=t.status==='won',on=t.start==null||now()>=t.start,off=pub.admissionPaused;return[P(w(t.kind),'lab'),won&&h('h1',{},w('won')),t.start==null?[h('h1',{},w('passTime')),P(w(t.kind==='express'?'expressNote':'passNote'))]:time(t.start,t.end),h('div',{className:'pair',style:'align-items:baseline;gap:22px;margin-top:10px'},h('b',{},people(t.size)),off?state('stop',w('halt')):state(on?'ok':'clock',on?w('open'):w('before',T(t.start)))),pub.showIssued&&P(w('issued',T(t.issued))),...(off?[P(w('haltTicket'),'note'),h('p',{className:'numline'},four(t.no))]:slab(t,w('show')))]},
+ waiting:()=>{const t=ticket,late=now()>=t.result;return[P(w('lottery'),'lab'),h('h1',{},w(late?'checking':'waiting')),P(w('lotResult'),'soft gap'),h('p',{className:'time'},T(t.result)),pair([w('ifWon'),T(t.start)+' – '+T(t.end)],[w('ppl'),people(t.size)]),P(w('waitingNote'),'soft gap'),...(pub.admissionPaused?[h('div',{className:'gap'},state('stop',w('halt'))),P(w('haltTicket'),'note'),h('p',{className:'numline'},four(t.no))]:slab(t,w('ask')))]},
  lost:()=>{const t=ticket;return[P(w('lottery'),'lab'),h('div',{},state('x',w('lost'))),h('h1',{className:'gap'},w('lostNote')),pair([w('target'),T(t.start)+' – '+T(t.end)],[w('ppl'),people(t.size)]),h('hr',{className:'rule'}),P(w('ask')),h('p',{className:'numline'},four(t.no))]},
  used:()=>{const t=ticket;return[h('h1',{style:'font-size:52px'},w('used')),h('div',{className:'gap'},state('ok',w('usedNote',T(t.used)))),h('hr',{className:'rule'}),P(`${w(t.kind)}　${t.start?T(t.start)+' – '+T(t.end)+'　':''}${people(t.size)}`),h('p',{className:'numline'},four(t.no))]},
- canceled:()=>{const t=ticket;return[h('div',{},state('x',w('canceled'))),P(w('canceledNote'),'soft gap'),h('hr',{className:'rule'}),P(`${w(t.kind)}　${t.start?T(t.start)+' – '+T(t.end)+'　':''}${people(t.size)}`),h('p',{className:'numline'},four(t.no)),['direct','wait'].includes(pub.mode)||pub.can==='timed'||pub.can==='lottery'?go(w(pub.mode==='direct'||pub.mode==='wait'?'home':'again'),()=>{fresh=t.no;step=null;show()}):null]}
+ canceled:()=>{const t=ticket;return[h('div',{},state('x',w('canceled'))),P(w('canceledNote'),'soft gap'),h('hr',{className:'rule'}),P(`${w(t.kind)}　${t.start?T(t.start)+' – '+T(t.end)+'　':''}${people(t.size)}`),h('p',{className:'numline'},four(t.no)),['direct','wait'].includes(pub.mode)||pub.can==='timed'||pub.can==='lottery'?go(w(!tickets()?'home':'again'),()=>{fresh=t.no;step=null;show()}):null]}
 };
 let fresh='';// 取り消された券を見終わって、次を取りに進んだ時の番号
-const front=()=>pub.issuePaused&&(pub.mode==='timed'||pub.mode==='lottery')?'paused':pub.can==='none'?'none':pub.mode==='direct'?'direct':pub.mode==='wait'?'wait':step||'count';
+const front=()=>pub.can==='none'?'none':pub.admissionPaused&&(!tickets()||pub.issuePaused)?'halt':pub.issuePaused&&tickets()?'paused':!tickets()?'wait':step||'count';
 function current(){
  if(gone)return'missing';if(!pub)return'load';if(claim)return'claim';
  if(ticket&&!(ticket.status==='canceled'&&fresh===ticket.no)){const s=ticket.status;return s==='won'?'valid':s}
@@ -52,21 +57,21 @@ function current(){
 function scene(){
  const s=current(),t=ticket,own=['valid','waiting','lost','used','canceled'].includes(s);if(!pub)return;const pic=$('pic'),src=pub.brand.image?link.image(pub.brand.image):'';if((pic.dataset.src||'')!==src){pic.dataset.src=src;if(src)pic.src=src}pic.hidden=!src;
  const flower=pub.brand.flower!==false;$('flowers').hidden=!flower;if(!flower)return;flowers||=(()=>{const g=garden($('flowers'),{colors:pub.brand.colors});addEventListener('pointerdown',e=>{if(!e.target.closest('button'))g.tap(e.clientX-$('flowers').getBoundingClientRect().left,e.clientY)});return g})();
- flowers.colors(pub.brand.colors);const top=main.firstChild?.offsetTop+main.offsetTop;if(top>0)flowers.place(Math.max(.26,Math.min(.5,(top+(own?56:36))/innerHeight)));const n=Math.min(10,own?t.size:s==='claim'&&claim.claim?claim.claim.size:s==='count'||s==='offer'||s==='nofit'?size:5);
- flowers.set({seed:own?t.no:s==='claim'?'claim':pub.id,count:src&&!own?Math.min(n,3):n,state:s==='valid'||s==='direct'||s==='wait'||s==='count'||s==='offer'?'bloom':s==='waiting'||s==='claim'?'bud':s==='used'?'fly':s==='lost'||s==='canceled'?'fall':'rest'});
+ flowers.colors(pub.brand.colors);const top=main.firstChild?.offsetTop+main.offsetTop;if(top>0)flowers.place(Math.max(.26,Math.min(.5,(top+(own?56:36))/innerHeight)));const n=Math.min(10,own?t.size:s==='claim'&&claim.claim?claim.claim.size??size:s==='count'||s==='offer'||s==='nofit'?size:5);
+ flowers.set({seed:own?t.no:s==='claim'?'claim':pub.id,count:src&&!own?Math.min(n,3):n,state:s==='valid'||s==='wait'||s==='count'||s==='offer'?'bloom':s==='waiting'||s==='claim'?'bud':s==='used'?'fly':s==='lost'||s==='canceled'?'fall':'rest'});
 }
 function show(){
- root.lang=lang;$('lang').textContent=w('other');const s=current();$('bad').hidden=link.online;$('bad').textContent=w('offline');
+ root.lang=lang;$('lang').textContent=w('other');$('prac').hidden=!pub?.practice;$('prac').textContent=w('practice');const s=current();$('bad').hidden=link.online;$('bad').textContent=w('offline');
  if(pub){document.title=pub.name;const logo=pub.brand.logo?link.image(pub.brand.logo):'',b=$('brand'),key=logo+pub.name+pub.sub;if(b.dataset.key!==key){b.dataset.key=key;b.replaceChildren(logo?h('img',{src:logo,alt:pub.name}):pub.name)}}
- const t=ticket,key=JSON.stringify([s,lang,pub&&[pub.wait,pub.can,pub.admissionPaused,pub.issuePaused,pub.closed,pub.tz,pub.maxGroup,pub.showIssued],t,warn,busy,offer,claim,s==='valid'&&t.start!=null&&now()>=t.start,s==='waiting'&&now()>=t.result]);if(key===drawn){scene();return}
- const same=drawn&&JSON.parse(drawn)[0]===s;drawn=key;const el=h('section',{className:['valid','waiting'].includes(s)?'ticket':''},SCREENS[s]().flat());if(same)el.style.animation='none';main.replaceChildren(el);if(!same)scrollTo(0,0);if(!['valid','waiting'].includes(s)){document.querySelector('.full')?.click()}scene();
+ const t=ticket,key=JSON.stringify([s,lang,pub&&[pub.wait,pub.can,pub.admissionPaused,pub.issuePaused,pub.closed,pub.ended,pub.finished,pub.mode,pub.tz,pub.maxGroup,pub.showIssued],t,warn,busy,offer,claim,s==='valid'&&t.start!=null&&now()>=t.start,s==='waiting'&&now()>=t.result]);if(key===drawn){scene();return}
+ const same=drawn&&JSON.parse(drawn)[0]===s;drawn=key;const el=h('section',{className:['valid','waiting'].includes(s)&&!pub.admissionPaused?'ticket':''},SCREENS[s]().flat());if(same)el.style.animation='none';main.replaceChildren(el);if(!same)scrollTo(0,0);if(!['valid','waiting'].includes(s)||pub.admissionPaused){document.querySelector('.full')?.click()}scene();
 }
 // ---------- 操作 ----------
 async function ask(op,args,o){if(busy)return{ok:false,code:'busy'};busy=true;warn='';show();const r=await link.call(op,args,o);busy=false;if(r.pub)pub=r.pub;if(r.ticket!==undefined)ticket=r.ticket;if(!r.ok&&['net','server','slow'].includes(r.code))warn=r.code==='net'?'net':'error';return r}
 async function quote(){const r=await ask('quote',{size},{tries:2});if(r.ok&&r.slot){offer=r.slot;kind=r.kind;step='offer'}else if(r.code==='nofit')step='nofit';else if(!r.ok&&!warn)await refresh();show()}
 // 通信が切れて送り直しても、1つのブラウザに1枚しか出ない
 async function take(){const r=await ask(kind==='lottery'?'enter':'issue',{size,slot:offer.id},{tries:3});if(r.ok)step=null;else if(r.code==='moved'){offer=r.slot;kind=r.kind;warn='moved'}else if(r.code==='nofit')step='nofit';else if(!warn){step=null;await refresh()}show()}
-async function redeem(){const r=await ask('redeem',{secret:claim.secret},{tries:3});if(r.ok)leave();else if(!warn){await look(claim.secret)}show()}
+async function redeem(){const r=await ask('redeem',{secret:claim.secret,...(claim.claim?.size==null?{size}:{})},{tries:3});if(r.ok)leave();else if(!warn){await look(claim.secret)}show()}
 async function look(secret){const r=await link.call('claimView',{secret},{tries:3});if(r.ok&&r.mine){leave();return}claim={secret,claim:r.claim,busy:r.busy};if(!r.ok&&r.code==='net')warn='net'}
 function leave(){claim=null;warn='';history.replaceState(null,'',location.pathname+location.search);show()}
 async function refresh(){const r=await link.call('state',{},{tries:4});if(r.ok){pub=r.pub;ticket=r.ticket;gone=false}else if(r.code==='event'||r.code==='path')gone=true;return r}

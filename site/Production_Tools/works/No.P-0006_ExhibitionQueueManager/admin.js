@@ -1,7 +1,7 @@
 // PCの管理画面：合言葉で入り、イベントを選ぶ。「イベント」のページ（名前・日時・見た目・入口のQRコード）はPCだけ
 import {connect,practice,eventId,api,now} from './link.js';
 import {h,fill,btn,dialog,toast,deliver,fileName} from '../../../Shared/support-kit/ui.js?v=2';
-import {mount,MODE,qr,say} from './desk.js?v=1';
+import {mount,MODE,qr,say} from './desk.js?v=2';
 const $=id=>document.getElementById(id),root=$('root'),field=(l,...x)=>h('label',{className:'stack'},h('span',{className:'soft'},l),...x);
 const today=()=>new Intl.DateTimeFormat('sv-SE',{dateStyle:'short'}).format(Date.now());
 const tell=r=>{const [a,b]=say(r.code);toast(b?a+'。'+b:a)};
@@ -13,10 +13,10 @@ function login(text=''){
 async function list(){
  document.title='整理券システム';history.replaceState(null,'',location.pathname);const r=await api('events',{method:'GET',tries:2});if(!r.ok)return r.code==='role'?login():login(say(r.code)[0]);
  const ev=r.events;
- const make=()=>{const name=h('input',{type:'text',maxLength:60,placeholder:'例：Living Ocean'}),date=h('input',{type:'date',value:today()}),from=h('select',{},h('option',{value:''},'写さない（新しく作る）'),ev.map(e=>h('option',{value:e.id},`${e.date}　${e.name}`)));
-  dialog('新しいイベント',field('名前',name),field('開催日',date),ev.length>0&&field('ほかのイベントの設定と人数を写す',from),h('p',{className:'soft'},'1日につき1つ作ります。何日も続く時は、前の日の設定を写せます。見出しの画像とロゴは写りません。'),h('div',{className:'row end'},btn('作る',async()=>{const r=await api('events',{body:{name:name.value.trim()||undefined,date:date.value,from:from.value||undefined}});if(!r.ok)return tell(r);$('dlg').close();open(r.id)},{className:'btn solid'})))};
+ const make=()=>{const name=h('input',{type:'text',maxLength:60,placeholder:'例：Living Ocean'}),date=h('input',{type:'date',value:today()}),drill=h('input',{type:'checkbox'}),from=h('select',{},h('option',{value:''},'写さない（新しく作る）'),ev.map(e=>h('option',{value:e.id},`${e.date}　${e.name}`)));
+  dialog('新しいイベント',field('名前',name),field('開催日',date),ev.length>0&&field('ほかのイベントの設定と人数を写す',from),h('label',{className:'check'},drill,'練習用にする（本物の端末どうしで通信し、時刻を進められます）'),h('p',{className:'soft'},'1日につき1つ作ります。何日も続く時は、前の日の設定を写せます。見出しの画像とロゴは写りません。'),h('div',{className:'row end'},btn('作る',async()=>{const r=await api('events',{body:{name:name.value.trim()||undefined,date:date.value,from:from.value||undefined,practice:drill.checked}});if(!r.ok)return tell(r);$('dlg').close();open(r.id)},{className:'btn solid'})))};
  const erase=e=>dialog('イベントを消しますか？',h('p',{},`${e.date}　${e.name}（券 ${e.tickets}枚）`),h('p',{},'券も記録もすべて消え、元に戻せません。残す場合は、先に「記録」からCSVで保存してください。'),h('div',{className:'row end'},btn('やめる',()=>$('dlg').close()),btn('消す（戻せません）',async()=>{const r=await api('events',{method:'DELETE',body:{id:e.id}});$('dlg').close();r.ok?list():tell(r)},{className:'btn danger'})));
- fill(root,h('header',{id:'top'},h('h1',{},'整理券システム'),h('span',{className:'grow'}),btn('ログアウト',async()=>{await api('logout',{body:{}});login()})),h('div',{className:'events'},btn('新しいイベントを作る',make,{className:'btn solid'}),!ev.length&&h('p',{className:'soft'},'まだイベントがありません。'),ev.sort((a,b)=>b.date.localeCompare(a.date)).map(e=>h('div',{className:'ev'},h('button',{type:'button',className:'evgo',onclick:()=>open(e.id)},h('small',{},e.date),h('b',{},e.name||'無題のイベント'),h('span',{},`${e.ended?'終了':MODE[e.mode]}　券 ${e.tickets}枚`)),btn('消す',()=>erase(e))))));
+ fill(root,h('header',{id:'top'},h('h1',{},'整理券システム'),h('span',{className:'grow'}),btn('ログアウト',async()=>{await api('logout',{body:{}});login()})),h('div',{className:'events'},btn('新しいイベントを作る',make,{className:'btn solid'}),!ev.length&&h('p',{className:'soft'},'まだイベントがありません。'),ev.sort((a,b)=>b.date.localeCompare(a.date)).map(e=>h('div',{className:'ev'},h('button',{type:'button',className:'evgo',onclick:()=>open(e.id)},h('small',{},e.date),h('b',{},e.name||'無題のイベント',e.practice&&h('em',{},'練習用')),h('span',{},`${e.ended?'終了':MODE[e.mode]}　券 ${e.tickets}枚`)),btn('消す',()=>erase(e))))));
 }
 function open(id){
  if(!practice)history.replaceState(null,'','?e='+id);const link=connect('admin',{id}),body=mount(root,link,{extra:{event:eventPage},onExit:practice?null:list});
@@ -30,7 +30,7 @@ const LOOKS=[['花園',['#ff4f9a','#ff9a3d','#5b7bff']],['海',['#2f8cff','#3fe0
 function eventPage(T){
  let preview='valid',frame=null;
  // 見本は、本物の来場者の画面に、作り物の券を渡して見せる
- const fake=()=>{const p=T.desk.pub,t=now(),s=Math.ceil(t/600000)*600000,b={no:'483792016502',qr:'sample-ticket-only',size:4,issued:t,used:null,result:null,start:s,end:s+3600000,prev:null},X={timed:{...b,kind:'timed',status:'valid'},waiting:{...b,kind:'lottery',status:'waiting',result:t+1200000},won:{...b,kind:'lottery',status:'won'},lost:{...b,kind:'lottery',status:'lost',qr:null},used:{...b,kind:'timed',status:'used',qr:null,used:t}};X.valid=X.timed;const mode=preview==='direct'?{mode:'direct',can:'free'}:preview==='wait'?{mode:'wait',can:'free',wait:30}:{};return{pub:{...p,...mode,closed:false,issuePaused:false,admissionPaused:false},ticket:X[preview]||null}};
+ const fake=()=>{const p=T.desk.pub,t=now(),s=Math.ceil(t/600000)*600000,b={no:'483792016502',qr:'sample-ticket-only',size:4,issued:t,used:null,result:null,start:s,end:s+3600000,prev:null},X={timed:{...b,kind:'timed',status:'valid'},waiting:{...b,kind:'lottery',status:'waiting',result:t+1200000},won:{...b,kind:'lottery',status:'won'},lost:{...b,kind:'lottery',status:'lost',qr:null},used:{...b,kind:'timed',status:'used',qr:null,used:t},express:{...b,kind:'express',status:'valid',start:null,end:null},halt:{...b,kind:'timed',status:'valid'}};X.valid=X.timed;const mode=preview==='direct'?{mode:'direct',can:'free'}:preview==='wait'?{mode:'wait',can:'free',wait:30}:{};return{pub:{...p,...mode,closed:false,ended:false,finished:false,issuePaused:false,admissionPaused:preview==='halt'},ticket:X[preview]||null}};
  window.queuePreview={now,keep(){},image:n=>T.link.image(n),address:()=>'',attach(as,c,emit){frame=emit;return{call:async()=>({ok:true,now:now(),...fake()}),hello(){},close(){}}}};
  const look=()=>{if(frame&&T.desk)frame({t:'state',now:now(),...fake()})};
  const set=async(a,back)=>{const r=await T.act('setup',a,()=>back);if(r.ok)look();return r};
@@ -46,7 +46,7 @@ function eventPage(T){
    pick('header','見出しの画像',1400),pick('logo','ロゴ',700),h('p',{className:'soft'},'使ってよい画像だけを入れてください。QRコードの色は、読み取れなくなるので変えられません。'),
    h('hr'),h('h2',{},'入口のQRコード'),practice?h('p',{className:'soft'},'本番では、ここに会場へ貼るQRコードが出ます。'):h('div',{className:'entry'},qr(url,5),h('div',{},h('p',{className:'soft'},'会場の入口に貼ります。来場者はこれを読むだけで使えます。'),h('p',{className:'url'},url),h('div',{className:'row'},btn('PNGで保存',save),btn('URLを写す',async()=>{try{await navigator.clipboard.writeText(url);toast('写しました')}catch{toast('写せませんでした')}})))),
    h('hr'),h('h2',{},'イベントの終了'),h('p',{className:'soft'},'受付は終わりの時刻に自動で止まります。終了にすると、着券もできなくなります。'),btn(d.ended?'終了を取り消す':'イベントを終了する',()=>d.ended?T.call('end',{ended:false}):dialog('イベントを終了しますか？',h('p',{},`未使用の券（${d.sum.unused}名）も使えなくなります。あとで取り消せます。`),h('div',{className:'row end'},btn('やめる',()=>$('dlg').close()),btn('終了する',async()=>{await T.call('end',{ended:true});$('dlg').close()},{className:'btn solid'})))));
-  fill(pane.firstChild,[['valid','整理券'],['waiting','結果待ち'],['won','当選'],['lost','落選'],['used','入場後'],['wait','ウェイト']].map(([k,l])=>btn(l,()=>{preview=k;look();paint()},{'aria-pressed':preview===k,'data-k':'p-'+k})));look();
+  fill(pane.firstChild,[['valid','整理券'],['waiting','結果待ち'],['won','当選'],['lost','落選'],['used','入場後'],['express','エクスプレス'],['halt','休止中'],['wait','ウェイト']].map(([k,l])=>btn(l,()=>{preview=k;look();paint()},{'aria-pressed':preview===k,'data-k':'p-'+k})));look();
  };
  return{paint,stop(){delete window.queuePreview}};
 }

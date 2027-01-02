@@ -39,7 +39,7 @@ export default{
     const a=await req.json();
     if(req.method==='POST'){
      const id=Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>'abcdefghjkmnpqrstuvwxyz23456789'[b%31]).join(''),base=a.from?await env.EVENT.getByName(String(a.from)).copy():{};
-     const r=await env.EVENT.getByName(id).create({...base,name:a.name??base.name,date:a.date,id});if(r.ok)await book.put(id);return json({...r,id});
+     const r=await env.EVENT.getByName(id).create({...base,name:a.name??base.name,date:a.date,practice:a.practice===true,id});if(r.ok)await book.put(id);return json({...r,id});
     }
     if(req.method==='DELETE'){if(!await book.has(a.id))return json({ok:false,code:'event'});await env.EVENT.getByName(a.id).erase();await book.drop(a.id);return json({ok:true})}
    }
@@ -67,8 +67,8 @@ export class EventRoom extends DurableObject{
    commit:(changes,audit)=>ctx.storage.transactionSync(()=>{for(const [k,v] of changes)sql.exec('INSERT OR REPLACE INTO docs VALUES(?,?)',k,JSON.stringify(v));for(const a of audit)sql.exec('INSERT INTO audit(at,who,role,action,target,before,after) VALUES(?,?,?,?,?,?,?)',a.at,a.who,a.role,a.action,a.target,a.before,a.after)}),
    log:({ticket,limit})=>sql.exec(`SELECT at,who,role,action,target,before,after FROM audit ${ticket?'WHERE target=?':''} ORDER BY id DESC LIMIT ?`,...(ticket?[ticket,limit]:[limit])).toArray()
   };
-  // 試験の時だけ、時計を進められる（TEST_CLOCK は試験の .dev.vars にだけ書く。本番には入れない）
-  this.gap=env.TEST_CLOCK==='on'?+(ctx.storage.kv.get('gap')||0):0;this.e=new Engine(store,{now:()=>Date.now()+this.gap});this.hub=new Hub(this.e,()=>this.links(),{later:f=>this.later(f)});ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping','pong'));
+  // 時計のずれ。練習用のイベントだけが持つ（試験の時は TEST_CLOCK で動かす。試験の .dev.vars にだけ書き、本番には入れない）
+  this.gap=+(ctx.storage.kv.get('gap')||0);this.e=new Engine(store,{now:()=>Date.now()+this.gap});this.hub=new Hub(this.e,()=>this.links(),{later:f=>this.later(f)});ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping','pong'));
  }
  tables(){this.sql.exec('CREATE TABLE IF NOT EXISTS docs(k TEXT PRIMARY KEY, v TEXT) WITHOUT ROWID');this.sql.exec("CREATE TABLE IF NOT EXISTS audit(id INTEGER PRIMARY KEY, at INTEGER, who TEXT, role TEXT, action TEXT, target TEXT, before TEXT, after TEXT)");this.sql.exec("CREATE INDEX IF NOT EXISTS audit_target ON audit(target) WHERE target<>''");this.sql.exec('CREATE TABLE IF NOT EXISTS images(name TEXT PRIMARY KEY, type TEXT, data BLOB)')}
  links(){return this.ctx.getWebSockets().filter(w=>w.readyState===1).map(w=>({...w.deserializeAttachment(),send:o=>{try{w.send(JSON.stringify(o))}catch{}}}))}
@@ -77,10 +77,13 @@ export class EventRoom extends DurableObject{
  // 次に自動で起きること（抽選の確定など）の時刻に起こしてもらう。少し遅れても、次に誰かが来た時にも確かめる
  async plan(){const t=this.e.ev?this.e.wake():null,at=t&&Math.max(t-this.gap,Date.now()+500);if(at!==this.planned){this.planned=at;if(at)await this.ctx.storage.setAlarm(at);else await this.ctx.storage.deleteAlarm()}}
  async alarm(){this.planned=undefined;this.hub.tick();await this.plan()}
- async create(a){const r=this.e.handle({role:'admin',name:'PC'},'setup',a);await this.plan();return r}
+ async create(a){const r=this.e.handle({role:'admin',name:'PC'},'setup',a);if(r.ok&&a.practice)this.rewind();await this.plan();return r}
+ // 練習：時計を、開始の10分前に合わせる
+ rewind(){this.shift(this.e.openAt()-600000-Date.now())}
+ shift(gap){this.gap=gap;this.ctx.storage.kv.put('gap',gap);this.planned=undefined}
  copy(){const {brand,...c}=this.e.copy();return{...c,brand:{...brand,image:null,logo:null}}}
- card(){const e=this.e;if(!e.ev)return null;e.tick();return{id:e.ev.id,name:e.ev.name,date:e.ev.date,mode:e.ev.mode,ended:e.ev.ended,tickets:e.tickets.length}}
- async erase(){for(const w of this.ctx.getWebSockets())w.close(4010,'erased');await this.ctx.storage.deleteAlarm();await this.ctx.storage.deleteAll();this.tables();this.e.read()}
+ card(){const e=this.e;if(!e.ev)return null;e.tick();return{id:e.ev.id,name:e.ev.name,date:e.ev.date,mode:e.ev.mode,ended:e.ev.ended,practice:!!e.ev.practice,tickets:e.tickets.length}}
+ async erase(){for(const w of this.ctx.getWebSockets())w.close(4010,'erased');await this.ctx.storage.deleteAlarm();await this.ctx.storage.deleteAll();this.gap=0;this.tables();this.e.read()}
 
  async fetch(req){
   const u=new URL(req.url),[,,,id,op,name]=u.pathname.split('/');if(!this.e.ev||this.e.ev.id!==id)return json({ok:false,code:'event'},404);
@@ -93,11 +96,13 @@ export class EventRoom extends DurableObject{
   if(live){if(req.headers.get('upgrade')!=='websocket')return json({ok:false,code:'value'},426);const {0:client,1:server}=new WebSocketPair;this.ctx.acceptWebSocket(server);server.serializeAttachment(link);this.e.tick();this.hub.hello({...link,send:o=>server.send(JSON.stringify(o))});this.hub.push();return new Response(null,{status:101,webSocket:client})}
   if(op==='image'){if(req.method!=='PUT'||as!=='admin')return json({ok:false,code:'role'},403);return this.picture(req,name)}
   if(req.method!=='POST')return json({ok:false,code:'path'},405);if(+(req.headers.get('content-length')||0)>100000)return json({ok:false,code:'value'},413);
-  const a=await req.json();if(op==='testclock'&&this.env.TEST_CLOCK==='on'){this.gap=a.at-Date.now();this.ctx.storage.kv.put('gap',this.gap);this.planned=undefined;if(!a.quiet)this.hub.tick();await this.plan();return json({ok:true})}if(!a||typeof a!=='object')return json({ok:false,code:'value'},400);delete a.hash;
+  const a=await req.json();if(op==='testclock'&&this.env.TEST_CLOCK==='on'){this.shift(a.at-Date.now());if(!a.quiet)this.hub.tick();await this.plan();return json({ok:true})}if(!a||typeof a!=='object')return json({ok:false,code:'value'},400);delete a.hash;
+  // 練習用のイベントだけ：時刻を進める（PCと高度権限）
+  if(op==='skip'){const w=this.hub.who(link);if(!this.e.ev.practice||!['admin','high'].includes(w.role))return json({ok:false,code:'role'});if(![10,60].includes(a.minutes))return json({ok:false,code:'value'});this.shift(this.gap+a.minutes*60000);this.hub.tick();this.hub.all();await this.plan();return json({ok:true})}
   // 合言葉（引換・端末の登録）は、ハッシュにしてから判定へ渡す
   if(typeof a.secret==='string'){a.hash=await sha(a.secret);delete a.secret}if(typeof a.again==='string')a.again=await sha(a.again);
   if(op==='setup'){delete a.id;delete a.quotas}
-  const r=this.hub.run(link,op,a);await this.plan();return json(r,200,cookie?{'set-cookie':cookie}:{});
+  const r=this.hub.run(link,op,a);if(op==='restart'&&r.ok){this.rewind();this.hub.tick();this.hub.all()}await this.plan();return json(r,200,cookie?{'set-cookie':cookie}:{});
  }
  async picture(req,kind){
   if(!['header','logo'].includes(kind))return json({ok:false,code:'value'},400);const b=new Uint8Array(await req.arrayBuffer());if(!b.length||b.length>IMG)return json({ok:false,code:'big'},413);

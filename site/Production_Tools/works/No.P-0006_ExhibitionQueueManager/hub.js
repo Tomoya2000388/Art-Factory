@@ -18,6 +18,8 @@ export class Hub{
   f.sessions=new Set;f.devices=f.desk=f.all=false;f.claim=f.revoked=undefined;
  }
  desks(){if(!this.e.ev)return;const cut={};for(const l of this.links()){if(l.role==='guest')continue;const w=this.who(l);if(w.role==='device')continue;const d=w.role==='staff'?this.e.desk(w):{...(cut[w.role]||=this.e.desk(w)),me:w.name};l.send({t:'desk',now:this.e.now,desk:d})}}
+ // 時刻を進めた時など、全員へ今の状態を送り直す
+ all(){for(const l of this.links())this.hello(l)}
  // つながった時に最初に渡すもの
  hello(l){const e=this.e,w=this.who(l),now=e.now;if(!e.ev)return;if(l.role==='guest')l.send({t:'state',now,pub:e.pub(),ticket:e.mine(e.held(l))});else if(w.role==='device')l.send({t:'device',now,device:w.known?e.dev(w.known):null});else l.send({t:'desk',now,desk:e.desk(w)})}
 }

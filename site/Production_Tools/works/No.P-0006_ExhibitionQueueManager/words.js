@@ -1,7 +1,6 @@
 // 来場者の画面の言葉。{} は数や時刻に置き換わる
 export const WORDS={
 ja:{other:'English',offline:'通信が切れています。つながると自動で新しくなります。',
- direct:'そのまま入れます',directNote:'整理券はいりません。入口へお進みください。',
  waitUnit:'分待ち',waitNote:'整理券はいりません。列にお並びください。',
  pickTimed:'整理券を受け取る',pickLottery:'抽選に申し込む',howMany:'何人で入りますか',howNote:'いっしょに入る全員の人数です。花が人数だけ咲きます。',unit:'名',next:'時間を確かめる',
  timedAt:'入場できる時間',timedNote:'いちばん早い時間です。時間は選べません。',get:'この時間で受け取る',
@@ -12,12 +11,13 @@ ja:{other:'English',offline:'通信が切れています。つながると自動
  waiting:'抽選の結果待ち',waitingNote:'結果はこの画面に自動で出ます。まだ入場できません。',checking:'結果を確認しています',ifWon:'当選した時の時間',
  won:'当選しました',lost:'落選',lostNote:'ご希望に沿えませんでした。',ask:'お問い合わせ用の番号',target:'対象の時間',
  used:'ようこそ',usedNote:'{} に入場しました',canceled:'取り消されました',canceledNote:'この券は使えません。',again:'新しく受け取る',
- none:'本日の配布は終わりました',noneNote:'受け付けられる時間がなくなりました。',closed:'本日の受付は終わりました',paused:'受付を止めています',pausedNote:'再開するまで、この画面のままお待ちください。',stopped:'ただいま入場を止めています。スタッフの案内をお待ちください。',
+ none:'本日の発券は終了しました',noneNote:'有効な券をお持ちの方は、そのまま入場できます。',closed:'本日の受付は終了しました',paused:'受付を止めています',pausedNote:'再開するまで、この画面のままお待ちください。',
  nofit:'この人数で入れる時間がありません',nofitNote:'人数を変えるか、スタッフへお声がけください。',
  ppl:'ご利用人数',claimNote:'スタッフが用意した券です。内容を確かめてください。',redeem:'受け取る',claimUsed:'このQRコードは使用済みです',claimOld:'このQRコードは期限が切れました',claimBad:'このQRコードは使えません',claimAsk:'スタッフへお声がけください。',hold:'この端末には、有効な券がすでにあります',holdNote:'スタッフへ、今の券の番号をお見せください。',seeTicket:'今の券を見る',
+ halt:'システムの不具合のため休止中',haltNote:'スタッフの案内をお待ちください。',haltTicket:'復旧した場合は、時間が過ぎていても使用できます。この画面はそのままお持ちください。',haltIssue:'システムの不具合のため、入場を休止中です。整理券は受け取れます。復旧した場合は、時間が過ぎていても使用できます。',
+ express:'エクスプレスパス',expressNote:'列に並ばず、入口のスタッフへ直接この画面をお見せください。本日中、お好きな時間に入場できます。',expressHow:'いっしょに入る全員の人数です。',practice:'練習モード',
  net:'通信できませんでした。もう一度押してください。',error:'うまくいきませんでした。もう一度押してください。',noEvent:'このイベントは見つかりません',noEventNote:'会場のQRコードを、もう一度読み取ってください。',issued:'受け取り {}',home:'入口の案内へ'},
 en:{other:'日本語',offline:'You are offline. This page updates when you reconnect.',
- direct:'Walk right in',directNote:'No ticket needed. Please go to the entrance.',
  waitUnit:'min wait',waitNote:'No ticket needed. Please join the line.',
  pickTimed:'Get a timed ticket',pickLottery:'Enter the lottery',howMany:'How many people?',howNote:'Count everyone entering together. One flower blooms for each person.',unit:'',next:'Check the time',
  timedAt:'Your entry time',timedNote:'This is the earliest time available. Times cannot be chosen.',get:'Get this ticket',
@@ -28,8 +28,10 @@ en:{other:'日本語',offline:'You are offline. This page updates when you recon
  waiting:'Waiting for results',waitingNote:'The result will appear here. You cannot enter yet.',checking:'Checking the result',ifWon:'Entry time if you win',
  won:'You won',lost:'Not selected',lostNote:'We are sorry we could not welcome you this time.',ask:'Your number for inquiries',target:'Entry time applied for',
  used:'Welcome',usedNote:'Entered at {}',canceled:'Canceled',canceledNote:'This ticket can no longer be used.',again:'Get a new ticket',
- none:'No more tickets today',noneNote:'All entry times have been filled.',closed:'Closed for today',paused:'Tickets are paused',pausedNote:'Please keep this page open until we resume.',stopped:'Entry is paused right now. Please wait for staff.',
+ none:'No more tickets today',noneNote:'Valid tickets can still be used.',closed:'Closed for today',paused:'Tickets are paused',pausedNote:'Please keep this page open until we resume.',
  nofit:'No time fits your group',nofitNote:'Change the number of people, or ask our staff.',
  ppl:'People',claimNote:'Prepared by our staff. Please check the details.',redeem:'Get ticket',claimUsed:'This QR code has been used',claimOld:'This QR code has expired',claimBad:'This QR code is not valid',claimAsk:'Please ask our staff.',hold:'This phone already has a valid ticket',holdNote:'Please show your current ticket number to staff.',seeTicket:'See current ticket',
+ halt:'Temporarily closed due to a system issue',haltNote:'Please wait for our staff.',haltTicket:'Once we reopen, your ticket stays valid even if its time has passed. Please keep this page.',haltIssue:'Entry is paused due to a system issue. You can still get a ticket, and it stays valid even if its time has passed.',
+ express:'Express Pass',expressNote:'No need to line up. Show this screen directly to staff at the entrance. Valid at any time today.',expressHow:'Count everyone entering together.',practice:'Practice',
  net:'No connection. Please try again.',error:'Something went wrong. Please try again.',noEvent:'Event not found',noEventNote:'Please scan the QR code at the venue again.',issued:'Issued {}',home:'Back to start'}
 };
