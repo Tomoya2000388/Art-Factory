@@ -1,7 +1,7 @@
 // PCの管理画面：中継点のURLで入り、イベントを選ぶ。「イベント」のページ（名前・日時・見た目・入口のQRコード）はPCだけ
 import {connect,practice,eventId,api,now,relayUrl,relayText} from './link.js';
 import {h,fill,btn,dialog,toast,deliver,fileName} from '../../../Shared/support-kit/ui.js?v=2';
-import {mount,MODE,PHASE,qr,say,copy,guestUrl} from './desk.js?v=4';
+import {mount,MODE,PHASE,qr,say,copy,guestUrl} from './desk.js?v=5';
 const $=id=>document.getElementById(id),root=$('root'),field=(l,...x)=>h('label',{className:'stack'},h('span',{className:'soft'},l),...x);
 const today=()=>new Intl.DateTimeFormat('sv-SE',{dateStyle:'short'}).format(Date.now());
 const tell=r=>{const [a,b]=say(r.code);toast(b?a+'。'+b:a)};

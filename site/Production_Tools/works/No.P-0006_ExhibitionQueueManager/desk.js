@@ -2,7 +2,7 @@
 import {connect,practice,eventId,now,skew,secret,requestId,four,clock,qrText,readQr} from './link.js';
 import {h,fill,btn,svg,dialog,toast,banner,shortcuts,whenReleased,deliver,fileName} from '../../../Shared/support-kit/ui.js?v=2';
 import {camera} from './camera.js';
-import {firstGuess} from './engine.js';
+import {WAIT,firstGuess} from './engine.js';
 import {qrcode} from './qrcode.mjs';
 const $=id=>document.getElementById(id),MIN=60000;
 export const MODE={direct:'ダイレクトイン',wait:'ウェイト表記',timed:'整理券配布',lottery:'抽選券配布'},KIND={timed:'通常整理券',special:'個別発券整理券',pass:'入場確約券',express:'エクスプレスパス',down:'エクスプレスパス（ダウン）',lottery:'抽選券'},STATUS={valid:'未使用',waiting:'抽選の結果待ち',won:'当選（未使用）',lost:'落選',used:'使用済み',canceled:'取消済み'},ROLE={staff:'着券',high:'高度権限',admin:'PC'};
@@ -138,8 +138,8 @@ function opsPage(T){
  const endBox=p=>{const t=tickets(p),w=t?'発券':'受付';return h('section',{},h('h2',{},`本日の${w}`),h('div',{className:'row'},h('p',{className:'grow'},p.finished?`終了しています。来場者には「本日の${w}は終了しました」、入口の画面には「${t?'本日発券終了':'本日終了'}」と出ています。`:t?'整理券が残っていても、いつでも抽選へ移れます。「終了する」は、抽選へ進まずに今日の発券を終わりにします。出した券はそのまま使えます。':'終了すると、新しい人の案内を終わりにします。'),p.mode==='timed'&&!T.desk.locked&&T.desk.useLottery&&btn('残りを配らず、抽選へ移る',()=>change('lottery'),{'data-k':'tolot'}),btn(p.finished?`${w}を再開する`:`本日の${w}を終了する`,()=>ask(p.finished?`${w}を再開しますか？`:`本日の${w}を終了しますか？`,p.finished?'':'来場者と入口の画面に、すぐに出ます。あとで再開できます。',p.finished?'再開する':'終了する',()=>T.call('finish',{finished:!p.finished})),{'data-k':'fin'})))};
  const passText=(l,p)=>h('span',{},h('small',{},l),h('b',{},String(p.groups)),'組 ',h('b',{},String(p.people)),`名（まだ来ていない ${p.live}名）`);
  const stopBtn=(k,l,a)=>{const on=T.desk.pub[k];return h('button',{type:'button','data-k':k,className:'stopb'+(on?' on':''),onclick:()=>on?ask(l+'を再開しますか？','',`${l}を再開する`,()=>T.call('pause',{[a]:false})):T.call('pause',{[a]:true})},h('b',{},on?l+'停止中':l),h('span',{},on?'押すと再開':'動いています。押すと停止'))};
- const setWait=n=>T.act('wait',{minutes:Math.max(0,Math.min(999,n))},r=>({minutes:r.before}));
- const waitBox=d=>{const i=num(d.wait,{'aria-label':'待ち時間（分）',maxLength:3,style:{width:Math.max(1,String(d.wait).length)*46+14+'px'},oninput:()=>{i.style.width=Math.max(1,i.value.length)*46+14+'px'},onchange:()=>{const v=read(i);v==null?i.value=d.wait:setWait(v)},onkeydown:e=>e.key==='Enter'&&i.blur()});return h('div',{className:'waitbox'},btn('−5',()=>setWait(d.wait-5),{'data-k':'w-'}),h('label',{},i,'分'),btn('＋5',()=>setWait(d.wait+5),{'data-k':'w+'}))};
+ const setWait=n=>T.act('wait',{minutes:Math.max(WAIT,Math.min(999,n))},r=>({minutes:r.before}));
+ const waitBox=d=>{const i=num(d.wait,{'aria-label':'待ち時間（分）',maxLength:3,style:{width:Math.max(1,String(d.wait).length)*46+14+'px'},oninput:()=>{i.style.width=Math.max(1,i.value.length)*46+14+'px'},onchange:()=>{const v=read(i);if(v==null){i.value=d.wait;return}if(v<WAIT){toast(`待ち時間は${WAIT}分からです`);i.value=WAIT;i.dispatchEvent(new Event('input'))}setWait(v)},onkeydown:e=>e.key==='Enter'&&i.blur()});return h('div',{className:'waitbox'},btn('−5',()=>setWait(d.wait-5),{'data-k':'w-',disabled:d.wait<=WAIT}),h('label',{},i,'分'),btn('＋5',()=>setWait(d.wait+5),{'data-k':'w+'}))};
  const early=(l,k,v,step)=>{const s=n=>T.act('early',{timed:T.desk.earlyT,lottery:T.desk.earlyL,[k]:Math.max(0,Math.min(k==='timed'?60:20,n))},r=>r.before);return h('div',{className:'adj'},h('span',{},l),btn('−',()=>s(v-1),{'data-k':k+'-','aria-label':l+'を減らす'}),h('b',{},v?`${v}枠先まで`:'受け入れない'),btn('＋',()=>s(v+1),{'data-k':k+'+','aria-label':l+'を増やす'}))};
  function change(to){
   const d=T.desk;if(to==='direct')return ask('ダイレクトインに戻しますか？','待ち時間の表示が消えます。','切り替える',()=>T.call('mode',{to}));

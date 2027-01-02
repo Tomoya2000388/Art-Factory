@@ -3,7 +3,7 @@
 //   ・1回の操作は「調べる→変える→まとめて保存」で、途中で待たない。断る時は、何も変える前に断る
 //   ・合言葉やブラウザの鍵は、ハッシュにしてから渡してもらう（ここでは平文を見ない）
 const MIN=60000,HOUR=60*MIN,DOOR=30*MIN,PAGE=40,STEP={T:10*MIN,L:30*MIN},LIVE=['valid','waiting','won'];
-const DIRECT=5;// ダイレクトインの時に、来場者と入口の画面へ出す待ち時間（分）
+export const WAIT=5;// 待ち時間の最低（分）。ダイレクトインの時も、来場者と入口の画面へこれを出す
 export const LOTTERY={cutoff:75*MIN,target:70*MIN,result:60*MIN};
 // 来場者には「ダウン」と出さない。中身も送らない
 const face=k=>k==='down'?'express':k,PASS=['express','down'],EXTRA=['special','pass',...PASS];
@@ -30,7 +30,7 @@ export class Engine{
  // store: {load():[[key,値]…], commit(変わった分のMap, 履歴の配列), log({ticket,limit})}
  constructor(store,{now=Date.now,bytes=n=>crypto.getRandomValues(new Uint8Array(n))}={}){this.store=store;this.clock=now;this.bytes=bytes;this.miss=new Map;this.now=now();this.read()}
  read(){
-  const m=new Map(this.store.load());this.ev=m.get('event')||null;this.slots=m.get('slots')||[];this.devices=m.get('devices')||[];this.tickets=[];this.claims=[];this.draws={};
+  const m=new Map(this.store.load());this.ev=m.get('event')||null;if(this.ev?.wait<WAIT)this.ev.wait=WAIT;this.slots=m.get('slots')||[];this.devices=m.get('devices')||[];this.tickets=[];this.claims=[];this.draws={};
   for(const [k,v] of m){const [a,b]=k.split(':');if(a==='t')v.forEach((t,i)=>{this.tickets[b*PAGE+i]=t});if(a==='c')v.forEach((c,i)=>{this.claims[b*PAGE+i]=c});if(a==='draw')this.draws[b]=v}
   this.byNo=new Map;this.byQr=new Map;this.byId=new Map;this.bySession=new Map;this.tickets.forEach((t,i)=>{t.i=i;this.index(t)});this.claims.forEach((c,i)=>{c.i=i});this.dirty=new Set;this.audit=[];this.clear();
  }
@@ -99,7 +99,7 @@ export class Engine{
  pub(){
   const e=this.ev,finished=!!e.finished,closed=e.ended||this.now>=this.closeAt();
   let can=e.mode==='timed'?(this.timed()?'timed':'none'):e.mode==='lottery'?(this.lottery()?'lottery':'none'):'free';const phase=e.ended?'after':e.phase==='before'?'before':'open';if(closed||finished||phase!=='open')can='none';
-  return{id:e.id,name:e.name,sub:e.sub,date:e.date,tz:e.tz,openAt:this.openAt(),closeAt:this.closeAt(),mode:e.mode,wait:e.mode==='direct'?DIRECT:e.wait,can,closed,finished,phase,ended:e.ended,practice:!!e.practice,issuePaused:e.issuePaused,admissionPaused:e.admissionPaused,maxGroup:e.maxGroup,brand:e.brand,showIssued:e.showIssued};
+  return{id:e.id,name:e.name,sub:e.sub,date:e.date,tz:e.tz,openAt:this.openAt(),closeAt:this.closeAt(),mode:e.mode,wait:e.mode==='direct'?WAIT:e.wait,can,closed,finished,phase,ended:e.ended,practice:!!e.practice,issuePaused:e.issuePaused,admissionPaused:e.admissionPaused,maxGroup:e.maxGroup,brand:e.brand,showIssued:e.showIssued};
  }
  mine(t){
   if(!t)return null;const s=t.slot&&this.slots.find(x=>x.id===t.slot);
@@ -216,7 +216,7 @@ export class Engine{
   if(to==='lottery'){if(!e.useLottery)no('nolottery');if(!this.lottery())no('none');e.locked=true}
   e.mode=to;e.finished=false;this.touch('event');this.effects.all=true;this.note(who,'mode','',from,to);return{pub:this.pub()};
  }
- wait(who,{minutes}){const e=this.ev,b=e.wait;e.wait=int(minutes,0,999);if(b!==e.wait){this.touch('event');this.effects.all=true;this.note(who,'wait','',b+'分',e.wait+'分')}return{before:b}}
+ wait(who,{minutes}){const e=this.ev,b=e.wait;e.wait=Math.max(WAIT,int(minutes,0,999));if(b!==e.wait){this.touch('event');this.effects.all=true;this.note(who,'wait','',b+'分',e.wait+'分')}return{before:b}}
  pause(who,{issue,admission,reason}){const e=this.ev;for(const [k,v] of [['issuePaused',issue],['admissionPaused',admission]])if(typeof v==='boolean'&&e[k]!==v){e[k]=v;if(k==='admissionPaused'){const s=e.stops||=[];if(v)s.push([this.now,null]);else if(s.length)s.at(-1)[1]=this.now}this.touch('event');this.effects.all=true;this.note(who,k,'',v?'':'停止中',(v?'停止 ':'再開 ')+text(reason,100))}}
  // 本日の発券（ダイレクトイン・ウェイト表記では受付）を終わりにする。抽選へは進まない。出した券は使え、申込済みの抽選も行う
  finish(who,{finished}){const e=this.ev;finished=!!finished;if(!!e.finished!==finished){e.finished=finished;this.touch('event');this.effects.all=true;this.note(who,'finish','','',finished?'終了':'再開')}}
@@ -255,7 +255,7 @@ export class Engine{
  // ---------- PC：イベントの設定 ----------
  setup(who,a){const fresh=!this.ev;try{return this.change(who,a,fresh)}catch(e){if(fresh)this.ev=null;throw e}}
  change(who,a,fresh){
-  if(fresh){this.ev={id:text(a.id,20),name:'',sub:'',date:dayOf(this.now,'Asia/Tokyo'),tz:'Asia/Tokyo',open:540,close:1080,mode:'direct',phase:'before',finished:false,practice:a.practice===true,locked:false,issuePaused:false,admissionPaused:false,wait:0,first:null,earlyT:0,earlyL:0,maxGroup:10,useLottery:true,showIssued:false,ended:false,brand:{colors:['#ff4f9a','#ff9a3d','#5b7bff'],image:null,logo:null,flower:true},confirms:[]}}
+  if(fresh){this.ev={id:text(a.id,20),name:'',sub:'',date:dayOf(this.now,'Asia/Tokyo'),tz:'Asia/Tokyo',open:540,close:1080,mode:'direct',phase:'before',finished:false,practice:a.practice===true,locked:false,issuePaused:false,admissionPaused:false,wait:WAIT,first:null,earlyT:0,earlyL:0,maxGroup:10,useLottery:true,showIssued:false,ended:false,brand:{colors:['#ff4f9a','#ff9a3d','#5b7bff'],image:null,logo:null,flower:true},confirms:[]}}
   const e=this.ev,before=JSON.stringify([e.name,e.sub,e.date,e.tz,e.maxGroup,e.useLottery]);
   const next={};
   if(a.date!=null&&a.date!==e.date){if(!/^\d{4}-\d\d-\d\d$/.test(a.date)||isNaN(Date.parse(a.date)))no('value');if(this.tickets.length)no('hasTickets');next.date=a.date}
@@ -283,7 +283,7 @@ export class Engine{
  restart(who){
   const e=this.ev;if(!e.practice)no('role');for(const t of this.tickets)this.touch(t);for(const c of this.claims)this.touch(c);for(const k in this.draws)this.touch('draw:'+k);
   this.tickets=[];this.claims=[];this.draws={};for(const m of [this.byNo,this.byQr,this.byId,this.bySession])m.clear();
-  Object.assign(e,{mode:'direct',phase:'before',finished:false,locked:false,ended:false,issuePaused:false,admissionPaused:false,wait:0,first:null,confirms:[],stops:[],downs:[]});for(const s of this.slots){if(s.k==='T')s.issued=0;else s.target=null}
+  Object.assign(e,{mode:'direct',phase:'before',finished:false,locked:false,ended:false,issuePaused:false,admissionPaused:false,wait:WAIT,first:null,confirms:[],stops:[],downs:[]});for(const s of this.slots){if(s.k==='T')s.issued=0;else s.target=null}
   this.touch('event');this.touch('slots');this.effects.all=true;this.note(who,'restart');
  }
  // 次の日のイベントを作る時に写す設定（券・履歴・端末は写さない）
