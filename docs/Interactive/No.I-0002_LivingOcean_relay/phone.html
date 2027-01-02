@@ -8,7 +8,7 @@
 <style>
 :root{--ink:#fff;--soft:#a3a3a3;--line:rgba(255,255,255,.28);color-scheme:dark}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
-html{background:#000}body{margin:0;min-height:100dvh;display:flex;flex-direction:column;padding:max(20px,env(safe-area-inset-top)) 24px max(24px,env(safe-area-inset-bottom));max-width:520px;margin-inline:auto;background:#000;color:var(--ink);font:400 15px/1.85 -apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;-webkit-font-smoothing:antialiased}
+html{background:#000;overscroll-behavior:none}#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}header,main{position:relative}body{margin:0;min-height:100dvh;display:flex;flex-direction:column;padding:max(20px,env(safe-area-inset-top)) 24px max(24px,env(safe-area-inset-bottom));max-width:520px;margin-inline:auto;background:#000;color:var(--ink);font:400 15px/1.85 -apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;-webkit-font-smoothing:antialiased}
 header svg{display:block;height:22px;width:auto}main{flex:1;display:flex;flex-direction:column}
 section{flex:1;display:flex;flex-direction:column;animation:in .6s ease both}@keyframes in{from{opacity:0}}
 h1{margin:0;font-size:28px;font-weight:600;line-height:1.4;letter-spacing:.02em}p{margin:0}small{display:block;color:var(--soft);font-size:12px;font-weight:400;line-height:1.5;letter-spacing:.02em}h1 small{margin-top:4px;font-size:13px}.soft{color:var(--soft);font-size:12px;line-height:1.8}
@@ -17,13 +17,17 @@ h1{margin:0;font-size:28px;font-weight:600;line-height:1.4;letter-spacing:.02em}
 button,label.b{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;min-height:64px;padding:10px 20px;border:1px solid var(--line);border-radius:0;background:#000;color:#fff;font-family:inherit;font-weight:600;font-size:17px;line-height:1.4;text-align:left;cursor:pointer}
 .acts>*+*{margin-top:12px}.main{background:#fff!important;color:#000!important;border-color:#fff!important}.main small{color:#595959}button:active,label.b:active{opacity:.65}
 input{position:absolute;opacity:0;width:1px;height:1px}input:focus-visible+*,:focus-visible{outline:2px solid #fff;outline-offset:4px}
-#shot{display:block;width:100%;max-height:52dvh;object-fit:contain}
+#grab{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;margin:0 -24px;position:relative}#grab:active{cursor:grabbing}
+#up{position:absolute;top:10px;left:50%;width:44px;margin-left:-22px;fill:none;stroke:#fff;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}#up path{animation:up 1.8s ease-in-out infinite}#up path:nth-child(2){animation-delay:-.2s}#up path:nth-child(1){animation-delay:-.4s}@keyframes up{0%,100%{opacity:.15;transform:translateY(5px)}45%{opacity:1;transform:translateY(-3px)}}
+#check{transition:opacity .35s}#check.go{opacity:0;pointer-events:none}
+.key:not(:focus-visible){position:absolute;width:1px;height:1px;min-height:0;padding:0;border:0;overflow:hidden;clip-path:inset(50%)}
 .swim{animation:swim 5s ease-in-out infinite alternate}@keyframes swim{from{transform:translate(-9px,3px)}to{transform:translate(9px,-3px)}}
 .ring{transform-box:fill-box;transform-origin:center;animation:ring 4.5s linear infinite}.ring:nth-child(2){animation-delay:-1.5s}.ring:nth-child(3){animation-delay:-3s}@keyframes ring{from{transform:scale(.12);opacity:1}to{transform:scale(1);opacity:0}}
-@media(prefers-reduced-motion:reduce){section,.swim{animation:none}.ring{animation:none;opacity:.35}.ring:nth-child(2){transform:scale(.66)}.ring:nth-child(3){transform:scale(.33)}}
+@media(prefers-reduced-motion:reduce){section,.swim,#up path{animation:none}.ring{animation:none;opacity:.35}.ring:nth-child(2){transform:scale(.66)}.ring:nth-child(3){transform:scale(.33)}}
 </style>
 </head>
 <body>
+<canvas id="fx" aria-hidden="true"></canvas>
 <header role="img" aria-label="Art Factory">{{logo}}</header>
 <main id="main" aria-live="polite">
   <section id="pick">
@@ -34,16 +38,18 @@ input{position:absolute;opacity:0;width:1px;height:1px}input:focus-visible+*,:fo
     <div><input id="album" type="file" accept="image/*"><label class="b" for="album">撮った写真から選ぶ<small>Choose from photos</small></label></div></div>
     <p class="soft">写真はインターネットを通って会場の海に繋がります。台紙以外のものや、人の顔は写さないでください。</p>
   </section>
+  <section id="read" hidden><div class="art"><svg viewBox="0 0 300 200" aria-hidden="true"><ellipse class="ring" cx="150" cy="100" rx="145" ry="72"/><ellipse class="ring" cx="150" cy="100" rx="145" ry="72"/><ellipse class="ring" cx="150" cy="100" rx="145" ry="72"/></svg></div><h1>絵を読み取っています<small>Reading your drawing</small></h1><p class="text">このまま待ってください。</p></section>
   <section id="check" hidden>
-    <div class="art"><img id="shot" alt="撮った写真"></div><h1>この絵を送りますか？<small>Send this drawing?</small></h1><p class="text">四隅のしるしは全部写っていますか？</p>
-    <div class="acts"><button id="send" class="main" type="button">海へ送る<small>Send</small></button><button id="redo" type="button">やり直す<small>Retake</small></button></div>
+    <div class="art" id="grab"><svg id="up" viewBox="0 0 44 48" aria-hidden="true"><path d="M10 14 22 4l12 10"/><path d="M10 28 22 18l12 10"/><path d="M10 42 22 32l12 10"/></svg></div><h1>この絵を送りますか？<small>Send this drawing?</small></h1><p class="text">絵を<b>上へスワイプ</b>すると、海へ送ります。<small>Swipe your drawing up to send it</small></p>
+    <div class="acts"><button id="send" class="main key" type="button">海へ送る<small>Send</small></button><button id="redo" type="button">やり直す<small>Retake</small></button></div>
   </section>
-  <section id="wait" hidden><div class="art"><svg viewBox="0 0 300 200" aria-hidden="true"><ellipse class="ring" cx="150" cy="100" rx="145" ry="72"/><ellipse class="ring" cx="150" cy="100" rx="145" ry="72"/><ellipse class="ring" cx="150" cy="100" rx="145" ry="72"/></svg></div><h1>海へ送っています<small>Sending to the ocean</small></h1><p class="text">このまま待ってください。</p></section>
-  <section id="done" hidden><div class="art"><div id="ok" style="width:100%;display:grid;place-items:center"><svg viewBox="0 0 300 200" aria-hidden="true"><ellipse class="ring" cx="150" cy="100" rx="145" ry="72"/><ellipse class="ring" cx="150" cy="100" rx="145" ry="72"/><ellipse class="ring" cx="150" cy="100" rx="145" ry="72"/></svg></div><div id="ng" style="width:100%;display:grid;place-items:center"><svg viewBox="0 0 300 200" aria-hidden="true"><path d="M14 10h272v180H14z" stroke-dasharray="3 7"/><path d="M26 40V22h18M256 22h18v18M274 160v18h-18M44 178H26v-18"/></svg></div></div><h1 id="title"></h1><p id="text" class="text"></p><div class="acts"><button id="retry" class="main" type="button">もう一度送る<small>Send again</small></button><button id="next" type="button"></button></div></section>
+  <section id="wait" hidden><div class="art"></div><h1>海へ送っています<small>Sending to the ocean</small></h1><p class="text">このまま待ってください。</p></section>
+  <section id="done" hidden><div class="art"><div id="ng" style="width:100%;display:grid;place-items:center"><svg viewBox="0 0 300 200" aria-hidden="true"><path d="M14 10h272v180H14z" stroke-dasharray="3 7"/><path d="M26 40V22h18M256 22h18v18M274 160v18h-18M44 178H26v-18"/></svg></div></div><h1 id="title"></h1><p id="text" class="text"></p><div class="acts"><button id="retry" class="main" type="button">もう一度送る<small>Send again</small></button><button id="next" type="button"></button></div></section>
 </main>
+<script id="cut" type="text/plain">{{cut}}</script>
 <script nonce="{{nonce}}">
-const $ = (id) => document.getElementById(id), base = location.pathname; let photo = null, id = '', url = '';
-const show = (name) => { for (const s of ['pick', 'check', 'wait', 'done']) $(s).hidden = s !== name; scrollTo(0, 0); };
+const $ = (id) => document.getElementById(id), base = location.pathname; let photo = null, id = '', busy = false;
+const show = (name) => { for (const s of ['pick', 'read', 'check', 'wait', 'done']) $(s).hidden = s !== name; scrollTo(0, 0); };
 const RESULT = {
   approved: ['海へ入ります！', (n) => `${n ? `${String(n).padStart(3, '0')}番の絵です。` : ''}上映を見てください。順番が来ると、上から入ってきます。`],
   review: ['届きました！', () => '係の人が確かめてから、海へ入ります。'], saved: ['届きました！', () => '順番に読み取っています。少し待ってください。'],
@@ -51,24 +57,137 @@ const RESULT = {
   format: ['この写真は読めません', () => '「写真を撮る」から撮り直してください。', 'again'], big: ['写真が大きすぎます', () => '「写真を撮る」から撮り直してください。', 'again'],
   closed: ['今は受け付けていません', () => '係の人に声をかけてください。', 'retry'], busy: ['混み合っています', () => '少し待ってから、もう一度送ってください。', 'retry'], error: ['送れませんでした', () => '通信を確かめて、もう一度送ってください。', 'retry'],
 };
-function result(code, n) { const r = RESULT[code] || RESULT.error; $('title').textContent = r[0]; $('text').textContent = r[1](n); $('retry').hidden = r[2] !== 'retry' || !photo; $('ok').hidden = !!r[2]; $('ng').hidden = !r[2]; $('next').className = $('retry').hidden ? 'main' : ''; $('next').innerHTML = r[2] ? '撮り直す<small>Retake</small>' : 'もう1枚送る<small>Send another</small>'; show('done'); }
+function result(code, n) { const r = RESULT[code] || RESULT.error; $('title').textContent = r[0]; $('text').textContent = r[1](n); $('retry').hidden = r[2] !== 'retry' || !photo; $('ng').hidden = !r[2]; $('next').className = $('retry').hidden ? 'main' : ''; $('next').innerHTML = r[2] ? '撮り直す<small>Retake</small>' : 'もう1枚送る<small>Send another</small>'; $('check').classList.remove('go'); show('done'); fx.set(r[2] ? 'off' : code === 'approved' ? 'sea' : 'rest'); }
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+// 切り抜きは別の係（Web Worker）で行う。使えない機種では null を返し、写真のまま送れるようにする
+function cut(image) {
+  return new Promise((done) => {
+    let w, from; const end = (v) => { clearTimeout(t); w?.terminate(); if (from) URL.revokeObjectURL(from); done(v); }, t = setTimeout(() => end(null), 15000);
+    try { from = URL.createObjectURL(new Blob([$('cut').textContent], { type: 'text/javascript' })); w = new Worker(from); w.onmessage = (e) => end(e.data); w.onerror = () => end(null); w.postMessage({ image, width: 720 }, [image.data.buffer]); } catch { end(null); }
+  });
+}
+const sheet = (w, h) => { const c = document.createElement('canvas'); c.width = Math.round(w); c.height = Math.round(h); return c; };
+function shape({ flat, outline, line, art, type }) {
+  const c = sheet(flat.width, flat.height), g = c.getContext('2d'), m = sheet(flat.width, flat.height), q = m.getContext('2d'), k = flat.width / art.w, p = new Path2D(outline);
+  g.putImageData(new ImageData(flat.data, flat.width, flat.height), 0, 0); q.scale(k, k); q.lineJoin = 'round'; q.lineWidth = line * 0.8; q.fill(p); q.stroke(p); g.globalCompositeOperation = 'destination-in'; g.drawImage(m, 0, 0);
+  if (!['jellyfish', 'anemone'].includes(type)) return { img: c, up: false };
+  const t = sheet(c.height, c.width), r = t.getContext('2d'); r.translate(0, c.width); r.rotate(-Math.PI / 2); r.drawImage(c, 0, 0); return { img: t, up: true };   // どの生き物も、頭を左にそろえて持つ
+}
 async function choose(file) {
-  if (!file) return; show('wait');
+  if (!file) return; show('read');
   try {
     // 向きを直して小さくし、JPEGに描き直す（撮影場所などの情報はここで消える）
-    const img = new Image(), from = URL.createObjectURL(file); img.src = from; await img.decode(); const k = Math.min(1, 3000 / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas'); c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
-    const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.imageSmoothingQuality = 'high'; g.drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(from);
-    photo = await new Promise((r) => c.toBlob(r, 'image/jpeg', 0.88)); c.width = c.height = 0; if (!photo) throw 0;
-    id = [...crypto.getRandomValues(new Uint8Array(12))].map((v) => v.toString(16).padStart(2, '0')).join(''); if (url) URL.revokeObjectURL(url); url = URL.createObjectURL(photo); $('shot').src = url; show('check');
+    const img = new Image(), from = URL.createObjectURL(file); img.src = from; await img.decode(); const k = Math.min(1, 3000 / Math.max(img.naturalWidth, img.naturalHeight)), c = sheet(img.naturalWidth * k, img.naturalHeight * k);
+    const g = c.getContext('2d', { willReadFrequently: true }); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.imageSmoothingQuality = 'high'; g.drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(from);
+    photo = await new Promise((r) => c.toBlob(r, 'image/jpeg', 0.88)); if (!photo) throw 0;
+    const got = await cut(g.getImageData(0, 0, c.width, c.height)).catch(() => null);
+    if (got?.code) { c.width = c.height = 0; photo = null; return result(got.code); }
+    if (got) fx.load(shape(got)); else { const z = 720 / Math.max(c.width, c.height), s = sheet(c.width * z, c.height * z); s.getContext('2d').drawImage(c, 0, 0, s.width, s.height); fx.load({ img: s, plain: true }); }
+    c.width = c.height = 0; id = [...crypto.getRandomValues(new Uint8Array(12))].map((v) => v.toString(16).padStart(2, '0')).join(''); $('check').classList.remove('go'); show('check'); fx.set('check');
   } catch { photo = null; result('format'); }
 }
-async function send() {
-  show('wait'); const stop = new AbortController(), t = setTimeout(() => stop.abort(), 70000);
-  try { const r = await fetch(`${base}/send`, { method: 'POST', headers: { 'content-type': 'image/jpeg', 'x-photo': id }, body: photo, signal: stop.signal }), o = await r.json(); if (!RESULT[o.code]?.[2]) photo = null; result(o.code, o.number); } catch { result('error'); }
-  clearTimeout(t);
+async function post() {
+  const stop = new AbortController(), t = setTimeout(() => stop.abort(), 70000);
+  try { const r = await fetch(`${base}/send`, { method: 'POST', headers: { 'content-type': 'image/jpeg', 'x-photo': id }, body: photo, signal: stop.signal }); return await r.json(); } catch { return { code: 'error' }; } finally { clearTimeout(t); }
 }
+async function send() {
+  if (busy || !photo) return; busy = true; const answer = post();
+  if (!$('check').hidden) { $('check').classList.add('go'); fx.set('go'); await sleep(600); }
+  show('wait'); fx.set('wait'); const [o] = await Promise.all([answer, sleep(2600)]);
+  if (!RESULT[o.code]?.[2] && RESULT[o.code]) { photo = null; fx.set('go'); await sleep(600); }
+  busy = false; result(o.code, o.number);
+}
+
+// 絵を泳がせ、光と波紋を描く。画面全体に1枚だけ敷いたcanvasで、文字の後ろに出る
+const fx = (() => {
+  const cv = $('fx'), g = cv.getContext('2d'), TAU = Math.PI * 2, UP = Math.PI / 2, calm = matchMedia('(prefers-reduced-motion:reduce)'), rnd = (a, b) => a + Math.random() * (b - a), mix = (a, b, k) => a + (b - a) * k, soft = (k) => { k = Math.max(0, Math.min(1, k)); return k * k * (3 - 2 * k); };
+  let W = 0, H = 0, D = 1, mode = 'off', at = 0, last = 0, raf = 0, tex = null, colors = ['255,255,255'], dots = [], rings = [], sea = 0, flow = 0, drag = null, hit = false;
+  const f = { x: 0, y: 0, a: 0, s: 1, flip: 1, v: 0, show: 0 };
+  const fit = () => { D = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * D; cv.height = H * D; };
+  addEventListener('resize', fit); fit();
+  // 絵に使われている色を拾い、暗い所でも光って見える明るさにする
+  function pickColors(img) {
+    const c = sheet(28, 28), q = c.getContext('2d', { willReadFrequently: true }); q.drawImage(img, 0, 0, 28, 28); const d = q.getImageData(0, 0, 28, 28).data, bins = Array.from({ length: 12 }, () => [0, 0, 0, 0]);
+    for (let i = 0; i < d.length; i += 4) { const [r, h, b] = [d[i], d[i + 1], d[i + 2]], hi = Math.max(r, h, b), lo = Math.min(r, h, b); if (d[i + 3] < 200 || hi < 50 || (hi - lo) / hi < 0.28) continue; let hue = hi === r ? (h - b) / (hi - lo) : hi === h ? 2 + (b - r) / (hi - lo) : 4 + (r - h) / (hi - lo); const e = bins[Math.floor((hue + 6) % 6 * 2)]; e[0] += r; e[1] += h; e[2] += b; e[3]++; }
+    const top = bins.filter((e) => e[3] > 5).sort((a, b) => b[3] - a[3]).slice(0, 4).map((e) => { const m = 255 / Math.max(e[0], e[1], e[2]); return [0, 1, 2].map((k) => Math.round(mix(e[k] * m, 255, 0.12))).join(); });
+    return top.length ? [...top, '255,255,255'] : ['255,255,255', '150,205,255'];
+  }
+  const any = () => colors[Math.random() * colors.length | 0];
+  const home = () => { const r = [...document.querySelectorAll('.art')].find((e) => e.offsetParent !== null)?.getBoundingClientRect(); return r && r.height ? { x: W / 2, y: r.top + r.height / 2, w: Math.min(r.width, W) - 24, h: r.height } : { x: W / 2, y: H * 0.35, w: W - 48, h: H * 0.4 }; };
+  const base = () => tex?.up ? UP : 0, swimUp = () => tex?.plain ? 0 : UP;
+  function size(h, turned) { const w = tex.img.width, t = tex.img.height, [a, b] = turned ? [t, w] : [w, t]; return Math.min(h.w / a, h.h * 0.86 / b, 380 / w); }
+  const spark = (x, y, vx, vy, life, r, c = any()) => { if (dots.length < 260 && !calm.matches) dots.push({ x, y, vx, vy, life, age: 0, r, c }); }, bubble = (x, y, r) => { if (dots.length < 260 && !calm.matches) dots.push({ x, y, vx: rnd(-8, 8), vy: -rnd(30, 75), life: rnd(1.6, 3.4), age: 0, r, c: '255,255,255', ring: true, w: rnd(0, TAU) }); };
+  const ring = (x, y, r, life, wait = 0, c = any()) => rings.push({ x, y, r, life, age: -wait, c });
+  function creature(t, wave) {
+    if (!tex || f.show < 0.01) return; const { img, plain } = tex, w = img.width, h = img.height, n = plain || calm.matches ? 1 : Math.max(36, Math.min(180, Math.ceil(w * f.s / 1.5))), step = w / n;
+    g.save(); g.globalAlpha = f.show; g.translate(f.x, f.y); g.rotate(f.a); g.scale(f.s * f.flip, f.s);
+    // 頭は動かさず、尾へ行くほど大きくしならせる
+    for (let i = 0; i < n; i++) { const k = (i + 0.5) / n, x = i * step, off = n === 1 ? 0 : Math.sin(k * 4.2 - t * (3 + wave * 6)) * h * (0.018 + 0.03 * wave) * k ** 1.4 * 2; g.drawImage(img, x, 0, Math.min(step + 1, w - x), h, x - w / 2, off - h / 2, Math.min(step + 1, w - x), h); }
+    g.restore();
+  }
+  const tail = () => { const l = tex.plain ? 0 : tex.img.width * f.s * 0.42; return [f.x + Math.cos(f.a) * l * f.flip, f.y + Math.sin(f.a) * l * f.flip]; };
+  const glow = (x, y, r, c, a) => { g.fillStyle = `rgba(${c},${a * 0.16})`; g.beginPath(); g.arc(x, y, r * 3.2, 0, TAU); g.fill(); g.fillStyle = `rgba(${c},${a})`; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); };
+  const oval = (x, y, r, c, a) => { if (a <= 0.004 || r <= 0) return; g.strokeStyle = `rgba(${c},${a})`; g.lineWidth = 1.2; g.beginPath(); g.ellipse(x, y, r, r * 0.42, 0, 0, TAU); g.stroke(); };
+  function water(t) {
+    if (sea < 0.01) return; const d = g.createLinearGradient(0, 0, 0, H * 0.78); d.addColorStop(0, `rgba(16,96,140,${0.62 * sea})`); d.addColorStop(0.45, `rgba(6,42,78,${0.5 * sea})`); d.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = d; g.fillRect(0, 0, W, H);
+    g.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 5; i++) { const x = W * (0.02 + i * 0.25) + Math.sin(t * 0.3 + i * 2) * 26, w = 20 + i % 3 * 18, e = H * 0.62, a = (0.07 + 0.05 * Math.sin(t * 0.6 + i * 1.7)) * sea, s = g.createLinearGradient(0, 0, 0, e); s.addColorStop(0, `rgba(150,220,255,${a})`); s.addColorStop(1, 'rgba(150,220,255,0)'); g.fillStyle = s; g.beginPath(); g.moveTo(x, -10); g.lineTo(x + w, -10); g.lineTo(x + w * 2.6 - 60, e); g.lineTo(x - w - 60, e); g.fill(); }
+    g.globalCompositeOperation = 'source-over';
+  }
+  // 送っている間の、上から下へ流れる光の筋と、くぐり抜けていく輪
+  const lines = Array.from({ length: 64 }, () => ({ x: Math.random(), y: Math.random(), z: rnd(0.25, 1), c: Math.random() }));
+  function stream(t, dt) {
+    if (flow < 0.01) return; const h = home(), low = h.y + h.h * 0.75;
+    for (const l of lines) { l.y += dt * (0.35 + l.z * 1.15); if (l.y > 1.15) { l.y = -0.15; l.x = Math.random(); } const y = l.y * low, len = 16 + 74 * l.z, a = 0.5 * l.z * flow * soft((low - y) / (low * 0.4)), c = colors[l.c * colors.length | 0], s = g.createLinearGradient(0, y - len, 0, y); s.addColorStop(0, `rgba(${c},0)`); s.addColorStop(1, `rgba(${c},${a})`); g.strokeStyle = s; g.lineWidth = 0.6 + l.z; g.beginPath(); g.moveTo(l.x * W, y - len); g.lineTo(l.x * W, y); g.stroke(); }
+    for (let i = 0; i < 4; i++) { const k = (t * 0.32 + i / 4) % 1; oval(W / 2, h.y + (k - 0.5) * h.h * 1.15, W * (0.14 + 0.34 * k), '255,255,255', Math.sin(k * Math.PI) * 0.5 * flow); }
+  }
+  function splash(x, y) { for (let i = 0; i < 4; i++) ring(x, y, W * (0.28 + 0.11 * i), 2.2, i * 0.22, i % 2 ? '255,255,255' : any()); for (let i = 0; i < 46; i++) { const a = rnd(-Math.PI, 0), v = rnd(40, 230); spark(x + rnd(-20, 20), y, Math.cos(a) * v, Math.sin(a) * v, rnd(0.6, 1.5), rnd(0.9, 2.3)); } for (let i = 0; i < 22; i++) bubble(x + rnd(-60, 60), y + rnd(10, 130), rnd(1.5, 6)); }
+  function move(t, dt, T) {
+    const h = home(), near = 1 - Math.exp(-dt * 11), b = base(); let wave = 0.12, want = 0;
+    if (mode === 'check') {
+      const p = drag ? Math.max(0, Math.min(1, -drag.dy / 170)) : 0; f.s = mix(f.s, size(h, tex.up) * (drag ? 1.04 : 1), near); f.show = Math.min(1, f.show + dt * 2.5); wave = 0.15 + p * 0.6;
+      const x = h.x + (drag ? drag.dx : calm.matches ? 0 : Math.sin(t * 0.7) * 7), y = h.y + (drag ? drag.dy : calm.matches ? 0 : Math.sin(t * 1.1) * 6), k = drag ? 1 - Math.exp(-dt * 30) : near; f.x = mix(f.x, x, k); f.y = mix(f.y, y, k); f.a = mix(f.a, mix(b, swimUp(), p * 0.55), near); if (p > 0.15 && Math.random() < p * 0.8) { const [x0, y0] = tail(); spark(x0 + rnd(-12, 12), y0 + rnd(-12, 12), rnd(-14, 14), rnd(20, 70), rnd(0.5, 1.1), rnd(0.8, 2)); }
+    } else if (mode === 'go') {
+      f.v += dt * 3600; f.y -= f.v * dt; f.x = mix(f.x, W / 2, near * 0.4); f.a = mix(f.a, swimUp(), near * 1.1); wave = 1; if (f.y > -200) for (let i = 0; i < 5; i++) { const [x, y] = tail(); spark(x + rnd(-22, 22), y + rnd(-10, 30), rnd(-26, 26), rnd(10, 120), rnd(0.5, 1.3), rnd(0.8, 2.5)); }
+      want = T < 0.3 ? flow : 0;
+    } else if (mode === 'wait') {
+      want = 1; const k = soft(T / 1.1), s = size({ w: h.w * 0.62, h: h.h * 0.82 }, !tex.plain); f.s = s; f.show = Math.min(1, T * 4); f.x = h.x + Math.sin(t * 1.3) * 10 * k; f.y = mix(H + tex.img.width * s, h.y + Math.sin(t * 1.9) * 7, k); f.a = swimUp() + (tex.plain ? 0 : Math.sin(t * 1.3 + 1) * 0.07); wave = 0.75; if (Math.random() < 0.55) { const [x, y] = tail(); spark(x + rnd(-14, 14), y, rnd(-12, 12), rnd(60, 150), rnd(0.5, 1.2), rnd(0.7, 1.9)); }
+    } else if (mode === 'sea') {
+      // 上から落ちて水面をくぐり、向きを直してゆっくり泳ぐ
+      const s = size({ w: h.w * 0.66, h: h.h * 0.8 }, tex.up), line = Math.max(40, h.y - h.h * 0.36), k = soft(T / 1.7); f.s = s; f.show = 1; const y = mix(-tex.img.width * s * 0.7, h.y, k); if (!hit && y > line) { hit = true; splash(W / 2, line); } if (hit) sea = Math.min(1, sea + dt * 0.9);
+      const go = soft((T - 1.5) / 2.2), sway = (T - 1.5) * 0.55, dir = Math.cos(sway); f.x = h.x - (calm.matches ? 0 : Math.sin(sway) * W * 0.17 * go); f.y = y + Math.sin(t * 0.9) * 9 * go; const turn = soft((T - 0.9) / 1.3); f.a = tex.plain || tex.up ? b : mix(-UP, Math.sin(t * 0.9) * 0.07, turn); f.flip = tex.plain || tex.up || calm.matches ? 1 : (T > 1.5 ? Math.sign(dir || 1) * Math.max(0.12, Math.min(1, Math.abs(dir) * 2.6)) : 1); wave = mix(0.9, 0.22, turn);
+      if (hit && Math.random() < dt * 3.2) bubble(rnd(0.05, 0.95) * W, h.y + h.h * 0.55, rnd(1, 4.5)); if (hit && Math.random() < dt * 9) spark(rnd(0, W), rnd(0, h.y + h.h * 0.5), rnd(-5, 5), rnd(-9, -2), rnd(1.5, 3), rnd(0.4, 1.2)); if (hit && Math.random() < dt * 0.45) ring(rnd(0.2, 0.8) * W, line, W * 0.2, 3);
+    } else if (mode === 'rest') {
+      // 係の人を待つ間は、波紋の上で静かに浮かぶ
+      const k = soft(T / 1.5), s = size({ w: h.w * 0.66, h: h.h * 0.8 }, tex.up); f.s = s; f.show = 1; f.x = h.x; f.y = mix(-tex.img.width * s * 0.7, h.y + Math.sin(t * 1.1) * 6, k); f.a = mix(tex.plain ? 0 : tex.up ? UP : -UP, b, soft((T - 0.6) / 1)); if (T > 1.1 && (!hit || Math.random() < dt * 0.55)) { hit = true; ring(h.x, h.y, W * 0.46, 3.6); }
+    }
+    flow += (want - flow) * (1 - Math.exp(-dt * 5)); return wave;
+  }
+  function frame(now) {
+    raf = requestAnimationFrame(frame); const t = now / 1000, dt = Math.min(0.05, t - last || 0.016), T = t - at; last = t; const wave = tex && mode !== 'off' ? move(t, dt, T) : 0;
+    if (mode === 'off') { flow = sea = 0; f.show = Math.max(0, f.show - dt * 4); if (!f.show && !dots.length && !rings.length) { cancelAnimationFrame(raf); raf = 0; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); return; } }
+    g.setTransform(D, 0, 0, D, 0, 0); g.clearRect(0, 0, W, H); water(t); if (!calm.matches) stream(t, dt);
+    for (const r of rings) { r.age += dt; const k = r.age / r.life; if (k > 0) oval(r.x, r.y, r.r * (1 - (1 - k) ** 2), r.c, (1 - k) ** 1.5 * 0.9); } rings = rings.filter((r) => r.age < r.life);
+    creature(t, wave); g.globalCompositeOperation = 'lighter';
+    for (const p of dots) { p.age += dt; const k = p.age / p.life; if (k >= 1) continue; p.x += p.vx * dt + (p.ring ? Math.sin(p.age * 4 + p.w) * 0.35 : 0); p.y += p.vy * dt; if (!p.ring) { p.vx *= 1 - dt * 1.4; p.vy *= 1 - dt * 1.1; } const a = Math.min(1, k * 8) * (1 - k); if (p.ring) { g.strokeStyle = `rgba(${p.c},${a * 0.7})`; g.lineWidth = 0.9; g.beginPath(); g.arc(p.x, p.y, p.r, 0, TAU); g.stroke(); } else glow(p.x, p.y, p.r, p.c, a); } dots = dots.filter((p) => p.age < p.life); g.globalCompositeOperation = 'source-over';
+  }
+  // 指について動き、上へ大きく動かすか、勢いよく払うと送る。足りなければ元の所へ戻る
+  const el = $('grab'); let track = [];
+  el.addEventListener('pointerdown', (e) => { if (mode !== 'check' || drag || e.button) return; drag = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, dy: 0 }; track = [[e.timeStamp, e.clientY]]; try { el.setPointerCapture(e.pointerId); } catch { /* つかめなくても続ける */ } });
+  el.addEventListener('pointermove', (e) => { if (e.pointerId !== drag?.id) return; drag.dx = (e.clientX - drag.x) * 0.8; drag.dy = e.clientY - drag.y; if (drag.dy > 0) drag.dy *= 0.35; track.push([e.timeStamp, e.clientY]); track = track.filter((p) => e.timeStamp - p[0] < 110); });
+  el.addEventListener('pointerup', (e) => { if (e.pointerId !== drag?.id) return; const dy = e.clientY - drag.y, a = track[0], v = (a[1] - e.clientY) / Math.max(16, e.timeStamp - a[0]); drag = null; if (mode === 'check' && (dy < -110 || (dy < -30 && v > 0.45))) { f.v = Math.max(300, Math.min(1500, v * 1000)); send(); } });
+  el.addEventListener('pointercancel', (e) => { if (e.pointerId === drag?.id) drag = null; });
+  return {
+    load(o) { tex = o; colors = pickColors(o.img); },
+    set(m) {
+      if (m !== 'off' && !tex) return; const h = home(); mode = m; at = last = performance.now() / 1000; hit = false; drag = null; f.flip = 1;
+      if (m === 'check') { f.x = h.x; f.y = h.y + 30; f.a = base(); f.show = 0; f.s = size(h, tex.up) * 0.9; f.v = 300; sea = 0; } else if (m === 'wait' || m === 'off') f.v = 300; if (m === 'sea' || m === 'rest') sea = 0;
+      if (!raf) raf = requestAnimationFrame(frame);
+    },
+  };
+})();
 for (const i of ['camera', 'album']) $(i).addEventListener('change', (e) => { const f = e.target.files[0]; e.target.value = ''; choose(f); });
-$('send').onclick = $('retry').onclick = send; $('redo').onclick = $('next').onclick = () => { photo = null; show('pick'); };
+$('send').onclick = $('retry').onclick = send; $('redo').onclick = $('next').onclick = () => { if (busy) return; photo = null; fx.set('off'); show('pick'); };
 show('pick'); fetch(`${base}/state`).then((r) => r.json()).then((o) => { if (!o.open) result('closed'); }).catch(() => {});
 </script>
 </body>
