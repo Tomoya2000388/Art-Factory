@@ -1,32 +1,53 @@
 // 網目を手で動かす画面。管理画面とタブレットの両方が使う（ボタンは、使う側が作って act で呼ぶ）。
 // 点か線をドラッグ＝動かす／Shift＋クリック＝選ぶ点を足す／ダブルクリック＝一列まるごと（点の上では、もう一度で縦と横が入れ替わる）／Alt・Option＋クリック＝編集点を足す／何もない所をドラッグ＝囲んで選ぶ
+// 拡大縮小（この画面だけ。映像は変わらない）：ピンチか、Ctrl・Command＋ホイール。拡大中は、2本指・ホイール、スペース＋ドラッグ、中ボタンで見る所を動かす
 import { clean, flat, straight, copy, surface, locate, insert, widen, remove, redivide, pull, inside, corners, LINES } from './warp.js';
 import { drawMesh, TINT } from './warp-draw.js';
 import { WarpGL } from './warp-gl.js';
-const clampView = (v) => Math.min(3, Math.max(-2, v));
+const clampView = (v) => Math.min(3, Math.max(-2, v)), ZOOM = 16;
 export class MeshPad {
   // change(end)：形が変わった（end は1つの操作の終わり）、state()：選び方やモードが変わった
   constructor(box, { change, state, preview = false }) {
-    Object.assign(this, { box, change, state, mesh: flat(), out: [1920, 1080], picked: new Set(), undo: [], redo: [], adding: false, whole: false, locked: false, drag: null, last: { t: 0 }, hover: null });
+    Object.assign(this, { box, change, state, mesh: flat(), out: [1920, 1080], picked: new Set(), undo: [], redo: [], adding: false, whole: false, locked: false, drag: null, last: { t: 0 }, hover: null, zoom: 1, mid: [0.5, 0.5], touches: new Map(), pinch: null, space: false });
     box.style.cssText += ';position:relative;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;outline-offset:-2px'; box.tabIndex = 0;
     const layer = () => { const c = document.createElement('canvas'); c.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block'; box.append(c); return c; };
     if (preview) { const c = layer(), gl = c.getContext('webgl2', { alpha: false, antialias: true }); if (gl) { this.glc = c; this.gl = gl; this.ready(); c.addEventListener('webglcontextlost', (e) => { e.preventDefault(); this.warper = null; }); c.addEventListener('webglcontextrestored', () => { this.ready(); if (this.image) this.picture(this.image); this.paint(); }); } }
     this.top = layer(); this.g = this.top.getContext('2d');
-    for (const [n, f] of [['pointerdown', this.down], ['pointermove', this.move], ['pointerup', this.up], ['pointercancel', this.up], ['pointerleave', () => { this.hover = null; this.paint(); }], ['keydown', this.key], ['keyup', this.key], ['contextmenu', (e) => e.preventDefault()], ['blur', () => { this.hover = null; this.paint(); }]]) box.addEventListener(n, f.bind(this));
+    for (const [n, f] of [['pointerdown', this.down], ['pointermove', this.move], ['pointerup', this.up], ['pointercancel', this.up], ['pointerleave', () => { this.hover = null; this.paint(); }], ['keydown', this.key], ['keyup', this.key], ['contextmenu', (e) => e.preventDefault()], ['blur', () => { this.hover = null; this.space = false; this.paint(); }], ['wheel', this.wheel]]) box.addEventListener(n, f.bind(this), { passive: false });
+    // MacのSafariのトラックパッドは、ピンチを別の知らせで送ってくる（iPadの指は touches で受ける）
+    let z = 1; for (const n of ['gesturestart', 'gesturechange', 'gestureend']) box.addEventListener(n, (e) => { e.preventDefault(); if (this.touches.size) return; if (n === 'gesturestart') z = this.zoom; else this.scale(z * e.scale, this.local(e)); }, { passive: false });
     this.size = new ResizeObserver(() => { this.fit(); this.paint(); }); this.size.observe(box);
   }
   ready() { this.warper = new WarpGL(this.gl); this.texture = null; this.made = null; }
   // 保存されている形や、ほかの端末が変えた形を入れる。操作の途中なら受け取らない
-  load(mesh, out, fresh) { if (this.drag) return false; if (out.join() !== this.out.join()) this.out = out; const next = mesh || flat(); if (fresh || JSON.stringify(next) !== JSON.stringify(this.mesh)) { this.mesh = copy(next); this.undo = []; this.redo = []; if (fresh) this.picked.clear(); this.trim(); } this.fit(); this.paint(); this.state?.(); return true; }
+  load(mesh, out, fresh) { if (this.drag) return false; if (out.join() !== this.out.join()) this.out = out; const next = mesh || flat(); if (fresh || JSON.stringify(next) !== JSON.stringify(this.mesh)) { this.mesh = copy(next); this.undo = []; this.redo = []; if (fresh) { this.picked.clear(); this.zoom = 1; this.zoomed?.(); } this.trim(); } this.fit(); this.paint(); this.state?.(); return true; }
   picture(image) { this.image = image; const gl = this.gl; if (!this.warper) return; if (this.texture) gl.deleteTexture(this.texture); this.texture = gl.createTexture(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.texture); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, image); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v); this.paint(); }
   trim() { for (const i of this.picked) if (i >= this.mesh.p.length) this.picked.delete(i); }
   get k() { return this.out[0] / this.out[1]; }
 
   // ---------- 見える範囲 ----------
-  // 出力の枠と、はみ出した点が、全部入るように合わせる
+  // 出力の枠と、はみ出した点が、全部入るように合わせる。拡大中は、点を動かしても見ている所を変えない
   fit() {
     const w = this.w = this.box.clientWidth, h = this.h = this.box.clientHeight; if (!w || !h) return; let x0 = 0, y0 = 0, x1 = 1, y1 = 1; for (const [x, y] of this.mesh.p) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
-    const pad = Math.min(34, w * 0.07), s = Math.min((w - pad * 2) / ((x1 - x0) * this.k), (h - pad * 2) / (y1 - y0)); this.sx = s * this.k; this.sy = s; this.ox = w / 2 - (x0 + x1) / 2 * this.sx; this.oy = h / 2 - (y0 + y1) / 2 * this.sy;
+    const pad = Math.min(34, w * 0.07), size = [w, h, this.k].join(); if (this.zoom === 1 || this.sized !== size) { this.base = Math.min((w - pad * 2) / ((x1 - x0) * this.k), (h - pad * 2) / (y1 - y0)); this.sized = size; }
+    if (this.zoom === 1) this.mid = [(x0 + x1) / 2, (y0 + y1) / 2]; else this.mid = [Math.min(x1, Math.max(x0, this.mid[0])), Math.min(y1, Math.max(y0, this.mid[1]))];
+    const s = this.base * this.zoom; this.sx = s * this.k; this.sy = s; this.ox = w / 2 - this.mid[0] * this.sx; this.oy = h / 2 - this.mid[1] * this.sy;
+  }
+  local(e) { const r = this.box.getBoundingClientRect(); return [e.clientX - r.left - this.box.clientLeft, e.clientY - r.top - this.box.clientTop]; }
+  // 倍率を変える。at（画面の中の位置）にある所は動かさない
+  scale(z, at = [this.w / 2, this.h / 2]) {
+    if (!this.w || !Number.isFinite(z)) return; const p = [(at[0] - this.ox) / this.sx, (at[1] - this.oy) / this.sy]; this.zoom = z < 1.02 ? 1 : Math.min(ZOOM, z); const s = this.base * this.zoom; this.mid = [p[0] + (this.w / 2 - at[0]) / (s * this.k), p[1] + (this.h / 2 - at[1]) / s]; this.seen();
+  }
+  pan(dx, dy) { if (this.zoom === 1) return; this.mid = [this.mid[0] - dx / this.sx, this.mid[1] - dy / this.sy]; this.seen(); }
+  seen() { this.hover = null; this.fit(); this.paint(); this.zoomed?.(); }
+  wheel(e) {
+    const k = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? this.h : 1; if (e.ctrlKey || e.metaKey) { e.preventDefault(); const d = Math.max(-60, Math.min(60, e.deltaY * k)); this.scale(this.zoom * Math.exp(-d * 0.01), this.local(e)); return; }
+    if (this.zoom === 1) return; e.preventDefault(); this.pan(-(e.shiftKey && !e.deltaX ? e.deltaY : e.deltaX) * k, -(e.shiftKey && !e.deltaX ? 0 : e.deltaY) * k);
+  }
+  // 2本目の指が触れたら、点の操作はやめて、拡大縮小と移動に替える
+  two() { const [a, b] = [...this.touches.values()]; return { at: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], gap: Math.max(20, Math.hypot(a[0] - b[0], a[1] - b[1])) }; }
+  startPinch() {
+    const d = this.drag; this.drag = null; if (d?.shifted) { if (!d.made) this.undo.pop(); this.become(d.from, true); } this.pinch = { ...this.two(), zoom: this.zoom }; this.last.t = 0; this.paint();
   }
   place([x, y]) { return [this.ox + x * this.sx, this.oy + y * this.sy]; }
   spot(e) { const r = this.box.getBoundingClientRect(); return [clampView((e.clientX - r.left - this.box.clientLeft - this.ox) / this.sx), clampView((e.clientY - r.top - this.box.clientTop - this.oy) / this.sy)]; }
@@ -90,10 +111,12 @@ export class MeshPad {
 
   // ---------- 手の動き ----------
   down(e) {
-    if (e.button || (this.drag && this.drag.id !== e.pointerId)) return; this.box.focus({ preventScroll: true }); e.preventDefault(); const touch = e.pointerType === 'touch', at = this.spot(e), now = e.timeStamp, L = this.last, twice = now - L.t < 420 && Math.hypot(e.clientX - L.x, e.clientY - L.y) < (touch ? 24 : 7); this.last = { t: twice ? 0 : now, x: e.clientX, y: e.clientY };
+    if (e.pointerType === 'touch') { this.touches.set(e.pointerId, this.local(e)); if (this.touches.size === 2) { e.preventDefault(); try { this.box.setPointerCapture(e.pointerId); } catch { /* もう離れている */ } this.startPinch(); return; } if (this.touches.size > 2 || this.pinch) return; }
+    if (!this.drag && this.zoom > 1 && (e.button === 1 || (!e.button && this.space))) { e.preventDefault(); this.box.focus({ preventScroll: true }); this.box.setPointerCapture(e.pointerId); this.drag = { id: e.pointerId, pan: [e.clientX, e.clientY] }; this.box.style.cursor = 'grabbing'; return; }
+    if (this.space || e.button || (this.drag && this.drag.id !== e.pointerId)) return; this.box.focus({ preventScroll: true }); e.preventDefault(); const touch = e.pointerType === 'touch', at = this.spot(e), now = e.timeStamp, L = this.last, twice = now - L.t < 420 && Math.hypot(e.clientX - L.x, e.clientY - L.y) < (touch ? 24 : 7); this.last = { t: twice ? 0 : now, x: e.clientX, y: e.clientY };
     try { this.box.setPointerCapture(e.pointerId); } catch { /* もう離れている */ }
     if (this.nudge) { clearTimeout(this.nudge); this.nudge = 0; this.change(true); }
-    if ((e.altKey || this.adding) && !this.locked) { const made = this.add(at, touch); if (made) { this.last.t = 0; this.drag = { id: e.pointerId, at, from: copy(this.mesh), saved: true, x: e.clientX, y: e.clientY }; this.adding = false; this.state?.(); return; } if (e.altKey) return; }
+    if ((e.altKey || this.adding) && !this.locked) { const made = this.add(at, touch); if (made) { this.last.t = 0; this.drag = { id: e.pointerId, at, from: copy(this.mesh), saved: true, made: true, x: e.clientX, y: e.clientY }; this.adding = false; this.state?.(); return; } if (e.altKey) return; }
     const h = this.hit(at, touch); this.drag = { id: e.pointerId, at, x: e.clientX, y: e.clientY, from: copy(this.mesh) };
     if (!h) { this.drag.box = { from: at, to: at, keep: e.shiftKey ? [...this.picked] : [] }; if (!e.shiftKey) this.pick([]); return; }
     if (!twice && h.point !== this.row?.p) this.row = null; const hitPoints = h.point !== undefined ? [h.point] : h.ends;
@@ -107,20 +130,27 @@ export class MeshPad {
     if (hitPoints.every((i) => this.picked.has(i))) this.drag.single = hitPoints; else this.pick(hitPoints);      // 選んである点を押した時は、まとめて動かせるように選んだままにする
   }
   move(e) {
+    if (this.touches.has(e.pointerId)) this.touches.set(e.pointerId, this.local(e));
+    if (this.pinch) { if (this.touches.size < 2) return; const q = this.pinch, n = this.two(); this.scale(q.zoom * n.gap / q.gap, q.at); this.pan(n.at[0] - q.at[0], n.at[1] - q.at[1]); this.pinch = { at: n.at, gap: n.gap, zoom: q.zoom * n.gap / q.gap }; return; }
+    if (this.drag?.pan) { if (e.pointerId !== this.drag.id) return; const [x, y] = this.drag.pan; this.drag.pan = [e.clientX, e.clientY]; this.pan(e.clientX - x, e.clientY - y); return; }
+    if (this.space && !this.drag) { this.box.style.cursor = 'grab'; return; }
     const d = this.drag, at = this.spot(e); if (!d) { const on = (e.altKey || this.adding) && !this.locked && e.pointerType !== 'touch', n = on ? this.plan(at) : null; if (n || this.hover) { this.hover = n; this.paint(); } this.box.style.cursor = on ? 'copy' : this.hit(at) ? 'move' : 'default'; return; }
     if (e.pointerId !== d.id) return; if (!d.moved && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 3) return; d.moved = true;
     if (d.box) { d.box.to = at; const [a, b] = [d.box.from, at], in1 = (i) => { const [x, y] = this.mesh.p[i]; return x >= Math.min(a[0], b[0]) && x <= Math.max(a[0], b[0]) && y >= Math.min(a[1], b[1]) && y <= Math.max(a[1], b[1]); }; if (!this.whole) this.pick([...d.box.keep, ...[...this.mesh.p.keys()].filter(in1)]); this.paint(); return; }
     if (this.locked || d.still || !this.picked.size) return; if (!d.saved) { this.save(); d.saved = true; } d.shifted = true; this.shift(d.from, at[0] - d.at[0], at[1] - d.at[1], false);
   }
   up(e) {
+    this.touches.delete(e.pointerId); if (this.pinch) { if (!this.touches.size) { this.pinch = null; this.state?.(); } return; }
+    if (this.drag?.pan) { if (e.pointerId === this.drag.id) { this.drag = null; this.box.style.cursor = this.space ? 'grab' : 'default'; } return; }
     const d = this.drag; if (!d || e.pointerId !== d.id) return; this.drag = null;
     if (!d.moved && d.single && !d.row) this.pick(d.single);
     if (d.shifted) this.change(true); this.fit(); this.paint(); this.state?.();
   }
   key(e) {
+    if (e.key === ' ') { e.preventDefault(); e.stopPropagation(); this.space = e.type === 'keydown'; if (!this.drag) this.box.style.cursor = this.space && this.zoom > 1 ? 'grab' : 'default'; return; }
     if (e.key === 'Alt') { e.preventDefault(); if (e.type === 'keyup') { this.hover = null; this.paint(); } return; } if (e.type === 'keyup') return;
     const go = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key], s = e.shiftKey ? 10 : 1, cmd = e.ctrlKey || e.metaKey, k = e.key.toLowerCase(); let r;
-    if (go) r = this.act('move', go[0] * s, go[1] * s); else if (cmd && k === 'z') r = this.act(e.shiftKey ? 'redo' : 'undo'); else if (cmd && k === 'y') r = this.act('redo'); else if (cmd && k === 'a') this.act('pick-all'); else if (e.key === 'Delete' || e.key === 'Backspace') r = this.act('remove'); else if (e.key === 'Escape') { this.adding = false; this.act('pick-none'); } else return;
+    if (go) r = this.act('move', go[0] * s, go[1] * s); else if (cmd && k === 'z') r = this.act(e.shiftKey ? 'redo' : 'undo'); else if (cmd && k === 'y') r = this.act('redo'); else if (cmd && k === 'a') this.act('pick-all'); else if (!cmd && (k === '+' || k === ';' || k === '=')) this.scale(this.zoom * 1.5); else if (!cmd && k === '-') this.scale(this.zoom / 1.5); else if (!cmd && k === '0') this.scale(1); else if (e.key === 'Delete' || e.key === 'Backspace') r = this.act('remove'); else if (e.key === 'Escape') { this.adding = false; this.act('pick-none'); } else return;
     e.preventDefault(); e.stopPropagation(); if (r) this.refuse?.(r);
   }
 }
