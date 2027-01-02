@@ -2,8 +2,8 @@
 import {Engine,wall,dayOf,firstGuess} from './engine.js';
 import {Hub} from './hub.js';
 import {memory} from './memory.js';
-import {clock,relayUrl,relayText} from './link.js';
-import {h,btn,dialog} from '../../../Shared/support-kit/ui.js?v=2';
+import {clock,relayUrl,relayText,isOcean} from './link.js';
+import {h,btn,dialog,toast} from '../../../Shared/support-kit/ui.js?v=2';
 const $=id=>document.getElementById(id),TZ='Asia/Tokyo',MIN=60000,make=(t,p={})=>Object.assign(document.createElement(t),p);
 let shift=0,links=[],engine=null,hub=null,images=new Map,n=0;
 const now=()=>Date.now()+shift,admin={role:'admin',name:'PC'},PC={role:'admin',id:'admin'},hash=a=>{const {secret,again,...x}=a||{};if(secret)x.hash='practice:'+secret;if(again)x.again='practice:'+again;return x};
@@ -43,14 +43,14 @@ setInterval(()=>{hub.tick();$('now').textContent=clock(now(),TZ)},500);
 const tell=()=>{$('now').textContent=clock(now(),TZ)};
 const skip=m=>{shift+=m*MIN;hub.tick();for(const l of links)hub.hello(l);tell()};
 $('t10').onclick=()=>skip(10);$('t60').onclick=()=>skip(60);$('crowd').onclick=()=>{crowd(10);engine.effects.desk=true;hub.push();for(const l of links)hub.hello(l)};
-// ---------- 本番：中継点のURLを貼って、その中継点の管理画面へ移る。URLはこのブラウザにだけ覚える ----------
-const SAVE='afq-relay',saved=()=>{try{return localStorage.getItem(SAVE)||''}catch{return''}},keep=v=>{try{v?localStorage.setItem(SAVE,v):localStorage.removeItem(SAVE)}catch{}};
-$('real').onclick=()=>{
- const old=relayUrl(saved()),url=h('input',{type:'password',autocomplete:'off',placeholder:'https://…#…',value:old?saved():'','aria-label':'中継点のURL'}),hold=h('input',{type:'checkbox',checked:true}),msg=h('p',{className:'warn'});
- const go=()=>{const u=relayUrl(url.value);if(!u){msg.textContent='「https://」から「#」の後ろまで、すべて貼ってください。';return}keep(hold.checked?relayText(u.origin,u.key):'');location.href=u.origin+'/admin#'+encodeURIComponent(u.key)};url.onkeydown=e=>e.key==='Enter'&&go();
- dialog('本番のイベントを開く',h('p',{},'来場者のスマホとスタッフの端末は、中継点を通してつながります。中継点のURLを貼ると、イベントを作る画面へ進みます。'),h('label',{className:'stack'},h('span',{className:'soft'},'中継点のURL'+(old?`（${new URL(old.origin).host} を覚えています）`:'')),url),h('label',{className:'check'},hold,'このブラウザに覚えておく'),h('p',{className:'soft'},'Living Oceanの接続コードと同じ形ですが、整理券システム専用のURLです。知っている人は管理できるので、ほかの人に見せないでください。'),msg,
-  h('div',{className:'row end'},h('a',{className:'text',href:'https://github.com/Tomoya2000388/Art-Factory/blob/main/docs/Production_Tools/No.P-0006_worker/README.md',target:'_blank',rel:'noopener'},'中継点の作り方'),btn('イベントの画面へ進む',go,{className:'btn solid'})));url.focus();
+// ---------- 本番：中継所の接続コードを1回だけ貼ってもらい、その中継所の管理画面へ移る。コードはこのブラウザにだけ覚える ----------
+const SAVE='afq-relay',saved=()=>{try{return localStorage.getItem(SAVE)||''}catch{return''}},keep=v=>{try{v?localStorage.setItem(SAVE,v):localStorage.removeItem(SAVE)}catch{}},enter=u=>{location.href=u.origin+'/admin#'+encodeURIComponent(u.key)};
+const setCode=()=>{
+ const code=h('input',{type:'text',autocomplete:'off',spellcheck:false,maxLength:400,'aria-label':'接続コード'}),msg=h('p',{className:'warn'}),go=()=>{const u=relayUrl(code.value);if(!u){msg.textContent='接続コードが正しくありません。途中で切れていないか確かめてください。';return}if(isOcean(u)){msg.textContent='これはLiving Oceanの接続コードです。整理券システムの接続コードを貼り付けてください。';return}keep(relayText(u.origin,u.key));enter(u)};code.onkeydown=e=>e.key==='Enter'&&go();
+ dialog('中継所の接続コード',h('p',{},'「https://」から始まる接続コードを、そのまま貼り付けてください。Living Oceanとは別の、整理券システム独自のコードです。'),h('label',{className:'stack'},h('span',{className:'soft'},'接続コード'),code),msg,h('p',{className:'soft'},'入れるのは初めの1回だけで、あとから消せます。コードは、整理券システムの管理画面の「接続コードを写す」で取れます。ほかの人に見せないでください。'),
+  h('div',{className:'row end'},h('a',{className:'text',href:'https://github.com/Tomoya2000388/Art-Factory/blob/main/docs/Production_Tools/No.P-0006_worker/README.md',target:'_blank',rel:'noopener'},'中継所がまだない団体の方へ'),btn('イベントの画面へ進む',go,{className:'btn solid'})));code.focus();
 };
+$('real').onclick=()=>{const u=relayUrl(saved());if(!u||isOcean(u)){keep('');return setCode()}dialog('本番のイベント',h('p',{},'来場者のスマホとスタッフの端末を、中継所を通してつなぎます。本物の端末を使う練習も、ここから始めます。'),h('p',{className:'soft'},`中継所：${new URL(u.origin).host}`),h('div',{className:'row end'},btn('接続コードを消す',()=>{keep('');$('dlg').close();toast('接続コードを消しました')}),btn('変える',setCode),btn('イベントの画面へ進む',()=>enter(u),{className:'btn solid'})))};
 // ---------- 見る画面 ----------
 const frames={};let phone='g1',desks='s1';
 const frame=(id,src,box)=>{if(!frames[id]){frames[id]=make('iframe',{src,title:id,allow:'camera'});box.append(frames[id])}return frames[id]};

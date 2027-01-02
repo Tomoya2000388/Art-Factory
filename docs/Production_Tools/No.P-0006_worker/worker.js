@@ -1,7 +1,7 @@
 // 整理券システムのサーバー（Cloudflare Workers）。画面のファイルは静的に配り、ここには /api/ だけが来る。
 // 券・枠・抽選・履歴の正本は、イベントごとに1つの EventRoom。判定は site/ の engine.js（練習モードと同じもの）。
-//   POST /api/login                PCの管理画面に入る（鍵 ADMIN_KEY。中継点のURLの「#」から後ろ）
-//   POST /api/relay                入っているPCに、鍵をもう一度渡す（中継点のURLを写すため）
+//   POST /api/login                PCの管理画面に入る（鍵 ADMIN_KEY。接続コードの「#」から後ろ）
+//   POST /api/relay                入っているPCに、鍵をもう一度渡す（接続コードを写すため）
 //   GET・POST・DELETE /api/events  イベントの一覧・作成・削除（PCだけ）。GET ?backup=番号 はファイルに保存する中身、POST {restore} はそれを読み込む
 //   POST /api/e/番号/操作           操作。どの権限で来たかは Cookie で決まる（x-as は、どの Cookie を使うかだけ）
 //   GET  /api/e/番号/live           変化の知らせ（WebSocket）

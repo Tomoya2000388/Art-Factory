@@ -38,8 +38,9 @@ export function connect(as,{id=eventId,client}={}){
  link.close=()=>{closed=true;clearInterval(ping);clearTimeout(timer);ws?.close()};
  return link;
 }
-// 中継点のURL：https://（中継点）#（鍵）。Living Oceanの接続コードと同じ形
+// 中継所の接続コード：https://（中継所）#（鍵）。形はLiving Oceanと同じだが、整理券システム独自のもの
 export function relayUrl(text){try{const u=new URL(String(text).trim());if(u.protocol!=='https:'&&!/^(localhost|127\.0\.0\.1)$/.test(u.hostname)||u.username)return null;const key=decodeURIComponent(u.hash.slice(1));return key?{origin:u.origin,key}:null}catch{return null}}
+export const isOcean=u=>/^https:\/\/living-ocean\./.test(u?.origin||'');// まちがえて貼りやすいので、移る前に知らせる
 export const relayText=(origin,key)=>`${origin}#${encodeURIComponent(key)}`;
 // 12桁の番号は 4-4-4 で見せる
 export const four=s=>s.replace(/(\d{4})(?=\d)/g,'$1 ');
