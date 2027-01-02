@@ -47,6 +47,6 @@ export class Desk {
     const l = this.level(dev); if (!this.may(dev)) return m.t === 'do' ? this.send({ t: 'done', n: m.n, ok: false }, from) : undefined;
     if (m.t === 'img') { const r = await Promise.resolve(this.image(String(m.id), !!m.big, l)).catch(() => null); this.send({ t: 'img', id: m.id, big: !!m.big, ...(r || { none: true }) }, from); }
     else if (m.t === 'meter') this.send({ t: 'meter', rows: this.meter() }, from);
-    else if (m.t === 'do') { const r = await Promise.resolve(this.command(m, l, dev)).catch((e) => { console.error(e); return { ok: false }; }); this.push(true); this.send({ t: 'done', n: m.n, ...r }, from); }
+    else if (m.t === 'do') { const r = await Promise.resolve(this.command(m, l, dev)).catch((e) => { console.error(e); return { ok: false }; }); if (r.quiet) return; this.push(true); this.send({ t: 'done', n: m.n, ...r }, from); }
   }
 }

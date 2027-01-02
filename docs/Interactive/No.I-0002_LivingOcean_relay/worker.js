@@ -13,6 +13,7 @@ import { DurableObject } from 'cloudflare:workers';
 import page from './phone.html';
 import staff from './staff.html';
 import cut from './cut.txt';
+import pad from './pad.txt';
 import logo from '../../../site/Shared/logo/horizontal.svg';
 
 const MAX = 12 * 1024 * 1024, PART = 512 * 1024, WAIT = 40000, PENDING = 24, REMOTES = 12, FILE = 30 * 1024 * 1024, KINDS = ['building', 'logo', 'bgm', 'ambient', 'splash'], KEY = /^[A-Za-z0-9_-]{22}$/;
@@ -30,7 +31,7 @@ export default {
     if ((kind === 'r' || kind === 'c') && !what) {
       if (req.method !== 'GET') return json({ code: 'method' }, 405);
       const nonce = crypto.randomUUID();
-      return new Response((kind === 'c' ? staff : page).replaceAll('{{nonce}}', nonce).replace('{{logo}}', logo.replace(/<\?xml.*?\?>/, '')).replace('{{cut}}', () => cut), { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'referrer-policy': 'no-referrer', 'x-content-type-options': 'nosniff', 'x-robots-tag': 'noindex', 'content-security-policy': `default-src 'none'; script-src 'nonce-${nonce}'; style-src 'unsafe-inline'; img-src blob: data:; worker-src blob:; connect-src 'self' ${u.origin.replace('http', 'ws')}; frame-ancestors 'none'; base-uri 'none'; form-action 'none'` } });
+      return new Response((kind === 'c' ? staff : page).replaceAll('{{nonce}}', nonce).replace('{{logo}}', logo.replace(/<\?xml.*?\?>/, '')).replace('{{cut}}', () => cut).replace('{{pad}}', () => pad), { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'referrer-policy': 'no-referrer', 'x-content-type-options': 'nosniff', 'x-robots-tag': 'noindex', 'content-security-policy': `default-src 'none'; script-src 'nonce-${nonce}'; style-src 'unsafe-inline'; img-src blob: data:; worker-src blob:; connect-src 'self' ${u.origin.replace('http', 'ws')}; frame-ancestors 'none'; base-uri 'none'; form-action 'none'` } });
     }
     if (kind !== 'r' && kind !== 'c') {
       if (req.headers.get('upgrade') !== 'websocket') return json({ code: 'websocket' }, 426);

@@ -53,7 +53,9 @@ export class Stage {
   // 1コマ進めて描く。dt は秒
   frame(dt) {
     if (this.mode === 'black' || this.waiting) { this.renderer.black(); return; }
-    if (this.mode === 'test') { const key = this.output.join(); if (this.still !== key) { this.still = key; this.testImage = pattern(...this.output, this.renderer.building && { ...this.renderer.place, mask: this.renderer.building.mask }); } this.renderer.show(this.testImage); return; }
+    // 位置合わせ用の目印（管理画面かタブレットで合わせている間だけ）
+    if (this.guide === 'line' && this.guideImage) { this.renderer.show(this.guideImage); return; }
+    if (this.mode === 'test' || this.guide === 'grid') { const key = this.output.join(); if (this.still !== key) { this.still = key; this.testImage = pattern(...this.output, this.renderer.building && { ...this.renderer.place, mask: this.renderer.building.mask }); } this.renderer.show(this.testImage); return; }
     const step = Math.min(dt, 0.1), d = this.director;
     if (this.mode === 'play') {
       this.time += step; d.tick(this.time); this.out = [];

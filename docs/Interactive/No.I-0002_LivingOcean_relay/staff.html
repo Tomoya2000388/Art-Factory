@@ -22,6 +22,7 @@ nav{position:sticky;top:0;z-index:2;display:flex;gap:clamp(18px,3vw,34px);paddin
 .field{display:grid;grid-template-columns:9em 1fr;align-items:center;gap:8px 16px;padding:10px 0;border-top:1px solid var(--line)}.field>:first-child{color:var(--soft)}.line{display:flex;flex-wrap:wrap;align-items:center;gap:10px}.seg{display:flex;flex-wrap:wrap}.seg button+button{margin-left:-1px}[aria-pressed=true]{background:#fff;color:#000;border-color:#fff}input[type=range]{width:min(340px,60vw);height:44px;accent-color:#fff}
 .bgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}.bgs button{padding:0 0 8px}.bgs .pic{margin-bottom:8px;aspect-ratio:1.78}.bgs .pic img{object-fit:cover}.shape{width:150px;height:84px;background:#07406e}.shape img{width:100%;height:100%;object-fit:contain;display:block}
 dl{display:grid;grid-template-columns:11em 1fr;gap:0 16px;margin:0}dt,dd{margin:0;padding:8px 0;border-top:1px solid var(--line)}dt{color:var(--soft)}.dev{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:12px 0;border-top:1px solid var(--line)}.dev b{flex:1;min-width:12em;font-weight:600}.qr{width:fit-content;border:1px solid #fff;margin:20px 0 14px}.qr img{display:block;width:min(360px,80vw);aspect-ratio:1;filter:invert(1)}.qr.light img{filter:none}#poster{width:100vw;height:100dvh;border:0;text-align:center}#poster[open]{display:grid;place-items:center;align-content:center;gap:3dvh}#poster b{font-size:clamp(24px,5vw,54px);line-height:1.3}#poster .qr{margin:0}#poster .qr img{width:min(86vw,62dvh)}#poster .line{justify-content:center}@media(max-width:600px){.field{grid-template-columns:1fr}}
+#pad{border:1px solid var(--line);background:#000;min-height:220px}
 #off{flex:1;display:grid;place-content:center;gap:10px;padding:40px var(--pad);text-align:center}#off h1{margin:0;font-size:24px;font-weight:600;line-height:1.5}#off p{max-width:30em;margin:auto}
 dialog{width:min(900px,100vw);max-width:none;max-height:100dvh;padding:var(--pad);border:1px solid var(--line);background:#000;color:#fff}dialog::backdrop{background:rgba(0,0,0,.8)}dialog .pic{aspect-ratio:auto;height:min(58dvh,560px)}dialog .name{margin:14px 0}dialog b{font-size:19px}#photo-text{margin:0 0 16px}#photo-album{width:100%;margin-top:8px}#sure p{margin:8px 0 20px}#sure{width:min(440px,92vw)}
 #toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9;padding:12px 20px;background:#fff;color:#000;font-weight:600;max-width:90vw}
@@ -48,6 +49,7 @@ dialog{width:min(900px,100vw);max-width:none;max-height:100dvh;padding:var(--pad
 <dialog id="poster" aria-label="QRコードを大きく表示"><b>スマホで絵を海へ送ろう</b><div class="qr" id="poster-qr"></div><div class="line"><button id="poster-light" type="button">読めない時は、白地にする</button><button id="poster-close" type="button">閉じる</button></div></dialog>
 <dialog id="sure" aria-labelledby="sure-title"><b id="sure-title"></b><p id="sure-text"></p><div class="row"><button id="no" type="button">やめる</button><button id="yes" class="white" type="button">削除する</button></div></dialog>
 <div id="toast" role="status" hidden></div>
+<script nonce="{{nonce}}">{{pad}}</script>
 <script nonce="{{nonce}}">
 const $ = (id) => document.getElementById(id), room = location.pathname.split('/').pop(), token = location.hash.slice(1);
 // この端末の鍵。ここで作ってこの端末だけに残し、パソコンは「許可した端末か」をこれで見分ける
@@ -88,7 +90,7 @@ const eye = new IntersectionObserver((list) => { for (const e of list) if (e.isI
 async function run(cmd, o = {}) {
   const key = o.id || cmd + (o.key || ''); if (busy.has(key)) return false; busy.add(key); paint(); const me = ++n;
   const ok = await new Promise((done) => { const t = setTimeout(() => done(false), 12000); jobs.set(me, (v) => { clearTimeout(t); done(v); }); if (!send({ t: 'do', n: me, cmd, ...o })) { clearTimeout(t); done(false); } });
-  jobs.delete(me); busy.delete(key); paint(); toast(ok ? { approve: '承認しました', exit: '退場します', again: '待ち列に並べました', remove: '削除しました', set: '変えました', phone: '変えました', clear: '外しました', end: '上映を終了しました', device: '変えました', listen: o.value === 'stop' ? '止めました' : '会場で鳴らしています' }[cmd] : '届いたか確かめられませんでした。表示を見て、もう一度押してください'); return ok;
+  jobs.delete(me); busy.delete(key); paint(); toast(ok ? { approve: '承認しました', exit: '退場します', again: '待ち列に並べました', remove: '削除しました', set: '変えました', phone: '変えました', clear: '外しました', warp: '変えました', end: '上映を終了しました', device: '変えました', listen: o.value === 'stop' ? '止めました' : '会場で鳴らしています' }[cmd] : '届いたか確かめられませんでした。表示を見て、もう一度押してください'); return ok;
 }
 let target = null; function confirmBox(title, text, yes, f) { target = f; $('sure-title').textContent = title; $('sure-text').textContent = text; $('yes').textContent = yes; $('sure').showModal(); }
 const sure = (w) => confirmBox(`${w.n} ${w.name}を削除しますか？`, '原稿も消え、元には戻せません。海に出ていれば、すぐに消えます。', '削除する', () => { if ($('big').open) $('big').close(); return run('remove', { id: w.id }); });
@@ -120,7 +122,7 @@ function paint() {
   grid($('wait'), wait); grid($('done'), done); $('wait-n').textContent = wait.length ? `${wait.length}点` : ''; $('done-n').textContent = done.length ? `${done.length}点` : ''; $('wait-none').hidden = !!wait.length; $('done-none').hidden = !!done.length;
   const high = state.level === 'high', pause = $('pause'), black = $('black'), dark = state.mode === 'black', still = state.mode === 'pause'; pause.hidden = black.hidden = !high;
   pause.setAttribute('aria-pressed', still); pause.replaceChildren(still ? '一時停止中です' : '一時停止', el('small', {}, still ? '押すと、再開します' : '映像を止めます')); black.setAttribute('aria-pressed', dark); black.replaceChildren(dark ? '黒画面を出しています' : '黒画面にする', el('small', {}, dark ? '押すと、海に戻します' : '急いで隠す時')); pause.disabled = black.disabled = busy.has('setmode');
-  const views = high ? [['works', '作品'], ['show', '上映'], ['phone', 'スマホ受付'], ['look', '見た目'], ['sound', '音'], ['devices', '端末']] : [['works', '作品'], ['phone', 'スマホ受付'], ['show', '今の様子']], asking = high ? state.devices.filter((d) => d.level === 'wait') : []; if (!views.some(([k]) => k === view)) view = 'works';
+  const views = high ? [['works', '作品'], ['show', '上映'], ['phone', 'スマホ受付'], ['look', '見た目'], ...(state.set.warp ? [['warp', 'メッシュワーピング']] : []), ['sound', '音'], ['devices', '端末']] : [['works', '作品'], ['phone', 'スマホ受付'], ['show', '今の様子']], asking = high ? state.devices.filter((d) => d.level === 'wait') : []; if (!views.some(([k]) => k === view)) view = 'works';
   $('tabs').replaceChildren(...views.map(([k, t]) => { const c = k === 'works' ? wait.length : k === 'devices' ? asking.length : 0; return el('button', { type: 'button', role: 'tab', 'aria-selected': String(view === k), onclick: () => { view = k; scrollTo(0, 0); paint(); } }, t, c ? el('i', {}, String(c)) : null); }));
   $('asks').replaceChildren(...asking.map((d) => el('div', {}, el('span', {}, `${d.name}（番号 ${d.no}）が、使用の許可を待っています`), button('許可する', () => run('device', { key: d.dev, value: 'staff' })), button('却下する', () => run('device', { key: d.dev, value: 'no' })))));
   $('works').hidden = view !== 'works'; $('pane').hidden = view === 'works'; paintPane(); if (open) paintBig(); if ($('poster').open && !state.phone.room) $('poster').close();
@@ -147,8 +149,27 @@ const PANES = {
     ...(me ? [] : d.level === 'wait' ? [button('許可する', () => to('staff'), { className: 'white' }), button('却下する', () => to('no'))] : d.level === 'no' ? [button('許可する', () => to('staff'))] : [d.level === 'high' ? button('高度権限を外す', () => to('staff')) : button('高度権限を付与', () => confirmBox(`${d.name}（${d.no}）に高度権限を付与しますか？`, '上映の停止や設定の変更、ほかの端末の許可と却下ができるようになります。', '高度権限を付与', () => to('high'))), button('使用を止める', () => to('no'))])); }))],
 };
 function paintPane() {
-  clearInterval(meter); if (view === 'works') return; const key = JSON.stringify([view, state.level, state.set, state.phone, state.devices, state.mode, state.auto, state.show]); if (key !== paneKey && !drag) { paneKey = key; $('pane').replaceChildren(...PANES[view](state.set).filter(Boolean)); }
+  clearInterval(meter); warpBeat(); if (view === 'works') return; if (view === 'warp') { paneKey = 'warp'; return warpPane(); } const key = JSON.stringify([view, state.level, state.set, state.phone, state.devices, state.mode, state.auto, state.show]); if (key !== paneKey && !drag) { paneKey = key; $('pane').replaceChildren(...PANES[view](state.set).filter(Boolean)); }
   if (view === 'show') { paintMeter(); if (!rows) send({ t: 'meter' }); meter = setInterval(() => send({ t: 'meter' }), 3000); }
+}
+// メッシュワーピング：壁の前に立って、網目を動かす。壁に出すものは、この画面を開いている間だけ出る
+let wp = null, wpView = 'off', wpTimer = 0, wpWait = 0, wpLive = 0, wpStep = 1, wpCount = 0;
+const wpSend = (value) => send({ t: 'do', n: ++n, cmd: 'warp', value }), wpMark = () => ({ view: wpView, picked: wp ? [...wp.picked] : [] });
+function warpBeat() { const on = view === 'warp' && state?.level === 'high' && wpView !== 'off'; if (on && !wpTimer) wpTimer = setInterval(() => wpSend(wpMark()), 2500); if (!on && wpTimer) { clearInterval(wpTimer); wpTimer = 0; } if (view !== 'warp' && wpView !== 'off') { wpView = 'off'; wpSend({ view: 'off' }); } }
+async function wpSave(value) { wpWait++; const me = ++n, ok = await new Promise((done) => { const t = setTimeout(() => done(false), 12000); jobs.set(me, (v) => { clearTimeout(t); done(v); }); if (!send({ t: 'do', n: me, cmd: 'warp', value: { ...value, ...wpMark() } })) { clearTimeout(t); done(false); } }); jobs.delete(me); wpWait--; if (!ok) toast('届きませんでした。表示を見て、もう一度動かしてください'); if (state?.set?.warp) warpPane(); return ok; }
+function wpMove(end) { clearTimeout(wpLive); if (end) { wpLive = 0; return void wpSave({ mesh: wp.mesh, end: true }); } if (wpLive && Date.now() - wpCount < 120) { wpLive = setTimeout(() => wpMove(false), 120); return; } wpCount = Date.now(); wpLive = setTimeout(() => { wpLive = 0; }, 120); wpSend({ mesh: wp.mesh, ...wpMark() }); }
+function warpPane() {
+  if (view !== 'warp' || !state?.set?.warp) return; const s = state.set.warp;
+  if (!wp) { const box = el('div', { id: 'pad' }); wp = new Warp.MeshPad(box, { change: wpMove, state: () => { wpTools(); if (wpView !== 'off') wpSend(wpMark()); } }); wp.refuse = (r) => toast(Warp.WHY[r]); wp.root = el('section', {}, el('h2', {}, 'メッシュワーピング'), el('div', { id: 'wp-top' }), box, el('div', { id: 'wp-tools' })); }
+  if (wp.root.parentNode !== $('pane')) $('pane').replaceChildren(wp.root);
+  wp.locked = s.lock; wp.box.style.height = `${Math.round(Math.min(innerHeight * 0.5, wp.box.clientWidth * s.out[1] / s.out[0] + 30))}px`; if (!wpWait && !wp.nudge && !wpLive) wp.load(s.mesh, s.out); wpTools();
+}
+function wpTools() {
+  if (!wp?.root || !state?.set?.warp) return; if (wp.full) return toast(Warp.WHY.full); const s = state.set.warp, lock = s.lock, act = (...a) => () => { const r = wp.act(...a); if (r) toast(Warp.WHY[r]); }, no = { disabled: lock }, go = (x, y) => act('move', x * wpStep, y * wpStep), arrow = (t, l, x, y) => button(t, go(x, y), { 'aria-label': l, disabled: lock || !wp.picked.size });
+  const look = (v) => { wpView = v; wpSend(wpMark()); warpBeat(); wpTools(); };
+  wp.root.querySelector('#wp-top').replaceChildren(field('壁に出すもの', seg(wpView, [['off', '作品だけ'], ['mesh', '網目'], ['grid', '格子'], ...(s.line ? [['line', 'Line画像']] : [])], look)), field('動かし方', seg(wp.whole, [[false, '網目を動かす'], [true, '四隅で全体を動かす']], (v) => wp.act('whole', v))), el('p', { className: 'soft', style: 'margin:10px 0' }, lock ? 'ロック中です。形は変えられません。' : wp.adding ? '点を足したい所を押してください。' : wp.picked.size ? `${wp.picked.size}点を選んでいます。指か、下の矢印で動かせます。` : '点をドラッグします。点か線をすばやく2回押すと、一列を丸ごと選べます。'));
+  wp.root.querySelector('#wp-tools').replaceChildren(el('div', { className: 'line', style: 'margin:14px 0' }, button('点を追加', act('add'), { ...no, 'aria-pressed': String(wp.adding) }), button('選んだ線を消す', act('remove'), { disabled: lock || !wp.picked.size }), button('元に戻す', act('undo'), { disabled: lock || !wp.undo.length }), button('やり直す', act('redo'), { disabled: lock || !wp.redo.length })),
+    field('少しずつ動かす', arrow('←', '左へ', -1, 0), arrow('↑', '上へ', 0, -1), arrow('↓', '下へ', 0, 1), arrow('→', '右へ', 1, 0), seg(wpStep, [[1, '1画素'], [10, '10画素']], (v) => { wpStep = v; wpTools(); })), field('映像を曲げる', onOff(s.on, (v) => wpSave({ on: v }))), field('ロック', onOff(lock, (v) => wpSave({ lock: v }))), el('p', { className: 'soft', style: 'margin-top:12px' }, '網目の数、Line画像の登録、会場の形の保存は、会場のパソコンでできます。'));
 }
 function paintMeter() { $('meter')?.replaceChildren(...(rows || []).flatMap(([a, b]) => [el('dt', {}, a), el('dd', {}, b)])); }
 // 参加者に見せるQRコード。画面いっぱいに出す

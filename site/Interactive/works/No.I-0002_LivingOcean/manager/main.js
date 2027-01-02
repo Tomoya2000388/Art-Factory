@@ -10,10 +10,12 @@ import { Desk, newDesk, deskUrl, deviceNo } from '../core/desk.js';
 import qrcode from '../vendor/qrcode/qrcode.mjs';
 import { Importer } from './importer.js';
 import { openEditor } from './editor.js';
+import { flat } from '../core/warp.js';
+import { WarpPage } from './warp.js';
 import { offlineZip } from './offline.js';
 import { h, $, ask, say, saveFile, pickFiles, size } from './dom.js';
 
-const TABS = [['works', '作品'], ['phone', 'スマホ受付'], ['tablet', 'タブレット用管理画面'], ['show', '上映'], ['look', '見た目'], ['sound', '音'], ['sheets', '台紙'], ['events', 'イベント']];
+const TABS = [['works', '作品'], ['phone', 'スマホ受付'], ['tablet', 'タブレット用管理画面'], ['show', '上映'], ['look', '見た目'], ['warp', 'メッシュワーピング'], ['sound', '音'], ['sheets', '台紙'], ['events', 'イベント']];
 const STAGE = { queue: '登場待ち', falling: '入水中', swim: '遊泳中', seek: '海底へ移動中', settled: '海底に定着', leaving: '退場中', kept: '保管中' };
 export const ERRORS = {
   'no-marker': '台紙の目印が見つかりません。台紙全体が写っているか確かめてください', 'missing-corner': '四隅の目印が足りません。四隅の位置を確かめてください', 'bad-corners': '四隅の並びが正しくありません', 'unknown-type': '知らない種類の台紙です。種類を選んでください', 'unknown-version': '知らない版の台紙です。版を選んでください', mixed: '種類のちがう目印が混ざっています', 'two-sheets': '2枚以上の台紙が写っています。1枚ずつ撮ってください', bent: '紙が大きく曲がっています。平らにして撮り直すときれいになります',
@@ -92,7 +94,7 @@ const stateOf = (a) => connected() && S.status.projectId === S.project.id && S.s
 // ---------- 画面 ----------
 function banner(text, buttons = []) { const b = $('banner'); b.hidden = !text; b.replaceChildren(...(text ? [h('span', {}, text), ...buttons.filter(Boolean).map(([t, f]) => h('button', { onclick: f }, t))] : [])); }
 function tabs() { const wait = S.artworks.filter((a) => a.status === 'review' || a.status === 'fix' || a.status === 'failed' || a.draft).length; $('tabs').replaceChildren(...TABS.map(([k, t]) => h('button', { type: 'button', role: 'tab', 'aria-selected': S.tab === k, onclick: () => { S.tab = k; $('main').scrollTop = 0; if (k === 'events') loadEvents(); paint(); } }, t, k === 'works' && wait ? h('i', { title: '確認が必要な作品' }, String(wait)) : null, k === 'tablet' && waiting().length ? h('i', { title: '許可を待っている端末' }, String(waiting().length)) : null))); }
-function paint() { if (!S.project) return; tabs(); const top = $('main').scrollTop, active = document.activeElement?.dataset?.keep; $('main').replaceChildren(...PAGES[S.tab]().filter(Boolean)); $('main').scrollTop = top; if (active) $('main').querySelector(`[data-keep="${active}"]`)?.focus(); paintNow(); }
+function paint() { if (!S.project) return; if (S.tab !== 'warp') warpPage.leave(); tabs(); if (S.tab === 'warp' && warpPage.el?.isConnected) { warpPage.page(); return paintNow(); } const top = $('main').scrollTop, active = document.activeElement?.dataset?.keep; $('main').replaceChildren(...PAGES[S.tab]().filter(Boolean)); $('main').scrollTop = top; if (active) $('main').querySelector(`[data-keep="${active}"]`)?.focus(); paintNow(); }
 const speciesName = (t) => t ? theme.SPECIES[t].ja : '種類不明', number = (a) => String(a.number).padStart(3, '0');
 
 const PAGES = {
@@ -140,7 +142,7 @@ const PAGES = {
       field('負荷の自動調整', h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: p.auto, onchange: (e) => set({ auto: e.target.checked }) }), '重い時に、少しずつ軽くする')),
       field('見本の生き物', h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: p.samples, onchange: (e) => set({ samples: e.target.checked }) }), '作品が集まるまで、見本を泳がせる'))),
     h('section', {}, h('h2', {}, '今の様子'), h('dl', { id: 'meter' }), h('h3', { style: 'margin-top:32px' }, '会場での手順'), h('ol', {},
-      h('li', {}, '「上映ウィンドウを開く」を押し、開いた画面を投影する画面へ動かします。'), h('li', {}, 'お客さんに見せる前に、上映ウィンドウを1回クリックします。これで音が出るようになります。'), h('li', {}, 'プロジェクターへ直接出す時は、上映ウィンドウでFキーを押すかダブルクリックすると、全画面になります。'), h('li', {}, 'MadMapperを使う時は、6.2以降の「Window Grabber」で上映ウィンドウを選びます。「テスト」で円がまん丸に見えるか、四隅が欠けていないかを確かめ、壁への合わせ込みはMadMapper側で行います。'), h('li', {}, '上映ウィンドウは、最小化したり、ほかの画面で完全に隠したりしないでください。映像が止まります。'))))];
+      h('li', {}, '「上映ウィンドウを開く」を押し、開いた画面を投影する画面へ動かします。'), h('li', {}, 'お客さんに見せる前に、上映ウィンドウを1回クリックします。これで音が出るようになります。'), h('li', {}, 'プロジェクターへ直接出す時は、上映ウィンドウでFキーを押すかダブルクリックすると、全画面になります。'), h('li', {}, 'MadMapperを使う時は、6.2以降の「Window Grabber」で上映ウィンドウを選びます。「テスト」で円がまん丸に見えるか、四隅が欠けていないかを確かめ、壁への合わせ込みはMadMapper側で行います。'), h('li', {}, 'MadMapperを使わない時は、「メッシュワーピング」で壁の形に合わせられます（プロジェクター1台の時）。'), h('li', {}, '上映ウィンドウは、最小化したり、ほかの画面で完全に隠したりしないでください。映像が止まります。'))))];
   },
   look() {
     const p = S.project, l = p.logo, seg = (k, opts) => h('div', { class: 'seg' }, ...opts.map(([v, t]) => h('button', { 'aria-pressed': l[k] === v, onclick: () => set({ logo: { ...l, [k]: v } }) }, t)));
@@ -152,6 +154,7 @@ const PAGES = {
         h('div', { class: 'field' }, h('span', {}, '位置'), h('div', { class: 'row' }, seg('x', [['left', '左'], ['center', '中央'], ['right', '右']]), seg('y', [['top', '上'], ['center', '中央'], ['bottom', '下']]))),
         h('div', { class: 'field' }, h('span', {}, '大きさ'), h('input', { type: 'range', min: 3, max: 60, value: Math.round(l.size * 100), 'aria-label': 'ロゴの大きさ', 'data-keep': 'logo', onchange: (e) => set({ logo: { ...l, size: e.target.value / 100 } }) })))))];
   },
+  warp: () => [warpPage.page()],
   sound() {
     const p = S.project, NAMES = { bgm: ['BGM', 'くり返し流れます。曲を替えると、なめらかに切り替わります。'], ambient: ['環境音', 'BGMとは別にくり返し流れます。背景を替えても止まりません。'], splash: ['登場の音', '作品が海に入るたびに、1回鳴ります。'] }, e = S.status?.sound?.errors || {};
     return [h('section', {}, h('h2', {}, '音'), h('p', {}, 'はじめは無音です。MP3・WAV・M4Aを登録すると流れます。', h('b', {}, '会場で流すために必要な権利があるか、登録する前に確かめてください。')), h('p', { class: 'soft' }, connected() ? '試聴の音は、上映ウィンドウ（会場のスピーカー）から出ます。お客さんがいる時は気をつけてください。' : '上映ウィンドウが開いていないので、試聴の音はこの画面から出ます。')),
@@ -226,6 +229,7 @@ async function setDevice(dev, level, name) {
   S.desk = { ...S.desk, devices: all }; desk.relevel(dev); paint(); paintAsks(); return !!await act(() => store.note('desk', S.desk).then(() => ({})));
 }
 function paintAsks() { const b = $('asks'), list = S.project ? waiting() : []; b.hidden = !list.length; b.replaceChildren(...list.map((c) => h('div', {}, h('span', {}, `${deviceName(c.dev)}（番号 ${deviceNo(c.dev)}）が、管理画面の使用許可を待っています`), h('button', { onclick: () => setDevice(c.dev, 'staff') }, '許可する'), h('button', { onclick: () => setDevice(c.dev, 'no') }, '却下する')))); }
+const warpPage = new WarpPage({ project: () => S.project, save: set, tell: (body) => bus.send('show', 'warp', body), store, act, refresh: () => refresh(), walls: () => S.project.building?.show !== false && walls.b });
 const isBool = (v) => typeof v === 'boolean', within = (v, a, b) => Number.isFinite(v) && v >= a && v <= b, pickKeys = (v, rules) => v && typeof v === 'object' && Object.keys(v).length && Object.entries(v).every(([k, x]) => Object.hasOwn(rules, k) && rules[k](x));
 const FILES = ['building', 'logo', 'bgm', 'ambient', 'splash'], SOUNDS = ['bgm', 'ambient', 'splash'];
 // 高度権限の端末が変えられる設定。値を確かめ、保存する形に直す。だめなら null
@@ -243,6 +247,7 @@ const HIGH = {
   phone: async ({ value }) => { const r = S.project.remote || {}; if (!S.code || !['on', 'off', 'remake'].includes(value)) return false; await phone(value === 'remake' ? { on: !!r.on, room: newRoom() } : { on: value === 'on', room: r.room || newRoom() }); return !S.dirty; },
   clear: async ({ key }) => { if (!FILES.includes(key)) return false; const r = await act(() => store.setFile(S.project.id, SOUNDS.includes(key) ? 'sound' : key, SOUNDS.includes(key) ? key : null, null)); await refresh(); return !!r; },
   listen: async ({ key, value }) => { if (value === 'stop') { await audition(null); return true; } const s = SOUNDS.includes(key) && S.project.sound[key]; if (!s?.asset || !connected() || !S.status.sound.allowed) return false; await audition(s, value === 'seam'); return true; },
+  warp: ({ value }) => warpPage.fromTablet(value),
   // 自分の権限は変えられない（まちがえて締め出されないように）
   device: async ({ key, value }, me) => key !== me && ['no', 'staff', 'high'].includes(value) && devices().some((d) => d.dev === key) ? setDevice(key, value) : false,
 };
@@ -261,7 +266,7 @@ const desk = new Desk({
     const base = { event: p.name, phone: { on: !!p.remote?.on, room: p.remote?.room || null, state: remote.state }, auto: !!p.autoApprove, mode: p.mode, show: !!connected(),
       works: S.artworks.map((a) => { const d = a.draft, x = d || a, ok = a.status === 'review' || !!d, live = a.status === 'approved' && !d, s = live ? stateOf(a) : ''; return { id: a.id, n: number(a), name: speciesName(x.type), ok, live, s: live ? STAGE[s] : d ? '差し替えの確認待ち' : { waiting: '読み取り中', converting: '読み取り中', fix: '要修正', failed: '読めません', review: '確認待ち' }[a.status], out: live && s === 'kept', gone: s === 'leaving', busy: a.status === 'waiting' || a.status === 'converting', img: x.assets?.thumb || x.assets?.source || null, big: x.assets?.texture || x.assets?.source || null }; }) };
     if (level !== 'high') return base; const l = p.logo, b = p.building;
-    return { ...base, devices: devices(), set: { mute: !!p.mute, quality: p.quality, qualities: Object.entries(PRESETS).map(([k, q]) => [k, q.ja]), cap: p.cap, size: p.size || 1, auto: !!p.auto, samples: !!p.samples, background: p.background, backgrounds: Object.entries(theme.BACKGROUNDS).map(([k, x]) => [k, x.ja]),
+    const wp = warpPage.warp; return { ...base, devices: devices(), set: { warp: { on: !!wp.on, lock: !!wp.lock, mesh: wp.mesh || flat(), out: [p.output.w, p.output.h], line: !!p.guide?.asset }, mute: !!p.mute, quality: p.quality, qualities: Object.entries(PRESETS).map(([k, q]) => [k, q.ja]), cap: p.cap, size: p.size || 1, auto: !!p.auto, samples: !!p.samples, background: p.background, backgrounds: Object.entries(theme.BACKGROUNDS).map(([k, x]) => [k, x.ja]),
       logo: { asset: l.asset, name: l.name, show: !!l.show, x: l.x, y: l.y, size: l.size }, building: { asset: b?.asset || null, name: b?.name, show: !!b?.show, invert: !!b?.invert, error: b?.asset ? walls.error : '' }, sound: Object.fromEntries(SOUNDS.map((k) => { const s = p.sound[k]; return [k, { asset: !!s.asset, name: s.name, volume: s.volume, mute: !!s.mute }]; })), ears: !!connected() && !!S.status.sound.allowed } };
   },
   image: async (id, big, level) => {
@@ -277,7 +282,7 @@ const desk = new Desk({
   },
   command: async (m, level, dev) => {
     const { cmd, id } = m; if (!S.project) return { ok: false };
-    if (Object.hasOwn(HIGH, cmd)) return { ok: level === 'high' && !!await HIGH[cmd](m, dev) };
+    if (Object.hasOwn(HIGH, cmd)) { const r = level === 'high' && await HIGH[cmd](m, dev); return typeof r === 'object' && r ? r : { ok: !!r }; }
     const a = S.artworks.find((x) => x.id === id), job = { approve: () => store.approve(S.project.id, [id]), exit: () => store.exit(S.project.id, [id]), again: () => store.again(S.project.id, [id]), remove: () => store.remove(S.project.id, [id]) }[cmd];
     if (!a || !Object.hasOwn(DONE, cmd) || (cmd === 'remove' && ['waiting', 'converting'].includes(a.status))) return { ok: false }; const r = await act(job); await refresh(); if (r) say(`${deviceName(dev)}（${deviceNo(dev)}）が、${number(a)}を${DONE[cmd]}`); return { ok: !!r };
   },
@@ -307,7 +312,7 @@ function staffQr(url) {
 // 建物の形：壁だけに映し、壁の上端を天井、下端を海底にする
 let walls = { key: '', b: null, error: '' };
 const wallKey = () => { const b = S.project.building; return b?.asset ? `${b.asset}${b.invert}` : ''; };
-async function wall() { const key = wallKey(); if (walls.key === key) return; walls = { key, b: null, error: '' }; if (!key) return; const mine = walls; try { mine.b = await readBuilding(await store.asset(S.project.building.asset), S.project.building); } catch (e) { mine.error = ERRORS[e.code] || ERRORS['building-image']; } if (walls === mine && S.tab === 'look') paint(); }
+async function wall() { const key = wallKey(); if (walls.key === key) return; walls = { key, b: null, error: '' }; if (!key) return; const mine = walls; try { mine.b = await readBuilding(await store.asset(S.project.building.asset), S.project.building); } catch (e) { mine.error = ERRORS[e.code] || ERRORS['building-image']; } if (walls === mine && ['look', 'warp'].includes(S.tab)) paint(); }
 function building() {
   const p = S.project, b = p.building || { show: true, invert: false }, put = (x) => set({ building: { ...b, ...x } }).then(wall), o = p.output, view = h('canvas', { style: 'display:block;width:min(100%,560px);background:#000', role: 'img', 'aria-label': '建物の形に合わせた海の見本' });
   if (b.asset && walls.b) { const w = view.width = 1120, hh = view.height = Math.round(1120 * o.h / o.w), at = placeBuilding(walls.b, w, hh), img = new Image(); img.src = `media/bg-${p.background}.webp`; img.decode().then(() => { const g = view.getContext('2d'), [x, y, bw, bh] = at.box, k = Math.max(bw / img.width, bh / img.height); g.fillStyle = '#000'; g.fillRect(0, 0, w, hh); g.save(); g.beginPath(); g.rect(x, y, bw, bh); g.clip(); g.drawImage(img, x + (bw - img.width * k) / 2, y + bh - img.height * k, img.width * k, img.height * k); g.restore(); g.globalCompositeOperation = 'multiply'; g.drawImage(walls.b.mask, ...at.image); g.globalCompositeOperation = 'source-over'; }).catch(() => {}); }

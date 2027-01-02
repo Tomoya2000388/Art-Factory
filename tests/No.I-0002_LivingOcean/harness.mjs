@@ -18,7 +18,7 @@ export async function serve() {
   await new Promise((r) => s.listen(0, '127.0.0.1', r));
   return { url: `http://127.0.0.1:${s.address().port}`, close: () => s.close() };
 }
-export const launch = (o = {}) => chromium.launch({ executablePath: process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: true, args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist', ...(o.args || [])], ...o, });
+export const launch = (o = {}) => chromium.launch({ executablePath: process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: true, args: [...(process.platform === 'darwin' ? ['--use-angle=metal'] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--no-sandbox']), '--enable-gpu', '--ignore-gpu-blocklist', ...(o.args || [])], ...o, });
 let bad = 0;
 export const check = (name, ok, more = '') => { if (!ok) bad++; console.log(`${ok ? 'OK  ' : 'NG  '} ${name}${more !== '' ? `  [${more}]` : ''}`); };
 export const finish = () => { console.log(bad ? `\n${bad}件が不合格` : '\nすべて合格'); process.exitCode = bad ? 1 : 0; };
