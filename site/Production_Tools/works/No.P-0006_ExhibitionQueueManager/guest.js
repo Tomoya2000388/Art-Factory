@@ -10,6 +10,8 @@ const w=(k,v)=>(WORDS[lang][k]??k).replace('{}',v??'');
 function h(tag,props={},...kids){const e=document.createElement(tag);for(const [k,v] of Object.entries(props)){if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else if(k in e)e[k]=v;else e.setAttribute(k,v)}e.append(...kids.flat().filter(k=>k!=null&&k!==false));return e}
 const icon=d=>{const s=document.createElementNS('http://www.w3.org/2000/svg','svg'),p=document.createElementNS('http://www.w3.org/2000/svg','path');s.setAttribute('viewBox','0 0 24 24');s.setAttribute('aria-hidden','true');p.setAttribute('d',d);s.append(p);return s};
 const ICON={ok:'M4 12.5 10 18 20 6.5',clock:'M12 2.5a9.5 9.5 0 1 0 0 19 9.5 9.5 0 0 0 0-19M12 7v5.5l3.5 2',dots:'M4 12h.01M12 12h.01M20 12h.01',x:'M5.5 5.5l13 13M18.5 5.5l-13 13',stop:'M12 2.5a9.5 9.5 0 1 0 0 19 9.5 9.5 0 0 0 0-19M5.5 5.5l13 13'};
+// WEBで事前に案内するためのURL（&web）では、様子を見せるだけで、整理券は出さない
+const web=new URLSearchParams(location.search).has('web'),day=()=>new Intl.DateTimeFormat(lang==='ja'?'ja-JP':'en-US',{timeZone:pub.tz,month:'long',day:'numeric',weekday:'short'}).format(pub.openAt);
 const T=t=>clock(t,pub.tz),time=(a,b)=>h('p',{className:'time'},T(a),h('i',{},'–'),T(b)),state=(i,t)=>h('p',{className:'state'},icon(ICON[i]),h('span',{},t)),P=(t,c='soft')=>h('p',{className:c},t),people=n=>lang==='ja'?n+'名':n===1?'1 person':n+' people';
 const go=(t,f,o={})=>h('button',{type:'button',className:'go',onclick:f,disabled:busy,...o},t),back=(t,f)=>h('button',{type:'button',className:'back',onclick:f},t);
 const pair=(...xs)=>h('div',{className:'pair'},xs.filter(Boolean).map(([l,v])=>h('div',{},h('span',{className:'soft'},l),h('b',{},v))));
@@ -30,8 +32,10 @@ const SCREENS={
  missing:()=>[h('h1',{},w('noEvent')),P(w('noEventNote'),'soft gap')],
  load:()=>[],
  halt:()=>[h('h1',{},w('halt')),P(w('haltNote'),'soft gap')],
- wait:()=>[h('p',{className:'huge'},String(pub.wait),h('span',{},w('waitUnit'))),P(w('waitNote'),'soft gap2')],
- none:()=>[h('h1',{},w(tickets()?'none':'closed')),tickets()&&!pub.ended&&P(w('noneNote'),'soft gap')],
+ wait:()=>[h('p',{className:'huge'},String(pub.wait),h('span',{},w('waitUnit'))),P(w(web?'webWait':'waitNote'),'soft gap2')],
+ before:()=>[h('h1',{},w('pre')),P(w('preTime'),'soft gap2'),h('p',{className:'day'},day()),time(pub.openAt,pub.closeAt),P(w('preNote'),'soft gap')],
+ webinfo:()=>[h('h1',{},w(pub.mode==='lottery'?'webLottery':'webTimed')),P(w('webNote'),'soft gap')],
+ none:()=>[h('h1',{},w(pub.ended?'over':tickets()?'none':'closed')),tickets()&&!pub.ended&&P(w('noneNote'),'soft gap')],
  paused:()=>[h('h1',{},w('paused')),P(w('pausedNote'),'soft gap')],
  count:()=>[pub.admissionPaused&&P(w('haltIssue'),'note top'),P(w(pub.can==='lottery'?'lottery':'timed'),'lab'),h('h1',{},w('howMany')),counter(),P(w('howNote')),warn&&P(w(warn),'note'),go(w('next'),quote)],
  nofit:()=>[h('h1',{},w('nofit')),P(w('nofitNote'),'soft gap'),go(w('back'),()=>{step=null;show()})],
@@ -41,14 +45,14 @@ const SCREENS={
   if(c.size==null)return[P(w(c.kind),'lab'),h('h1',{},w('howMany')),counter(),P(w('expressHow')),warn&&P(w(warn),'note'),go(w('redeem'),redeem)];
   return[P(w(c.kind),'lab'),c.start?time(c.start,c.end):h('h1',{},w('passTime')),pair([w('ppl'),people(c.size)]),P(w('claimNote'),'soft gap'),P(w('all')),warn&&P(w(warn),'note'),go(w('redeem'),redeem)]},
  // ---------- 券 ----------
- valid:()=>{const t=ticket,won=t.status==='won',on=t.start==null||now()>=t.start,off=pub.admissionPaused;return[P(w(t.kind),'lab'),won&&h('h1',{},w('won')),t.start==null?[h('h1',{},w('passTime')),P(w(t.kind==='express'?'expressNote':'passNote'))]:time(t.start,t.end),h('div',{className:'pair',style:'align-items:baseline;gap:22px;margin-top:10px'},h('b',{},people(t.size)),off?state('stop',w('halt')):state(on?'ok':'clock',on?w('open'):w('before',T(t.start)))),pub.showIssued&&P(w('issued',T(t.issued))),...(off?[P(w('haltTicket'),'note'),h('p',{className:'numline'},four(t.no))]:slab(t,w('show')))]},
+ valid:()=>{const t=ticket,won=t.status==='won',early=t.kind==='express'&&(pub.phase==='before'||now()<pub.openAt),on=!early&&(t.start==null||now()>=t.start),off=pub.admissionPaused;return[P(w(t.kind),'lab'),won&&h('h1',{},w('won')),t.start==null?[h('h1',{},w('passTime')),P(w(t.kind==='express'?'expressNote':'passNote',day()))]:time(t.start,t.end),h('div',{className:'pair',style:'align-items:baseline;gap:22px;margin-top:10px'},h('b',{},people(t.size)),off?state('stop',w('halt')):state(on?'ok':'clock',on?w('open'):w('before',early?`${day()} ${T(pub.openAt)}`:T(t.start)))),early&&P(w('expressKeep')),pub.showIssued&&P(w('issued',T(t.issued))),...(off?[P(w('haltTicket'),'note'),h('p',{className:'numline'},four(t.no))]:slab(t,w('show')))]},
  waiting:()=>{const t=ticket,late=now()>=t.result;return[P(w('lottery'),'lab'),h('h1',{},w(late?'checking':'waiting')),P(w('lotResult'),'soft gap'),h('p',{className:'time'},T(t.result)),pair([w('ifWon'),T(t.start)+' – '+T(t.end)],[w('ppl'),people(t.size)]),P(w('waitingNote'),'soft gap'),...(pub.admissionPaused?[h('div',{className:'gap'},state('stop',w('halt'))),P(w('haltTicket'),'note'),h('p',{className:'numline'},four(t.no))]:slab(t,w('ask')))]},
  lost:()=>{const t=ticket;return[P(w('lottery'),'lab'),h('div',{},state('x',w('lost'))),h('h1',{className:'gap'},w('lostNote')),pair([w('target'),T(t.start)+' – '+T(t.end)],[w('ppl'),people(t.size)]),h('hr',{className:'rule'}),P(w('ask')),h('p',{className:'numline'},four(t.no))]},
  used:()=>{const t=ticket;return[h('h1',{style:'font-size:52px'},w('used')),h('div',{className:'gap'},state('ok',w('usedNote',T(t.used)))),h('hr',{className:'rule'}),P(`${w(t.kind)}　${t.start?T(t.start)+' – '+T(t.end)+'　':''}${people(t.size)}`),h('p',{className:'numline'},four(t.no))]},
  canceled:()=>{const t=ticket;return[h('div',{},state('x',w('canceled'))),P(w('canceledNote'),'soft gap'),h('hr',{className:'rule'}),P(`${w(t.kind)}　${t.start?T(t.start)+' – '+T(t.end)+'　':''}${people(t.size)}`),h('p',{className:'numline'},four(t.no)),['direct','wait'].includes(pub.mode)||pub.can==='timed'||pub.can==='lottery'?go(w(!tickets()?'home':'again'),()=>{fresh=t.no;step=null;show()}):null]}
 };
 let fresh='';// 取り消された券を見終わって、次を取りに進んだ時の番号
-const front=()=>pub.can==='none'?'none':pub.admissionPaused&&(!tickets()||pub.issuePaused)?'halt':pub.issuePaused&&tickets()?'paused':!tickets()?'wait':step||'count';
+const front=()=>pub.phase==='before'?'before':pub.can==='none'?'none':pub.admissionPaused&&(!tickets()||pub.issuePaused)?'halt':pub.issuePaused&&tickets()?'paused':!tickets()?'wait':web?'webinfo':step||'count';
 function current(){
  if(gone)return'missing';if(!pub)return'load';if(claim)return'claim';
  if(ticket&&!(ticket.status==='canceled'&&fresh===ticket.no)){const s=ticket.status;return s==='won'?'valid':s}
@@ -58,12 +62,12 @@ function scene(){
  const s=current(),t=ticket,own=['valid','waiting','lost','used','canceled'].includes(s);if(!pub)return;const pic=$('pic'),src=pub.brand.image?link.image(pub.brand.image):'';if((pic.dataset.src||'')!==src){pic.dataset.src=src;if(src)pic.src=src}pic.hidden=!src;
  const flower=pub.brand.flower!==false;$('flowers').hidden=!flower;if(!flower)return;flowers||=(()=>{const g=garden($('flowers'),{colors:pub.brand.colors});addEventListener('pointerdown',e=>{if(!e.target.closest('button'))g.tap(e.clientX-$('flowers').getBoundingClientRect().left,e.clientY)});return g})();
  flowers.colors(pub.brand.colors);const top=main.firstChild?.offsetTop+main.offsetTop;if(top>0)flowers.place(Math.max(.26,Math.min(.5,(top+(own?56:36))/innerHeight)));const n=Math.min(10,own?t.size:s==='claim'&&claim.claim?claim.claim.size??size:s==='count'||s==='offer'||s==='nofit'?size:5);
- flowers.set({seed:own?t.no:s==='claim'?'claim':pub.id,count:src&&!own?Math.min(n,3):n,state:s==='valid'||s==='wait'||s==='count'||s==='offer'?'bloom':s==='waiting'||s==='claim'?'bud':s==='used'?'fly':s==='lost'||s==='canceled'?'fall':'rest'});
+ flowers.set({seed:own?t.no:s==='claim'?'claim':pub.id,count:src&&!own?Math.min(n,3):n,state:s==='valid'||s==='wait'||s==='webinfo'||s==='count'||s==='offer'?'bloom':s==='waiting'||s==='claim'?'bud':s==='used'?'fly':s==='lost'||s==='canceled'?'fall':'rest'});
 }
 function show(){
  root.lang=lang;$('lang').textContent=w('other');$('prac').hidden=!pub?.practice;$('prac').textContent=w('practice');const s=current();$('bad').hidden=link.online;$('bad').textContent=w('offline');
  if(pub){document.title=pub.name;const logo=pub.brand.logo?link.image(pub.brand.logo):'',b=$('brand'),key=logo+pub.name+pub.sub;if(b.dataset.key!==key){b.dataset.key=key;b.replaceChildren(logo?h('img',{src:logo,alt:pub.name}):pub.name)}}
- const t=ticket,key=JSON.stringify([s,lang,pub&&[pub.wait,pub.can,pub.admissionPaused,pub.issuePaused,pub.closed,pub.ended,pub.finished,pub.mode,pub.tz,pub.maxGroup,pub.showIssued],t,warn,busy,offer,claim,s==='valid'&&t.start!=null&&now()>=t.start,s==='waiting'&&now()>=t.result]);if(key===drawn){scene();return}
+ const t=ticket,key=JSON.stringify([s,lang,pub&&[pub.wait,pub.can,pub.admissionPaused,pub.issuePaused,pub.closed,pub.ended,pub.finished,pub.phase,pub.openAt,pub.closeAt,now()<pub.openAt,pub.mode,pub.tz,pub.maxGroup,pub.showIssued],t,warn,busy,offer,claim,s==='valid'&&t.start!=null&&now()>=t.start,s==='waiting'&&now()>=t.result]);if(key===drawn){scene();return}
  const same=drawn&&JSON.parse(drawn)[0]===s;drawn=key;const el=h('section',{className:['valid','waiting'].includes(s)&&!pub.admissionPaused?'ticket':''},SCREENS[s]().flat());if(same)el.style.animation='none';main.replaceChildren(el);if(!same)scrollTo(0,0);if(!['valid','waiting'].includes(s)||pub.admissionPaused){document.querySelector('.full')?.click()}scene();
 }
 // ---------- 操作 ----------

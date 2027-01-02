@@ -1,5 +1,5 @@
 // 入口に置くタブレットの画面。見るだけで、操作はない。出す内容は、サーバーから届いた案内（pub）だけで決める
-import {connect,eventId,practice} from './link.js';
+import {connect,eventId,practice,clock} from './link.js';
 import {garden} from './flower.js';
 import {qrcode} from './qrcode.mjs';
 const $=id=>document.getElementById(id),main=$('main'),link=connect('guest');let pub=null,gone=false,drawn='',flowers=null;
@@ -10,6 +10,7 @@ const url=()=>practice?new URL('./',location.href).href:`${link.address()}/guest
 function view(){
  if(gone)return{ja:'イベントが見つかりません',en:'Event not found'};
  const ticket=pub.mode==='timed'||pub.mode==='lottery',lot=pub.mode==='lottery',get=lot?['QRコードを読み取って、抽選に申し込めます','Scan to enter the lottery']:['QRコードを読み取って、整理券を受け取れます','Scan to get a timed ticket'];
+ if(pub.phase==='before')return{ja:'運営前',en:'Not open yet',note:[`${clock(pub.openAt,pub.tz)} から`,`Opens at ${clock(pub.openAt,pub.tz)}`]};
  if(pub.ended||!ticket&&pub.can==='none')return{ja:'本日終了',en:'Closed for today'};
  if(ticket&&pub.can==='none'&&!pub.admissionPaused)return{ja:'本日発券終了',en:'No more tickets today',note:['本日有効なチケットをお持ちの方のみ入場できます','Valid ticket holders for today may still enter']};
  if(pub.admissionPaused)return{ja:'システムの不具合のため休止中',en:'Temporarily closed due to a system issue',note:ticket&&['券をお持ちの方は、復旧した場合は時間が過ぎていても使用できます','Once we reopen, tickets stay valid even if their time has passed'],ask:ticket&&!pub.issuePaused&&pub.can!=='none'&&get};

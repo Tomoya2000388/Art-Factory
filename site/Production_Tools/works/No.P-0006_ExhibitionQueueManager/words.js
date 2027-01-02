@@ -15,7 +15,8 @@ ja:{other:'English',offline:'通信が切れています。つながると自動
  nofit:'この人数で入れる時間がありません',nofitNote:'人数を変えるか、スタッフへお声がけください。',
  ppl:'ご利用人数',claimNote:'スタッフが用意した券です。内容を確かめてください。',redeem:'受け取る',claimUsed:'このQRコードは使用済みです',claimOld:'このQRコードは期限が切れました',claimBad:'このQRコードは使えません',claimAsk:'スタッフへお声がけください。',hold:'この端末には、有効な券がすでにあります',holdNote:'スタッフへ、今の券の番号をお見せください。',seeTicket:'今の券を見る',
  halt:'システムの不具合のため休止中',haltNote:'スタッフの案内をお待ちください。',haltTicket:'復旧した場合は、時間が過ぎていても使用できます。この画面はそのままお持ちください。',haltIssue:'システムの不具合のため、入場を休止中です。整理券は受け取れます。復旧した場合は、時間が過ぎていても使用できます。',
- express:'エクスプレスパス',expressNote:'列に並ばず、入口のスタッフへ直接この画面をお見せください。本日中、お好きな時間に入場できます。',expressHow:'いっしょに入る全員の人数です。',practice:'練習モード',
+ pre:'運営前',preNote:'始まると、この画面に待ち時間や整理券のご案内が出ます。',preTime:'運営時間',over:'本日の運営は終了しました',webWait:'今の待ち時間です。会場でお並びください。',webTimed:'整理券発券中',webLottery:'抽選券発券中',webNote:'会場の入口にあるQRコードを読み取ると受け取れます。',expressKeep:'当日すぐに出せるように、この画面のスクリーンショットを残してください。',
+ express:'エクスプレスパス',expressNote:'列に並ばず、入口のスタッフへ直接この画面をお見せください。{} の運営時間中、お好きな時間に入場できます。',expressHow:'いっしょに入る全員の人数です。',practice:'練習モード',
  net:'通信できませんでした。もう一度押してください。',error:'うまくいきませんでした。もう一度押してください。',noEvent:'このイベントは見つかりません',noEventNote:'会場のQRコードを、もう一度読み取ってください。',issued:'受け取り {}',home:'入口の案内へ'},
 en:{other:'日本語',offline:'You are offline. This page updates when you reconnect.',
  waitUnit:'min wait',waitNote:'No ticket needed. Please join the line.',
@@ -32,6 +33,7 @@ en:{other:'日本語',offline:'You are offline. This page updates when you recon
  nofit:'No time fits your group',nofitNote:'Change the number of people, or ask our staff.',
  ppl:'People',claimNote:'Prepared by our staff. Please check the details.',redeem:'Get ticket',claimUsed:'This QR code has been used',claimOld:'This QR code has expired',claimBad:'This QR code is not valid',claimAsk:'Please ask our staff.',hold:'This phone already has a valid ticket',holdNote:'Please show your current ticket number to staff.',seeTicket:'See current ticket',
  halt:'Temporarily closed due to a system issue',haltNote:'Please wait for our staff.',haltTicket:'Once we reopen, your ticket stays valid even if its time has passed. Please keep this page.',haltIssue:'Entry is paused due to a system issue. You can still get a ticket, and it stays valid even if its time has passed.',
- express:'Express Pass',expressNote:'No need to line up. Show this screen directly to staff at the entrance. Valid at any time today.',expressHow:'Count everyone entering together.',practice:'Practice',
+ pre:'Not open yet',preNote:'Wait times and ticket information will appear here once we open.',preTime:'Hours',over:'Closed for today',webWait:'Current wait time. Please join the line at the venue.',webTimed:'Timed tickets available',webLottery:'Lottery tickets available',webNote:'Scan the QR code at the venue entrance to get one.',expressKeep:'Please keep a screenshot of this page for the day.',
+ express:'Express Pass',expressNote:'No need to line up. Show this screen directly to staff at the entrance. Valid at any time during opening hours on {}.',expressHow:'Count everyone entering together.',practice:'Practice',
  net:'No connection. Please try again.',error:'Something went wrong. Please try again.',noEvent:'Event not found',noEventNote:'Please scan the QR code at the venue again.',issued:'Issued {}',home:'Back to start'}
 };

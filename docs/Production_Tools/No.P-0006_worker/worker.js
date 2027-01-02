@@ -1,7 +1,7 @@
 // 整理券システムのサーバー（Cloudflare Workers）。画面のファイルは静的に配り、ここには /api/ だけが来る。
 // 券・枠・抽選・履歴の正本は、イベントごとに1つの EventRoom。判定は site/ の engine.js（練習モードと同じもの）。
 //   POST /api/login                PCの管理画面に入る（合言葉 ADMIN_KEY）
-//   GET・POST・DELETE /api/events  イベントの一覧・作成・削除（PCだけ）
+//   GET・POST・DELETE /api/events  イベントの一覧・作成・削除（PCだけ）。GET ?backup=番号 はファイルに保存する中身、POST {restore} はそれを読み込む
 //   POST /api/e/番号/操作           操作。どの権限で来たかは Cookie で決まる（x-as は、どの Cookie を使うかだけ）
 //   GET  /api/e/番号/live           変化の知らせ（WebSocket）
 //   PUT・GET /api/e/番号/image/…    見出しの絵とロゴ
@@ -35,10 +35,14 @@ export default{
    if(p[0]==='logout')return json({ok:true},200,{'set-cookie':bake(req,'afq_admin','','/api',0)});
    if(p[0]==='events'){
     if(!await isAdmin(req,env))return json({ok:false,code:'role'},403);const book=env.BOOK.getByName('book');
+    const backup=u.searchParams.get('backup');if(req.method==='GET'&&backup){if(!await book.has(backup))return json({ok:false,code:'event'});return json({ok:true,backup:await env.EVENT.getByName(backup).backup()})}
     if(req.method==='GET')return json({ok:true,now:Date.now(),events:await book.list()});
-    const a=await req.json();
+    if(+(req.headers.get('content-length')||0)>25e6)return json({ok:false,code:'big'},413);const a=await req.json();
     if(req.method==='POST'){
-     const id=Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>'abcdefghjkmnpqrstuvwxyz23456789'[b%31]).join(''),base=a.from?await env.EVENT.getByName(String(a.from)).copy():{};
+     let id=Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>'abcdefghjkmnpqrstuvwxyz23456789'[b%31]).join(''),old=a.restore?.id;
+     // 消したイベントは同じ番号で戻すので、配ったQRコードやURLがそのまま使える。まだあるイベントなら、別の番号の控えになる
+     if(a.restore){if(/^[a-z0-9]{8}$/.test(old||'')&&!await book.has(old))id=old;const r=await env.EVENT.getByName(id).restore(a.restore,id);if(r.ok)await book.put(id);return json({...r,id,same:id===old})}
+     const base=a.from?await env.EVENT.getByName(String(a.from)).copy():{};
      const r=await env.EVENT.getByName(id).create({...base,name:a.name??base.name,date:a.date,practice:a.practice===true,id});if(r.ok)await book.put(id);return json({...r,id});
     }
     if(req.method==='DELETE'){if(!await book.has(a.id))return json({ok:false,code:'event'});await env.EVENT.getByName(a.id).erase();await book.drop(a.id);return json({ok:true})}
@@ -82,7 +86,27 @@ export class EventRoom extends DurableObject{
  rewind(){this.shift(this.e.openAt()-600000-Date.now())}
  shift(gap){this.gap=gap;this.ctx.storage.kv.put('gap',gap);this.planned=undefined}
  copy(){const {brand,...c}=this.e.copy();return{...c,brand:{...brand,image:null,logo:null}}}
- card(){const e=this.e;if(!e.ev)return null;e.tick();return{id:e.ev.id,name:e.ev.name,date:e.ev.date,mode:e.ev.mode,ended:e.ev.ended,practice:!!e.ev.practice,tickets:e.tickets.length}}
+ card(){const e=this.e;if(!e.ev)return null;e.tick();return{id:e.ev.id,name:e.ev.name,date:e.ev.date,mode:e.ev.mode,phase:e.pub().phase,ended:e.ev.ended,practice:!!e.ev.practice,tickets:e.tickets.length}}
+ // ファイルに保存する中身。端末の登録と発行中のQRは入れない（戻した後に登録し直す）
+ backup(){
+  const b64=d=>{const b=new Uint8Array(d);let s='';for(let i=0;i<b.length;i+=32768)s+=String.fromCharCode(...b.subarray(i,i+32768));return btoa(s)};
+  const docs=this.sql.exec('SELECT k,v FROM docs').toArray().filter(r=>r.k!=='devices').map(r=>{const v=JSON.parse(r.v);return[r.k,r.k==='event'?{...v,joins:[],downs:[],confirms:[]}:v]});
+  return{format:'afq-backup',version:1,id:this.e.ev.id,name:this.e.ev.name,date:this.e.ev.date,savedAt:Date.now(),gap:this.gap,docs,audit:this.sql.exec('SELECT at,who,role,action,target,before,after FROM audit ORDER BY id').toArray(),images:this.sql.exec('SELECT name,type,data FROM images').toArray().map(i=>({...i,data:b64(i.data)}))};
+ }
+ async restore(b,id){
+  const s=(v,n=400)=>typeof v==='string'&&v.length<=n,types=['image/png','image/jpeg','image/webp'];
+  if(this.e.ev||b?.format!=='afq-backup'||b.version!==1||!Array.isArray(b.docs)||!Array.isArray(b.audit)||!Array.isArray(b.images))return{ok:false,code:'file'};
+  const docs=new Map(b.docs),ev=docs.get('event');if(!ev||!s(ev.name)||!/^\d{4}-\d\d-\d\d$/.test(ev.date)||![...docs.keys()].every(k=>/^(event|slots|t:\d+|c:\d+|draw:L\d+)$/.test(k))||!b.images.every(i=>/^(header|logo)-[a-z0-9]+$/.test(i.name)&&types.includes(i.type)))return{ok:false,code:'file'};
+  try{
+   docs.set('event',{...ev,id,joins:[],downs:[],confirms:[]});
+   this.ctx.storage.transactionSync(()=>{
+    for(const [k,v] of docs)this.sql.exec('INSERT INTO docs VALUES(?,?)',k,JSON.stringify(v));
+    for(const a of b.audit)this.sql.exec('INSERT INTO audit(at,who,role,action,target,before,after) VALUES(?,?,?,?,?,?,?)',+a.at||0,...['who','role','action','target','before','after'].map(k=>String(a[k]??'').slice(0,2000)));
+    for(const i of b.images)this.sql.exec('INSERT INTO images VALUES(?,?,?)',i.name,i.type,Uint8Array.from(atob(i.data),c=>c.charCodeAt(0)).buffer);
+   });
+   if(ev.practice&&Number.isFinite(b.gap))this.shift(b.gap);this.e.read();this.e.tick();this.e.desk({role:'admin'});this.hub.seen=this.hub.sight();await this.plan();return{ok:true};
+  }catch(e){console.error(e.stack||e);await this.erase();return{ok:false,code:'file'}}
+ }
  async erase(){for(const w of this.ctx.getWebSockets())w.close(4010,'erased');await this.ctx.storage.deleteAlarm();await this.ctx.storage.deleteAll();this.gap=0;this.tables();this.e.read()}
 
  async fetch(req){

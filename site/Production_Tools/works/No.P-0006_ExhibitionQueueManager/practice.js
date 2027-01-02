@@ -13,6 +13,7 @@ const sizes=[2,2,3,4,1,2,5,3,2,4],guest=(i,size)=>{const w={role:'guest',id:'cro
 const crowd=k=>{for(let i=0;i<k;i++)guest(++n,sizes[n%sizes.length])};
 const timed=(h,m)=>{run('mode',{to:'wait'});run('mode',{to:'timed',first:T(at(h,m))})};
 const SCENES=[
+ ['運営前','WEBで先に案内する時の画面。「高度権限」の「運営中」を押すと始まります。「個別発券」の「特別なゲストへ先に渡す」も試せます。',()=>{setTime(at(8,30));run('phase',{to:'before'})}],
  ['ダイレクトイン','混む前。「高度権限」で「ウェイト表記」を押すと、スマホに待ち時間が出ます。',()=>setTime(at(9,3))],
  ['待ち時間','「高度権限」の「＋5」で待ち時間が変わります。「整理券配布」を押すと、ラインカットです。',()=>{setTime(at(10,12));run('mode',{to:'wait'});run('wait',{minutes:30})}],
  ['整理券','スマホで人数を選んで券を受け取り、「着券」で「スマホの券をかざす」を押してください。',()=>{setTime(at(10,40));timed(11,0);crowd(18)}],
@@ -22,7 +23,7 @@ const SCENES=[
 ];
 function reset(i){
  n=0;engine=new Engine(memory(),{now});hub=new Hub(engine,()=>links);setTime(at(8));
- run('setup',{id:'practice',name:'Living Ocean',date:DAY,open:540,close:1080});run('quotas',{list:engine.slots.filter(s=>s.k==='T').map(s=>[s.id,20])});run('joinKey',{hash:'practice:practice-tablets'});
+ run('setup',{id:'practice',name:'Living Ocean',date:DAY,open:540,close:1080});run('quotas',{list:engine.slots.filter(s=>s.k==='T').map(s=>[s.id,20])});run('phase',{to:'open'});run('joinKey',{hash:'practice:practice-tablets'});
  for(const [id,name,role] of [['s1','入口のタブレット','staff'],['s2','入口のスマホ','staff'],['h1','責任者のタブレット','high']]){const r=engine.handle({role:'device',id},'join',{hash:'practice:practice-tablets',name});run('approve',{code:r.device.code,role})}
  SCENES[i][2]();$('hint').textContent=SCENES[i][1];[...$('scenes').children].forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
  engine.tick();for(const l of links)hub.hello(l);tell();
@@ -49,8 +50,8 @@ function phoneOn(id){phone=id;frame(id,'./guest.html?c='+id,$('pbox'));for(const
 function desk(id){desks=id;if(id==='x1'&&!$('dtabs').querySelector('[data-id=x1]'))tab('x1','追加の端末');const d=DESK.find(d=>d[0]===id);frame(id,d?d[2]:'about:blank',$('dbox'));for(const [k,f] of Object.entries(frames))if(k[0]!=='g')f.hidden=k!==id;[...$('dtabs').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===id));view(id)}
 const tab=(id,l)=>{const b=make('button',{type:'button',className:'btn',textContent:l,onclick:()=>desk(id)});b.dataset.id=id;$('dtabs').append(b)};
 const small=matchMedia('(max-width:900px)');function view(id){$('phones').toggleAttribute('data-off',id!=='guest');$('desks').toggleAttribute('data-off',id==='guest');[...$('who').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===id))}
-SCENES.forEach(([t],i)=>$('scenes').append(make('button',{type:'button',textContent:t,onclick:()=>{reset(i);if(!small.matches)desk(i===2?'s1':'h1')}})));
+SCENES.forEach(([t],i)=>$('scenes').append(make('button',{type:'button',textContent:t,onclick:()=>{reset(i);if(!small.matches)desk(i===3?'s1':'h1')}})));
 for(const i of [1,2,3]){const b=make('button',{type:'button',className:'btn',textContent:'スマホ'+i,onclick:()=>phoneOn('g'+i)});b.dataset.id='g'+i;$('ptabs').append(b)}
 DESK.forEach(([id,l])=>tab(id,l));for(const [id,l] of [['guest','来場者'],...DESK]){const b=make('button',{type:'button',textContent:l,onclick:()=>id==='guest'?view('guest'):desk(id)});b.dataset.id=id;$('who').append(b)}
-reset(2);phoneOn('g1');desk('s1');if(small.matches)view('guest');
+reset(3);phoneOn('g1');desk('s1');if(small.matches)view('guest');
 window.__practice={get engine(){return engine},reset,skip};
